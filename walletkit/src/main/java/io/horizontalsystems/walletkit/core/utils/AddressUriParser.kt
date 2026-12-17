@@ -92,6 +92,10 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
         val queryStartIndex = schemeSpecificPart.indexOf('?').let { if (it != -1) it + 1 else schemeSpecificPart.length }
         val query = schemeSpecificPart.substring(queryStartIndex)
 
+        // ZIP 321 rejects a request that names a parameter twice: with `amount=1&amount=100`
+        // the map below would silently keep the last value, which need not be the one shown.
+        if (scheme == ZCASH_SCHEME && hasDuplicateKeys(query)) return AddressUriResult.WrongUri
+
         val parameters = parseQueryParameters(query)
 
         // amounts stay in the units the uri declared them in (`value` = base units);
@@ -142,6 +146,11 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
         return evmAddressRegex.matches(address)
     }
 
+    private fun hasDuplicateKeys(query: String): Boolean {
+        val keys = query.split("&").filter { it.isNotEmpty() }.map { it.substringBefore("=") }
+        return keys.size != keys.toSet().size
+    }
+
     private fun parseQueryParameters(query: String?): Map<String, String> {
         val parameters = mutableMapOf<String, String>()
 
@@ -181,6 +190,7 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
 
     companion object {
         private val evmAddressRegex = Regex("^0x[0-9a-fA-F]{40}$")
+        private const val ZCASH_SCHEME = "zcash"
 
         fun hasUriPrefix(text: String): Boolean {
             return text.split(":").size > 1
