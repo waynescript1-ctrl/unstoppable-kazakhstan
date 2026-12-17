@@ -87,6 +87,8 @@ import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.body_grey50
 import io.horizontalsystems.walletkit.ui.compose.components.body_orange
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
+import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
+import io.horizontalsystems.walletkit.core.utils.ZcashRequestUri
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
@@ -105,6 +107,7 @@ fun ReceiveAddressScreen(
     title: String,
     uiState: ReceiveModule.AbstractUiState,
     setAmount: (BigDecimal?) -> Unit,
+    setZcashRequest: ((BigDecimal?, String, String) -> Unit)? = null,
     onErrorClick: () -> Unit = {},
     slot1: @Composable () -> Unit = {},
     onBackPress: () -> Unit,
@@ -239,13 +242,19 @@ fun ReceiveAddressScreen(
                                     uiState.amountString?.let { amount ->
                                         add(ReceiveModule.AdditionalData.Amount(amount))
                                     }
+                                    uiState.memo?.let { add(ReceiveModule.AdditionalData.Memo(it)) }
+                                    uiState.label?.let { add(ReceiveModule.AdditionalData.Label(it)) }
                                 }
 
                                 if (additionalItems.isNotEmpty()) {
                                     AdditionalDataSection(
                                         items = additionalItems,
                                         onClearAmount = {
-                                            setAmount(null)
+                                            if (setZcashRequest != null) {
+                                                setZcashRequest(null, "", "")
+                                            } else {
+                                                setAmount(null)
+                                            }
 
                                             stat(
                                                 page = StatPage.Receive,
@@ -275,9 +284,17 @@ fun ReceiveAddressScreen(
         if (openAmountDialog.value) {
             AmountInputDialog(
                 initialAmount = uiState.amount,
+                showMemoAndLabel = setZcashRequest != null && uiState.memoSupported,
+                showLabel = setZcashRequest != null,
+                initialMemo = uiState.memo ?: "",
+                initialLabel = uiState.label ?: "",
                 onDismissRequest = { openAmountDialog.value = false },
-                onAmountConfirm = { amount ->
-                    setAmount(amount)
+                onAmountConfirm = { amount, memo, label ->
+                    if (setZcashRequest != null) {
+                        setZcashRequest(amount, memo, label)
+                    } else {
+                        setAmount(amount)
+                    }
                     openAmountDialog.value = false
 
                     stat(page = StatPage.Receive, event = StatEvent.SetAmount)
@@ -457,6 +474,30 @@ private fun AdditionalDataSection(
                         }
                     )
                 }
+
+                is ReceiveModule.AdditionalData.Label -> {
+                    subhead2_grey(
+                        modifier = Modifier
+                            .padding(start = 16.dp)
+                            .weight(1f),
+                        text = stringResource(R.string.Balance_Receive_Label),
+                    )
+                    subhead1_leah(
+                        text = item.value,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                    HSIconButton(
+                        variant = ButtonVariant.Secondary,
+                        size = ButtonSize.Small,
+                        modifier = Modifier
+                            .padding(end = 16.dp),
+                        icon = painterResource(R.drawable.copy_24),
+                        onClick = {
+                            TextHelper.copyText(item.value)
+                            HudHelper.showSuccessMessage(localView, R.string.Hud_Text_Copied)
+                        }
+                    )
+                }
             }
         }
     }
@@ -490,9 +531,18 @@ private fun ReceiveActionButton(
 @Composable
 fun AmountInputDialog(
     initialAmount: BigDecimal? = null,
+    showMemoAndLabel: Boolean = false,
+    showLabel: Boolean = false,
+    initialMemo: String = "",
+    initialLabel: String = "",
     onDismissRequest: () -> Unit,
-    onAmountConfirm: (BigDecimal?) -> Unit
+    onAmountConfirm: (BigDecimal?, String, String) -> Unit
 ) {
+    val memoState = remember { mutableStateOf(initialMemo) }
+    val labelState = remember { mutableStateOf(initialLabel) }
+    val memoBytes = ZcashRequestUri.memoBytes(memoState.value)
+    val memoTooLong = memoBytes > ZcashRequestUri.MAX_MEMO_BYTES
+
     val textState =
         remember { mutableStateOf(TextFieldValue(text = initialAmount?.toString() ?: "")) }
     val focusRequester = remember { FocusRequester() }
@@ -545,6 +595,32 @@ fun AmountInputDialog(
 
             HsDivider(modifier = Modifier.padding(horizontal = 24.dp))
 
+            if (showMemoAndLabel) {
+                RequestTextField(
+                    value = memoState.value,
+                    hint = stringResource(R.string.Send_DialogMemoHint),
+                    onValueChange = { memoState.value = it },
+                )
+                if (memoTooLong) {
+                    caption_lucian(
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                        text = stringResource(R.string.Balance_Receive_MemoTooLong, ZcashRequestUri.MAX_MEMO_BYTES),
+                    )
+                } else {
+                    caption_grey(
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                        text = stringResource(R.string.Balance_Receive_MemoBytes, memoBytes, ZcashRequestUri.MAX_MEMO_BYTES),
+                    )
+                }
+            }
+            if (showLabel) {
+                RequestTextField(
+                    value = labelState.value,
+                    hint = stringResource(R.string.Balance_Receive_LabelHint),
+                    onValueChange = { labelState.value = it },
+                )
+            }
+
             Row(
                 modifier = Modifier
                     .padding(all = 24.dp)
@@ -558,13 +634,44 @@ fun AmountInputDialog(
                 }
                 HSpacer(8.dp)
                 HsTextButton(
-                    onClick = { onAmountConfirm.invoke(textState.value.text.toBigDecimalOrNull()) }
+                    onClick = {
+                        if (memoTooLong) return@HsTextButton
+                        onAmountConfirm.invoke(
+                            textState.value.text.toBigDecimalOrNull(),
+                            if (showMemoAndLabel) memoState.value else "",
+                            labelState.value
+                        )
+                    }
                 ) {
                     body_orange(stringResource(R.string.Button_Confirm).uppercase())
                 }
             }
         }
     }
+}
+
+@Composable
+private fun RequestTextField(value: String, hint: String, onValueChange: (String) -> Unit) {
+    BasicTextField(
+        modifier = Modifier
+            .padding(horizontal = 24.dp)
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        textStyle = ColoredTextStyle(
+            color = ComposeAppTheme.colors.leah,
+            textStyle = ComposeAppTheme.typography.body
+        ),
+        decorationBox = { innerTextField ->
+            if (value.isEmpty()) {
+                body_grey50(hint)
+            }
+            innerTextField()
+        },
+        cursorBrush = SolidColor(ComposeAppTheme.colors.leah),
+    )
 }
 
 @Composable

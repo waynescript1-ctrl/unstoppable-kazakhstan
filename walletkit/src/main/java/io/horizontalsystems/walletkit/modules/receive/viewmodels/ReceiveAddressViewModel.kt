@@ -30,6 +30,8 @@ class ReceiveAddressViewModel(
     private var usedAddresses: List<UsedAddress> = listOf()
     private var usedChangeAddresses: List<UsedAddress> = listOf()
     private var amount: BigDecimal? = null
+    private var memo: String? = null
+    private var label: String? = null
     private var blockchainName: String? = null
     private var addressFormat: String? = null
     private var addressType: String? = null
@@ -77,6 +79,9 @@ class ReceiveAddressViewModel(
         addressType = addressType,
         watchAccount = watchAccount,
         amount = amount,
+        memo = memo,
+        label = label,
+        memoSupported = wallet.token.blockchainType == BlockchainType.Zcash && !isTransparentAddress,
         amountString = amount?.let { App.numberFormatter.formatCoinFull(it, wallet.token.coin.code, wallet.token.decimals) },
         alertText = null,
     )
@@ -139,6 +144,16 @@ class ReceiveAddressViewModel(
         this.amount = amount
 
         addressUriService.setAmount(amount)
+
+        emitState()
+    }
+
+    fun setZcashRequest(amount: BigDecimal?, memo: String?, label: String?) {
+        this.amount = amount
+        this.memo = memo?.takeIf { it.isNotEmpty() }
+        this.label = label?.takeIf { it.isNotEmpty() }
+
+        addressUriService.setZcashRequest(amount, this.memo, this.label)
 
         emitState()
     }

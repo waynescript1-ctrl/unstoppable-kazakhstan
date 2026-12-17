@@ -441,6 +441,10 @@
     <string name="Balance_Receive_AddressFormat_RecommendedDerivation">The Native SegWit format is preferred in Bitcoin for improved throughput and security. All address formats (Taproot, SegWit, Legacy) can be used interchangeably to receive BTC regardless of the sender\'s address format, enabling seamless transactions across different coin types.</string>
     <string name="Balance_Receive_Amount">Amount</string>
     <string name="Balance_Receive_SetAmount">Set Amount</string>
+    <string name="Balance_Receive_Label">Label</string>
+    <string name="Balance_Receive_LabelHint">Label (optional)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d bytes</string>
+    <string name="Balance_Receive_MemoTooLong">The memo is longer than %1$d bytes</string>
     <string name="Balance_Receive_Memo">Memo (Tag)</string>
     <string name="Balance_Error_InvalidQrCode">Can\'t Recognize</string>
     <string name="Balance_Receive_WatchAddressAlert">This address is the address of the watched account</string>

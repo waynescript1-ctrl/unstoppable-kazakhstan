@@ -338,6 +338,10 @@
     <string name="Balance_Receive_AddressFormat_RecommendedDerivation">Исходный формат SegWit предпочитается в биткоин для улучшения пропускной способности и безопасности. Все форматы адресов (Taproot, SegWit, Legacy) могут быть использованы взаимозаменяемыми для получения BTC независимо от формата адреса отправителя, активация бесшовных транзакций между различными типами монет.</string>
     <string name="Balance_Receive_Amount">Сумма</string>
     <string name="Balance_Receive_SetAmount">Установить сумму</string>
+    <string name="Balance_Receive_Label">Метка</string>
+    <string name="Balance_Receive_LabelHint">Метка (необязательно)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d байт</string>
+    <string name="Balance_Receive_MemoTooLong">Memo длиннее %1$d байт</string>
     <string name="Balance_Receive_Memo">Memo(Tag)</string>
     <string name="Balance_Error_InvalidQrCode">Не удалось распознать</string>
     <string name="Balance_Receive_WatchAddressAlert">Этот адрес является адресом наблюдаемого аккаунта</string>

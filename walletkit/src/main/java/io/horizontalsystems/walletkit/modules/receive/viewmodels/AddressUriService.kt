@@ -5,14 +5,18 @@ import io.horizontalsystems.walletkit.core.chainId
 import io.horizontalsystems.walletkit.core.factories.uriScheme
 import io.horizontalsystems.walletkit.core.isEvm
 import io.horizontalsystems.walletkit.core.utils.AddressUriParser
+import io.horizontalsystems.walletkit.core.utils.ZcashRequestUri
 import io.horizontalsystems.walletkit.entities.AddressUri
 import io.horizontalsystems.marketkit.models.Token
+import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.marketkit.models.TokenType
 import java.math.BigDecimal
 
 class AddressUriService(val token: Token) : ServiceState<AddressUriService.State>() {
     private var address = ""
     private var amount: BigDecimal? = null
+    private var memo: String? = null
+    private var label: String? = null
     private var uri = ""
     private val parser = AddressUriParser(token.blockchainType, token.type)
 
@@ -34,8 +38,26 @@ class AddressUriService(val token: Token) : ServiceState<AddressUriService.State
         emitState()
     }
 
+    fun setZcashRequest(amount: BigDecimal?, memo: String?, label: String?) {
+        this.amount = amount
+        this.memo = memo
+        this.label = label
+
+        refreshUri()
+
+        emitState()
+    }
+
     private fun refreshUri() {
         val tmpAmount = amount
+
+        if (token.blockchainType == BlockchainType.Zcash) {
+            // ZIP-321 link; a request that cannot be built (memo too long, memo to a transparent
+            // address) falls back to the plain address
+            val result = ZcashRequestUri.build(address, tmpAmount, memo, label)
+            uri = (result as? ZcashRequestUri.Result.Success)?.uri ?: address
+            return
+        }
 
         uri = if (tmpAmount == null || tmpAmount <= BigDecimal.ZERO) {
             address

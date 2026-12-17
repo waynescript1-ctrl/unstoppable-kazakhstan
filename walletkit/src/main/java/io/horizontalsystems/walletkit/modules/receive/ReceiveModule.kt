@@ -24,6 +24,7 @@ object ReceiveModule {
     sealed class AdditionalData {
         class Amount(val value: String) : AdditionalData()
         class Memo(val value: String) : AdditionalData()
+        class Label(val value: String) : AdditionalData()
     }
 
     abstract class AbstractUiState {
@@ -38,6 +39,9 @@ object ReceiveModule {
         abstract val watchAccount: Boolean
         abstract val amount: BigDecimal?
         abstract val amountString: String?
+        open val memo: String? = null
+        open val label: String? = null
+        open val memoSupported: Boolean = false
     }
 
     data class UiState(
@@ -53,6 +57,9 @@ object ReceiveModule {
         override val watchAccount: Boolean,
         override val amount: BigDecimal?,
         override val amountString: String?,
+        override val memo: String? = null,
+        override val label: String? = null,
+        override val memoSupported: Boolean = false,
         override val alertText: AlertText?,
     ) : AbstractUiState()
 
