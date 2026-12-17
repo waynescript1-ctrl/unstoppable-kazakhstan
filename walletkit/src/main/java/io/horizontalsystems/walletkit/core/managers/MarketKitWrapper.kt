@@ -155,10 +155,26 @@ class MarketKitWrapper(
     }
     private val fallbackScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    fun refreshCoinPrices(currencyCode: String) {
-        if (fallbackRates.isFallback(currencyCode)) {
-            fallbackScope.launch { fallbackRates.refreshIfStale(currencyCode) }
+    private val rateLoading = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    // Loads the tenge rate in the background; once it arrives, prices are requested again so that
+    // the observers receive a first converted value instead of waiting for the next manual refresh.
+    private fun ensureFallbackRate(currencyCode: String) {
+        if (!fallbackRates.isFallback(currencyCode)) return
+        if (!rateLoading.compareAndSet(false, true)) return
+        fallbackScope.launch {
+            try {
+                if (fallbackRates.refreshIfStale(currencyCode)) {
+                    marketKit.refreshCoinPrices(fallbackRates.apiCode(currencyCode))
+                }
+            } finally {
+                rateLoading.set(false)
+            }
         }
+    }
+
+    fun refreshCoinPrices(currencyCode: String) {
+        ensureFallbackRate(currencyCode)
         marketKit.refreshCoinPrices(fallbackRates.apiCode(currencyCode))
     }
 
@@ -168,6 +184,7 @@ class MarketKitWrapper(
 
     fun coinPriceMap(coinUids: List<String>, currencyCode: String): Map<String, CoinPrice> {
         val coinUidsNoCustom = coinUids.removeCustomCoins()
+        ensureFallbackRate(currencyCode)
         return when {
             coinUidsNoCustom.isEmpty() -> mapOf()
             else -> marketKit.coinPriceMap(coinUidsNoCustom, fallbackRates.apiCode(currencyCode)).convertPrices(currencyCode)
@@ -176,11 +193,12 @@ class MarketKitWrapper(
 
     fun coinPriceObservable(tag: String, coinUid: String, currencyCode: String): Flow<CoinPrice> =
         if (coinUid.isCustomCoin) neverFlow()
-        else marketKit.coinPriceObservable(tag, coinUid, fallbackRates.apiCode(currencyCode))
-            .mapNotNull { fallbackRates.convert(it, currencyCode) }
+        else ensureFallbackRate(currencyCode).let { marketKit.coinPriceObservable(tag, coinUid, fallbackRates.apiCode(currencyCode))
+            .mapNotNull { fallbackRates.convert(it, currencyCode) } }
 
     fun coinPriceMapObservable(tag: String, coinUids: List<String>, currencyCode: String): Flow<Map<String, CoinPrice>> {
         val coinUidsNoCustom = coinUids.removeCustomCoins()
+        ensureFallbackRate(currencyCode)
         return when {
             coinUidsNoCustom.isEmpty() -> neverFlow()
             else -> marketKit.coinPriceMapObservable(tag, coinUidsNoCustom, fallbackRates.apiCode(currencyCode))
