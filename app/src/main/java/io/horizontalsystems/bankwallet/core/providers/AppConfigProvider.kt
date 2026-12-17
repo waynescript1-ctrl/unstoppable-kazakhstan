@@ -73,6 +73,7 @@ class AppConfigProvider(localStorage: ILocalStorage) : IAppConfigProvider {
         Currency("ILS", "₪", 2, R.drawable.icon_32_flag_israel),
         Currency("INR", "₹", 2, R.drawable.icon_32_flag_india),
         Currency("JPY", "¥", 2, R.drawable.icon_32_flag_japan),
+        Currency("KZT", "₸", 2, R.drawable.icon_32_flag_kazakhstan),
         Currency("NOK", "kr", 2, R.drawable.icon_32_flag_norway),
         Currency("PHP", "₱", 2, R.drawable.icon_32_flag_philippine),
         Currency("RUB", "₽", 2, R.drawable.icon_32_flag_russia),
