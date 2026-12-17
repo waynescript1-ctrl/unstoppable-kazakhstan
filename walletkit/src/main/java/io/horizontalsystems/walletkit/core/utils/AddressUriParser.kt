@@ -9,6 +9,7 @@ import io.horizontalsystems.walletkit.core.supported
 import io.horizontalsystems.walletkit.entities.AddressUri
 import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.marketkit.models.TokenType
+import java.math.BigDecimal
 import java.net.URI
 
 
@@ -93,6 +94,15 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
         val query = schemeSpecificPart.substring(queryStartIndex)
 
         val parameters = parseQueryParameters(query)
+
+        // ZIP 321 allows only plain decimal ZEC amounts with at most 8 decimal places, and
+        // says a URI with an invalid amount must be rejected. BigDecimal would otherwise accept
+        // 1e3 or 0.123456789; the extra digit cannot be sent and fails the send later.
+        if (scheme == ZCASH_SCHEME) {
+            parameters[AddressUri.Field.Amount.value]?.let { amount ->
+                if (!isZip321Amount(amount)) return AddressUriResult.WrongUri
+            }
+        }
 
         // amounts stay in the units the uri declared them in (`value` = base units);
         // conversion to a readable amount happens where the token is known
@@ -181,6 +191,14 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
 
     companion object {
         private val evmAddressRegex = Regex("^0x[0-9a-fA-F]{40}$")
+
+        private const val ZCASH_SCHEME = "zcash"
+        private val zip321AmountRegex = Regex("^[0-9]+(\\.[0-9]{1,8})?$")
+        private val maxZecSupply = BigDecimal("21000000")
+
+        // ZIP 321: amount = 1*DIGIT [ "." 1*8DIGIT ], and no more than the 21 million ZEC supply.
+        fun isZip321Amount(amount: String): Boolean =
+            zip321AmountRegex.matches(amount) && BigDecimal(amount) <= maxZecSupply
 
         fun hasUriPrefix(text: String): Boolean {
             return text.split(":").size > 1
