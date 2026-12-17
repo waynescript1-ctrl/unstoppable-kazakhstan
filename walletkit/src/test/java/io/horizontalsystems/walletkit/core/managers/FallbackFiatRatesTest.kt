@@ -1,0 +1,89 @@
+package io.horizontalsystems.walletkit.core.managers
+
+import io.horizontalsystems.marketkit.models.CoinPrice
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.math.BigDecimal
+
+class FallbackFiatRatesTest {
+    private class MemoryStore(override var rate: BigDecimal? = null, override var updatedAt: Long = 0) : FallbackRateStore
+
+    private var time = 1_000_000_000L
+    private var calls = 0
+    private var failing = false
+
+    private fun rates(store: FallbackRateStore, value: String = "464.16") =
+        FallbackFiatRates(store, { calls++; if (failing) throw java.io.IOException("offline"); BigDecimal(value) }, { time })
+
+    private val price = CoinPrice("zcash", "USD", BigDecimal("50"), null, null, 1L)
+
+    @Test
+    fun convertsUsdPriceToTenge() {
+        val r = rates(MemoryStore(BigDecimal("464.16"), time))
+        val converted = r.convert(price, "KZT")!!
+        assertEquals("KZT", converted.currencyCode)
+        assertEquals(0, BigDecimal("23208").compareTo(converted.value))
+    }
+
+    @Test
+    fun usesUsdForServerAndLeavesOtherCurrenciesAlone() {
+        val r = rates(MemoryStore())
+        assertEquals("USD", r.apiCode("KZT"))
+        assertEquals("RUB", r.apiCode("RUB"))
+        assertEquals(price, r.convert(price, "USD"))
+    }
+
+    @Test
+    fun noRateMeansNoPrice() {
+        assertNull(rates(MemoryStore()).convert(price, "KZT"))
+        assertNull(rates(MemoryStore()).convert(BigDecimal.ONE, "KZT"))
+    }
+
+    @Test
+    fun cachesRateForTwelveHours() {
+        val store = MemoryStore()
+        val r = rates(store)
+        assertTrue(r.refreshIfStale("KZT"))
+        time += FallbackFiatRates.REFRESH_INTERVAL_MS - 1
+        assertFalse(r.refreshIfStale("KZT"))
+        assertEquals(1, calls)
+        time += 1
+        assertTrue(r.refreshIfStale("KZT"))
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun keepsLastGoodRateWhenRequestFails() {
+        val store = MemoryStore(BigDecimal("460"), time - FallbackFiatRates.REFRESH_INTERVAL_MS)
+        failing = true
+        val r = rates(store)
+        assertFalse(r.refreshIfStale("KZT"))
+        assertEquals(BigDecimal("460"), r.rate("KZT"))
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun failureWithoutCachedRateLeavesNoRate() {
+        failing = true
+        val r = rates(MemoryStore())
+        assertFalse(r.refreshIfStale("KZT"))
+        assertNull(r.rate("KZT"))
+    }
+
+    @Test
+    fun parsesNationalBankRss() {
+        val xml = """<rates><item><fullname>X</fullname><title>EUR</title><description>540.1</description><quant>1</quant></item>
+            <item><fullname>US</fullname><title>USD</title><description>464.16</description><quant>1</quant></item></rates>"""
+        assertEquals(0, BigDecimal("464.16").compareTo(FallbackFiatRates.parseNationalBankRss(xml, "USD")))
+        val perHundred = "<item><title>JPY</title><description>300</description><quant>100</quant></item>"
+        assertEquals(0, BigDecimal("3").compareTo(FallbackFiatRates.parseNationalBankRss(perHundred, "JPY")))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rssWithoutUsdFails() {
+        FallbackFiatRates.parseNationalBankRss("<rates></rates>", "USD")
+    }
+}

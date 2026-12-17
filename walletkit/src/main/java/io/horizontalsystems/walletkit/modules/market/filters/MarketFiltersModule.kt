@@ -144,6 +144,7 @@ enum class Range(@StringRes val titleResId: Int, val values: Pair<Long?, Long?>)
                 Range_2B_10B,
                 Range_10B_More,
             )
+            "KZT",
             "RUB",
             -> listOf(
                 Range_0_500M,
