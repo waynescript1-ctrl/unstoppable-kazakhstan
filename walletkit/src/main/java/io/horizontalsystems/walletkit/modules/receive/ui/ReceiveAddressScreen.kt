@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
@@ -586,7 +587,8 @@ fun AmountInputDialog(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 cursorBrush = SolidColor(ComposeAppTheme.colors.leah),
             )
-            SideEffect {
+            // Once: a SideEffect would take focus back from the memo and label fields after every key
+            LaunchedEffect(Unit) {
                 focusRequester.requestFocus()
                 textState.value = textState.value.copy(
                     selection = TextRange(textState.value.text.length)
