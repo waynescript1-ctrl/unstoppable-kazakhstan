@@ -10,6 +10,7 @@ import io.horizontalsystems.walletkit.entities.AddressUri
 import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.marketkit.models.TokenType
 import java.net.URI
+import java.net.URLDecoder
 import java.nio.ByteBuffer
 import java.util.Base64
 
@@ -91,8 +92,11 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
             }
         }
 
-        val queryStartIndex = schemeSpecificPart.indexOf('?').let { if (it != -1) it + 1 else schemeSpecificPart.length }
-        val query = schemeSpecificPart.substring(queryStartIndex)
+        // The query is split while still percent-encoded, so an encoded `&` or `=` inside a value
+        // (a label such as `Shop%20%26%20Co`) does not start a new parameter
+        val rawSpecificPart = uri.rawSchemeSpecificPart ?: schemeSpecificPart
+        val queryStartIndex = rawSpecificPart.indexOf('?').let { if (it != -1) it + 1 else rawSpecificPart.length }
+        val query = rawSpecificPart.substring(queryStartIndex)
 
         val parameters = parseQueryParameters(query)
 
@@ -183,6 +187,12 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
             ?.toString()
             ?.trimEnd('\u0000')
 
+    private fun decodeQueryComponent(value: String): String = try {
+        URLDecoder.decode(value.replace("+", "%2B"), "UTF-8")
+    } catch (e: IllegalArgumentException) {
+        value
+    }
+
     private fun parseQueryParameters(query: String?): Map<String, String> {
         val parameters = mutableMapOf<String, String>()
 
@@ -191,7 +201,7 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
             for (pair in keyValuePairs) {
                 val parts = pair.split("=")
                 if (parts.size == 2) {
-                    parameters[parts[0]] = parts[1]
+                    parameters[decodeQueryComponent(parts[0])] = decodeQueryComponent(parts[1])
                 }
             }
         }
