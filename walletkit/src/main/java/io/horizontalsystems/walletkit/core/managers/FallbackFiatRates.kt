@@ -1,0 +1,98 @@
+package io.horizontalsystems.walletkit.core.managers
+
+import io.horizontalsystems.marketkit.models.CoinPrice
+import java.math.BigDecimal
+import java.math.MathContext
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/** Persistent place for the last good rate and the time it was loaded. */
+interface FallbackRateStore {
+    var rate: BigDecimal?
+    var updatedAt: Long
+}
+
+/**
+ * Fiat currencies that the rate server does not know. Their prices are requested in USD
+ * and multiplied by a cached USD -> currency rate from a public source.
+ */
+class FallbackFiatRates(
+    private val store: FallbackRateStore,
+    private val fetchRate: (currencyCode: String) -> BigDecimal,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    fun isFallback(currencyCode: String) = currencyCode in supportedCodes
+
+    /** The code to send to the rate server. */
+    fun apiCode(currencyCode: String) = if (isFallback(currencyCode)) USD else currencyCode
+
+    /** Cached rate, or null if it has never been loaded. */
+    fun rate(currencyCode: String): BigDecimal? =
+        if (currencyCode == KZT) store.rate?.takeIf { it.signum() > 0 } else null
+
+    /** Loads a new rate when the cached one is older than 12 hours; keeps the old one on failure. */
+    fun refreshIfStale(currencyCode: String): Boolean {
+        if (currencyCode != KZT) return false
+        if (store.rate != null && now() - store.updatedAt < REFRESH_INTERVAL_MS) return false
+
+        return try {
+            val value = fetchRate(currencyCode)
+            if (value.signum() <= 0) return false
+            store.rate = value
+            store.updatedAt = now()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun convert(price: CoinPrice, currencyCode: String): CoinPrice? {
+        if (!isFallback(currencyCode)) return price
+        val rate = rate(currencyCode) ?: return null
+        return price.copy(currencyCode = currencyCode, value = price.value.multiply(rate, MathContext.DECIMAL64))
+    }
+
+    fun convert(value: BigDecimal, currencyCode: String): BigDecimal? {
+        if (!isFallback(currencyCode)) return value
+        return rate(currencyCode)?.let { value.multiply(it, MathContext.DECIMAL64) }
+    }
+
+    companion object {
+        const val USD = "USD"
+        const val KZT = "KZT"
+        const val REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000L
+        val supportedCodes = setOf(KZT)
+
+        /** National Bank of Kazakhstan official rate, tenge per 1 USD. */
+        fun fetchFromNationalBank(currencyCode: String, now: Long = System.currentTimeMillis()): BigDecimal {
+            val format = SimpleDateFormat("dd.MM.yyyy", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Almaty") }
+            val url = URL("https://nationalbank.kz/rss/get_rates.cfm?fdate=${format.format(Date(now))}")
+            val connection = (url.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000
+                readTimeout = 10_000
+            }
+            try {
+                check(connection.responseCode == 200) { "HTTP ${connection.responseCode}" }
+                return parseNationalBankRss(connection.inputStream.bufferedReader().readText(), "USD")
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+        /** Tenge for one unit of [code] from the National Bank RSS body. */
+        fun parseNationalBankRss(xml: String, code: String): BigDecimal {
+            val item = Regex("<item>(.*?)</item>", RegexOption.DOT_MATCHES_ALL).findAll(xml)
+                .map { it.groupValues[1] }
+                .firstOrNull { Regex("<title>\\s*$code\\s*</title>").containsMatchIn(it) }
+                ?: throw IllegalArgumentException("No $code rate")
+            fun tag(name: String) = Regex("<$name>\\s*([^<]+?)\\s*</$name>").find(item)?.groupValues?.get(1)
+            val rate = BigDecimal(tag("description") ?: throw IllegalArgumentException("No rate value"))
+            val quant = BigDecimal(tag("quant") ?: "1")
+            return rate.divide(quant, MathContext.DECIMAL64)
+        }
+    }
+}
