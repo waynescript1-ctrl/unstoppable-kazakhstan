@@ -221,6 +221,11 @@ class ZcashAdapter(
     override val lastBlockInfo: LastBlockInfo?
         get() = synchronizer.latestHeight?.value?.toInt()?.let { LastBlockInfo(it) }
 
+    // Lazy: the transactions provider and the synchronizer are created in init, below.
+    val memoJournal by lazy {
+        ZcashMemoJournalSource(transactionsProvider, { synchronizer.latestHeight?.value }, _lastBlockUpdatedFlow, decimalCount)
+    }
+
     override val lastBlockUpdatedFlow: Flow<Unit>
         get() = _lastBlockUpdatedFlow
 

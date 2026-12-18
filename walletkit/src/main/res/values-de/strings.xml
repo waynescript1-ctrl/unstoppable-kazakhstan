@@ -1996,4 +1996,38 @@
     <string name="Send_PhishingAddress_ChangeAddress">Adresse ändern</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Prüft Adressen vor dem Senden auf EVM, Tron, NEAR, Stellar, XRP und Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Sapling-Adressen nehmen keine neuen Guthaben mehr an. Bitten Sie den Empfänger um eine Unified Address.</string>
+    <string name="Zcash_MemoJournal_Title">Memo-Journal</string>
+    <string name="Zcash_MemoJournal_Subtitle">Alle Memos</string>
+    <string name="Zcash_MemoJournal_Transactions">Eingehende Transaktionen</string>
+    <string name="Zcash_MemoJournal_Total">Insgesamt erhalten</string>
+    <string name="Zcash_MemoJournal_Empty">Noch keine eingehenden Transaktionen. Das Journal füllt sich, während die Wallet synchronisiert.</string>
+    <string name="Zcash_MemoJournal_NoMemo">Kein Memo</string>
+    <string name="Zcash_MemoJournal_Pending">Ausstehend</string>
+    <plurals name="Zcash_MemoJournal_Confirmations">
+        <item quantity="one">%1$d Bestätigung</item>
+        <item quantity="other">%1$d Bestätigungen</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_Donation">Spende</string>
+    <string name="Zcash_MemoJournal_Spend">Ausgabe</string>
+    <string name="Zcash_MemoJournal_Vote">Abstimmung</string>
+    <string name="Zcash_MemoJournal_Anchor">Anker</string>
+    <string name="Zcash_MemoJournal_VoteYes">Stimme: ja</string>
+    <string name="Zcash_MemoJournal_VoteNo">Stimme: nein</string>
+    <string name="Zcash_MemoJournal_FilterAll">Alle</string>
+    <string name="Zcash_MemoJournal_FilterDonations">Spenden</string>
+    <string name="Zcash_MemoJournal_FilterVotes">Abstimmungen</string>
+    <string name="Zcash_MemoJournal_ByCampaign">Nach Kampagne</string>
+    <string name="Zcash_MemoJournal_Export">CSV exportieren</string>
+    <string name="Zcash_MemoJournal_ExportFailed">Die CSV-Datei konnte nicht geschrieben werden</string>
+    <string name="Zcash_MemoJournal_FilterSpends">Ausgaben</string>
+    <string name="Zcash_MemoJournal_OutgoingTransactions">Ausgehende Transaktionen</string>
+    <string name="Zcash_MemoJournal_TotalSent">Insgesamt gesendet</string>
+    <string name="Zcash_MemoJournal_NotCounted">Nicht gezählt: falsche Richtung</string>
+    <string name="Zcash_MemoJournal_CampaignSpent">Ausgegeben %1$s</string>
+    <plurals name="Zcash_MemoJournal_CampaignCount">
+        <item quantity="one">%1$d Transaktion</item>
+        <item quantity="other">%1$d Transaktionen</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_ExportHash">SHA-256 des letzten Exports</string>
+    <string name="Zcash_MemoJournal_CampaignFilter">Kampagne: %1$s</string>
 </resources>

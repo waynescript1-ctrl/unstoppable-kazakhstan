@@ -2000,4 +2000,42 @@
     <string name="Send_PhishingAddress_ChangeAddress">Изменить адрес</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Проверяет адреса перед отправкой в сетях EVM, Tron, NEAR, Stellar, XRP и Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Адреса Sapling больше не принимают новые средства. Попросите у получателя единый адрес (Unified Address).</string>
+    <string name="Zcash_MemoJournal_Title">Журнал memo</string>
+    <string name="Zcash_MemoJournal_Subtitle">Все memo</string>
+    <string name="Zcash_MemoJournal_Transactions">Входящие транзакции</string>
+    <string name="Zcash_MemoJournal_Total">Всего получено</string>
+    <string name="Zcash_MemoJournal_Empty">Входящих транзакций пока нет. Журнал заполняется по мере синхронизации.</string>
+    <string name="Zcash_MemoJournal_NoMemo">Без memo</string>
+    <string name="Zcash_MemoJournal_Pending">Ожидает</string>
+    <plurals name="Zcash_MemoJournal_Confirmations">
+        <item quantity="one">%1$d подтверждение</item>
+        <item quantity="few">%1$d подтверждения</item>
+        <item quantity="many">%1$d подтверждений</item>
+        <item quantity="other">%1$d подтверждения</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_Donation">Пожертвование</string>
+    <string name="Zcash_MemoJournal_Spend">Расход</string>
+    <string name="Zcash_MemoJournal_Vote">Голос</string>
+    <string name="Zcash_MemoJournal_Anchor">Якорь</string>
+    <string name="Zcash_MemoJournal_VoteYes">Голос: за</string>
+    <string name="Zcash_MemoJournal_VoteNo">Голос: против</string>
+    <string name="Zcash_MemoJournal_FilterAll">Все</string>
+    <string name="Zcash_MemoJournal_FilterDonations">Пожертвования</string>
+    <string name="Zcash_MemoJournal_FilterVotes">Голоса</string>
+    <string name="Zcash_MemoJournal_ByCampaign">По кампаниям</string>
+    <string name="Zcash_MemoJournal_Export">Экспорт CSV</string>
+    <string name="Zcash_MemoJournal_ExportFailed">Не удалось записать CSV-файл</string>
+    <string name="Zcash_MemoJournal_FilterSpends">Расходы</string>
+    <string name="Zcash_MemoJournal_OutgoingTransactions">Исходящие транзакции</string>
+    <string name="Zcash_MemoJournal_TotalSent">Всего отправлено</string>
+    <string name="Zcash_MemoJournal_NotCounted">Не учитывается: другое направление</string>
+    <string name="Zcash_MemoJournal_CampaignSpent">Потрачено: %1$s</string>
+    <plurals name="Zcash_MemoJournal_CampaignCount">
+        <item quantity="one">%1$d транзакция</item>
+        <item quantity="few">%1$d транзакции</item>
+        <item quantity="many">%1$d транзакций</item>
+        <item quantity="other">%1$d транзакции</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_ExportHash">SHA-256 последнего экспорта</string>
+    <string name="Zcash_MemoJournal_CampaignFilter">Кампания: %1$s</string>
 </resources>
