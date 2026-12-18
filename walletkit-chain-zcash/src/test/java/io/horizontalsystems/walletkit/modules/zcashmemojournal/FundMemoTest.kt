@@ -129,4 +129,25 @@ class FundMemoTest {
     fun displayCollapsesWhitespace() {
         assertEquals("a b c", FundMemo.display("  a \t b\n\nc  "))
     }
+
+    @Test
+    fun aq1MemoOfExactly512BytesWithKazakhNoteIsRead() {
+        val head = "AQ1|auyl-mektep|05VA0QHP|"
+        // 25 ASCII bytes, then 243 two-byte letters and 1 + 1 bytes: 25 + 486 + 1 = 512
+        val note = "ү".repeat(243) + "!"
+        val memo = head + note
+        assertEquals(512, memo.toByteArray(Charsets.UTF_8).size)
+        assertEquals(FundMemo.Donation("auyl-mektep", "05VA0QHP", note), FundMemo.parse(memo))
+        assertTrue(FundMemo.parse("$memo!") is FundMemo.Plain)
+    }
+
+    @Test
+    fun emojiCountsFourBytesTowardsTheLimit() {
+        val head = "AQ1|a|7KQ2M9XD|"
+        // 15 ASCII bytes + 124 emoji of 4 bytes + 1 = 512
+        val note = "\uD83D\uDC15".repeat(124) + "x"
+        assertEquals(512, (head + note).toByteArray(Charsets.UTF_8).size)
+        assertTrue(FundMemo.parse(head + note) is FundMemo.Donation)
+        assertTrue(FundMemo.parse(head + note + "x") is FundMemo.Plain)
+    }
 }
