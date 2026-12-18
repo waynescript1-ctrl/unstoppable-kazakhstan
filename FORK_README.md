@@ -13,6 +13,8 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 | Kazakh interface (`values-kk`, language list entry "Қазақша" with flag) | Users read prices, fees and warnings in their own language. |
 | Tenge (KZT, ₸) as base currency, with the National Bank of Kazakhstan rate as a fallback | A shop or a donor thinks in tenge, not dollars. |
 | Zcash payment request on Receive: amount, memo (up to 512 bytes, live byte counter) and label, encoded as a ZIP-321 link and QR | A shop or a fund can issue "pay 0.05 ZEC, memo = order number" and match the shielded payment by memo. |
+| Fund campaign field in the payment request: builds an AQ1 donation memo with a fresh donor code | A donor gives to a named campaign and later finds the gift in the fund's public journal by a code that says nothing about them. |
+| Memo journal for watch-only Zcash wallets: all memos, filter by kind, totals per campaign, CSV export, tap to copy | Anyone with the fund's public viewing key checks what came in and what went out, without trusting the fund's own report. |
 
 The memo is the point for the Ashyq Qor fund: donations carry `AQ1|<campaign>|<donor_code>` (format in the Ashyq Qor `CONTRACT.md`), and the fund's page produces the same ZIP-321 link. A donor can scan it with this wallet or paste the link, and the memo reaches the fund unchanged. Any shop can use the same flow with its own order number.
 
@@ -23,6 +25,8 @@ Build: `./gradlew :app:assembleBaseDebug` (run it from a path without non-ASCII 
 1. **Kazakh:** Settings > Appearance > Language > Қазақша.
 2. **Tenge:** Settings > Appearance > Base Currency > KZT. Prices appear in ₸ after the first rate download (needs internet).
 3. **Payment request:** Balance > ZEC > Receive > Shielded > Set Amount. Enter amount, memo, optional label > Confirm. The QR and the Copy/Share link become `zcash:<address>?amount=...&memo=...&label=...` (memo base64url as ZIP-321 requires). A transparent address asks for the label only (no memos there).
+4. **Donation request:** in the same dialog type a campaign, for example `baspana-almaty`. The dialog shows the new donor code (`E90Q-WA2D-Q` style) and the memo becomes `AQ1|baspana-almaty|E90QWA2D|<note>`; the byte counter counts the whole memo.
+5. **Memo journal:** build with `-PzcashTestnet=true`, add a watch-only Zcash wallet from the public fund viewing key (`infra/fund.ufvk.txt` in the Ashyq Qor repository, birthday 4752783), then Balance > ZEC > Memo journal. Tap the kind button to cycle All, Donations, Votes and Spends; the share button exports CSV; a tap on a row copies its donor code, or the txid when it has none.
 
 ## Screenshots (Android emulator, debug build, empty wallet)
 
