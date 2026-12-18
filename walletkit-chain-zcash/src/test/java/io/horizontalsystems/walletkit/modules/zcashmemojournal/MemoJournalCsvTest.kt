@@ -7,8 +7,8 @@ import java.math.BigDecimal
 
 class MemoJournalCsvTest {
 
-    private fun entry(id: String, amount: String, vararg memos: String, timestamp: Long = 1_700_000_000) =
-        MemoJournal.entry(id, 100, timestamp, BigDecimal(amount), memos.toList())
+    private fun entry(id: String, amount: String, vararg memos: String, timestamp: Long = 1_700_000_000, incoming: Boolean = true) =
+        MemoJournal.entry(id, 100, timestamp, BigDecimal(amount), memos.toList(), incoming)
 
     @Test
     fun headerComesFirstAndLinesEndInCrLf() {
@@ -29,9 +29,10 @@ class MemoJournalCsvTest {
     @Test
     fun typeOfEachMemoKind() {
         fun type(vararg memos: String) = MemoJournalCsv.record(entry("t", "1", *memos))[3]
+        fun outType(memo: String) = MemoJournalCsv.record(entry("t", "1", memo, incoming = false))[3]
         assertEquals("vote", type("AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA"))
-        assertEquals("spend", type("AQ1|auyl-mektep|OUT|invoice 118"))
-        assertEquals("anchor", type("AQ1|a|PROP|P1|fa5facd07f7b43058606b6460ff411d6412cd1f0e34f0164809960926e4dd419"))
+        assertEquals("spend", outType("AQ1|auyl-mektep|OUT|invoice 118"))
+        assertEquals("anchor", outType("AQ1|a|PROP|P1|fa5facd07f7b43058606b6460ff411d6412cd1f0e34f0164809960926e4dd419"))
         assertEquals("text", type("Thanks for lunch"))
         assertEquals("none", type())
         // a fund memo wins over a plain one before it

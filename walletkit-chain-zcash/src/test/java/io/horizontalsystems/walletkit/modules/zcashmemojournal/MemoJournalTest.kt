@@ -108,6 +108,7 @@ class MemoJournalTest {
     fun campaignIsTheSlugOfTheFirstFundMemo() {
         assertEquals("baspana-almaty", MemoJournal.campaign(mixed[0]))
         assertEquals("auyl-mektep", MemoJournal.campaign(mixed[2]))
+        assertEquals(null, MemoJournal.campaign(mixed[3]))
         assertEquals(null, MemoJournal.campaign(mixed[4]))
         assertEquals(null, MemoJournal.campaign(mixed[5]))
         assertEquals("asar", MemoJournal.campaign(entry("x", "1", "plain first", "AQ1|asar|7KQ2M9XD|")))
@@ -119,8 +120,9 @@ class MemoJournalTest {
         assertEquals(listOf("baspana-almaty", "auyl-mektep"), totals.map { it.slug })
         assertEquals(2, totals[0].count)
         assertEquals(0, BigDecimal("1.0001").compareTo(totals[0].sum))
-        assertEquals(2, totals[1].count)
-        assertEquals(0, BigDecimal("0.7").compareTo(totals[1].sum))
+        // "spnd" is an incoming spend memo: it does not count, so it names no campaign
+        assertEquals(1, totals[1].count)
+        assertEquals(0, BigDecimal("0.5").compareTo(totals[1].sum))
     }
 
     @Test

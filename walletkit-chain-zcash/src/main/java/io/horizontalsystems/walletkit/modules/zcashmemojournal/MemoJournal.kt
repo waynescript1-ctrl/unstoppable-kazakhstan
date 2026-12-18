@@ -2,16 +2,24 @@ package io.horizontalsystems.walletkit.modules.zcashmemojournal
 
 import java.math.BigDecimal
 
-/** One memo of a transaction: the text as received and how it reads as a fund memo. */
-data class JournalMemo(val text: String, val parsed: FundMemo)
+/**
+ * One memo of a transaction: the text as received and how it reads as a fund memo on the row's
+ * direction. [misdirected] marks a fund memo on the wrong direction, read as plain text; see
+ * [MemoDirection].
+ */
+data class JournalMemo(val text: String, val parsed: FundMemo, val misdirected: Boolean = false)
 
-/** An incoming transaction of the journal. [minedHeight] is null while it is unmined. */
+/**
+ * A transaction of the journal, [incoming] or outgoing. [amount] is what the chain shows for the
+ * account and is never negative. [minedHeight] is null while it is unmined.
+ */
 data class MemoJournalEntry(
     val txId: String,
     val minedHeight: Long?,
     val timestamp: Long,
     val amount: BigDecimal,
     val memos: List<JournalMemo>,
+    val incoming: Boolean = true,
 ) {
     fun confirmations(tipHeight: Long?): Int {
         if (minedHeight == null || tipHeight == null) return 0
@@ -40,10 +48,12 @@ object MemoJournal {
         timestamp: Long,
         amount: BigDecimal,
         rawMemos: List<String>,
+        incoming: Boolean = true,
     ) = MemoJournalEntry(
         txId, minedHeight, timestamp, amount,
         // An empty memo is no memo: it takes no row of its own
-        rawMemos.map { JournalMemo(it, FundMemo.parse(it)) }.filter { it.parsed != FundMemo.Empty },
+        rawMemos.map { MemoDirection.read(it, incoming) }.filter { it.parsed != FundMemo.Empty },
+        incoming,
     )
 
     /**
