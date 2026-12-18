@@ -84,7 +84,7 @@ Journal tools and the donation request, same debug testnet build on the Android 
 
 ## Tests
 
-Last run on 18 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 751 tests, `:walletkit-chain-zcash:testDebugUnitTest` 208 tests, `:architecture-tests:test` 25 tests; all 984 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 755 tests, `:walletkit-chain-zcash:testDebugUnitTest` 224 tests, `:architecture-tests:test` 25 tests; all 1004 pass. The fork's own test classes:
 
 `walletkit`:
 
