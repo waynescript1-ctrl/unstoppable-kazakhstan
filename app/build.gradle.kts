@@ -48,8 +48,6 @@ android {
 
         buildConfigField("boolean", "FDROID_BUILD", "false")
         buildConfigField("boolean", "E2E_BUILD", "false")
-        // Debug-only Zcash testnet switch: -PzcashTestnet=true; release builds ignore it (see ZcashNetworkSelector)
-        buildConfigField("boolean", "ZCASH_TESTNET", (project.findProperty("zcashTestnet") == "true").toString())
 
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
@@ -108,6 +106,9 @@ android {
 
     buildTypes {
         debug {
+            // Zcash testnet switch: -PzcashTestnet=true. Defined for debug only; release has no
+            // such field (see src/release ZcashTestnetRequest and checkReleaseHasNoTestnetSwitch)
+            buildConfigField("boolean", "ZCASH_TESTNET", (project.findProperty("zcashTestnet") == "true").toString())
             signingConfig = signingConfigs.getByName("test")
             isDebuggable = true
             isMinifyEnabled = false
@@ -340,4 +341,15 @@ tasks.withType<Test>().configureEach {
         "updateParityFixture",
         providers.gradleProperty("updateParityFixture").getOrElse("false")
     )
+}
+
+// Fails if a release BuildConfig carries the Zcash testnet switch.
+tasks.register("checkReleaseHasNoTestnetSwitch") {
+    dependsOn("generateBaseReleaseBuildConfig")
+    val generated = layout.buildDirectory.dir("generated/source/buildConfig/base/release")
+    doLast {
+        val files = generated.get().asFile.walkTopDown().filter { it.name == "BuildConfig.java" }.toList()
+        check(files.isNotEmpty()) { "no release BuildConfig generated" }
+        files.forEach { check(!it.readText().contains("ZCASH_TESTNET")) { "$it contains ZCASH_TESTNET" } }
+    }
 }

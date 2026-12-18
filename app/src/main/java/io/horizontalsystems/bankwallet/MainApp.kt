@@ -34,6 +34,12 @@ class MainApp : App() {
     override fun createAppConfigProvider(localStorage: ILocalStorage): IAppConfigProvider =
         AppConfigProvider(localStorage)
 
+    override fun onCreate() {
+        // first, before anything reads the Zcash network
+        ZcashNetworkSelector.configure(BuildConfig.DEBUG, ZcashTestnetRequest.requested)
+        super.onCreate()
+    }
+
     override fun registerChainPlugins() {
         // EVM chains come first so BlockchainType.supported keeps its pre-plugin order.
         EvmBlockchainManager.blockchainTypes.forEach { blockchainType ->
@@ -50,7 +56,6 @@ class MainApp : App() {
         // bitcoin, bitcoinCash, ecash, litecoin, dash, monero, zano, zcash, solana, stellar, xrp, ton.
         ChainRegistry.register(MoneroChainPlugin({ App.instance }, { App.moneroNodeManager }))
         ChainRegistry.register(ZanoChainPlugin({ App.zanoNodeManager }, { App.backgroundManager }))
-        ZcashNetworkSelector.configure(BuildConfig.DEBUG, BuildConfig.ZCASH_TESTNET)
         DebugZcashTestnetBadge.enabled = ZcashNetworkSelector.isTestnet
         ChainRegistry.register(ZcashChainPlugin({ App.instance }, { App.zcashEndpointManager }, { App.localStorage }))
         ChainRegistry.register(SolanaChainPlugin({ BuildConfig.ALCHEMY_API_KEY }, { BuildConfig.SOLANA_JUPITER_API_KEY }))
