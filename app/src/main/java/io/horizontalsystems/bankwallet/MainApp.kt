@@ -19,6 +19,8 @@ import io.horizontalsystems.walletkit.chain.thorchain.MayachainChainPlugin
 import io.horizontalsystems.walletkit.chain.thorchain.ThorchainChainPlugin
 import io.horizontalsystems.walletkit.chain.ton.TonChainPlugin
 import io.horizontalsystems.walletkit.chain.zcash.ZcashChainPlugin
+import io.horizontalsystems.walletkit.chain.zcash.ZcashNetworkSelector
+import io.horizontalsystems.walletkit.core.DebugZcashTestnetBadge
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.chain.ChainRegistry
 import io.horizontalsystems.walletkit.core.ILocalStorage
@@ -48,6 +50,8 @@ class MainApp : App() {
         // bitcoin, bitcoinCash, ecash, litecoin, dash, monero, zano, zcash, solana, stellar, xrp, ton.
         ChainRegistry.register(MoneroChainPlugin({ App.instance }, { App.moneroNodeManager }))
         ChainRegistry.register(ZanoChainPlugin({ App.zanoNodeManager }, { App.backgroundManager }))
+        ZcashNetworkSelector.configure(BuildConfig.DEBUG, BuildConfig.ZCASH_TESTNET)
+        DebugZcashTestnetBadge.enabled = ZcashNetworkSelector.isTestnet
         ChainRegistry.register(ZcashChainPlugin({ App.instance }, { App.zcashEndpointManager }, { App.localStorage }))
         ChainRegistry.register(SolanaChainPlugin({ BuildConfig.ALCHEMY_API_KEY }, { BuildConfig.SOLANA_JUPITER_API_KEY }))
         ChainRegistry.register(StellarChainPlugin())

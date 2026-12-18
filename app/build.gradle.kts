@@ -48,6 +48,8 @@ android {
 
         buildConfigField("boolean", "FDROID_BUILD", "false")
         buildConfigField("boolean", "E2E_BUILD", "false")
+        // Debug-only Zcash testnet switch: -PzcashTestnet=true; release builds ignore it (see ZcashNetworkSelector)
+        buildConfigField("boolean", "ZCASH_TESTNET", (project.findProperty("zcashTestnet") == "true").toString())
 
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
