@@ -10,7 +10,7 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 
 | Feature | Why for Kazakhstan |
 |---|---|
-| Kazakh interface (`values-kk`, language list entry "Қазақша" with flag) | Users read prices, fees and warnings in their own language. |
+| Kazakh interface for the whole app: all 1803 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
 | Tenge (KZT, ₸) as base currency, with the National Bank of Kazakhstan rate as a fallback | A shop or a donor thinks in tenge, not dollars. |
 | Zcash payment request on Receive: amount, memo (up to 512 bytes, live byte counter) and label, encoded as a ZIP-321 link and QR | A shop or a fund can issue "pay 0.05 ZEC, memo = order number" and match the shielded payment by memo. |
 | Fund campaign field in the payment request: builds an AQ1 donation memo with a fresh donor code | A donor gives to a named campaign and later finds the gift in the fund's public journal by a code that says nothing about them. |
@@ -25,7 +25,7 @@ The memo is the point for the Ashyq Qor fund: donations carry `AQ1|<campaign>|<d
 
 Build: `./gradlew :app:assembleBaseDebug` (run it from a path without non-ASCII characters).
 
-1. **Kazakh:** Settings > Appearance > Language > Қазақша.
+1. **Kazakh:** Settings > Appearance > Language > Қазақша. Every screen switches to Kazakh: balance, send, receive, swap, market, WalletConnect, settings, security and backup.
 2. **Tenge:** Settings > Appearance > Base Currency > KZT. Prices appear in ₸ after the first rate download (needs internet).
 3. **Payment request:** Balance > ZEC > Receive > Shielded > Set Amount. Enter amount, memo, optional label > Confirm. The QR and the Copy/Share link become `zcash:<address>?amount=...&memo=...&label=...` (memo base64url as ZIP-321 requires). A transparent address asks for the label only (no memos there).
 4. **Donation request:** in the same dialog type a campaign, for example `baspana-almaty`. The dialog shows the new donor code (`E90Q-WA2D-Q` style) and the memo becomes `AQ1|baspana-almaty|E90QWA2D|<note>`; the byte counter counts the whole memo.
@@ -118,8 +118,8 @@ The emulator run also found and fixed two real defects in this branch: the tenge
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal shows the newest 1000 transactions, incoming and outgoing.
 - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
-- Kazakh covers 617 strings of the core wallet screens; `values-kk` uses the single plural form the language needs.
-- Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` reports no gap in them.
+- Kazakh covers every string of the app (1803 of 1803); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
+- Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` reports "All strings are translated" for all ten locales.
 
 ## Payment request details
 
