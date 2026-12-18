@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -108,8 +109,11 @@ class ZcashTransactionsProvider(
             } else {
                 null
             }
-            // All memos, not only the first: a transaction may carry one per shielded output.
-            val memos = synchronizer.getMemos(it).toList()
+            // Incoming: all memos, a transaction may carry one per shielded output (the journal
+            // reads them). Sent: the first is all the app shows, so the rest is not kept in memory.
+            val memos = synchronizer.getMemos(it).let { flow ->
+                if (it.isSentTransaction) flow.take(1) else flow
+            }.toList()
             val memo = memos.firstOrNull()
             val outputs = if (it.isSentTransaction) {
                 synchronizer.getTransactionOutputs(it)

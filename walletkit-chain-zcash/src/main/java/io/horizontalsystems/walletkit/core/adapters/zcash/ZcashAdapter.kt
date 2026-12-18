@@ -227,7 +227,7 @@ class ZcashAdapter(
 
     /** Incoming transactions with all their memos, newest first, for the memo journal. */
     fun memoJournal(): List<MemoJournalEntry> =
-        transactionsProvider.incomingTransactions().map { tx ->
+        transactionsProvider.incomingTransactions().take(MemoJournal.MAX_ENTRIES).map { tx ->
             MemoJournal.entry(
                 txId = tx.transactionHash.toReversedHex(),
                 minedHeight = tx.minedHeight,

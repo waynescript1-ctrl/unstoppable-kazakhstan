@@ -53,4 +53,14 @@ class MemoJournalTest {
         assertEquals(0, entries[0].confirmations(null))
         assertEquals(0, entries[0].confirmations(50))
     }
+
+    @Test
+    fun limit_keepsTheNewestEntries() {
+        val entries = (1..MemoJournal.MAX_ENTRIES + 5).map {
+            MemoJournal.entry("tx$it", it.toLong(), it.toLong(), java.math.BigDecimal.ONE, listOf("m$it"))
+        }
+        val limited = MemoJournal.limit(entries)
+        assertEquals(MemoJournal.MAX_ENTRIES, limited.size)
+        assertEquals("tx1", limited.first().txId)
+    }
 }

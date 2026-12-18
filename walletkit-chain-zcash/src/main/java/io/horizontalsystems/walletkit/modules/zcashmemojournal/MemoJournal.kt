@@ -23,6 +23,11 @@ data class MemoJournalEntry(
 data class MemoJournalTotals(val count: Int, val sum: BigDecimal)
 
 object MemoJournal {
+    /** The journal shows the newest entries only: it keeps memory and search time bounded. */
+    const val MAX_ENTRIES = 1000
+
+    /** [entries] (newest first) cut to [MAX_ENTRIES]. */
+    fun limit(entries: List<MemoJournalEntry>): List<MemoJournalEntry> = entries.take(MAX_ENTRIES)
 
     fun entry(
         txId: String,
