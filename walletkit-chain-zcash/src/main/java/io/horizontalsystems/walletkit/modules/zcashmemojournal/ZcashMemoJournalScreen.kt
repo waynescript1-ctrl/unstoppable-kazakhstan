@@ -236,9 +236,12 @@ private fun CampaignRow(campaign: CampaignTotals) {
             )
         }
         Column(horizontalAlignment = Alignment.End) {
-            subhead2_leah(formatZec(campaign.sum))
-            if (campaign.spent.signum() > 0) {
-                caption_grey(stringResource(R.string.Zcash_MemoJournal_CampaignSpent, formatZec(campaign.spent)))
+            campaign.amounts().forEachIndexed { index, amount ->
+                val text = when (amount) {
+                    is CampaignAmount.Received -> formatZec(amount.value)
+                    is CampaignAmount.Spent -> stringResource(R.string.Zcash_MemoJournal_CampaignSpent, formatZec(amount.value))
+                }
+                if (index == 0) subhead2_leah(text) else caption_grey(text)
             }
         }
     }

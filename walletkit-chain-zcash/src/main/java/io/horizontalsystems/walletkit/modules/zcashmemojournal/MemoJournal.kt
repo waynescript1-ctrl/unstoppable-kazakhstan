@@ -36,10 +36,31 @@ data class MemoJournalTotals(
 )
 
 /**
- * One fund campaign (an AQ1 slug): its [count] incoming rows and the [sum] they received, and
- * what its outgoing rows (spends and anchors) took out of the account, [spent].
+ * One fund campaign (an AQ1 slug) among the rows the journal shows: [count] of those rows in
+ * either direction, the [sum] its incoming rows received, and what its outgoing rows (spends and
+ * anchors) took out of the account, [spent].
  */
-data class CampaignTotals(val slug: String, val count: Int, val sum: BigDecimal, val spent: BigDecimal = BigDecimal.ZERO)
+data class CampaignTotals(val slug: String, val count: Int, val sum: BigDecimal, val spent: BigDecimal = BigDecimal.ZERO) {
+    /**
+     * The amounts the campaign row shows, the first one large: the parts that are not zero,
+     * received before spent. A campaign with neither (an anchor whose fee is unknown) shows received 0.
+     */
+    fun amounts(): List<CampaignAmount> {
+        val parts = listOfNotNull(
+            sum.takeIf { it.signum() != 0 }?.let { CampaignAmount.Received(it) },
+            spent.takeIf { it.signum() != 0 }?.let { CampaignAmount.Spent(it) },
+        )
+        return parts.ifEmpty { listOf(CampaignAmount.Received(sum)) }
+    }
+}
+
+/** One amount a campaign row shows: what it received or what it spent. */
+sealed interface CampaignAmount {
+    val value: BigDecimal
+
+    data class Received(override val value: BigDecimal) : CampaignAmount
+    data class Spent(override val value: BigDecimal) : CampaignAmount
+}
 
 /** Which entries the journal shows: all of them, or only those carrying a counted fund memo of one type. */
 enum class MemoJournalKind { All, Donations, Votes, Spends }
@@ -101,8 +122,9 @@ object MemoJournal {
     fun campaign(entry: MemoJournalEntry): String? = entry.memos.firstNotNullOfOrNull { it.parsed.campaignSlug }
 
     /**
-     * [entries] grouped by [campaign], largest sum received first, then by slug. Each entry counts
-     * once, under its own campaign; entries without a counted AQ1 memo are left out.
+     * [entries] grouped by [campaign]: largest sum received first, then largest spent, then by
+     * slug. Each entry counts once, under its own campaign, whatever its direction, so a row's
+     * count always matches the rows the filter shows; entries without a counted AQ1 memo are left out.
      */
     fun campaignTotals(entries: List<MemoJournalEntry>): List<CampaignTotals> =
         entries
@@ -110,9 +132,11 @@ object MemoJournal {
             .groupBy({ it.first }, { it.second })
             .map { (slug, group) ->
                 val (incoming, outgoing) = group.partition { it.incoming }
-                CampaignTotals(slug, incoming.size, incoming.sum(), outgoing.sum())
+                CampaignTotals(slug, group.size, incoming.sum(), outgoing.sum())
             }
-            .sortedWith(compareByDescending<CampaignTotals> { it.sum }.thenBy { it.slug })
+            .sortedWith(
+                compareByDescending<CampaignTotals> { it.sum }.thenByDescending { it.spent }.thenBy { it.slug }
+            )
 
     /** The donor code of [entry]'s first donation or vote memo, or null when it has none. */
     fun donorCode(entry: MemoJournalEntry): String? = entry.memos.firstNotNullOfOrNull { searchable(it.parsed).ifEmpty { null } }

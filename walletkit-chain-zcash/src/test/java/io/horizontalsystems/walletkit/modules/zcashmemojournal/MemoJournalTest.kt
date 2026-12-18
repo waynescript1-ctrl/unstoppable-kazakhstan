@@ -187,7 +187,7 @@ class MemoJournalTest {
         val baspana = totals.single()
         assertEquals("baspana-almaty", baspana.slug)
         // the forged incoming spend names no campaign; the plain outgoing rent neither
-        assertEquals(2, baspana.count)
+        assertEquals(4, baspana.count)
         assertEquals(0, BigDecimal("3").compareTo(baspana.sum))
         assertEquals(0, BigDecimal("0.4002").compareTo(baspana.spent))
     }
@@ -201,5 +201,44 @@ class MemoJournalTest {
     @Test
     fun forgedSpendIsStillFoundBySearch() {
         assertEquals(listOf("fake"), MemoJournal.filter(withOutgoing, "forged").map { it.txId })
+    }
+
+    @Test
+    fun campaignRowOfTheSpendsFilterCountsTheSpend() {
+        val spends = MemoJournal.campaignTotals(MemoJournal.filter(withOutgoing, "", MemoJournalKind.Spends))
+        val baspana = spends.single()
+        assertEquals(1, baspana.count)
+        assertEquals(0, BigDecimal.ZERO.compareTo(baspana.sum))
+        assertEquals(0, BigDecimal("0.4001").compareTo(baspana.spent))
+        assertEquals(listOf(CampaignAmount.Spent(BigDecimal("0.4001"))), baspana.amounts())
+    }
+
+    @Test
+    fun campaignRowCountsEveryRowTheFilterShows() {
+        MemoJournalKind.entries.forEach { kind ->
+            val rows = MemoJournal.filter(withOutgoing, "", kind)
+            val counted = rows.count { MemoJournal.campaign(it) != null }
+            assertEquals(kind.name, counted, MemoJournal.campaignTotals(rows).sumOf { it.count })
+        }
+    }
+
+    @Test
+    fun campaignAmountsShowTheNonZeroParts() {
+        val both = CampaignTotals("a", 3, BigDecimal("3"), BigDecimal("0.4"))
+        assertEquals(listOf(CampaignAmount.Received(BigDecimal("3")), CampaignAmount.Spent(BigDecimal("0.4"))), both.amounts())
+        val received = CampaignTotals("a", 1, BigDecimal("1"))
+        assertEquals(listOf(CampaignAmount.Received(BigDecimal("1"))), received.amounts())
+        // an anchor sent to self with no fee known: the row still shows an amount
+        val nothing = CampaignTotals("a", 1, BigDecimal.ZERO)
+        assertEquals(listOf(CampaignAmount.Received(BigDecimal.ZERO)), nothing.amounts())
+    }
+
+    @Test
+    fun spendOnlyCampaignsSortBySpent() {
+        val rows = listOf(
+            out("s1", "0.1", "AQ1|alpha|OUT|small"),
+            out("s2", "0.9", "AQ1|zeta|OUT|large"),
+        )
+        assertEquals(listOf("zeta", "alpha"), MemoJournal.campaignTotals(rows).map { it.slug })
     }
 }
