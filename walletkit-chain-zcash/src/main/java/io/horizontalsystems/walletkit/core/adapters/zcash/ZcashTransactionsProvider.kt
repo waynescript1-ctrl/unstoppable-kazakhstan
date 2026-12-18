@@ -5,6 +5,7 @@ import cash.z.ecc.android.sdk.model.AccountUuid
 import cash.z.ecc.android.sdk.model.TransactionOverview
 import cash.z.ecc.android.sdk.model.TransactionRecipient
 import io.horizontalsystems.walletkit.modules.transactions.FilterTransactionType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -100,7 +101,10 @@ class ZcashTransactionsProvider(
 
     // Under the lock.
     private suspend fun store(newTransactions: List<TransactionOverview>, resolvedBlockTimes: Map<Long, Long?>) {
+        val memosByTx = newTransactions.associate { it.txId.value.byteArray.toHex() to synchronizer.getMemos(it).toList() }
+        val outputsByTx = outputsWithMemos(newTransactions.filter { memosByTx.getValue(it.txId.value.byteArray.toHex()).size > 1 })
         val newZcashTransactions = newTransactions.map {
+            val txIdHex = it.txId.value.byteArray.toHex()
             val recipients = if (it.isSentTransaction) {
                 synchronizer.getRecipients(it)
                     .filterIsInstance<TransactionRecipient>()
@@ -110,7 +114,7 @@ class ZcashTransactionsProvider(
             }
             // All memos, one per shielded output: the memo journal reads every one on both
             // directions (a sent transaction's change output may come first with an empty memo).
-            val memos = synchronizer.getMemos(it).toList()
+            val memos = memosByTx.getValue(txIdHex)
             val memo = memos.firstOrNull()
             val outputs = if (it.isSentTransaction) {
                 synchronizer.getTransactionOutputs(it)
@@ -119,7 +123,8 @@ class ZcashTransactionsProvider(
             }
             val time = it.blockTimeEpochSeconds
                 ?: it.minedHeight?.value?.let { height -> resolvedBlockTimes[height] }
-            ZcashTransaction(accountUuid, it, recipients, memo, isMigrationTransaction(it.txId.value.byteArray), outputs, time, memos)
+            val memoValues = outputsByTx[txIdHex]?.let { found -> ZcashOutputMemos.assign(memos, found) }.orEmpty()
+            ZcashTransaction(accountUuid, it, recipients, memo, isMigrationTransaction(it.txId.value.byteArray), outputs, time, memos, memoValues)
         }
         newTransactionsFlow.tryEmit(newZcashTransactions)
         val notUpdatedTransactions =
@@ -136,6 +141,31 @@ class ZcashTransactionsProvider(
         transactionHash.contentEquals(tx.txId.value.byteArray) &&
                 minedHeight == tx.minedHeight?.value &&
                 (tx.blockTimeEpochSeconds == null || tx.blockTimeEpochSeconds == timestamp)
+
+    /**
+     * The account's own outputs of [overviews] with their memos, by transaction id (hex), for
+     * giving each memo the value of its output. Read only for transactions with more than one
+     * memo: one memo names one campaign, which takes the whole amount anyway. A query that fails
+     * leaves the transactions out, and their memos without values.
+     */
+    private suspend fun outputsWithMemos(overviews: List<TransactionOverview>): Map<String, List<ZcashOutputMemos.Output>> {
+        val found = mutableMapOf<String, List<ZcashOutputMemos.Output>>()
+        overviews.groupBy { !it.isSentTransaction }.forEach { (incoming, group) ->
+            group.chunked(OUTPUT_QUERY_CHUNK).forEach { chunk ->
+                val query = ZcashOutputMemos.query(chunk.map { it.txId.value.byteArray.toHex() }, accountUuid.value, incoming)
+                try {
+                    found += ZcashOutputMemos.parse(synchronizer.debugQuery(query))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // The output view is the SDK's own: without it the memos keep the whole amount
+                }
+            }
+        }
+        return found
+    }
+
+    private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 
     /** Every transaction of the account, incoming and sent, newest first, each with all its memos. */
     fun allTransactions(): List<ZcashTransaction> = transactions
@@ -196,6 +226,7 @@ class ZcashTransactionsProvider(
 
     companion object {
         private const val MAX_PARALLEL_BLOCK_TIME_LOOKUPS = 4
+        private const val OUTPUT_QUERY_CHUNK = 100
     }
 }
 

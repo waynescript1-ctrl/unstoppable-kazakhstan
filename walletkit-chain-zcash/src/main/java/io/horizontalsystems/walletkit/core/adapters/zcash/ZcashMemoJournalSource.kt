@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.core.adapters.zcash
 
 import cash.z.ecc.android.sdk.ext.convertZatoshiToZec
+import cash.z.ecc.android.sdk.model.Zatoshi
 import io.horizontalsystems.bitcoincore.extensions.toReversedHex
 import io.horizontalsystems.walletkit.modules.transactions.FilterTransactionType
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoDirection
@@ -36,6 +37,8 @@ class ZcashMemoJournalSource(
                 ),
                 rawMemos = tx.memos,
                 incoming = tx.isIncoming,
+                // A row sent to self has the fee as its amount: its outputs' values do not split it
+                memoValues = if (toSelf) emptyList() else tx.memoValues.map { it?.let { zat -> Zatoshi(zat).convertZatoshiToZec(decimalCount) } },
             )
         }
 

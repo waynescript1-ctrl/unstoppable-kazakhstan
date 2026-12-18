@@ -24,6 +24,8 @@ class ZcashTransaction : Comparable<ZcashTransaction> {
     val memo: String?
     // Every memo of the transaction, in output order; [memo] is the first one.
     val memos: List<String>
+    // The zatoshi value of the output each of [memos] came in, null where it is not known.
+    val memoValues: List<Long?>
     val failed: Boolean
     val isIncoming: Boolean
     val shieldDirection: ShieldDirection?
@@ -40,6 +42,7 @@ class ZcashTransaction : Comparable<ZcashTransaction> {
         // yet (a transaction found ahead of the scan, see ZcashBlockTimeResolver).
         blockTimeEpochSeconds: Long? = confirmedTransaction.blockTimeEpochSeconds,
         memos: List<String> = listOfNotNull(memo),
+        memoValues: List<Long?> = emptyList(),
     ) {
         confirmedTransaction.let {
             val hasSpentAndReceived = it.totalSpent.value > 0 && it.totalReceived.value > 0
@@ -87,6 +90,7 @@ class ZcashTransaction : Comparable<ZcashTransaction> {
             }
             this.memo = memo
             this.memos = memos
+            this.memoValues = memoValues
             failed = false
             isIncoming = !it.isSentTransaction
         }
