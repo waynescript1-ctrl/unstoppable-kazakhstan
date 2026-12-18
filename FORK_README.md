@@ -115,7 +115,8 @@ The emulator run also found and fixed two real defects in this branch: the tenge
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal shows the newest 1000 transactions, incoming and outgoing.
 - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
-- Kazakh covers 578 strings of the core wallet screens; `values-kk` uses the single plural form the language needs.
+- Kazakh covers 617 strings of the core wallet screens; `values-kk` uses the single plural form the language needs.
+- Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` reports no gap in them.
 
 ## Payment request details
 
