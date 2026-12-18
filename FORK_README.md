@@ -74,6 +74,8 @@ Journal tools and the donation request, same debug testnet build on the Android 
 | Watch wallet "Ashyq Qor fund" (viewing key only): request for 0.05 ZEC, memo `AQ1\|baspana-almaty\|XV3FY3YQ\|for the shelter`, label `Ashyq Qor` | [23](docs/kazakhstan-edition/23_watch_wallet_donation_request.png) |
 | Journal narrowed to `baspana-almaty`: the campaign chip above the list and the highlighted campaign row | [24](docs/kazakhstan-edition/24_memo_journal_campaign_chip.png) |
 | After an export: the header shows "SHA-256 of the last export" `f1a8281b…f7281293`, equal to `shasum -a 256` of the CSV pulled from the emulator | [25](docs/kazakhstan-edition/25_memo_journal_export_hash.png) |
+| 19 Dec: Set Amount with 21 000 001 ZEC, above the 21 000 000 ZEC supply cap: Confirm is grey and does nothing; at 21 000 000 it is orange again | [37](docs/kazakhstan-edition/37_receive_amount_above_cap.png) |
+| 19 Dec: export share sheet with `memo-journal-2026-12-18.csv`; behind it the header with "SHA-256 of the last export" `f1a8281b…f7281293`, the same hash as screen 25 for the same rows | [38](docs/kazakhstan-edition/38_memo_journal_export_sheet_hash.png) |
 | Screen recording, 28 s: All, Donations, Votes, Spends, All | [journal-tools-emulator.mp4](docs/kazakhstan-edition/video/journal-tools-emulator.mp4) |
 
 Kazakh interface, same debug testnet build on the Android emulator, filmed on 19 Dec 2026 after the full translation; screens 26–33 showed English before it:
@@ -91,6 +93,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 | Memo journal: totals, campaign `baspana-almaty`, Spend, Vote and Anchor rows | [34](docs/kazakhstan-edition/34_kk_memo_journal.png) |
 | Set Amount of the watch wallet: Fund campaign, donor code, note hint, label | [35](docs/kazakhstan-edition/35_kk_donation_dialog.png) |
 | Resulting donation request: 0,05 ZEC, AQ1 memo, label | [36](docs/kazakhstan-edition/36_kk_donation_request.png) |
+| Memo journal with the Donations filter (Қайырымдылықтар): 2 donations, 0,09 ZEC, campaign row and totals follow the filter | [39](docs/kazakhstan-edition/39_kk_memo_journal_donations.png) |
 
 ## Video
 
