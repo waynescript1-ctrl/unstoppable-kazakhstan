@@ -2022,4 +2022,6 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">上次导出的 SHA-256</string>
     <string name="Zcash_MemoJournal_CampaignFilter">募捐活动：%1$s</string>
+    <string name="Balance_Zcash_Shielded">屏蔽</string>
+    <string name="Send_DialogMemoHint">备忘录</string>
 </resources>

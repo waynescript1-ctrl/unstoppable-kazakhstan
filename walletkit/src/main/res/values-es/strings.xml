@@ -2025,4 +2025,6 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 de la última exportación</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Campaña: %1$s</string>
+    <string name="Balance_Zcash_Shielded">Protegido</string>
+    <string name="Send_DialogMemoHint">Memo</string>
 </resources>

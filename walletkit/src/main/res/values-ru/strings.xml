@@ -2038,4 +2038,6 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 последнего экспорта</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Кампания: %1$s</string>
+    <string name="Balance_Zcash_Shielded">Защищённый</string>
+    <string name="Send_DialogMemoHint">Memo</string>
 </resources>

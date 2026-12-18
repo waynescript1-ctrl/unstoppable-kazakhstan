@@ -2018,4 +2018,6 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">마지막 내보내기의 SHA-256</string>
     <string name="Zcash_MemoJournal_CampaignFilter">캠페인: %1$s</string>
+    <string name="Balance_Zcash_Shielded">보호됨</string>
+    <string name="Send_DialogMemoHint">메모</string>
 </resources>
