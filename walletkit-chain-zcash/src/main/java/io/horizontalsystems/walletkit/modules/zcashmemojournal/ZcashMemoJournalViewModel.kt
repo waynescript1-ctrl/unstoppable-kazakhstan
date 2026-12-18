@@ -16,15 +16,18 @@ import kotlinx.coroutines.withContext
 data class ZcashMemoJournalUiState(
     val rows: List<MemoJournalEntry>,
     val totals: MemoJournalTotals,
+    val campaigns: List<CampaignTotals>,
     val allCount: Int,
     val tipHeight: Long?,
     val query: String,
+    val kind: MemoJournalKind,
 )
 
 class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUiState<ZcashMemoJournalUiState>() {
     private var all = emptyList<MemoJournalEntry>()
     private var tipHeight: Long? = null
     private var query = ""
+    private var kind = MemoJournalKind.All
 
     init {
         viewModelScope.launch {
@@ -48,9 +51,22 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         emitState()
     }
 
+    /** The visible rows as CSV, built off the main thread. */
+    suspend fun csv(): String {
+        val rows = uiState.rows
+        return withContext(Dispatchers.Default) { MemoJournalCsv.build(rows) }
+    }
+
+    fun onKindChange(value: MemoJournalKind) {
+        kind = value
+        emitState()
+    }
+
     override fun createState(): ZcashMemoJournalUiState {
-        val rows = MemoJournal.filter(all, query)
-        return ZcashMemoJournalUiState(rows, MemoJournal.totals(rows), all.size, tipHeight, query)
+        val rows = MemoJournal.filter(all, query, kind)
+        return ZcashMemoJournalUiState(
+            rows, MemoJournal.totals(rows), MemoJournal.campaignTotals(rows), all.size, tipHeight, query, kind,
+        )
     }
 
     class Factory(private val wallet: Wallet) : ViewModelProvider.Factory {

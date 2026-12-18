@@ -594,6 +594,15 @@
     <string name="Zcash_MemoJournal_Anchor">Зәкір</string>
     <string name="Zcash_MemoJournal_VoteYes">Дауыс: иә</string>
     <string name="Zcash_MemoJournal_VoteNo">Дауыс: қарсы</string>
+    <string name="Zcash_MemoJournal_FilterAll">Барлығы</string>
+    <string name="Zcash_MemoJournal_FilterDonations">Қайырымдылықтар</string>
+    <string name="Zcash_MemoJournal_FilterVotes">Дауыстар</string>
+    <string name="Zcash_MemoJournal_ByCampaign">Науқандар бойынша</string>
+    <string name="Zcash_MemoJournal_Export">CSV экспорттау</string>
+    <string name="Zcash_MemoJournal_ExportFailed">CSV файлын жазу мүмкін болмады</string>
+    <plurals name="Zcash_MemoJournal_CampaignCount">
+        <item quantity="other">Транзакциялар: %1$d</item>
+    </plurals>
     <string name="ActivationRequired_DialogTitle">Токенді белсендіру</string>
     <string name="Deposit_Title">%s қабылдау</string>
     <string name="Search_NotFounded">Ештеңе табылмады</string>
