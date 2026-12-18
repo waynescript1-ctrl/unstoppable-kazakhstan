@@ -2027,6 +2027,8 @@
     <string name="Zcash_MemoJournal_FilterDonations">Пожертвования</string>
     <string name="Zcash_MemoJournal_FilterVotes">Голоса</string>
     <string name="Zcash_MemoJournal_ByCampaign">По кампаниям</string>
+    <string name="Zcash_MemoJournal_Export">Экспорт CSV</string>
+    <string name="Zcash_MemoJournal_ExportFailed">Не удалось записать CSV-файл</string>
     <plurals name="Zcash_MemoJournal_CampaignCount">
         <item quantity="one">%1$d транзакция</item>
         <item quantity="few">%1$d транзакции</item>
