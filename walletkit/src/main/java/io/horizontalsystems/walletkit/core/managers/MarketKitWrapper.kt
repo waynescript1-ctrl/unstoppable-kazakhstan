@@ -175,7 +175,11 @@ class MarketKitWrapper(
     // Loads the tenge rate in the background; once it arrives, prices are requested again so that
     // the observers receive a first converted value instead of waiting for the next manual refresh.
     private fun ensureFallbackRate(currencyCode: String) {
-        if (!fallbackRates.isFallback(currencyCode)) return
+        if (!fallbackRates.isFallback(currencyCode)) {
+            // A currency the rate server knows needs no fallback rate: nothing is missing
+            _fallbackRateUnavailable.value = false
+            return
+        }
         if (!rateLoading.compareAndSet(false, true)) return
         fallbackScope.launch {
             try {
