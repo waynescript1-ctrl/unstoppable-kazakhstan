@@ -2345,4 +2345,18 @@
     <string name="Send_PhishingAddress_ChangeAddress">Change Address</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Checks addresses before sending on EVM, Tron, NEAR, Stellar, XRP, and Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Sapling addresses no longer accept new funds. Ask the recipient for a Unified Address.</string>
+    <string name="Zcash_MemoJournal_Title">Memo journal</string>
+    <string name="Zcash_MemoJournal_Subtitle">All memos</string>
+    <string name="Zcash_MemoJournal_Transactions">Incoming transactions</string>
+    <string name="Zcash_MemoJournal_Total">Total received</string>
+    <string name="Zcash_MemoJournal_Empty">No incoming transactions yet. The journal fills as the wallet syncs.</string>
+    <string name="Zcash_MemoJournal_NoMemo">No memo</string>
+    <string name="Zcash_MemoJournal_Pending">Pending</string>
+    <string name="Zcash_MemoJournal_Confirmations">%1$d confirmations</string>
+    <string name="Zcash_MemoJournal_Donation">Donation</string>
+    <string name="Zcash_MemoJournal_Spend">Spend</string>
+    <string name="Zcash_MemoJournal_Vote">Vote</string>
+    <string name="Zcash_MemoJournal_Anchor">Anchor</string>
+    <string name="Zcash_MemoJournal_VoteYes">Vote: yes</string>
+    <string name="Zcash_MemoJournal_VoteNo">Vote: no</string>
 </resources>

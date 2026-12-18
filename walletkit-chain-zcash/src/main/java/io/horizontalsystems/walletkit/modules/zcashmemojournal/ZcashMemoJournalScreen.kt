@@ -1,0 +1,192 @@
+package io.horizontalsystems.walletkit.modules.zcashmemojournal
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.horizontalsystems.designkit.theme.ComposeAppTheme
+import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.App
+import io.horizontalsystems.walletkit.helpers.DateHelper
+import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
+import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
+import io.horizontalsystems.walletkit.ui.compose.components.ListEmptyView
+import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
+import io.horizontalsystems.walletkit.ui.compose.components.captionSB_leah
+import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
+import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
+import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
+import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
+import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBar
+import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBarSpace
+import java.math.BigDecimal
+import java.util.Date
+
+@Composable
+fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMemoJournalViewModel) {
+    val uiState = viewModel.uiState
+    var isSearchActive by remember { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+
+    HSScaffold(
+        title = stringResource(R.string.Zcash_MemoJournal_Title),
+        onBack = navigation::removeLastOrNull,
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column {
+                Totals(uiState)
+                HsDivider()
+                if (uiState.rows.isEmpty()) {
+                    ListEmptyView(
+                        text = stringResource(
+                            if (uiState.allCount == 0) R.string.Zcash_MemoJournal_Empty else R.string.Search_NotFounded
+                        ),
+                        icon = R.drawable.warning_filled_24
+                    )
+                } else {
+                    LazyColumn {
+                        items(uiState.rows, key = { it.txId }) { entry ->
+                            EntryRow(entry, uiState.tipHeight)
+                            HsDivider()
+                        }
+                        item { BottomSearchBarSpace() }
+                    }
+                }
+            }
+            BottomSearchBar(
+                searchQuery = searchQuery,
+                isSearchActive = isSearchActive,
+                onActiveChange = { isSearchActive = it },
+                onSearchQueryChange = {
+                    searchQuery = it
+                    viewModel.onQueryChange(it)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun Totals(uiState: ZcashMemoJournalUiState) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ComposeAppTheme.colors.lawrence)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column {
+            caption_grey(stringResource(R.string.Zcash_MemoJournal_Transactions))
+            subhead1_leah(uiState.totals.count.toString())
+        }
+        Column {
+            caption_grey(stringResource(R.string.Zcash_MemoJournal_Total))
+            subhead1_leah(formatZec(uiState.totals.sum))
+        }
+    }
+}
+
+@Composable
+private fun EntryRow(entry: MemoJournalEntry, tipHeight: Long?) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            subhead1_leah("+" + formatZec(entry.amount))
+            val confirmations = entry.confirmations(tipHeight)
+            subhead2_grey(
+                if (entry.minedHeight == null) stringResource(R.string.Zcash_MemoJournal_Pending)
+                else stringResource(R.string.Zcash_MemoJournal_Confirmations, confirmations)
+            )
+        }
+        if (entry.timestamp > 0) {
+            caption_grey(DateHelper.getFullDate(Date(entry.timestamp * 1000)))
+        }
+        if (entry.memos.isEmpty()) {
+            subhead2_grey(stringResource(R.string.Zcash_MemoJournal_NoMemo))
+        }
+        entry.memos.forEach { MemoView(it) }
+    }
+}
+
+@Composable
+private fun MemoView(memo: JournalMemo) {
+    val parsed = memo.parsed
+    val badge: Int?
+    val head: String?
+    val body: String
+    when (parsed) {
+        is FundMemo.Donation -> {
+            badge = R.string.Zcash_MemoJournal_Donation
+            head = "${parsed.slug} · ${parsed.code}"
+            body = parsed.note
+        }
+
+        is FundMemo.Spend -> {
+            badge = R.string.Zcash_MemoJournal_Spend
+            head = parsed.slug + (parsed.proposal?.let { " · P$it" } ?: "")
+            body = parsed.receipt
+        }
+
+        is FundMemo.Vote -> {
+            badge = R.string.Zcash_MemoJournal_Vote
+            head = "${parsed.slug} · P${parsed.proposal} · ${parsed.code}"
+            body = stringResource(if (parsed.yes) R.string.Zcash_MemoJournal_VoteYes else R.string.Zcash_MemoJournal_VoteNo)
+        }
+
+        is FundMemo.Anchor -> {
+            badge = R.string.Zcash_MemoJournal_Anchor
+            head = "${parsed.slug} · P${parsed.proposal}"
+            body = parsed.digest
+        }
+
+        is FundMemo.Plain -> {
+            badge = null
+            head = null
+            body = parsed.text
+        }
+
+        FundMemo.Empty -> return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (badge != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(ComposeAppTheme.colors.blade)
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    captionSB_leah(stringResource(badge))
+                }
+                if (head != null) subhead2_leah(head, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (body.isNotEmpty()) {
+            subhead2_grey(body, maxLines = 6, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+private fun formatZec(value: BigDecimal): String = App.numberFormatter.formatCoinFull(value, "ZEC", 8)
