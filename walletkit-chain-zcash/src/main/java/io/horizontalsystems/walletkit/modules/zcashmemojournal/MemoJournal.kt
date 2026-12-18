@@ -21,6 +21,9 @@ data class MemoJournalEntry(
 
 data class MemoJournalTotals(val count: Int, val sum: BigDecimal)
 
+/** Which entries the journal shows: all of them, or only those carrying a fund donation or vote. */
+enum class MemoJournalKind { All, Donations, Votes }
+
 object MemoJournal {
     /** The journal shows the newest entries only: it keeps memory and search time bounded. */
     const val MAX_ENTRIES = 1000
@@ -40,15 +43,31 @@ object MemoJournal {
         rawMemos.map { JournalMemo(it, FundMemo.parse(it)) }.filter { it.parsed != FundMemo.Empty },
     )
 
-    /** Entries whose memo text or transaction id contains [query], ignoring case; blank keeps all. */
-    fun filter(entries: List<MemoJournalEntry>, query: String): List<MemoJournalEntry> {
+    /**
+     * Entries of [kind] whose memo text or transaction id contains [query], ignoring case; a blank
+     * query keeps every entry of [kind].
+     */
+    fun filter(
+        entries: List<MemoJournalEntry>,
+        query: String,
+        kind: MemoJournalKind = MemoJournalKind.All,
+    ): List<MemoJournalEntry> {
         val q = query.trim()
-        if (q.isEmpty()) return entries
-        return entries.filter { entry ->
-            entry.txId.contains(q, ignoreCase = true) ||
-                    entry.memos.any { it.text.contains(q, ignoreCase = true) || searchable(it.parsed).contains(q, ignoreCase = true) }
-        }
+        if (q.isEmpty() && kind == MemoJournalKind.All) return entries
+        return entries.filter { entry -> isOfKind(entry, kind) && matches(entry, q) }
     }
+
+    /** An entry is a donation (or a vote) when any of its memos is one. */
+    fun isOfKind(entry: MemoJournalEntry, kind: MemoJournalKind): Boolean = when (kind) {
+        MemoJournalKind.All -> true
+        MemoJournalKind.Donations -> entry.memos.any { it.parsed is FundMemo.Donation }
+        MemoJournalKind.Votes -> entry.memos.any { it.parsed is FundMemo.Vote }
+    }
+
+    private fun matches(entry: MemoJournalEntry, q: String): Boolean =
+        q.isEmpty() ||
+            entry.txId.contains(q, ignoreCase = true) ||
+            entry.memos.any { it.text.contains(q, ignoreCase = true) || searchable(it.parsed).contains(q, ignoreCase = true) }
 
     fun totals(entries: List<MemoJournalEntry>) =
         MemoJournalTotals(entries.size, entries.fold(BigDecimal.ZERO) { acc, e -> acc + e.amount })

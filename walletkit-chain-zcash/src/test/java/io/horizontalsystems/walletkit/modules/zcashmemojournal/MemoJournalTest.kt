@@ -63,4 +63,44 @@ class MemoJournalTest {
         assertEquals(MemoJournal.MAX_ENTRIES, limited.size)
         assertEquals("tx1", limited.first().txId)
     }
+
+    private val voteMemo = "AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA"
+
+    private val mixed = listOf(
+        entry("don1", "1", "AQ1|baspana-almaty|7KQ2M9XD|for the shelter"),
+        entry("vot1", "0.0001", voteMemo),
+        entry("both", "0.5", "AQ1|auyl-mektep|05VA0QHP|books", voteMemo),
+        entry("spnd", "0.2", "AQ1|auyl-mektep|OUT|invoice 118"),
+        entry("plan", "0.3", "Thanks for lunch"),
+        entry("none", "0.4"),
+    )
+
+    @Test
+    fun kindAllKeepsEverything() {
+        assertEquals(mixed, MemoJournal.filter(mixed, "", MemoJournalKind.All))
+    }
+
+    @Test
+    fun kindDonationsKeepsEntriesWithAnyDonationMemo() {
+        assertEquals(listOf("don1", "both"), MemoJournal.filter(mixed, "", MemoJournalKind.Donations).map { it.txId })
+    }
+
+    @Test
+    fun kindVotesKeepsEntriesWithAnyVoteMemo() {
+        assertEquals(listOf("vot1", "both"), MemoJournal.filter(mixed, "", MemoJournalKind.Votes).map { it.txId })
+    }
+
+    @Test
+    fun kindAndQueryAreCombined() {
+        assertEquals(listOf("both"), MemoJournal.filter(mixed, "books", MemoJournalKind.Votes).map { it.txId })
+        assertEquals(emptyList<String>(), MemoJournal.filter(mixed, "lunch", MemoJournalKind.Donations).map { it.txId })
+        assertEquals(listOf("plan"), MemoJournal.filter(mixed, "lunch", MemoJournalKind.All).map { it.txId })
+    }
+
+    @Test
+    fun malformedVoteIsNotAVote() {
+        val broken = listOf(entry("bad", "1", "AQ1|baspana-almaty|VOTE|P1|05VA0QHP|maybe|0.7NS9NANXQWWV3HWA"))
+        assertTrue(MemoJournal.filter(broken, "", MemoJournalKind.Votes).isEmpty())
+        assertTrue(MemoJournal.filter(broken, "", MemoJournalKind.Donations).isEmpty())
+    }
 }
