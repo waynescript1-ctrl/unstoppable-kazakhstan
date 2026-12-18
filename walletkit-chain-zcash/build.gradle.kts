@@ -47,3 +47,8 @@ tasks.withType<Test>().configureEach {
         providers.gradleProperty("updateParityFixture").getOrElse("false")
     )
 }
+
+// Aq1VectorsTest reads its cases from the AQ1 format document: an edit there reruns the tests.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("docs/AQ1.md")).withPropertyName("aq1Vectors").withPathSensitivity(PathSensitivity.RELATIVE)
+}
