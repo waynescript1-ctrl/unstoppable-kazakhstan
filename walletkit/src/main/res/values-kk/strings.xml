@@ -1791,4 +1791,38 @@
     <string name="OSPin_Prompt_Desciption">Бұл қолданба әмиянның құпия деректерін қолданбаның өзінде емес, Android-тің қауіпсіз қоймасында сақтау үшін телефоныңыздың PIN кодын талап етеді.</string>
     <string name="RootedDevice_Button_Understand">Түсіндім</string>
     <string name="SetDuressPin_Description">Тонаудан қорғаныс үшін құпия код орнатыңыз</string>
+    <string name="Action_Clear">Тазалау</string>
+    <string name="AddEvmToken_ContractAddressNotFoundInBlockchain">Келісімшарт мекенжайы %s блокчейнінде табылмады</string>
+    <string name="AddToken_AddressOrSymbol">Келісімшарт мекенжайы</string>
+    <string name="AddToken_Blockchain">Блокчейн</string>
+    <string name="AddToken_CoinAlreadyInListWarning">Бұл токен Монеталар менеджері тізімінде бұрыннан бар</string>
+    <string name="AddToken_CoinCode">Монета коды</string>
+    <string name="AddToken_CoinName">Монета атауы</string>
+    <string name="AddToken_Decimals">Ондық таңбалар</string>
+    <string name="AddToken_InvalidContractAddress">Келісімшарт мекенжайы дұрыс емес</string>
+    <string name="AddToken_Title">Токен қосу</string>
+    <string name="Any">Кез келген</string>
+    <string name="Balance_Receive_AddressFormat_RecommendedAddressType">Bitcoin Cash (BCH) қабылдау үшін Cash Address форматы ыңғайлырақ әрі үйлесімдірек болғандықтан ұсынылады. Дегенмен жіберушінің мекенжай форматына қарамастан, BCH қабылдау үшін екі форматты да бір-бірінің орнына қолдана беруге болады.</string>
+    <string name="Balance_Receive_AddressFormat_RecommendedDerivation">Bitcoin-де өткізу қабілеті мен қауіпсіздігі жоғары болғандықтан Native SegWit форматы ұсынылады. Жіберушінің мекенжай форматына қарамастан, BTC қабылдау үшін барлық мекенжай форматтарын (Taproot, SegWit, Legacy) бір-бірінің орнына қолдана беруге болады, бұл монетаның әртүрлі түрлері арасында кедергісіз транзакциялар жасауға мүмкіндік береді.</string>
+    <string name="Balance_Zcash_Migration_Description">Zcash жаңа қорғалған пулға (shielded pool) көшті. Болашақ транзакцияларда толық анонимдікті сақтау үшін қорғалған балансыңызды осы жаңа пулға көшіру қажет.\n\nКөшіру транзакциялары толықтай анонимді емес екенін және олардағы сомалар ашық болатынын ескеріңіз.\n\nҚұпиялылықты жоғары деңгейде сақтау үшін көшіру транзакцияларын жасағанда VPN немесе TOR қолдануды қарастыруға болады.</string>
+    <string name="ManageCoins_AddToken">Токен қосу</string>
+    <string name="ManageCoins_BchTypeDescription">Bitcoin Cash әмияндары кіріс төлемдерді қабылдау үшін 2 мекенжай форматын қолдана алады:
+\n
+\n- TYPE0 (ескі)
+\n- TYPE145 (жаңа)
+\n
+\nUnstoppable әмияны екеуін де қолдағанымен, TYPE145 форматында жұмыс істейтін Bitcoin Cash әмиянын пайдалануды ұсынады.</string>
+    <string name="ManageCoins_BipsDescription">%1$s әмияндары кіріс төлемдерді қабылдау үшін 4 кең таралған мекенжай форматын қолдана алады:
+\n
+\n- BIP-44 (ескі)
+\n- BIP-49
+\n- BIP-84 (ұсынылады)
+\n- BIP-86 (ең жаңа)
+\n
+\nUnstoppable әмияны төртеуін де қолдағанымен, BIP-84 форматында жұмыс істейтін %2$s әмиянын пайдалануды ұсынады. Бұл форматтағы әмияндар %3$s транзакцияларын жібергенде ең төмен комиссия төлейді.</string>
+    <string name="ManageCoins_ContractAddress">КЕЛІСІМШАРТ МЕКЕНЖАЙЫ</string>
+    <string name="ManageCoins_Search">Атауы, коды немесе келісімшарт мекенжайы</string>
+    <string name="ManageCoins_title">Монеталар менеджері</string>
+    <string name="NotAvailable">жоқ</string>
+    <string name="Wallet_Title">Әмиян</string>
 </resources>
