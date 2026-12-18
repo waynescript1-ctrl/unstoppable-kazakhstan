@@ -2023,4 +2023,6 @@
     <string name="Zcash_MemoJournal_Anchor">Якорь</string>
     <string name="Zcash_MemoJournal_VoteYes">Голос: за</string>
     <string name="Zcash_MemoJournal_VoteNo">Голос: против</string>
+    <string name="Balance_Zcash_Shielded">Защищённый</string>
+    <string name="Send_DialogMemoHint">Заметка</string>
 </resources>
