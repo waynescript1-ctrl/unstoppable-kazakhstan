@@ -41,7 +41,8 @@ object BalanceModule {
                 App.adapterManager,
                 App.instance.isSwapEnabled,
                 totalService,
-                App.balanceHiddenManager
+                App.balanceHiddenManager,
+                App.marketKit.fallbackRateUnavailable,
             ) as T
         }
     }
