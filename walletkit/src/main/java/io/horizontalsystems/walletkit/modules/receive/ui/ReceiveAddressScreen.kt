@@ -665,8 +665,9 @@ fun AmountInputDialog(
                     body_orange(stringResource(R.string.Button_Cancel).uppercase())
                 }
                 HSpacer(8.dp)
+                val canConfirm = canConfirmRequest(showMemoAndLabel, memo, memoTooLong, maxDecimals, textState.value.text)
                 HsTextButton(
-                    enabled = canConfirmRequest(showMemoAndLabel, memo, memoTooLong, maxDecimals, textState.value.text),
+                    enabled = canConfirm,
                     onClick = {
                         onAmountConfirm.invoke(
                             textState.value.text.toBigDecimalOrNull(),
@@ -675,7 +676,9 @@ fun AmountInputDialog(
                         )
                     }
                 ) {
-                    body_orange(stringResource(R.string.Button_Confirm).uppercase())
+                    // A refused request must look refused: the orange label alone reads as active
+                    val confirm = stringResource(R.string.Button_Confirm).uppercase()
+                    if (canConfirm) body_orange(confirm) else body_grey50(confirm)
                 }
             }
         }
