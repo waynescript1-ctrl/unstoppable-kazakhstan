@@ -2356,7 +2356,10 @@
     <string name="Zcash_MemoJournal_Empty">No incoming transactions yet. The journal fills as the wallet syncs.</string>
     <string name="Zcash_MemoJournal_NoMemo">No memo</string>
     <string name="Zcash_MemoJournal_Pending">Pending</string>
-    <string name="Zcash_MemoJournal_Confirmations">%1$d confirmations</string>
+    <plurals name="Zcash_MemoJournal_Confirmations">
+        <item quantity="one">%1$d confirmation</item>
+        <item quantity="other">%1$d confirmations</item>
+    </plurals>
     <string name="Zcash_MemoJournal_Donation">Donation</string>
     <string name="Zcash_MemoJournal_Spend">Spend</string>
     <string name="Zcash_MemoJournal_Vote">Vote</string>

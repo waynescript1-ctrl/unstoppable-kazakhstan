@@ -585,7 +585,9 @@
     <string name="Zcash_MemoJournal_Empty">Кіріс транзакциялар әзірге жоқ. Журнал синхрондау барысында толады.</string>
     <string name="Zcash_MemoJournal_NoMemo">Memo жоқ</string>
     <string name="Zcash_MemoJournal_Pending">Күтілуде</string>
-    <string name="Zcash_MemoJournal_Confirmations">Растаулар: %1$d</string>
+    <plurals name="Zcash_MemoJournal_Confirmations">
+        <item quantity="other">Растаулар: %1$d</item>
+    </plurals>
     <string name="Zcash_MemoJournal_Donation">Қайырымдылық</string>
     <string name="Zcash_MemoJournal_Spend">Шығыс</string>
     <string name="Zcash_MemoJournal_Vote">Дауыс</string>

@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -252,6 +253,7 @@ fun ReceiveAddressScreen(
                                         items = additionalItems,
                                         onClearAmount = {
                                             if (setZcashRequest != null) {
+                                                // clears the amount, memo and label of the request
                                                 setZcashRequest(null, "", "")
                                             } else {
                                                 setAmount(null)
@@ -539,8 +541,8 @@ fun AmountInputDialog(
     onDismissRequest: () -> Unit,
     onAmountConfirm: (BigDecimal?, String, String) -> Unit
 ) {
-    val memoState = remember { mutableStateOf(initialMemo) }
-    val labelState = remember { mutableStateOf(initialLabel) }
+    val memoState = remember(initialMemo) { mutableStateOf(initialMemo) }
+    val labelState = remember(initialLabel) { mutableStateOf(initialLabel) }
     val memoBytes = ZcashRequestUri.memoBytes(memoState.value)
     val memoTooLong = memoBytes > ZcashRequestUri.MAX_MEMO_BYTES
 
@@ -636,8 +638,8 @@ fun AmountInputDialog(
                 }
                 HSpacer(8.dp)
                 HsTextButton(
+                    enabled = !memoTooLong,
                     onClick = {
-                        if (memoTooLong) return@HsTextButton
                         onAmountConfirm.invoke(
                             textState.value.text.toBigDecimalOrNull(),
                             if (showMemoAndLabel) memoState.value else "",
@@ -662,6 +664,7 @@ private fun RequestTextField(value: String, hint: String, onValueChange: (String
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         textStyle = ColoredTextStyle(
             color = ComposeAppTheme.colors.leah,
             textStyle = ComposeAppTheme.typography.body

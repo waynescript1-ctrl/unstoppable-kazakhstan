@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -118,7 +119,7 @@ private fun EntryRow(entry: MemoJournalEntry, tipHeight: Long?) {
             val confirmations = entry.confirmations(tipHeight)
             subhead2_grey(
                 if (entry.minedHeight == null) stringResource(R.string.Zcash_MemoJournal_Pending)
-                else stringResource(R.string.Zcash_MemoJournal_Confirmations, confirmations)
+                else LocalContext.current.resources.getQuantityString(R.plurals.Zcash_MemoJournal_Confirmations, confirmations, confirmations)
             )
         }
         if (entry.timestamp > 0) {

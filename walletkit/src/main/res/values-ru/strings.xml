@@ -2011,7 +2011,12 @@
     <string name="Zcash_MemoJournal_Empty">Входящих транзакций пока нет. Журнал заполняется по мере синхронизации.</string>
     <string name="Zcash_MemoJournal_NoMemo">Без memo</string>
     <string name="Zcash_MemoJournal_Pending">Ожидает</string>
-    <string name="Zcash_MemoJournal_Confirmations">Подтверждений: %1$d</string>
+    <plurals name="Zcash_MemoJournal_Confirmations">
+        <item quantity="one">%1$d подтверждение</item>
+        <item quantity="few">%1$d подтверждения</item>
+        <item quantity="many">%1$d подтверждений</item>
+        <item quantity="other">%1$d подтверждения</item>
+    </plurals>
     <string name="Zcash_MemoJournal_Donation">Пожертвование</string>
     <string name="Zcash_MemoJournal_Spend">Расход</string>
     <string name="Zcash_MemoJournal_Vote">Голос</string>
