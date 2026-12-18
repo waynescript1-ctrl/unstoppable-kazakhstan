@@ -1,0 +1,64 @@
+package io.horizontalsystems.walletkit.modules.zcashmemojournal
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import io.horizontalsystems.walletkit.core.App
+import io.horizontalsystems.walletkit.core.ViewModelUiState
+import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
+import io.horizontalsystems.walletkit.entities.Wallet
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+data class ZcashMemoJournalUiState(
+    val rows: List<MemoJournalEntry>,
+    val totals: MemoJournalTotals,
+    val allCount: Int,
+    val tipHeight: Long?,
+    val query: String,
+)
+
+class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUiState<ZcashMemoJournalUiState>() {
+    private var all = emptyList<MemoJournalEntry>()
+    private var tipHeight: Long? = null
+    private var query = ""
+
+    init {
+        viewModelScope.launch {
+            adapter.memoJournalChangedFlow
+                .onStart { emit(Unit) }
+                .debounce(300)
+                .collect {
+                    // Decoding every memo is not free; keep it off the main thread
+                    val (entries, tip) = withContext(Dispatchers.Default) {
+                        adapter.memoJournal() to adapter.memoJournalTipHeight
+                    }
+                    all = entries
+                    tipHeight = tip
+                    emitState()
+                }
+        }
+    }
+
+    fun onQueryChange(value: String) {
+        query = value
+        emitState()
+    }
+
+    override fun createState(): ZcashMemoJournalUiState {
+        val rows = MemoJournal.filter(all, query)
+        return ZcashMemoJournalUiState(rows, MemoJournal.totals(rows), all.size, tipHeight, query)
+    }
+
+    class Factory(private val wallet: Wallet) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            val adapter = App.adapterManager.getAdapterForWallet<ZcashAdapter>(wallet)
+                ?: throw IllegalStateException("ZcashAdapter is null")
+            return ZcashMemoJournalViewModel(adapter) as T
+        }
+    }
+}

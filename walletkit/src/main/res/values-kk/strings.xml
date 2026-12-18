@@ -578,4 +578,18 @@
     <string name="Send_PhishingAddress_ChangeAddress">Мекенжайды өзгерту</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Жібермес бұрын EVM, Tron, NEAR, Stellar, XRP және Solana мекенжайларын тексереді.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Sapling мекенжайлары енді жаңа қаражат қабылдамайды. Алушыдан біріктірілген мекенжай (Unified Address) сұраңыз.</string>
+    <string name="Zcash_MemoJournal_Title">Memo журналы</string>
+    <string name="Zcash_MemoJournal_Subtitle">Барлық memo</string>
+    <string name="Zcash_MemoJournal_Transactions">Кіріс транзакциялар</string>
+    <string name="Zcash_MemoJournal_Total">Барлығы алынды</string>
+    <string name="Zcash_MemoJournal_Empty">Кіріс транзакциялар әзірге жоқ. Журнал синхрондау барысында толады.</string>
+    <string name="Zcash_MemoJournal_NoMemo">Memo жоқ</string>
+    <string name="Zcash_MemoJournal_Pending">Күтілуде</string>
+    <string name="Zcash_MemoJournal_Confirmations">Растаулар: %1$d</string>
+    <string name="Zcash_MemoJournal_Donation">Қайырымдылық</string>
+    <string name="Zcash_MemoJournal_Spend">Шығыс</string>
+    <string name="Zcash_MemoJournal_Vote">Дауыс</string>
+    <string name="Zcash_MemoJournal_Anchor">Зәкір</string>
+    <string name="Zcash_MemoJournal_VoteYes">Дауыс: иә</string>
+    <string name="Zcash_MemoJournal_VoteNo">Дауыс: қарсы</string>
 </resources>
