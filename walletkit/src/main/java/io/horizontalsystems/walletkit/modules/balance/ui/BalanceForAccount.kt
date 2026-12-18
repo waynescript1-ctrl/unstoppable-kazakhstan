@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.horizontalsystems.walletkit.core.DebugZcashTestnetBadge
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.chain.ChainRegistry
 import io.horizontalsystems.walletkit.core.stats.StatEvent
@@ -135,7 +136,7 @@ fun BalanceForAccount(
     BackupRequiredAlert(navigation)
 
     HSScaffold(
-        title = accountViewItem.name,
+        title = DebugZcashTestnetBadge.titled(accountViewItem.name),
         menuItems = buildList {
             if (!viewModel.uiState.balanceTabButtonsEnabled && !accountViewItem.isWatchAccount) {
                 add(

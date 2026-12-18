@@ -26,6 +26,7 @@ import cash.z.ecc.android.sdk.model.UnifiedFullViewingKey
 import cash.z.ecc.android.sdk.model.UnifiedAddressRequest
 import cash.z.ecc.android.sdk.model.Zatoshi
 import cash.z.ecc.android.sdk.model.ZcashNetwork
+import io.horizontalsystems.walletkit.chain.zcash.ZcashNetworkSelector
 import cash.z.ecc.android.sdk.model.Zip32AccountIndex
 import cash.z.ecc.android.sdk.tool.DerivationTool
 import cash.z.ecc.android.sdk.type.AddressType
@@ -96,7 +97,7 @@ class ZcashAdapter(
     private val existingWallet = localStorage.zcashAccountIds.contains(wallet.account.id)
     private val confirmationsThreshold = 10
     private val decimalCount = 8
-    private val network: ZcashNetwork = ZcashNetwork.Mainnet
+    private val network: ZcashNetwork = ZcashNetworkSelector.network
     private val feeChangeHeight: Long = 1_077_550
     private val ironwoodActivationHeight: Long = when (network) {
         ZcashNetwork.Testnet -> 4_134_000
@@ -895,15 +896,15 @@ class ZcashAdapter(
         private const val ALIAS_PREFIX = "zcash_"
 
         private fun getValidAliasFromAccountId(accountId: String): String {
-            return ALIAS_PREFIX + accountId.replace("-", "_")
+            return (if (ZcashNetworkSelector.isTestnet) "zcash_testnet_" else ALIAS_PREFIX) + accountId.replace("-", "_")
         }
 
         fun clear(accountId: String) {
             runBlocking {
                 val alias = getValidAliasFromAccountId(accountId)
-                SlipstreamSynchronizer.erase(App.instance, ZcashNetwork.Mainnet, alias)
+                SlipstreamSynchronizer.erase(App.instance, ZcashNetworkSelector.network, alias)
                 // Accounts created before the Slipstream migration still have a classic-engine database
-                Synchronizer.erase(App.instance, ZcashNetwork.Mainnet, alias)
+                Synchronizer.erase(App.instance, ZcashNetworkSelector.network, alias)
             }
         }
 
@@ -970,7 +971,7 @@ class ZcashAdapter(
                 ?: throw IllegalArgumentException("Unsupported account type for Zcash")
 
             val alias = getValidAliasFromAccountId(account.id)
-            val network = ZcashNetwork.Mainnet
+            val network = ZcashNetworkSelector.network
             val context = App.instance
             val existingWallet = App.localStorage.zcashAccountIds.contains(account.id)
             val restoreSettings = App.restoreSettingsManager.settings(account, BlockchainType.Zcash)
@@ -1021,7 +1022,7 @@ class ZcashAdapter(
             val blockHeight = SdkSynchronizer.estimateBirthdayHeight(
                 context = context,
                 date = Instant.fromEpochMilliseconds(date.time),
-                network = ZcashNetwork.Mainnet
+                network = ZcashNetworkSelector.network
             )
             return blockHeight.value
         }
@@ -1030,7 +1031,7 @@ class ZcashAdapter(
             val instant = SdkSynchronizer.estimateBirthdayDate(
                 context = context,
                 height = BlockHeight.new(height),
-                network = ZcashNetwork.Mainnet
+                network = ZcashNetworkSelector.network
             )
 
             Date(instant.toEpochMilliseconds())

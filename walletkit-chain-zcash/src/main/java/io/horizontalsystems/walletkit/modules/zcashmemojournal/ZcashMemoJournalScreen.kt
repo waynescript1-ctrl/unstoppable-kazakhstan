@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
+import io.horizontalsystems.walletkit.core.DebugZcashTestnetBadge
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.helpers.DateHelper
@@ -47,7 +48,7 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
     var searchQuery by rememberSaveable { mutableStateOf("") }
 
     HSScaffold(
-        title = stringResource(R.string.Zcash_MemoJournal_Title),
+        title = DebugZcashTestnetBadge.titled(stringResource(R.string.Zcash_MemoJournal_Title)),
         onBack = navigation::removeLastOrNull,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
