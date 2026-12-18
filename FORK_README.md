@@ -53,3 +53,13 @@ The emulator run also found and fixed two real defects in this branch: the tenge
 - The amount field of the request dialog is a plain text field (inherited from upstream) and does not reject letters.
 - Tested on an emulator with an empty wallet and no real payment; scanning the QR with a second wallet and receiving a memo on mainnet is not yet verified end to end.
 - iOS is not touched. No upstream pull request yet.
+
+## Memo journal (watch-only Zcash)
+
+A wallet created from a Unified Full Viewing Key shows a **Memo journal** row on the ZEC balance page. The screen lists every incoming shielded transaction with its amount, date, confirmations and **all** memos (upstream kept only the first memo of a transaction). A search field filters by memo text, donor code or txid; the header shows the count and the sum of the rows currently visible.
+
+Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and spend variants of `docs/ZIP_DRAFT_PUBLIC_FUND_MEMOS.md`) get a badge (Donation, Vote, Anchor, Spend) with the parsed fields; any other memo is shown as plain text. The parser follows the reading rules of the draft: tolerant to case, spaces and `I/L/O` in donor codes, optional check symbol, 512-byte limit, invisible and control characters removed for display. Empty, broken or oversize memos never crash it.
+
+Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoJournal` filter and totals, view model, screen). Tests: `FundMemoTest` (15) and `MemoJournalTest` (5), `:walletkit-chain-zcash:testDebugUnitTest`.
+
+Limits: the badge is a label, not proof. The draft counts spend and anchor memos only on outgoing rows and donation and vote memos only on incoming ones; the journal lists incoming transactions only and does not apply that direction rule, so anyone can make an incoming memo look like a spend. Not verified on a device: the wallet here is mainnet-only and the public Ashyq Qor fund key is a testnet key.
