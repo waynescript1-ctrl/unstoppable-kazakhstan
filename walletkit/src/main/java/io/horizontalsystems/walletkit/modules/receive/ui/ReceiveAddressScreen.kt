@@ -90,6 +90,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.body_grey50
 import io.horizontalsystems.walletkit.ui.compose.components.body_orange
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
 import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
+import io.horizontalsystems.walletkit.core.utils.RequestAmountInput
 import io.horizontalsystems.walletkit.core.utils.ZcashRequestUri
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
@@ -253,6 +254,7 @@ fun ReceiveAddressScreen(
                 showLabel = setZcashRequest != null,
                 initialMemo = uiState.memo ?: "",
                 initialLabel = uiState.label ?: "",
+                maxDecimals = if (setZcashRequest != null) ZcashRequestUri.MAX_AMOUNT_DECIMALS else null,
                 onDismissRequest = { openAmountDialog.value = false },
                 onAmountConfirm = { amount, memo, label ->
                     applyRequest(amount, memo, label)
@@ -550,6 +552,8 @@ fun AmountInputDialog(
     showLabel: Boolean = false,
     initialMemo: String = "",
     initialLabel: String = "",
+    // Decimals the coin allows in the amount; null for no limit
+    maxDecimals: Int? = null,
     onDismissRequest: () -> Unit,
     onAmountConfirm: (BigDecimal?, String, String) -> Unit
 ) {
@@ -590,7 +594,10 @@ fun AmountInputDialog(
                     .focusRequester(focusRequester),
                 value = textState.value,
                 onValueChange = { value ->
-                    textState.value = value
+                    // A refused keystroke leaves the text as it was; a corrected one moves the cursor to the end
+                    RequestAmountInput.accept(value.text, maxDecimals)?.let { accepted ->
+                        textState.value = if (accepted == value.text) value else TextFieldValue(accepted, TextRange(accepted.length))
+                    }
                 },
                 singleLine = true,
                 textStyle = ColoredTextStyle(
