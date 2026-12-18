@@ -119,6 +119,10 @@
     <string name="Balance_Receive_LabelHint">Белгі (міндетті емес)</string>
     <string name="Balance_Receive_MemoBytes">%1$d / %2$d байт</string>
     <string name="Balance_Receive_MemoTooLong">Мемо %1$d байттан ұзын</string>
+    <string name="Balance_Receive_CampaignHint">Қор науқаны (міндетті емес)</string>
+    <string name="Balance_Receive_CampaignInvalid">Науқан: кіші латын әріптері, цифрлар және сызықша</string>
+    <string name="Balance_Receive_NoteHint">Қорға жазба</string>
+    <string name="Balance_Receive_DonorCode">Донор коды %1$s: донор бұл төлемді қордың memo журналынан осы код арқылы табады</string>
     <string name="Balance_Receive_Memo">Мемо (Тег)</string>
     <string name="Balance_Error_InvalidQrCode">Танылмады</string>
     <string name="Balance_Receive_WatchAddressAlert">Бұл бақыланатын әмиянның мекенжайы</string>
