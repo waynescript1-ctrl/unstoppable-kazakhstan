@@ -35,6 +35,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,7 +53,8 @@ class BalanceViewModel(
     private val adapterManager: IAdapterManager,
     val isSwapEnabled: Boolean,
     private val totalService: TotalService,
-    private val balanceHiddenManager: BalanceHiddenManager
+    private val balanceHiddenManager: BalanceHiddenManager,
+    private val fiatRateUnavailableFlow: StateFlow<Boolean> = MutableStateFlow(false),
 ) : ViewModelUiState<BalanceUiState>() {
 
     private var balanceItems = service.balanceItemsFlow.value
@@ -72,6 +75,7 @@ class BalanceViewModel(
     private var zcashMigrationAlertWallet: Wallet? = null
     private var zcashMigrationAlertShown = false
     private var totalUiState = createTotalUiState(totalService.stateFlow.value)
+    private var fiatRateUnavailable = fiatRateUnavailableFlow.value
 
     var connectionResult by mutableStateOf<WalletConnectListViewModel.ConnectionResult?>(null)
         private set
@@ -83,6 +87,12 @@ class BalanceViewModel(
     private var scannedDataJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            fiatRateUnavailableFlow.collect {
+                fiatRateUnavailable = it
+                emitState()
+            }
+        }
         viewModelScope.launch(Dispatchers.Default) {
             service.balanceItemsFlow.collect { items ->
                 totalService.setItems(items?.map {
@@ -199,7 +209,8 @@ class BalanceViewModel(
         },
         balanceHidden = balanceHidden,
         totalUiState = totalUiState,
-        zcashMigrationAlertWallet = zcashMigrationAlertWallet
+        zcashMigrationAlertWallet = zcashMigrationAlertWallet,
+        fiatRateUnavailable = fiatRateUnavailable,
     )
 
     private fun checkZcashMigrationRequired(items: List<BalanceModule.BalanceItem>?) {
@@ -460,8 +471,13 @@ data class BalanceUiState(
     val loading: Boolean,
     val balanceHidden: Boolean,
     val totalUiState: TotalUIState,
-    val zcashMigrationAlertWallet: Wallet? = null
-)
+    val zcashMigrationAlertWallet: Wallet? = null,
+    // The tenge rate could not be loaded: prices in tenge are missing until it is
+    val fiatRateUnavailable: Boolean = false,
+) {
+    /** The note under the total: only while the rate is missing and the balance is shown. */
+    val showsFiatRateUnavailableNote: Boolean get() = fiatRateUnavailable && !balanceHidden
+}
 
 data class OpenSendTokenSelect(
     val blockchainTypes: List<BlockchainType>?,

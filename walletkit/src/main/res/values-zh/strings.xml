@@ -2032,4 +2032,5 @@
     <string name="Balance_Receive_CampaignInvalid">募捐活动：仅限小写拉丁字母、数字和连字符</string>
     <string name="Balance_Receive_NoteHint">给基金的留言</string>
     <string name="Balance_Receive_DonorCode">捐赠者代码 %1$s：捐赠者凭此代码在基金的备忘录日志中找到这笔付款</string>
+    <string name="Balance_FiatRateUnavailable">坚戈汇率不可用：汇率加载后将显示以 ₸ 计价的价格</string>
 </resources>

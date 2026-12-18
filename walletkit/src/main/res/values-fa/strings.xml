@@ -2023,4 +2023,5 @@
     <string name="Balance_Receive_CampaignInvalid">کمپین: حروف کوچک لاتین، ارقام و خط تیره</string>
     <string name="Balance_Receive_NoteHint">یادداشت برای صندوق</string>
     <string name="Balance_Receive_DonorCode">کد اهداکننده %1$s: اهداکننده با آن این پرداخت را در دفتر یادداشت‌های صندوق پیدا می‌کند</string>
+    <string name="Balance_FiatRateUnavailable">نرخ تنگه در دسترس نیست: قیمت‌ها به ₸ پس از بارگیری نرخ نمایش داده می‌شوند</string>
 </resources>

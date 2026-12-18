@@ -2048,4 +2048,5 @@
     <string name="Balance_Receive_CampaignInvalid">Кампания: строчные латинские буквы, цифры и дефис</string>
     <string name="Balance_Receive_NoteHint">Заметка для фонда</string>
     <string name="Balance_Receive_DonorCode">Код донора %1$s: по нему донор найдёт этот платёж в журнале memo фонда</string>
+    <string name="Balance_FiatRateUnavailable">Курс тенге недоступен: цены в ₸ появятся после его загрузки</string>
 </resources>

@@ -2035,4 +2035,5 @@
     <string name="Balance_Receive_CampaignInvalid">Campaña: letras latinas minúsculas, dígitos y guiones</string>
     <string name="Balance_Receive_NoteHint">Nota para el fondo</string>
     <string name="Balance_Receive_DonorCode">Código de donante %1$s: con él el donante encuentra este pago en el diario de memos del fondo</string>
+    <string name="Balance_FiatRateUnavailable">Tipo de cambio del tenge no disponible: los precios en ₸ aparecerán cuando se cargue</string>
 </resources>

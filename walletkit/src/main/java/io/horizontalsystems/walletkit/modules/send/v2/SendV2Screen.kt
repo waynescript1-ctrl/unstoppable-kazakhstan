@@ -307,6 +307,7 @@ private fun ColumnScope.SendFormTab(
                             amountExceedsBalance = step is SendStep.Error && step.error == SwapError.InsufficientBalanceFrom,
                             onTokenClick = null,
                             amountInputModifier = Modifier.testTag(TestTags.SEND_AMOUNT_INPUT),
+                            fiatSymbolFollowsPlacement = true,
                         )
                         if (!uiState.hideAddress) {
                             AddressRow(

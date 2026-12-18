@@ -70,14 +70,6 @@ class NumberFormatter(
         val formatter = getFormatter(languageManager.currentLocale, 0, Int.MAX_VALUE)
         var formattedNumber = formatter.format(rounded.value)
 
-        prefix?.let {
-            formattedNumber = "$prefix$formattedNumber"
-        }
-
-        if (rounded is BigDecimalRounded.LessThen) {
-            formattedNumber = "< $formattedNumber"
-        }
-
         when ((rounded as? BigDecimalRounded.Large)?.name) {
             LargeNumberName.Thousand -> R.string.CoinPage_MarketCap_Thousand
             LargeNumberName.Million -> R.string.CoinPage_MarketCap_Million
@@ -88,6 +80,9 @@ class NumberFormatter(
         }?.let {
             formattedNumber = Translator.getString(R.string.LargeNumberFormat, formattedNumber, Translator.getString(it))
         }
+
+        // The currency symbol on its side (the tenge after the number), then "< " for a tiny amount
+        formattedNumber = CurrencySymbolPlacement.decorate(formattedNumber, prefix, rounded is BigDecimalRounded.LessThen)
 
         suffix?.let {
             formattedNumber = "$formattedNumber$suffix"
