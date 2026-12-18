@@ -158,4 +158,48 @@ class MemoJournalTest {
         assertEquals("spnd", MemoJournal.copyValue(mixed[3]))
         assertEquals("none", MemoJournal.copyValue(mixed[5]))
     }
+
+    private fun out(id: String, amount: String, vararg memos: String) =
+        MemoJournal.entry(id, 100, 1_700_000_000, BigDecimal(amount), memos.toList(), incoming = false)
+
+    private val withOutgoing = listOf(
+        entry("don1", "1", "AQ1|baspana-almaty|7KQ2M9XD|for the shelter"),
+        entry("don2", "2", "AQ1|baspana-almaty|05VA0QHP|"),
+        out("spd1", "0.4001", "AQ1|baspana-almaty|OUT|P1|receipt 12"),
+        out("anc1", "0.0001", "AQ1|baspana-almaty|PROP|P1|fa5facd07f7b43058606b6460ff411d6412cd1f0e34f0164809960926e4dd419"),
+        entry("fake", "0.001", "AQ1|baspana-almaty|OUT|P1|forged receipt"),
+        out("rent", "0.2", "office rent"),
+    )
+
+    @Test
+    fun totalsSplitReceivedAndSent() {
+        val totals = MemoJournal.totals(withOutgoing)
+        assertEquals(3, totals.count)
+        assertEquals(0, BigDecimal("3.001").compareTo(totals.sum))
+        assertEquals(3, totals.sentCount)
+        assertEquals(0, BigDecimal("0.6002").compareTo(totals.sentSum))
+    }
+
+    @Test
+    fun campaignTotalsCountReceivedAndSpentApart() {
+        val totals = MemoJournal.campaignTotals(withOutgoing)
+        assertEquals(1, totals.size)
+        val baspana = totals.single()
+        assertEquals("baspana-almaty", baspana.slug)
+        // the forged incoming spend names no campaign; the plain outgoing rent neither
+        assertEquals(2, baspana.count)
+        assertEquals(0, BigDecimal("3").compareTo(baspana.sum))
+        assertEquals(0, BigDecimal("0.4002").compareTo(baspana.spent))
+    }
+
+    @Test
+    fun spendsKindKeepsCountedSpendsOnly() {
+        assertEquals(listOf("spd1"), MemoJournal.filter(withOutgoing, "", MemoJournalKind.Spends).map { it.txId })
+        assertEquals(listOf("don1", "don2"), MemoJournal.filter(withOutgoing, "", MemoJournalKind.Donations).map { it.txId })
+    }
+
+    @Test
+    fun forgedSpendIsStillFoundBySearch() {
+        assertEquals(listOf("fake"), MemoJournal.filter(withOutgoing, "forged").map { it.txId })
+    }
 }
