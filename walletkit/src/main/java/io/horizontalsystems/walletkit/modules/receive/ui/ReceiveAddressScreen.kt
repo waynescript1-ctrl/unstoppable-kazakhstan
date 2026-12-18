@@ -118,6 +118,9 @@ fun ReceiveAddressScreen(
 ) {
     val localView = LocalView.current
     val openAmountDialog = remember { mutableStateOf(false) }
+    // Other coins take only the amount; a zcash request also carries a memo and a label.
+    val applyRequest: (BigDecimal?, String, String) -> Unit =
+        setZcashRequest ?: { amount, _, _ -> setAmount(amount) }
 
     HSScaffold(
         title = title,
@@ -207,66 +210,17 @@ fun ReceiveAddressScreen(
                                         textAlign = TextAlign.Center,
                                     )
 
-                                    DebugZcashTestnetBadge.receiveLabel(uiState.blockchainName)?.let { label ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier.padding(horizontal = 46.dp),
-                                            text = label,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                    val testNetBadge =
-                                        if (!uiState.mainNet) " (TestNet)" else ""
-                                    uiState.blockchainName?.let { blockchainName ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier
-                                                .padding(horizontal = 46.dp)
-                                                .testTag(TestTags.RECEIVE_NETWORK),
-                                            text = stringResource(R.string.Balance_Network) + ": " + blockchainName + testNetBadge,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                    uiState.addressFormat?.let { addressFormat ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier
-                                                .padding(horizontal = 46.dp)
-                                                .testTag(TestTags.RECEIVE_FORMAT),
-                                            text = stringResource(R.string.Balance_Format) + ": " + addressFormat + testNetBadge,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                    uiState.addressType?.let { addressType ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier
-                                                .padding(horizontal = 46.dp)
-                                                .testTag(TestTags.RECEIVE_ADDRESS_TYPE),
-                                            text = stringResource(R.string.Balance_Receive_AddressType) + ": " + addressType + testNetBadge,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
+                                    AddressDetails(uiState)
                                     VSpacer(32.dp)
                                 }
-                                val additionalItems = buildList {
-                                    uiState.amountString?.let { amount ->
-                                        add(ReceiveModule.AdditionalData.Amount(amount))
-                                    }
-                                    uiState.memo?.let { add(ReceiveModule.AdditionalData.Memo(it)) }
-                                    uiState.label?.let { add(ReceiveModule.AdditionalData.Label(it)) }
-                                }
+                                val additionalItems = additionalItems(uiState)
 
                                 if (additionalItems.isNotEmpty()) {
                                     AdditionalDataSection(
                                         items = additionalItems,
                                         onClearAmount = {
-                                            if (setZcashRequest != null) {
-                                                // clears the amount, memo and label of the request
-                                                setZcashRequest(null, "", "")
-                                            } else {
-                                                setAmount(null)
-                                            }
+                                            // clears the amount, and for a zcash request also its memo and label
+                                            applyRequest(null, "", "")
 
                                             stat(
                                                 page = StatPage.Receive,
@@ -302,11 +256,7 @@ fun ReceiveAddressScreen(
                 initialLabel = uiState.label ?: "",
                 onDismissRequest = { openAmountDialog.value = false },
                 onAmountConfirm = { amount, memo, label ->
-                    if (setZcashRequest != null) {
-                        setZcashRequest(amount, memo, label)
-                    } else {
-                        setAmount(amount)
-                    }
+                    applyRequest(amount, memo, label)
                     openAmountDialog.value = false
 
                     stat(page = StatPage.Receive, event = StatEvent.SetAmount)
@@ -314,6 +264,60 @@ fun ReceiveAddressScreen(
             )
         }
     }
+}
+
+@Composable
+private fun AddressDetails(uiState: ReceiveModule.AbstractUiState) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        DebugZcashTestnetBadge.receiveLabel(uiState.blockchainName)?.let { label ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier.padding(horizontal = 46.dp),
+                text = label,
+                textAlign = TextAlign.Center,
+            )
+        }
+        val testNetBadge =
+            if (!uiState.mainNet) " (TestNet)" else ""
+        uiState.blockchainName?.let { blockchainName ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp)
+                    .testTag(TestTags.RECEIVE_NETWORK),
+                text = stringResource(R.string.Balance_Network) + ": " + blockchainName + testNetBadge,
+                textAlign = TextAlign.Center,
+            )
+        }
+        uiState.addressFormat?.let { addressFormat ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp)
+                    .testTag(TestTags.RECEIVE_FORMAT),
+                text = stringResource(R.string.Balance_Format) + ": " + addressFormat + testNetBadge,
+                textAlign = TextAlign.Center,
+            )
+        }
+        uiState.addressType?.let { addressType ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp)
+                    .testTag(TestTags.RECEIVE_ADDRESS_TYPE),
+                text = stringResource(R.string.Balance_Receive_AddressType) + ": " + addressType + testNetBadge,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+private fun additionalItems(uiState: ReceiveModule.AbstractUiState) = buildList {
+    uiState.amountString?.let { amount ->
+        add(ReceiveModule.AdditionalData.Amount(amount))
+    }
+    uiState.memo?.let { add(ReceiveModule.AdditionalData.Memo(it)) }
+    uiState.label?.let { add(ReceiveModule.AdditionalData.Label(it)) }
 }
 
 @Composable
