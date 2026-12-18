@@ -202,46 +202,7 @@ fun ReceiveAddressScreen(
                                         textAlign = TextAlign.Center,
                                     )
 
-                                    DebugZcashTestnetBadge.receiveLabel(uiState.blockchainName)?.let { label ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier.padding(horizontal = 46.dp),
-                                            text = label,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                    val testNetBadge =
-                                        if (!uiState.mainNet) " (TestNet)" else ""
-                                    uiState.blockchainName?.let { blockchainName ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier
-                                                .padding(horizontal = 46.dp)
-                                                .testTag(TestTags.RECEIVE_NETWORK),
-                                            text = stringResource(R.string.Balance_Network) + ": " + blockchainName + testNetBadge,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                    uiState.addressFormat?.let { addressFormat ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier
-                                                .padding(horizontal = 46.dp)
-                                                .testTag(TestTags.RECEIVE_FORMAT),
-                                            text = stringResource(R.string.Balance_Format) + ": " + addressFormat + testNetBadge,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                    uiState.addressType?.let { addressType ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier
-                                                .padding(horizontal = 46.dp)
-                                                .testTag(TestTags.RECEIVE_ADDRESS_TYPE),
-                                            text = stringResource(R.string.Balance_Receive_AddressType) + ": " + addressType + testNetBadge,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
+                                    AddressDetails(uiState)
                                     VSpacer(32.dp)
                                 }
                                 val additionalItems = buildList {
@@ -291,6 +252,52 @@ fun ReceiveAddressScreen(
 
                     stat(page = StatPage.Receive, event = StatEvent.SetAmount)
                 }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AddressDetails(uiState: ReceiveModule.AbstractUiState) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        DebugZcashTestnetBadge.receiveLabel(uiState.blockchainName)?.let { label ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier.padding(horizontal = 46.dp),
+                text = label,
+                textAlign = TextAlign.Center,
+            )
+        }
+        val testNetBadge =
+            if (!uiState.mainNet) " (TestNet)" else ""
+        uiState.blockchainName?.let { blockchainName ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp)
+                    .testTag(TestTags.RECEIVE_NETWORK),
+                text = stringResource(R.string.Balance_Network) + ": " + blockchainName + testNetBadge,
+                textAlign = TextAlign.Center,
+            )
+        }
+        uiState.addressFormat?.let { addressFormat ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp)
+                    .testTag(TestTags.RECEIVE_FORMAT),
+                text = stringResource(R.string.Balance_Format) + ": " + addressFormat + testNetBadge,
+                textAlign = TextAlign.Center,
+            )
+        }
+        uiState.addressType?.let { addressType ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp)
+                    .testTag(TestTags.RECEIVE_ADDRESS_TYPE),
+                text = stringResource(R.string.Balance_Receive_AddressType) + ": " + addressType + testNetBadge,
+                textAlign = TextAlign.Center,
             )
         }
     }
