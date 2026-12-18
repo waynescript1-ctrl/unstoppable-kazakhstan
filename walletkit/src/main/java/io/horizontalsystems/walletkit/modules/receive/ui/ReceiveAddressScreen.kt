@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +74,7 @@ import io.horizontalsystems.walletkit.entities.ViewState
 import io.horizontalsystems.walletkit.helpers.HudHelper
 import io.horizontalsystems.walletkit.modules.coin.overview.ui.Loading
 import io.horizontalsystems.walletkit.modules.receive.ReceiveModule
+import io.horizontalsystems.walletkit.modules.receive.RequestConfirm
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 import io.horizontalsystems.walletkit.ui.compose.components.ListErrorView
 import io.horizontalsystems.walletkit.ui.compose.components.HSpacer
@@ -87,6 +89,9 @@ import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.body_grey50
 import io.horizontalsystems.walletkit.ui.compose.components.body_orange
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
+import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
+import io.horizontalsystems.walletkit.core.utils.RequestAmountInput
+import io.horizontalsystems.walletkit.core.utils.ZcashRequestUri
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
@@ -105,6 +110,7 @@ fun ReceiveAddressScreen(
     title: String,
     uiState: ReceiveModule.AbstractUiState,
     setAmount: (BigDecimal?) -> Unit,
+    setZcashRequest: ((BigDecimal?, String, String) -> Unit)? = null,
     onErrorClick: () -> Unit = {},
     slot1: @Composable () -> Unit = {},
     onBackPress: () -> Unit,
@@ -112,6 +118,9 @@ fun ReceiveAddressScreen(
 ) {
     val localView = LocalView.current
     val openAmountDialog = remember { mutableStateOf(false) }
+    // Other coins take only the amount; a zcash request also carries a memo and a label.
+    val applyRequest: (BigDecimal?, String, String) -> Unit =
+        setZcashRequest ?: { amount, _, _ -> setAmount(amount) }
 
     HSScaffold(
         title = title,
@@ -201,51 +210,17 @@ fun ReceiveAddressScreen(
                                         textAlign = TextAlign.Center,
                                     )
 
-                                    val testNetBadge =
-                                        if (!uiState.mainNet) " (TestNet)" else ""
-                                    uiState.blockchainName?.let { blockchainName ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier
-                                                .padding(horizontal = 46.dp)
-                                                .testTag(TestTags.RECEIVE_NETWORK),
-                                            text = stringResource(R.string.Balance_Network) + ": " + blockchainName + testNetBadge,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                    uiState.addressFormat?.let { addressFormat ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier
-                                                .padding(horizontal = 46.dp)
-                                                .testTag(TestTags.RECEIVE_FORMAT),
-                                            text = stringResource(R.string.Balance_Format) + ": " + addressFormat + testNetBadge,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                    uiState.addressType?.let { addressType ->
-                                        VSpacer(12.dp)
-                                        subhead_grey(
-                                            modifier = Modifier
-                                                .padding(horizontal = 46.dp)
-                                                .testTag(TestTags.RECEIVE_ADDRESS_TYPE),
-                                            text = stringResource(R.string.Balance_Receive_AddressType) + ": " + addressType + testNetBadge,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
+                                    AddressDetails(uiState)
                                     VSpacer(32.dp)
                                 }
-                                val additionalItems = buildList {
-                                    uiState.amountString?.let { amount ->
-                                        add(ReceiveModule.AdditionalData.Amount(amount))
-                                    }
-                                }
+                                val additionalItems = additionalItems(uiState)
 
                                 if (additionalItems.isNotEmpty()) {
                                     AdditionalDataSection(
                                         items = additionalItems,
                                         onClearAmount = {
-                                            setAmount(null)
+                                            // clears the amount, and for a zcash request also its memo and label
+                                            applyRequest(null, "", "")
 
                                             stat(
                                                 page = StatPage.Receive,
@@ -262,7 +237,7 @@ fun ReceiveAddressScreen(
 
                             ActionButtonsRow(
                                 uri = uiState.uri,
-                                watchAccount = uiState.watchAccount,
+                                requestAllowed = uiState.requestAllowed,
                                 openAmountDialog = openAmountDialog,
                             )
 
@@ -275,9 +250,14 @@ fun ReceiveAddressScreen(
         if (openAmountDialog.value) {
             AmountInputDialog(
                 initialAmount = uiState.amount,
+                showMemoAndLabel = setZcashRequest != null && uiState.memoSupported,
+                showLabel = setZcashRequest != null,
+                initialMemo = uiState.memo ?: "",
+                initialLabel = uiState.label ?: "",
+                maxDecimals = if (setZcashRequest != null) ZcashRequestUri.MAX_AMOUNT_DECIMALS else null,
                 onDismissRequest = { openAmountDialog.value = false },
-                onAmountConfirm = { amount ->
-                    setAmount(amount)
+                onAmountConfirm = { amount, memo, label ->
+                    applyRequest(amount, memo, label)
                     openAmountDialog.value = false
 
                     stat(page = StatPage.Receive, event = StatEvent.SetAmount)
@@ -285,6 +265,52 @@ fun ReceiveAddressScreen(
             )
         }
     }
+}
+
+@Composable
+private fun AddressDetails(uiState: ReceiveModule.AbstractUiState) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        val testNetBadge =
+            if (!uiState.mainNet) " (TestNet)" else ""
+        uiState.blockchainName?.let { blockchainName ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp)
+                    .testTag(TestTags.RECEIVE_NETWORK),
+                text = stringResource(R.string.Balance_Network) + ": " + blockchainName + testNetBadge,
+                textAlign = TextAlign.Center,
+            )
+        }
+        uiState.addressFormat?.let { addressFormat ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp)
+                    .testTag(TestTags.RECEIVE_FORMAT),
+                text = stringResource(R.string.Balance_Format) + ": " + addressFormat + testNetBadge,
+                textAlign = TextAlign.Center,
+            )
+        }
+        uiState.addressType?.let { addressType ->
+            VSpacer(12.dp)
+            subhead_grey(
+                modifier = Modifier
+                    .padding(horizontal = 46.dp)
+                    .testTag(TestTags.RECEIVE_ADDRESS_TYPE),
+                text = stringResource(R.string.Balance_Receive_AddressType) + ": " + addressType + testNetBadge,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+private fun additionalItems(uiState: ReceiveModule.AbstractUiState) = buildList {
+    uiState.amountString?.let { amount ->
+        add(ReceiveModule.AdditionalData.Amount(amount))
+    }
+    uiState.memo?.let { add(ReceiveModule.AdditionalData.Memo(it)) }
+    uiState.label?.let { add(ReceiveModule.AdditionalData.Label(it)) }
 }
 
 @Composable
@@ -337,7 +363,7 @@ private fun WarningTextView(
 @Composable
 private fun ActionButtonsRow(
     uri: String,
-    watchAccount: Boolean,
+    requestAllowed: Boolean,
     openAmountDialog: MutableState<Boolean>,
 ) {
     val localView = LocalView.current
@@ -346,9 +372,9 @@ private fun ActionButtonsRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 32.dp),
-        horizontalArrangement = if (watchAccount) Arrangement.Center else Arrangement.SpaceBetween,
+        horizontalArrangement = if (requestAllowed) Arrangement.SpaceBetween else Arrangement.Center,
     ) {
-        if (!watchAccount) {
+        if (requestAllowed) {
             ReceiveActionButton(
                 icon = R.drawable.pen_24,
                 buttonText = stringResource(R.string.Button_SetAmount),
@@ -374,7 +400,7 @@ private fun ActionButtonsRow(
             },
         )
 
-        if (watchAccount) {
+        if (!requestAllowed) {
             HSpacer(64.dp)
         }
 
@@ -457,6 +483,30 @@ private fun AdditionalDataSection(
                         }
                     )
                 }
+
+                is ReceiveModule.AdditionalData.Label -> {
+                    subhead2_grey(
+                        modifier = Modifier
+                            .padding(start = 16.dp)
+                            .weight(1f),
+                        text = stringResource(R.string.Balance_Receive_Label),
+                    )
+                    subhead1_leah(
+                        text = item.value,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                    HSIconButton(
+                        variant = ButtonVariant.Secondary,
+                        size = ButtonSize.Small,
+                        modifier = Modifier
+                            .padding(end = 16.dp),
+                        icon = painterResource(R.drawable.copy_24),
+                        onClick = {
+                            TextHelper.copyText(item.value)
+                            HudHelper.showSuccessMessage(localView, R.string.Hud_Text_Copied)
+                        }
+                    )
+                }
             }
         }
     }
@@ -490,11 +540,26 @@ private fun ReceiveActionButton(
 @Composable
 fun AmountInputDialog(
     initialAmount: BigDecimal? = null,
+    showMemoAndLabel: Boolean = false,
+    showLabel: Boolean = false,
+    initialMemo: String = "",
+    initialLabel: String = "",
+    // Decimals the coin allows in the amount; null for no limit
+    maxDecimals: Int? = null,
     onDismissRequest: () -> Unit,
-    onAmountConfirm: (BigDecimal?) -> Unit
+    onAmountConfirm: (BigDecimal?, String, String) -> Unit
 ) {
+    // A request made with a fund campaign opens again with the campaign, its code and the note
+    val donation = remember(initialMemo) { Aq1DonationMemo.parse(initialMemo) }
+    val donorCode = remember(initialMemo) { donation?.code ?: Aq1DonationMemo.newDonorCode() }
+    val campaignState = remember(initialMemo) { mutableStateOf(donation?.campaign ?: "") }
+    val memoState = remember(initialMemo) { mutableStateOf(donation?.note ?: initialMemo) }
+    val labelState = remember(initialLabel) { mutableStateOf(initialLabel) }
+    val memo = Aq1DonationMemo.requestMemo(campaignState.value, donorCode, memoState.value)
+
     val textState =
-        remember { mutableStateOf(TextFieldValue(text = initialAmount?.toString() ?: "")) }
+        // Plain digits: toString would show a small amount as 1E-8
+        remember { mutableStateOf(TextFieldValue(text = initialAmount?.stripTrailingZeros()?.toPlainString() ?: "")) }
     val focusRequester = remember { FocusRequester() }
     Dialog(onDismissRequest = onDismissRequest) {
         Column(
@@ -520,7 +585,10 @@ fun AmountInputDialog(
                     .focusRequester(focusRequester),
                 value = textState.value,
                 onValueChange = { value ->
-                    textState.value = value
+                    // A refused keystroke leaves the text as it was; a corrected one moves the cursor to the end
+                    RequestAmountInput.accept(value.text, maxDecimals)?.let { accepted ->
+                        textState.value = if (accepted == value.text) value else TextFieldValue(accepted, TextRange(accepted.length))
+                    }
                 },
                 singleLine = true,
                 textStyle = ColoredTextStyle(
@@ -536,7 +604,8 @@ fun AmountInputDialog(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 cursorBrush = SolidColor(ComposeAppTheme.colors.leah),
             )
-            SideEffect {
+            // Once: a SideEffect would take focus back from the memo and label fields after every key
+            LaunchedEffect(Unit) {
                 focusRequester.requestFocus()
                 textState.value = textState.value.copy(
                     selection = TextRange(textState.value.text.length)
@@ -544,6 +613,24 @@ fun AmountInputDialog(
             }
 
             HsDivider(modifier = Modifier.padding(horizontal = 24.dp))
+
+            if (showMemoAndLabel) {
+                RequestMemoFields(
+                    campaign = campaignState.value,
+                    onCampaignChange = { campaignState.value = it },
+                    text = memoState.value,
+                    onTextChange = { memoState.value = it },
+                    donorCode = donorCode,
+                    memo = memo,
+                )
+            }
+            if (showLabel) {
+                RequestTextField(
+                    value = labelState.value,
+                    hint = stringResource(R.string.Balance_Receive_LabelHint),
+                    onValueChange = { labelState.value = it },
+                )
+            }
 
             Row(
                 modifier = Modifier
@@ -557,10 +644,19 @@ fun AmountInputDialog(
                     body_orange(stringResource(R.string.Button_Cancel).uppercase())
                 }
                 HSpacer(8.dp)
+                val confirm = RequestConfirm.of(showMemoAndLabel, memo, maxDecimals, textState.value.text)
                 HsTextButton(
-                    onClick = { onAmountConfirm.invoke(textState.value.text.toBigDecimalOrNull()) }
+                    enabled = confirm.enabled,
+                    onClick = {
+                        onAmountConfirm.invoke(
+                            textState.value.text.toBigDecimalOrNull(),
+                            if (showMemoAndLabel) memo.orEmpty() else "",
+                            labelState.value
+                        )
+                    }
                 ) {
-                    body_orange(stringResource(R.string.Button_Confirm).uppercase())
+                    val label = stringResource(R.string.Button_Confirm).uppercase()
+                    if (confirm.grey) body_grey50(label) else body_orange(label)
                 }
             }
         }

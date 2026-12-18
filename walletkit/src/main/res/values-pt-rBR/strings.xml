@@ -1996,4 +1996,12 @@
     <string name="Send_PhishingAddress_ChangeAddress">Alterar Endereço</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Verifica os endereços antes do envio em EVM, Tron, NEAR, Stellar, XRP e Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Endereços Sapling não aceitam mais novos fundos. Peça ao destinatário um endereço unificado (Unified Address).</string>
+    <string name="Balance_Receive_Label">Rótulo</string>
+    <string name="Balance_Receive_LabelHint">Rótulo (opcional)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d bytes</string>
+    <string name="Balance_Receive_MemoTooLong">O memo tem mais de %1$d bytes</string>
+    <string name="Balance_Receive_CampaignHint">Campanha do fundo (opcional)</string>
+    <string name="Balance_Receive_CampaignInvalid">Campanha: letras latinas minúsculas, dígitos e hifens</string>
+    <string name="Balance_Receive_NoteHint">Nota para o fundo</string>
+    <string name="Balance_Receive_DonorCode">Código do doador %1$s: com ele o doador encontra este pagamento no diário de memos do fundo</string>
 </resources>

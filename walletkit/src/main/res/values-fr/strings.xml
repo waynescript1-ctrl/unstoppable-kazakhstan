@@ -1993,4 +1993,12 @@
     <string name="Send_PhishingAddress_ChangeAddress">Changer d\'adresse</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Vérifie les adresses avant l\'envoi sur EVM, Tron, NEAR, Stellar, XRP et Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Les adresses Sapling n\'acceptent plus de nouveaux fonds. Demandez au destinataire une adresse unifiée (Unified Address).</string>
+    <string name="Balance_Receive_Label">Libellé</string>
+    <string name="Balance_Receive_LabelHint">Libellé (facultatif)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d octets</string>
+    <string name="Balance_Receive_MemoTooLong">Le mémo dépasse %1$d octets</string>
+    <string name="Balance_Receive_CampaignHint">Campagne du fonds (facultatif)</string>
+    <string name="Balance_Receive_CampaignInvalid">Campagne : lettres latines minuscules, chiffres et tirets</string>
+    <string name="Balance_Receive_NoteHint">Note pour le fonds</string>
+    <string name="Balance_Receive_DonorCode">Code donateur %1$s : le donateur retrouve ce paiement grâce à lui dans le journal des mémos du fonds</string>
 </resources>

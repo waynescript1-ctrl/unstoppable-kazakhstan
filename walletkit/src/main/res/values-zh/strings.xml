@@ -1990,4 +1990,12 @@
     <string name="Send_PhishingAddress_ChangeAddress">更改地址</string>
     <string name="SettingsSecurity_PhishingCheck_Description">在 EVM、Tron、NEAR、Stellar、XRP 和 Solana 上发送前检查地址。</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Sapling 地址不再接收新资金。请向收款方索取统一地址（Unified Address）。</string>
+    <string name="Balance_Receive_Label">标签</string>
+    <string name="Balance_Receive_LabelHint">标签（可选）</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d 字节</string>
+    <string name="Balance_Receive_MemoTooLong">备忘录超过 %1$d 字节</string>
+    <string name="Balance_Receive_CampaignHint">基金募捐活动（可选）</string>
+    <string name="Balance_Receive_CampaignInvalid">募捐活动：仅限小写拉丁字母、数字和连字符</string>
+    <string name="Balance_Receive_NoteHint">给基金的留言</string>
+    <string name="Balance_Receive_DonorCode">捐赠者代码 %1$s：捐赠者凭此代码在基金的备忘录日志中找到这笔付款</string>
 </resources>
