@@ -45,7 +45,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -90,7 +89,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.body_grey50
 import io.horizontalsystems.walletkit.ui.compose.components.body_orange
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
-import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
+import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
 import io.horizontalsystems.walletkit.core.utils.ZcashRequestUri
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
@@ -554,10 +553,14 @@ fun AmountInputDialog(
     onDismissRequest: () -> Unit,
     onAmountConfirm: (BigDecimal?, String, String) -> Unit
 ) {
-    val memoState = remember(initialMemo) { mutableStateOf(initialMemo) }
+    // A request made with a fund campaign opens again with the campaign, its code and the note
+    val donation = remember(initialMemo) { Aq1DonationMemo.parse(initialMemo) }
+    val donorCode = remember(initialMemo) { donation?.code ?: Aq1DonationMemo.newDonorCode() }
+    val campaignState = remember(initialMemo) { mutableStateOf(donation?.campaign ?: "") }
+    val memoState = remember(initialMemo) { mutableStateOf(donation?.note ?: initialMemo) }
     val labelState = remember(initialLabel) { mutableStateOf(initialLabel) }
-    val memoBytes = ZcashRequestUri.memoBytes(memoState.value)
-    val memoTooLong = memoBytes > ZcashRequestUri.MAX_MEMO_BYTES
+    val memo = Aq1DonationMemo.requestMemo(campaignState.value, donorCode, memoState.value)
+    val memoTooLong = ZcashRequestUri.memoBytes(memo ?: "") > ZcashRequestUri.MAX_MEMO_BYTES
 
     val textState =
         remember { mutableStateOf(TextFieldValue(text = initialAmount?.toString() ?: "")) }
@@ -613,22 +616,14 @@ fun AmountInputDialog(
             HsDivider(modifier = Modifier.padding(horizontal = 24.dp))
 
             if (showMemoAndLabel) {
-                RequestTextField(
-                    value = memoState.value,
-                    hint = stringResource(R.string.Send_DialogMemoHint),
-                    onValueChange = { memoState.value = it },
+                RequestMemoFields(
+                    campaign = campaignState.value,
+                    onCampaignChange = { campaignState.value = it },
+                    text = memoState.value,
+                    onTextChange = { memoState.value = it },
+                    donorCode = donorCode,
+                    memo = memo,
                 )
-                if (memoTooLong) {
-                    caption_lucian(
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                        text = stringResource(R.string.Balance_Receive_MemoTooLong, ZcashRequestUri.MAX_MEMO_BYTES),
-                    )
-                } else {
-                    caption_grey(
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                        text = stringResource(R.string.Balance_Receive_MemoBytes, memoBytes, ZcashRequestUri.MAX_MEMO_BYTES),
-                    )
-                }
             }
             if (showLabel) {
                 RequestTextField(
@@ -651,11 +646,11 @@ fun AmountInputDialog(
                 }
                 HSpacer(8.dp)
                 HsTextButton(
-                    enabled = !memoTooLong,
+                    enabled = !showMemoAndLabel || (memo != null && !memoTooLong),
                     onClick = {
                         onAmountConfirm.invoke(
                             textState.value.text.toBigDecimalOrNull(),
-                            if (showMemoAndLabel) memoState.value else "",
+                            if (showMemoAndLabel) memo.orEmpty() else "",
                             labelState.value
                         )
                     }
@@ -665,31 +660,6 @@ fun AmountInputDialog(
             }
         }
     }
-}
-
-@Composable
-private fun RequestTextField(value: String, hint: String, onValueChange: (String) -> Unit) {
-    BasicTextField(
-        modifier = Modifier
-            .padding(horizontal = 24.dp)
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        value = value,
-        onValueChange = onValueChange,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        textStyle = ColoredTextStyle(
-            color = ComposeAppTheme.colors.leah,
-            textStyle = ComposeAppTheme.typography.body
-        ),
-        decorationBox = { innerTextField ->
-            if (value.isEmpty()) {
-                body_grey50(hint)
-            }
-            innerTextField()
-        },
-        cursorBrush = SolidColor(ComposeAppTheme.colors.leah),
-    )
 }
 
 @Composable
