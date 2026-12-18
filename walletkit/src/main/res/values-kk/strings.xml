@@ -123,6 +123,7 @@
     <string name="Balance_Receive_CampaignInvalid">Науқан: кіші латын әріптері, цифрлар және сызықша</string>
     <string name="Balance_Receive_NoteHint">Қорға жазба</string>
     <string name="Balance_Receive_DonorCode">Донор коды %1$s: донор бұл төлемді қордың memo журналынан осы код арқылы табады</string>
+    <string name="Balance_FiatRateUnavailable">Теңге бағамы қолжетімсіз: ₸ бағалары ол жүктелгенде шығады</string>
     <string name="Balance_Receive_Memo">Мемо (Тег)</string>
     <string name="Balance_Error_InvalidQrCode">Танылмады</string>
     <string name="Balance_Receive_WatchAddressAlert">Бұл бақыланатын әмиянның мекенжайы</string>
