@@ -95,4 +95,16 @@ class MemoJournalCsvTest {
         assertEquals(listOf("in", "0.001", "other", "", ""), forged.subList(2, 7))
         assertEquals("AQ1|baspana-almaty|OUT|P1|forged", forged[7])
     }
+
+    @Test
+    fun severalCampaignsShareTheCampaignColumn() {
+        val vote = "AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA"
+        val record = MemoJournalCsv.record(entry("t", "1", "AQ1|auyl-mektep|05VA0QHP|books", vote, "AQ1|auyl-mektep|7KQ2M9XD|"))
+        assertEquals("auyl-mektep;baspana-almaty", record[5])
+        // a semicolon needs no quoting in RFC 4180 with a comma separator
+        assertEquals("auyl-mektep;baspana-almaty", MemoJournalCsv.field(record[5]))
+        // a misdirected spend names no campaign
+        assertEquals("asar", MemoJournalCsv.record(entry("t", "1", "AQ1|asar|7KQ2M9XD|", "AQ1|zeta|OUT|x"))[5])
+        assertEquals("", MemoJournalCsv.record(entry("t", "1", "hello"))[5])
+    }
 }

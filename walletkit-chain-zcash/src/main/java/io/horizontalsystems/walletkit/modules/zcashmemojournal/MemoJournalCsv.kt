@@ -27,7 +27,8 @@ object MemoJournalCsv {
             if (entry.incoming) "in" else "out",
             entry.amount.stripTrailingZeros().toPlainString(),
             type(fund ?: entry.memos.firstOrNull()),
-            MemoJournal.campaign(entry) ?: "",
+            // Every campaign the row's memos name, as the journal lists them all
+            CampaignShares.slugs(entry).joinToString(";"),
             MemoJournal.donorCode(entry) ?: "",
             neutralize(entry.memos.joinToString("\n") { it.text }),
         )
