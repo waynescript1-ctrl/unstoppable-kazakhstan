@@ -474,7 +474,10 @@ data class BalanceUiState(
     val zcashMigrationAlertWallet: Wallet? = null,
     // The tenge rate could not be loaded: prices in tenge are missing until it is
     val fiatRateUnavailable: Boolean = false,
-)
+) {
+    /** The note under the total: only while the rate is missing and the balance is shown. */
+    val showsFiatRateUnavailableNote: Boolean get() = fiatRateUnavailable && !balanceHidden
+}
 
 data class OpenSendTokenSelect(
     val blockchainTypes: List<BlockchainType>?,

@@ -256,7 +256,7 @@ fun BalanceItems(
                             loading = uiState.loading,
                         networkAvailable = uiState.networkAvailable,
                         )
-                        if (uiState.fiatRateUnavailable && !uiState.balanceHidden) {
+                        if (uiState.showsFiatRateUnavailableNote) {
                             FiatRateUnavailableNote()
                         }
                         if (uiState.balanceTabButtonsEnabled && !accountViewItem.isWatchAccount) {
