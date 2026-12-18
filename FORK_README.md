@@ -100,7 +100,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 755 tests, `:walletkit-chain-zcash:testDebugUnitTest` 224 tests, `:architecture-tests:test` 25 tests; all 1004 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 766 tests, `:walletkit-chain-zcash:testDebugUnitTest` 255 tests, `:architecture-tests:test` 25 tests; all 1046 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -108,16 +108,22 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 755 tests, `
 - `ZcashPaymentUriTest`: 16 tests
 - `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (9), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
 - `AddressUriParserAmountTest`: 9 tests (amount and percent-encoded `&`/`=` in payment links)
-- `FallbackFiatRatesTest`: 12 tests (National Bank RSS parsing, 12-hour cache, keeping the last good rate on failure)
+- `FallbackFiatRatesTest`: 13 tests (National Bank RSS parsing, 12-hour cache, keeping the last good rate on failure, a saved time ahead of the clock)
+- `FallbackRateStatusTest`: 5 tests (the "rate unavailable" note belongs to the currency in use)
 - `ReceiveRequestGateTest`: 4 tests (Set Amount for a Zcash viewing key, for wallets with keys, and not for other watch accounts)
 - `Aq1DonationMemoTest`: 15 tests (donor code alphabet and length, check symbol, campaign slug rules, memo building and parsing)
 - `RequestAmountInputTest`: 11 tests (digits, one separator, comma as dot, 8 decimals, leading zeros)
+- `ZcashRequestAmountTest`: 5 tests (a request amount above 21 000 000 ZEC cannot be confirmed)
 - `ZcashMemoBytesTest`: 8 tests (512-byte limit with Kazakh letters and emoji)
 
 `walletkit-chain-zcash`:
 
 - `FundMemoTest`: 17 tests (AQ1 parser, reading rules, 512 UTF-8 bytes)
+- `FundMemoParityTest`: 6 tests (edge cases read as the fund's reference Python parser reads them)
 - `MemoJournalTest`: 30 tests (search, kind filter, totals, campaign totals and campaign filter, copy value)
+- `MemoJournalOutputValuesTest`: 11 tests (a transaction naming several campaigns split by the value of each memo's output)
+- `ZcashOutputMemosTest`: 9 tests (reading output values and ZIP 302 memos from the SDK's output view)
+- `JournalSourceTest`: 5 tests (the journal waits for the Zcash wallet to start)
 - `MemoDirectionTest`: 10 tests (direction rule, outgoing and to-self amounts)
 - `MemoJournalCsvTest`: 10 tests (columns, RFC 4180 quoting, formula guard)
 - `MemoJournalExportTest`: 7 tests (exported bytes and SHA-256, vectors checked against Python's `hashlib`)
@@ -159,10 +165,12 @@ Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and sp
 - **Direction rule.** Anyone can send the fund a transaction with any memo, but only the spending key creates an outgoing one. So donations and votes count on incoming rows only, spends and proposal anchors on outgoing rows only. A fund memo on the other direction counts as nothing: the row shows its text as plain text with the note "Not counted: wrong direction". An outgoing row's amount is everything that left the account, fee included; a transaction the account sends only to itself (an anchor) counts as its fee.
 - **Kind filter.** One button cycles All, Donations, Votes and Spends. It combines with the search, and the totals, the campaign rows and the CSV export follow the rows on screen.
 - **Campaign totals.** A "By campaign" block groups the visible rows by AQ1 slug: the rows shown, the sum received and, when the fund spent from the campaign, "Spent" with the outgoing sum. Campaigns are sorted by the sum received, then the sum spent.
+- **Several campaigns in one transaction.** When the memos of one transaction name several campaigns (one donor giving to two campaigns in one payment, one spend paying two invoices), each campaign gets the value of its own output, read from the SDK's output view; the fee and outputs with plain memos stay with the first campaign, so the campaign sums still add up to the row's amount, and the row appears under each of its campaigns. When an output value cannot be read, the first campaign keeps the whole amount.
+- **Parity with the fund's parser.** `FundMemoParityTest` checks AQ1 edge cases (leading and trailing NUL bytes, control and non-ASCII whitespace around donor codes, vote and anchor fields) against the results of the fund's reference Python parser.
 - **CSV export.** The share button writes the visible rows to `memo-journal-<date>.csv` in the app cache and opens the Android share sheet. Columns: `txid, date, direction, amount_zec, type, campaign, donor_code, memo`; `date` is ISO 8601 UTC, `direction` is `in` or `out`, `type` is donation, vote, spend, anchor, text, none or other (a fund memo on the wrong direction). The file follows RFC 4180: CRLF line ends, fields with a comma, quote or line break quoted, quotes doubled. A memo that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading `'`, so a spreadsheet never runs it as a formula. The file starts with a UTF-8 BOM, so spreadsheet apps read Kazakh and Russian text correctly.
 - **Tap to copy.** A tap or long press on a row copies its donor code (the txid when the row has none) and shows "Copied".
 
-Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoDirection` rule, `MemoJournal` filter and totals, `MemoJournalCsv`, `MemoJournalExport` hash, view model, screen). Tests (`:walletkit-chain-zcash:testDebugUnitTest`): `FundMemoTest` (17), `MemoJournalTest` (30), `MemoDirectionTest` (10), `MemoJournalCsvTest` (10), `MemoJournalExportTest` (7, SHA-256 vectors checked against Python's `hashlib`), `Aq1VectorsTest` (3), `Aq1DonationMemoRoundTripTest` (3).
+Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoDirection` rule, `MemoJournal` filter and totals, `MemoJournalCsv`, `MemoJournalExport` hash, view model, screen). Tests (`:walletkit-chain-zcash:testDebugUnitTest`): `FundMemoTest` (17), `FundMemoParityTest` (6), `MemoJournalTest` (30), `MemoJournalOutputValuesTest` (11), `ZcashOutputMemosTest` (9), `MemoDirectionTest` (10), `MemoJournalCsvTest` (10), `MemoJournalExportTest` (7, SHA-256 vectors checked against Python's `hashlib`), `Aq1VectorsTest` (3), `Aq1DonationMemoRoundTripTest` (3).
 
 
 Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–19 and both recordings): the four incoming payments and, since the direction rule, the two outgoing transactions of the fund's 17 Dec test run appear with their memos and badges; the exported CSV holds the same six rows.
@@ -175,7 +183,7 @@ Checked on the Android emulator with a debug testnet build and the public Ashyq 
 ./gradlew detekt :architecture-tests:test # the static checks AGENTS.md requires before a pull request
 ```
 
-JDK 17 or newer and the Android SDK are needed (the unit and architecture tests were run with JDK 21 on 18 Dec 2026: 1004 tests, all passing: 755 in `walletkit`, 224 in `walletkit-chain-zcash`, 25 in `architecture-tests`). Debug builds can watch a testnet viewing key with `-PzcashTestnet=true` (a TESTNET badge marks it).
+JDK 17 or newer and the Android SDK are needed (the unit and architecture tests were run with JDK 21 on 19 Dec 2026: 1046 tests, all passing: 766 in `walletkit`, 255 in `walletkit-chain-zcash`, 25 in `architecture-tests`). Debug builds can watch a testnet viewing key with `-PzcashTestnet=true` (a TESTNET badge marks it).
 
 ## Use of AI
 
