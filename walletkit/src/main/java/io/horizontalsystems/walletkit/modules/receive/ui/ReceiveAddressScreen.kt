@@ -75,6 +75,7 @@ import io.horizontalsystems.walletkit.entities.ViewState
 import io.horizontalsystems.walletkit.helpers.HudHelper
 import io.horizontalsystems.walletkit.modules.coin.overview.ui.Loading
 import io.horizontalsystems.walletkit.modules.receive.ReceiveModule
+import io.horizontalsystems.walletkit.modules.receive.RequestConfirm
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 import io.horizontalsystems.walletkit.ui.compose.components.ListErrorView
 import io.horizontalsystems.walletkit.ui.compose.components.HSpacer
@@ -545,18 +546,6 @@ private fun ReceiveActionButton(
     }
 }
 
-// A zcash request (the one with a decimals limit) cannot carry an amount above the supply cap
-private fun canConfirmRequest(
-    showMemoAndLabel: Boolean,
-    memo: String?,
-    memoTooLong: Boolean,
-    maxDecimals: Int?,
-    amountText: String,
-): Boolean {
-    val memoOk = !showMemoAndLabel || (memo != null && !memoTooLong)
-    return memoOk && (maxDecimals == null || ZcashRequestUri.isRequestAmountText(amountText))
-}
-
 @Composable
 fun AmountInputDialog(
     initialAmount: BigDecimal? = null,
@@ -576,7 +565,6 @@ fun AmountInputDialog(
     val memoState = remember(initialMemo) { mutableStateOf(donation?.note ?: initialMemo) }
     val labelState = remember(initialLabel) { mutableStateOf(initialLabel) }
     val memo = Aq1DonationMemo.requestMemo(campaignState.value, donorCode, memoState.value)
-    val memoTooLong = ZcashRequestUri.memoBytes(memo ?: "") > ZcashRequestUri.MAX_MEMO_BYTES
 
     val textState =
         // Plain digits: toString would show a small amount as 1E-8
@@ -665,9 +653,9 @@ fun AmountInputDialog(
                     body_orange(stringResource(R.string.Button_Cancel).uppercase())
                 }
                 HSpacer(8.dp)
-                val canConfirm = canConfirmRequest(showMemoAndLabel, memo, memoTooLong, maxDecimals, textState.value.text)
+                val confirm = RequestConfirm.of(showMemoAndLabel, memo, maxDecimals, textState.value.text)
                 HsTextButton(
-                    enabled = canConfirm,
+                    enabled = confirm.enabled,
                     onClick = {
                         onAmountConfirm.invoke(
                             textState.value.text.toBigDecimalOrNull(),
@@ -676,9 +664,8 @@ fun AmountInputDialog(
                         )
                     }
                 ) {
-                    // A refused request must look refused: the orange label alone reads as active
-                    val confirm = stringResource(R.string.Button_Confirm).uppercase()
-                    if (canConfirm) body_orange(confirm) else body_grey50(confirm)
+                    val label = stringResource(R.string.Button_Confirm).uppercase()
+                    if (confirm.grey) body_grey50(label) else body_orange(label)
                 }
             }
         }
