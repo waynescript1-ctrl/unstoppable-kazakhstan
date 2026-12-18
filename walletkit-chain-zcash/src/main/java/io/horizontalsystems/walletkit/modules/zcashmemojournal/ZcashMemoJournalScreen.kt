@@ -80,6 +80,11 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
                     )
                 } else {
                     LazyColumn {
+                        if (uiState.campaigns.isNotEmpty()) {
+                            item { CampaignsHeader() }
+                            items(uiState.campaigns, key = { "campaign:" + it.slug }) { CampaignRow(it) }
+                            item { HsDivider() }
+                        }
                         items(uiState.rows, key = { it.txId }) { entry ->
                             EntryRow(entry, uiState.tipHeight)
                             HsDivider()
@@ -131,6 +136,39 @@ private fun Totals(uiState: ZcashMemoJournalUiState) {
             caption_grey(stringResource(R.string.Zcash_MemoJournal_Total))
             subhead1_leah(formatZec(uiState.totals.sum))
         }
+    }
+}
+
+@Composable
+private fun CampaignsHeader() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ComposeAppTheme.colors.lawrence)
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)
+    ) {
+        caption_grey(stringResource(R.string.Zcash_MemoJournal_ByCampaign))
+    }
+}
+
+@Composable
+private fun CampaignRow(campaign: CampaignTotals) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ComposeAppTheme.colors.lawrence)
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            subhead2_leah(campaign.slug, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            caption_grey(
+                LocalContext.current.resources.getQuantityString(
+                    R.plurals.Zcash_MemoJournal_CampaignCount, campaign.count, campaign.count
+                )
+            )
+        }
+        subhead2_leah(formatZec(campaign.sum))
     }
 }
 
