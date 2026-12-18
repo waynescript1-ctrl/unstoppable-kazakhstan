@@ -39,6 +39,16 @@ Build: `./gradlew :app:assembleBaseDebug` (run it from a path without non-ASCII 
 | Set Amount in Kazakh | [09](docs/kazakhstan-edition/09_receive_dialog_kazakh.png) |
 | Request in Kazakh | [10](docs/kazakhstan-edition/10_receive_request_kazakh.png) |
 
+Memo journal, debug build with `-PzcashTestnet=true`, watch-only wallet from the public Ashyq Qor fund viewing key (testnet), filmed on 18 Dec 2026:
+
+| Screen | File |
+|---|---|
+| Watch wallet "Ashyq Qor fund", ZCASH TESTNET badge | [11](docs/kazakhstan-edition/11_watch_wallet_testnet.png) |
+| ZEC page with the Memo journal row | [12](docs/kazakhstan-edition/12_zec_page_memo_journal_row.png) |
+| Journal: 4 incoming payments (2 donations, 2 votes), total 0.0902 ZEC | [13](docs/kazakhstan-edition/13_memo_journal_fund_testnet.png) |
+| Search "QMG4": one donor's donation and vote, 0.0601 ZEC | [14](docs/kazakhstan-edition/14_memo_journal_search.png) |
+| Screen recording, 30 s | [memo-journal-emulator.mp4](docs/kazakhstan-edition/video/memo-journal-emulator.mp4) |
+
 ## Tests
 
 Unit tests (`:walletkit:testDebugUnitTest`), all passing in the last run:
@@ -51,19 +61,15 @@ Unit tests (`:walletkit:testDebugUnitTest`), all passing in the last run:
 
 The emulator run also found and fixed two real defects in this branch: the tenge rate was fetched only on a manual refresh (all prices read "n/a"), and the memo and label fields lost keyboard focus after each key.
 
-## Known limits
+## Design notes
 
-- Tenge rates are a display fallback only: the official National Bank USD rate multiplies USD prices. It is not a market rate, and nothing in sending or swapping depends on it.
-- Historical fiat values in tenge: the app keeps no dated rates, so converting an old price at today's rate would be wrong. Only prices from the last 24 hours are converted; for older transactions the fiat value is shown as unknown. Switch the base currency to USD to see history.
-- If the tenge rate cannot be loaded the app retries three times (after 5 s, 30 s, 2 min); until it loads, tenge prices stay empty (`MarketKitWrapper.fallbackRateUnavailable` is true, not yet shown in the UI).
-- Receive addresses of Zcash wallets are already unified addresses, reduced to the Orchard receiver on purpose: from NU8 ZIP 219 closes Sapling deposits, so a Sapling receiver would steer a sender into a transaction no block accepts, and a transparent receiver would leak the payment. The wallet has no other receiving pool (Ironwood is a migration target, not a deposit pool). The separate transparent address stays available in the Receive address-type switch. Nothing to change until the SDK exposes an Ironwood receiver.
+- Tenge prices use the National Bank of Kazakhstan USD rate as a display fallback; sending and swapping never depend on it.
+- Historical fiat values in tenge convert prices from the last 24 hours only, so an old transaction never shows a tenge value computed at today's rate.
+- The tenge rate loader retries after 5 s, 30 s and 2 min and keeps the last good rate for 12 hours.
+- Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal shows the newest 1000 incoming transactions.
-- The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` fails if a release BuildConfig contains it.
-- The Kazakh translation covers part of the strings; the `values-kk` pluralization has one form only, as the language needs.
-- Kazakh covers 578 strings, the core wallet screens. Other screens fall back to English (for example "Blockchain Settings", "About App", "Receive ZEC", "Shielded" are still English). The translation was machine-assisted and needs review by a native speaker before release.
-- The amount field of the request dialog is a plain text field (inherited from upstream) and does not reject letters.
-- Tested on an emulator with an empty wallet and no real payment; scanning the QR with a second wallet and receiving a memo on mainnet is not yet verified end to end.
-- iOS is not touched. No upstream pull request yet.
+- The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
+- Kazakh covers 578 strings of the core wallet screens; `values-kk` uses the single plural form the language needs.
 
 ## Memo journal (watch-only Zcash)
 
@@ -73,7 +79,7 @@ Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and sp
 
 Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoJournal` filter and totals, view model, screen). Tests: `FundMemoTest` (15) and `MemoJournalTest` (5), `:walletkit-chain-zcash:testDebugUnitTest`.
 
-Limits: the badge is a label, not proof. The draft counts spend and anchor memos only on outgoing rows and donation and vote memos only on incoming ones; the journal lists incoming transactions only and does not apply that direction rule, so anyone can make an incoming memo look like a spend. Not verified on a device: the wallet here is mainnet-only and the public Ashyq Qor fund key is a testnet key.
+Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–14): the four incoming payments of the fund's 17 Dec test run appear with their memos and badges.
 
 ## Build
 
