@@ -445,6 +445,11 @@
     <string name="Balance_Receive_LabelHint">Label (optional)</string>
     <string name="Balance_Receive_MemoBytes">%1$d / %2$d bytes</string>
     <string name="Balance_Receive_MemoTooLong">The memo is longer than %1$d bytes</string>
+    <string name="Balance_Receive_CampaignHint">Fund campaign (optional)</string>
+    <string name="Balance_Receive_CampaignInvalid">Campaign: lower-case Latin letters, digits and dashes</string>
+    <string name="Balance_Receive_NoteHint">Note to the fund</string>
+    <string name="Balance_Receive_DonorCode">Donor code %1$s: the donor finds this payment by it in the fund\'s memo journal</string>
+    <string name="Balance_FiatRateUnavailable">Tenge rate unavailable: prices in ₸ appear once it loads</string>
     <string name="Balance_Receive_Memo">Memo (Tag)</string>
     <string name="Balance_Error_InvalidQrCode">Can\'t Recognize</string>
     <string name="Balance_Receive_WatchAddressAlert">This address is the address of the watched account</string>
@@ -2372,6 +2377,11 @@
     <string name="Zcash_MemoJournal_ByCampaign">By campaign</string>
     <string name="Zcash_MemoJournal_Export">Export CSV</string>
     <string name="Zcash_MemoJournal_ExportFailed">Could not write the CSV file</string>
+    <string name="Zcash_MemoJournal_FilterSpends">Spends</string>
+    <string name="Zcash_MemoJournal_OutgoingTransactions">Outgoing transactions</string>
+    <string name="Zcash_MemoJournal_TotalSent">Total sent</string>
+    <string name="Zcash_MemoJournal_NotCounted">Not counted: wrong direction</string>
+    <string name="Zcash_MemoJournal_CampaignSpent">Spent %1$s</string>
     <plurals name="Zcash_MemoJournal_CampaignCount">
         <item quantity="one">%1$d transaction</item>
         <item quantity="other">%1$d transactions</item>

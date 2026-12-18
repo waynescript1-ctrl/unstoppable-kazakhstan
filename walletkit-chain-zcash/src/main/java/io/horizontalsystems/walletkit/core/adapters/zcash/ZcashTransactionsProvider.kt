@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -109,11 +108,9 @@ class ZcashTransactionsProvider(
             } else {
                 null
             }
-            // Incoming: all memos, a transaction may carry one per shielded output (the journal
-            // reads them). Sent: the first is all the app shows, so the rest is not kept in memory.
-            val memos = synchronizer.getMemos(it).let { flow ->
-                if (it.isSentTransaction) flow.take(1) else flow
-            }.toList()
+            // All memos, one per shielded output: the memo journal reads every one on both
+            // directions (a sent transaction's change output may come first with an empty memo).
+            val memos = synchronizer.getMemos(it).toList()
             val memo = memos.firstOrNull()
             val outputs = if (it.isSentTransaction) {
                 synchronizer.getTransactionOutputs(it)
@@ -140,8 +137,8 @@ class ZcashTransactionsProvider(
                 minedHeight == tx.minedHeight?.value &&
                 (tx.blockTimeEpochSeconds == null || tx.blockTimeEpochSeconds == timestamp)
 
-    /** Incoming transactions, newest first, each with all its memos. */
-    fun incomingTransactions(): List<ZcashTransaction> = transactions.filter { it.isIncoming }
+    /** Every transaction of the account, incoming and sent, newest first, each with all its memos. */
+    fun allTransactions(): List<ZcashTransaction> = transactions
 
     fun getNewTransactionsFlow(transactionType: FilterTransactionType, address: String?): Flow<List<ZcashTransaction>> {
         val filters = getFilters(transactionType, address)

@@ -80,6 +80,7 @@ import io.horizontalsystems.walletkit.modules.sendtokenselect.SendTokenSelectPag
 import io.horizontalsystems.walletkit.ui.compose.HSSwipeRefresh
 import io.horizontalsystems.walletkit.ui.compose.components.HsIconButton
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
@@ -255,6 +256,9 @@ fun BalanceItems(
                             loading = uiState.loading,
                         networkAvailable = uiState.networkAvailable,
                         )
+                        if (uiState.fiatRateUnavailable && !uiState.balanceHidden) {
+                            FiatRateUnavailableNote()
+                        }
                         if (uiState.balanceTabButtonsEnabled && !accountViewItem.isWatchAccount) {
                             BalanceButtonsGroup {
                                 BalanceActionButton(
@@ -592,6 +596,26 @@ private val ListBottomPadding = 80.dp
 // excluded to keep the button from flashing above a long list.
 private fun LazyListState.showsAddButton(): Boolean =
     layoutInfo.totalItemsCount > 0 && (canScrollBackward || !canScrollForward)
+
+/** A quiet line under the total while the tenge rate is missing, so absent prices have a reason. */
+@Composable
+private fun FiatRateUnavailableNote(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            modifier = Modifier.size(16.dp),
+            painter = painterResource(R.drawable.info_24),
+            contentDescription = null,
+            tint = ComposeAppTheme.colors.grey,
+        )
+        caption_grey(stringResource(R.string.Balance_FiatRateUnavailable))
+    }
+}
 
 @Composable
 fun TotalBalanceRow(

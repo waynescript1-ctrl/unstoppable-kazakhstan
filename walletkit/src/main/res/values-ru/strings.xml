@@ -342,6 +342,11 @@
     <string name="Balance_Receive_LabelHint">Метка (необязательно)</string>
     <string name="Balance_Receive_MemoBytes">%1$d / %2$d байт</string>
     <string name="Balance_Receive_MemoTooLong">Memo длиннее %1$d байт</string>
+    <string name="Balance_Receive_CampaignHint">Кампания фонда (необязательно)</string>
+    <string name="Balance_Receive_CampaignInvalid">Кампания: строчные латинские буквы, цифры и дефис</string>
+    <string name="Balance_Receive_NoteHint">Заметка для фонда</string>
+    <string name="Balance_Receive_DonorCode">Код донора %1$s: по нему донор найдёт этот платёж в журнале memo фонда</string>
+    <string name="Balance_FiatRateUnavailable">Курс тенге недоступен: цены в ₸ появятся после его загрузки</string>
     <string name="Balance_Receive_Memo">Memo(Tag)</string>
     <string name="Balance_Error_InvalidQrCode">Не удалось распознать</string>
     <string name="Balance_Receive_WatchAddressAlert">Этот адрес является адресом наблюдаемого аккаунта</string>
@@ -2029,6 +2034,11 @@
     <string name="Zcash_MemoJournal_ByCampaign">По кампаниям</string>
     <string name="Zcash_MemoJournal_Export">Экспорт CSV</string>
     <string name="Zcash_MemoJournal_ExportFailed">Не удалось записать CSV-файл</string>
+    <string name="Zcash_MemoJournal_FilterSpends">Расходы</string>
+    <string name="Zcash_MemoJournal_OutgoingTransactions">Исходящие транзакции</string>
+    <string name="Zcash_MemoJournal_TotalSent">Всего отправлено</string>
+    <string name="Zcash_MemoJournal_NotCounted">Не учитывается: другое направление</string>
+    <string name="Zcash_MemoJournal_CampaignSpent">Потрачено: %1$s</string>
     <plurals name="Zcash_MemoJournal_CampaignCount">
         <item quantity="one">%1$d транзакция</item>
         <item quantity="few">%1$d транзакции</item>

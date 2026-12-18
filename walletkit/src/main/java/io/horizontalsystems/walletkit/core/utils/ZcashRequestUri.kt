@@ -9,7 +9,7 @@ import java.util.Base64
  */
 object ZcashRequestUri {
     const val MAX_MEMO_BYTES = 512
-    private const val MAX_AMOUNT_DECIMALS = 8
+    const val MAX_AMOUNT_DECIMALS = 8
 
     sealed class Result {
         data class Success(val uri: String) : Result()

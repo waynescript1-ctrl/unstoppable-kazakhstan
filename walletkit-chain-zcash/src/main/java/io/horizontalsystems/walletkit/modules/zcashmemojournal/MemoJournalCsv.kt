@@ -7,7 +7,7 @@ import java.time.Instant
  * A field holding a comma, a quote or a line break is quoted, its quotes doubled.
  */
 object MemoJournalCsv {
-    val HEADER = listOf("txid", "date", "amount_zec", "type", "campaign", "donor_code", "memo")
+    val HEADER = listOf("txid", "date", "direction", "amount_zec", "type", "campaign", "donor_code", "memo")
 
     private val quoteTriggers = setOf(',', '"', '\n', '\r')
 
@@ -20,12 +20,13 @@ object MemoJournalCsv {
     }
 
     fun record(entry: MemoJournalEntry): List<String> {
-        val fund = entry.memos.firstOrNull { it.parsed !is FundMemo.Plain }?.parsed
+        val fund = entry.memos.firstOrNull { it.parsed !is FundMemo.Plain }
         return listOf(
             entry.txId,
             if (entry.timestamp > 0) Instant.ofEpochSecond(entry.timestamp).toString() else "",
+            if (entry.incoming) "in" else "out",
             entry.amount.stripTrailingZeros().toPlainString(),
-            type(fund ?: entry.memos.firstOrNull()?.parsed),
+            type(fund ?: entry.memos.firstOrNull()),
             MemoJournal.campaign(entry) ?: "",
             MemoJournal.donorCode(entry) ?: "",
             neutralize(entry.memos.joinToString("\n") { it.text }),
@@ -45,7 +46,8 @@ object MemoJournalCsv {
         append("\r\n")
     }
 
-    private fun type(memo: FundMemo?): String = when (memo) {
+    // "other", as the draft names it: a fund memo on the wrong direction, which counts as nothing
+    private fun type(memo: JournalMemo?): String = if (memo?.misdirected == true) "other" else when (memo?.parsed) {
         is FundMemo.Donation -> "donation"
         is FundMemo.Vote -> "vote"
         is FundMemo.Spend -> "spend"
