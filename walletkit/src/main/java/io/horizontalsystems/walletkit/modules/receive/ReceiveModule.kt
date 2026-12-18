@@ -42,6 +42,10 @@ object ReceiveModule {
         open val memo: String? = null
         open val label: String? = null
         open val memoSupported: Boolean = false
+
+        /** Whether Set Amount is offered; see [ReceiveRequestGate]. */
+        open val requestAllowed: Boolean
+            get() = !watchAccount
     }
 
     data class UiState(
@@ -61,6 +65,7 @@ object ReceiveModule {
         override val label: String? = null,
         override val memoSupported: Boolean = false,
         override val alertText: AlertText?,
+        override val requestAllowed: Boolean = !watchAccount,
     ) : AbstractUiState()
 
     sealed class AlertText {

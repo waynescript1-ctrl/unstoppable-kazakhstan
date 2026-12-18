@@ -237,7 +237,7 @@ fun ReceiveAddressScreen(
 
                             ActionButtonsRow(
                                 uri = uiState.uri,
-                                watchAccount = uiState.watchAccount,
+                                requestAllowed = uiState.requestAllowed,
                                 openAmountDialog = openAmountDialog,
                             )
 
@@ -371,7 +371,7 @@ private fun WarningTextView(
 @Composable
 private fun ActionButtonsRow(
     uri: String,
-    watchAccount: Boolean,
+    requestAllowed: Boolean,
     openAmountDialog: MutableState<Boolean>,
 ) {
     val localView = LocalView.current
@@ -380,9 +380,9 @@ private fun ActionButtonsRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 32.dp),
-        horizontalArrangement = if (watchAccount) Arrangement.Center else Arrangement.SpaceBetween,
+        horizontalArrangement = if (requestAllowed) Arrangement.SpaceBetween else Arrangement.Center,
     ) {
-        if (!watchAccount) {
+        if (requestAllowed) {
             ReceiveActionButton(
                 icon = R.drawable.pen_24,
                 buttonText = stringResource(R.string.Button_SetAmount),
@@ -408,7 +408,7 @@ private fun ActionButtonsRow(
             },
         )
 
-        if (watchAccount) {
+        if (!requestAllowed) {
             HSpacer(64.dp)
         }
 

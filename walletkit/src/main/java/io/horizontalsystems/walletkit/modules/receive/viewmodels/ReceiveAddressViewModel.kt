@@ -13,6 +13,7 @@ import io.horizontalsystems.walletkit.core.providers.Translator
 import io.horizontalsystems.walletkit.entities.ViewState
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.receive.ReceiveModule
+import io.horizontalsystems.walletkit.modules.receive.ReceiveRequestGate
 import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.marketkit.models.TokenType
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +38,7 @@ class ReceiveAddressViewModel(
     private var addressType: String? = null
     private var mainNet = true
     private var watchAccount = wallet.account.isWatchAccount
+    private val requestAllowed = ReceiveRequestGate.canBuildRequest(wallet.account.type, wallet.token.blockchainType)
     private val addressUriService = AddressUriService(wallet.token)
 
     private var addressUriState = addressUriService.stateFlow.value
@@ -84,6 +86,7 @@ class ReceiveAddressViewModel(
         memoSupported = wallet.token.blockchainType == BlockchainType.Zcash && !isTransparentAddress,
         amountString = amount?.let { App.numberFormatter.formatCoinFull(it, wallet.token.coin.code, wallet.token.decimals) },
         alertText = null,
+        requestAllowed = requestAllowed,
     )
 
     private fun setNetworkName() {
