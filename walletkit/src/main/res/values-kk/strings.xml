@@ -1773,4 +1773,22 @@
     <string name="WalletName_WatchDefault">Бақыланатын әмиян %d</string>
     <string name="WatchWallet">Бақыланатын әмиян</string>
     <string name="WatchWallet_Typed">%s бақыланатын әмияны</string>
+    <string name="Alert_CustomKeyboardIsUsed">Құрылғыңызда стандартты емес пернетақта қолданылатын сияқты. Unstoppable құрылғыдағы әдепкі пернетақтаны таңдауды ұсынады, өйткені үшінші тарап пернетақталары пайдаланушы енгізген деректерді жинап, басқаларға ашып қоюы мүмкін. \n\nТаңдаған пернетақтаңызды қолдана бергіңіз келсе, «SKIP» түймесін басыңыз.</string>
+    <string name="Alert_DeviceIsRootedWarning">Unstoppable командасы қолданбаны тек root құқықтары алынбаған (jailbreak жасалмаған) телефондарда іске қосуды ұсынады.\n\nRoot құқықтары бар құрылғыны пайдаланғанда қолданба криптовалютаңыздың зиянды бағдарламалардан қауіпсіздігіне бұдан былай кепілдік бере алмайтынын ескеріңіз.</string>
+    <string name="Attention_Title">Назар аударыңыз</string>
+    <string name="BiometricAuth_DialogTitle">Биометриялық сканер</string>
+    <string name="DisableDuressPin_Button">Қорғанысты өшіру</string>
+    <string name="DisableDuressPin_Description">Бұл қорғаныс өшіріледі. Осы режимде қосылған барлық әмияндар Тонаудан қорғаныс орнатылған негізгі әмиянда қалады.</string>
+    <string name="DisableDuressPin_Title">Тонаудан қорғанысты өшіру</string>
+    <string name="DuressPinSelectAccounts_Description">Қысым режимінде көрсетілетін әмияндарды таңдаңыз.</string>
+    <string name="DuressPinSelectAccounts_SectionWallets_Title">ӘМИЯНДАР</string>
+    <string name="DuressPinSelectAccounts_SectionWatchWallets_Title">БАҚЫЛАНАТЫН ӘМИЯНДАР</string>
+    <string name="DuressPinSelectAccounts_Title">Әмияндарды таңдаңыз</string>
+    <string name="EditDuressPin_Description">Қысым режимі үшін жаңа құпия кодты енгізіңіз</string>
+    <string name="EditDuressPin_Title">Қысым режимінің құпия кодын өзгерту</string>
+    <string name="OSPin_Confirm_Desciption">Бұл қолданба телефоныңызда құпия код (экран құлпы) қосулы болуын талап етеді.\n\nОны Android баптауларында қосуға болады.\n\nОЖ деңгейінде PIN кодты өшірсеңіз, телефоныңыздың қауіпсіз қоймасындағы қорғаныс шаралары бұрын сақталған деректерді жарамсыз етеді. Әмиянға қайта кіру үшін әмиян кілттерін қалпына келтіруге тура келеді.</string>
+    <string name="OSPin_Confirm_Title">Телефон PIN коды</string>
+    <string name="OSPin_Prompt_Desciption">Бұл қолданба әмиянның құпия деректерін қолданбаның өзінде емес, Android-тің қауіпсіз қоймасында сақтау үшін телефоныңыздың PIN кодын талап етеді.</string>
+    <string name="RootedDevice_Button_Understand">Түсіндім</string>
+    <string name="SetDuressPin_Description">Тонаудан қорғаныс үшін құпия код орнатыңыз</string>
 </resources>
