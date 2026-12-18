@@ -1996,4 +1996,6 @@
     <string name="Send_PhishingAddress_ChangeAddress">Adresse ändern</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Prüft Adressen vor dem Senden auf EVM, Tron, NEAR, Stellar, XRP und Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Sapling-Adressen nehmen keine neuen Guthaben mehr an. Bitten Sie den Empfänger um eine Unified Address.</string>
+    <string name="Balance_Zcash_Shielded">Abgeschirmt</string>
+    <string name="Send_DialogMemoHint">Memo</string>
 </resources>

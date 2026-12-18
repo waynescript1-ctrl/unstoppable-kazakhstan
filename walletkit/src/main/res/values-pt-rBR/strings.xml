@@ -1996,4 +1996,6 @@
     <string name="Send_PhishingAddress_ChangeAddress">Alterar Endereço</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Verifica os endereços antes do envio em EVM, Tron, NEAR, Stellar, XRP e Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Endereços Sapling não aceitam mais novos fundos. Peça ao destinatário um endereço unificado (Unified Address).</string>
+    <string name="Balance_Zcash_Shielded">Blindado</string>
+    <string name="Send_DialogMemoHint">Memo</string>
 </resources>
