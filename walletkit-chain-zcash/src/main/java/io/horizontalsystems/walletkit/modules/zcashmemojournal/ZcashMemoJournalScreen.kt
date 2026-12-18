@@ -41,7 +41,7 @@ import java.math.BigDecimal
 import java.util.Date
 
 @Composable
-fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMemoJournalViewModel) {
+internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMemoJournalViewModel) {
     val uiState = viewModel.uiState
     var isSearchActive by remember { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
