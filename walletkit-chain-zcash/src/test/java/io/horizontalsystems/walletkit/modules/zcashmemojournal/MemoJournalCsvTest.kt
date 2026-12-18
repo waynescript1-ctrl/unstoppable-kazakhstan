@@ -13,23 +13,23 @@ class MemoJournalCsvTest {
     @Test
     fun headerComesFirstAndLinesEndInCrLf() {
         val csv = MemoJournalCsv.build(emptyList())
-        assertEquals("txid,date,amount_zec,type,campaign,donor_code,memo\r\n", csv)
+        assertEquals("txid,date,direction,amount_zec,type,campaign,donor_code,memo\r\n", csv)
     }
 
     @Test
     fun donationRecord() {
         val csv = MemoJournalCsv.build(listOf(entry("aa11", "0.50000000", "AQ1|baspana-almaty|7kq2-m9xd|for the shelter")))
         assertEquals(
-            "txid,date,amount_zec,type,campaign,donor_code,memo\r\n" +
-                "aa11,2023-11-14T22:13:20Z,0.5,donation,baspana-almaty,7KQ2M9XD,AQ1|baspana-almaty|7kq2-m9xd|for the shelter\r\n",
+            "txid,date,direction,amount_zec,type,campaign,donor_code,memo\r\n" +
+                "aa11,2023-11-14T22:13:20Z,in,0.5,donation,baspana-almaty,7KQ2M9XD,AQ1|baspana-almaty|7kq2-m9xd|for the shelter\r\n",
             csv
         )
     }
 
     @Test
     fun typeOfEachMemoKind() {
-        fun type(vararg memos: String) = MemoJournalCsv.record(entry("t", "1", *memos))[3]
-        fun outType(memo: String) = MemoJournalCsv.record(entry("t", "1", memo, incoming = false))[3]
+        fun type(vararg memos: String) = MemoJournalCsv.record(entry("t", "1", *memos))[4]
+        fun outType(memo: String) = MemoJournalCsv.record(entry("t", "1", memo, incoming = false))[4]
         assertEquals("vote", type("AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA"))
         assertEquals("spend", outType("AQ1|auyl-mektep|OUT|invoice 118"))
         assertEquals("anchor", outType("AQ1|a|PROP|P1|fa5facd07f7b43058606b6460ff411d6412cd1f0e34f0164809960926e4dd419"))
@@ -42,9 +42,9 @@ class MemoJournalCsvTest {
     @Test
     fun voteCarriesItsDonorCode() {
         val record = MemoJournalCsv.record(entry("v", "0.0001", "AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA"))
-        assertEquals("baspana-almaty", record[4])
-        assertEquals("05VA0QHP", record[5])
-        assertEquals("0.0001", record[2])
+        assertEquals("baspana-almaty", record[5])
+        assertEquals("05VA0QHP", record[6])
+        assertEquals("0.0001", record[3])
     }
 
     @Test
@@ -66,24 +66,33 @@ class MemoJournalCsvTest {
     @Test
     fun kazakhTextIsKeptAsIs() {
         val record = MemoJournalCsv.record(entry("k", "1", "AQ1|auyl-mektep|05VA0QHP|Мысықтарға сәлем"))
-        assertEquals("AQ1|auyl-mektep|05VA0QHP|Мысықтарға сәлем", record[6])
+        assertEquals("AQ1|auyl-mektep|05VA0QHP|Мысықтарға сәлем", record[7])
     }
 
     @Test
     fun formulaLikeMemoIsNeutralized() {
-        assertEquals("'=HYPERLINK(\"x\")", MemoJournalCsv.record(entry("f", "1", "=HYPERLINK(\"x\")"))[6])
-        assertEquals("'+1", MemoJournalCsv.record(entry("f", "1", "+1"))[6])
-        assertEquals("'@cmd", MemoJournalCsv.record(entry("f", "1", "@cmd"))[6])
-        assertEquals("'-2", MemoJournalCsv.record(entry("f", "1", "-2"))[6])
+        assertEquals("'=HYPERLINK(\"x\")", MemoJournalCsv.record(entry("f", "1", "=HYPERLINK(\"x\")"))[7])
+        assertEquals("'+1", MemoJournalCsv.record(entry("f", "1", "+1"))[7])
+        assertEquals("'@cmd", MemoJournalCsv.record(entry("f", "1", "@cmd"))[7])
+        assertEquals("'-2", MemoJournalCsv.record(entry("f", "1", "-2"))[7])
     }
 
     @Test
     fun unknownTimeAndWholeAmounts() {
         val record = MemoJournalCsv.record(entry("u", "2.000", timestamp = 0))
         assertEquals("", record[1])
-        assertEquals("2", record[2])
-        assertEquals("", record[4])
+        assertEquals("2", record[3])
         assertEquals("", record[5])
         assertEquals("", record[6])
+        assertEquals("", record[7])
+    }
+
+    @Test
+    fun outgoingRowsAndMisdirectedMemos() {
+        val spend = MemoJournalCsv.record(entry("s", "0.4001", "AQ1|baspana-almaty|OUT|P1|receipt 12", incoming = false))
+        assertEquals(listOf("out", "0.4001", "spend", "baspana-almaty", ""), spend.subList(2, 7))
+        val forged = MemoJournalCsv.record(entry("f", "0.001", "AQ1|baspana-almaty|OUT|P1|forged"))
+        assertEquals(listOf("in", "0.001", "other", "", ""), forged.subList(2, 7))
+        assertEquals("AQ1|baspana-almaty|OUT|P1|forged", forged[7])
     }
 }
