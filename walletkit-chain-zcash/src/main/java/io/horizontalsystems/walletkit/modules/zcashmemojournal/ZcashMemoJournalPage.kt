@@ -4,7 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,20 +27,18 @@ data class ZcashMemoJournalPage(val input: Input) : HSPage() {
     override fun GetContent(navigation: HSNavigation) {
         // Right after launch, or while the wallet reloads, the adapter does not exist yet;
         // the journal waits for it instead of failing.
-        val adapter by produceState(App.adapterManager.getAdapterForWallet<ZcashAdapter>(input.wallet)) {
-            App.adapterManager.adaptersReadyFlow.collect {
-                value = App.adapterManager.getAdapterForWallet<ZcashAdapter>(input.wallet)
+        val lookup = { App.adapterManager.getAdapterForWallet<ZcashAdapter>(input.wallet) }
+        val sources = remember(input.wallet) { JournalSources.of(App.adapterManager.adaptersReadyFlow, lookup) }
+        val source by sources.collectAsState(initial = JournalSources.current(lookup))
+        when (val current = source) {
+            JournalSource.Waiting -> WaitingForAdapter(navigation)
+            is JournalSource.Ready -> {
+                val viewModel = viewModel<ZcashMemoJournalViewModel>(
+                    key = "memo-journal-${System.identityHashCode(current.adapter)}",
+                    factory = ZcashMemoJournalViewModel.Factory(current.adapter),
+                )
+                ZcashMemoJournalScreen(navigation, viewModel)
             }
-        }
-        val current = adapter
-        if (current == null) {
-            WaitingForAdapter(navigation)
-        } else {
-            val viewModel = viewModel<ZcashMemoJournalViewModel>(
-                key = "memo-journal-${System.identityHashCode(current)}",
-                factory = ZcashMemoJournalViewModel.Factory(current),
-            )
-            ZcashMemoJournalScreen(navigation, viewModel)
         }
     }
 
