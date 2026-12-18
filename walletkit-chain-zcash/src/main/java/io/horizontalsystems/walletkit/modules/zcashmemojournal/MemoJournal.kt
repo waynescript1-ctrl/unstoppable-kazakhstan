@@ -76,7 +76,7 @@ object MemoJournal {
         MemoJournalTotals(entries.size, entries.fold(BigDecimal.ZERO) { acc, e -> acc + e.amount })
 
     /** The campaign of [entry]: the slug of its first AQ1 memo, or null when it has none. */
-    fun campaign(entry: MemoJournalEntry): String? = entry.memos.firstNotNullOfOrNull { slugOf(it.parsed) }
+    fun campaign(entry: MemoJournalEntry): String? = entry.memos.firstNotNullOfOrNull { it.parsed.campaignSlug }
 
     /**
      * [entries] grouped by [campaign], largest sum first, then by slug. Each entry counts once, under
@@ -92,14 +92,6 @@ object MemoJournal {
     /** The donor code of [entry]'s first donation or vote memo, or null when it has none. */
     fun donorCode(entry: MemoJournalEntry): String? = entry.memos.firstNotNullOfOrNull { searchable(it.parsed).ifEmpty { null } }
 
-    private fun slugOf(memo: FundMemo): String? = when (memo) {
-        is FundMemo.Donation -> memo.slug
-        is FundMemo.Vote -> memo.slug
-        is FundMemo.Spend -> memo.slug
-        is FundMemo.Anchor -> memo.slug
-        is FundMemo.Plain, FundMemo.Empty -> null
-    }
-
     // The normalized donor code is searchable too: a donor may type it in another case or with dashes
     private fun searchable(memo: FundMemo): String = when (memo) {
         is FundMemo.Donation -> memo.code
@@ -107,3 +99,13 @@ object MemoJournal {
         else -> ""
     }
 }
+
+/** The campaign a fund memo belongs to; null for a memo that is not AQ1. */
+private val FundMemo.campaignSlug: String?
+    get() = when (this) {
+        is FundMemo.Donation -> slug
+        is FundMemo.Vote -> slug
+        is FundMemo.Spend -> slug
+        is FundMemo.Anchor -> slug
+        is FundMemo.Plain, FundMemo.Empty -> null
+    }
