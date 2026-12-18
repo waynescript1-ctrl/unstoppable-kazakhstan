@@ -3,10 +3,8 @@ package io.horizontalsystems.walletkit.modules.zcashmemojournal
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
-import io.horizontalsystems.walletkit.entities.Wallet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onStart
@@ -91,12 +89,8 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         )
     }
 
-    class Factory(private val wallet: Wallet) : ViewModelProvider.Factory {
+    class Factory(private val adapter: ZcashAdapter) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            val adapter = App.adapterManager.getAdapterForWallet<ZcashAdapter>(wallet)
-                ?: throw IllegalStateException("ZcashAdapter is null")
-            return ZcashMemoJournalViewModel(adapter) as T
-        }
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = ZcashMemoJournalViewModel(adapter) as T
     }
 }
