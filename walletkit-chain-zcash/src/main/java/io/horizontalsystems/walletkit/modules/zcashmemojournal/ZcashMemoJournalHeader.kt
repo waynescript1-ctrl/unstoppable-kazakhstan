@@ -36,6 +36,7 @@ import java.math.BigDecimal
 @Composable
 internal fun Totals(uiState: ZcashMemoJournalUiState) {
     val totals = uiState.totals
+    val layout = JournalLayout.of(uiState)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -45,10 +46,10 @@ internal fun Totals(uiState: ZcashMemoJournalUiState) {
     ) {
         TotalsLine(R.string.Zcash_MemoJournal_Transactions, totals.count, R.string.Zcash_MemoJournal_Total, totals.sum)
         // Outgoing rows appear once the fund has spent: the line stays away until then
-        if (totals.sentCount > 0) {
+        if (layout.showsSentTotals) {
             TotalsLine(R.string.Zcash_MemoJournal_OutgoingTransactions, totals.sentCount, R.string.Zcash_MemoJournal_TotalSent, totals.sentSum)
         }
-        uiState.exportSha256?.let { ExportHashLine(it) }
+        layout.exportHash?.let { ExportHashLine(it) }
     }
 }
 

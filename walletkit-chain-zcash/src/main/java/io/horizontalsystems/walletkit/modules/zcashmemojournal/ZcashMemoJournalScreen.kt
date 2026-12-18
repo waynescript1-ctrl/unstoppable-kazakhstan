@@ -108,19 +108,20 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
 
 @Composable
 private fun JournalList(uiState: ZcashMemoJournalUiState, onCampaignTap: (String) -> Unit, onCampaignClear: () -> Unit) {
-    // The chip stays even when the narrowed journal is empty, so the filter can always be cleared
-    uiState.campaign?.let { CampaignChip(it, onCampaignClear) }
-    if (uiState.rows.isEmpty()) {
+    val layout = JournalLayout.of(uiState)
+    layout.campaignChip?.let { CampaignChip(it, onCampaignClear) }
+    val body = layout.body
+    if (body !is JournalLayout.Body.Rows) {
         ListEmptyView(
             text = stringResource(
-                if (uiState.allCount == 0) R.string.Zcash_MemoJournal_Empty else R.string.Search_NotFounded
+                if (body == JournalLayout.Body.NothingYet) R.string.Zcash_MemoJournal_Empty else R.string.Search_NotFounded
             ),
             icon = R.drawable.warning_filled_24
         )
         return
     }
     LazyColumn {
-        if (uiState.campaigns.isNotEmpty()) {
+        if (body.showsCampaigns) {
             item { CampaignsHeader() }
             items(uiState.campaigns, key = { "campaign:" + it.slug }) {
                 CampaignRow(it, selected = it.slug == uiState.campaign, onClick = { onCampaignTap(it.slug) })
@@ -203,18 +204,19 @@ private fun EntryRow(entry: MemoJournalEntry, tipHeight: Long?) {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+        val line = EntryLine.of(entry, tipHeight)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            subhead1_leah((if (entry.incoming) "+" else "-") + formatZec(entry.amount))
-            val confirmations = entry.confirmations(tipHeight)
+            subhead1_leah((if (line.incoming) "+" else "-") + formatZec(entry.amount))
+            val confirmations = line.confirmations
             subhead2_grey(
-                if (entry.minedHeight == null) stringResource(R.string.Zcash_MemoJournal_Pending)
+                if (confirmations == null) stringResource(R.string.Zcash_MemoJournal_Pending)
                 else LocalContext.current.resources.getQuantityString(R.plurals.Zcash_MemoJournal_Confirmations, confirmations, confirmations)
             )
         }
-        if (entry.timestamp > 0) {
+        if (line.showsDate) {
             caption_grey(DateHelper.getFullDate(Date(entry.timestamp * 1000)))
         }
-        if (entry.memos.isEmpty()) {
+        if (line.showsNoMemo) {
             subhead2_grey(stringResource(R.string.Zcash_MemoJournal_NoMemo))
         }
         entry.memos.forEach { MemoView(it) }
@@ -223,45 +225,11 @@ private fun EntryRow(entry: MemoJournalEntry, tipHeight: Long?) {
 
 @Composable
 private fun MemoView(memo: JournalMemo) {
-    val parsed = memo.parsed
-    val badge: Int?
-    val head: String?
-    val body: String
-    when (parsed) {
-        is FundMemo.Donation -> {
-            badge = R.string.Zcash_MemoJournal_Donation
-            head = "${parsed.slug} · ${parsed.code}"
-            body = parsed.note
-        }
-
-        is FundMemo.Spend -> {
-            badge = R.string.Zcash_MemoJournal_Spend
-            head = parsed.slug + (parsed.proposal?.let { " · P$it" } ?: "")
-            body = parsed.receipt
-        }
-
-        is FundMemo.Vote -> {
-            badge = R.string.Zcash_MemoJournal_Vote
-            head = "${parsed.slug} · P${parsed.proposal} · ${parsed.code}"
-            body = stringResource(if (parsed.yes) R.string.Zcash_MemoJournal_VoteYes else R.string.Zcash_MemoJournal_VoteNo)
-        }
-
-        is FundMemo.Anchor -> {
-            badge = R.string.Zcash_MemoJournal_Anchor
-            head = "${parsed.slug} · P${parsed.proposal}"
-            body = parsed.digest
-        }
-
-        is FundMemo.Plain -> {
-            badge = null
-            head = null
-            body = parsed.text
-        }
-
-        FundMemo.Empty -> return
-    }
+    val line = MemoLine.of(memo) ?: return
+    val body = line.vote?.let { stringResource(if (it) R.string.Zcash_MemoJournal_VoteYes else R.string.Zcash_MemoJournal_VoteNo) }
+        ?: line.text.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (badge != null) {
+        line.badge?.let { badge ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     modifier = Modifier
@@ -269,18 +237,26 @@ private fun MemoView(memo: JournalMemo) {
                         .background(ComposeAppTheme.colors.blade)
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
-                    captionSB_leah(stringResource(badge))
+                    captionSB_leah(stringResource(badge.titleRes))
                 }
-                if (head != null) subhead2_leah(head, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                line.head?.let { subhead2_leah(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
         if (body.isNotEmpty()) {
             subhead2_grey(body, maxLines = 6, overflow = TextOverflow.Ellipsis)
         }
-        if (memo.misdirected) {
+        if (line.notCounted) {
             caption_grey(stringResource(R.string.Zcash_MemoJournal_NotCounted))
         }
     }
 }
+
+private val MemoBadge.titleRes: Int
+    get() = when (this) {
+        MemoBadge.Donation -> R.string.Zcash_MemoJournal_Donation
+        MemoBadge.Spend -> R.string.Zcash_MemoJournal_Spend
+        MemoBadge.Vote -> R.string.Zcash_MemoJournal_Vote
+        MemoBadge.Anchor -> R.string.Zcash_MemoJournal_Anchor
+    }
 
 internal fun formatZec(value: BigDecimal): String = App.numberFormatter.formatCoinFull(value, "ZEC", 8)
