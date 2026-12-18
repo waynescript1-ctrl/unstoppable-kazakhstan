@@ -828,7 +828,7 @@
     <string name="Info_Reserved_WalletAction">Әмиянды белсендіру</string>
     <string name="Info_Reserved_Xrp_Description">XRP Ledger әмиянды белсендіру үшін 1 XRP-ді және әмияныңызға тиесілі әр сенім желісі немесе басқа нысан үшін резерв ретінде 0.2 XRP-ді бұғаттайды. Нысан жойылғанда резерв босатылады.</string>
     <string name="Info_Reserved_Xrp_OtherObjects">Басқа нысандар (%1$d)</string>
-    <string name="LargeNumberFormat">%1$s%2$s</string>
+    <string name="LargeNumberFormat">%1$s %2$s</string>
     <string name="MarketEtf_BitcoinEtf">Bitcoin ETF</string>
     <string name="MarketEtf_EtfDescription">Барлық %s ETF-терінің, соның ішінде спот және фьючерстік қорлардың таза ағыны.</string>
     <string name="MarketEtf_EthereumEtf">Ethereum ETF</string>
