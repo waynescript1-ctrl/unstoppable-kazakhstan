@@ -34,6 +34,7 @@ class ZcashTransactionsProvider(
     private val blockTime: suspend (height: Long) -> Long? = { null },
 ) {
     private val mutex = Mutex()
+    @Volatile
     private var transactions = listOf<ZcashTransaction>()
     // Batches resolve block times off the lock and so may finish out of order; each carries the
     // whole transaction set, so a batch older than the one last stored must not overwrite it.
@@ -107,7 +108,9 @@ class ZcashTransactionsProvider(
             } else {
                 null
             }
-            val memo = synchronizer.getMemos(it).firstOrNull()
+            // All memos, not only the first: a transaction may carry one per shielded output.
+            val memos = synchronizer.getMemos(it).toList()
+            val memo = memos.firstOrNull()
             val outputs = if (it.isSentTransaction) {
                 synchronizer.getTransactionOutputs(it)
             } else {
@@ -115,7 +118,7 @@ class ZcashTransactionsProvider(
             }
             val time = it.blockTimeEpochSeconds
                 ?: it.minedHeight?.value?.let { height -> resolvedBlockTimes[height] }
-            ZcashTransaction(accountUuid, it, recipients, memo, isMigrationTransaction(it.txId.value.byteArray), outputs, time)
+            ZcashTransaction(accountUuid, it, recipients, memo, isMigrationTransaction(it.txId.value.byteArray), outputs, time, memos)
         }
         newTransactionsFlow.tryEmit(newZcashTransactions)
         val notUpdatedTransactions =
@@ -132,6 +135,9 @@ class ZcashTransactionsProvider(
         transactionHash.contentEquals(tx.txId.value.byteArray) &&
                 minedHeight == tx.minedHeight?.value &&
                 (tx.blockTimeEpochSeconds == null || tx.blockTimeEpochSeconds == timestamp)
+
+    /** Incoming transactions, newest first, each with all its memos. */
+    fun incomingTransactions(): List<ZcashTransaction> = transactions.filter { it.isIncoming }
 
     fun getNewTransactionsFlow(transactionType: FilterTransactionType, address: String?): Flow<List<ZcashTransaction>> {
         val filters = getFilters(transactionType, address)
