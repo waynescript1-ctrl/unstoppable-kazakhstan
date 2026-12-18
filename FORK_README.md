@@ -91,19 +91,25 @@ The emulator run also found and fixed two real defects in this branch: the tenge
 - Historical fiat values in tenge convert prices from the last 24 hours only, so an old transaction never shows a tenge value computed at today's rate.
 - The tenge rate loader retries after 5 s, 30 s and 2 min and keeps the last good rate for 12 hours.
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
-- The memo journal shows the newest 1000 incoming transactions.
+- The memo journal shows the newest 1000 transactions, incoming and outgoing.
 - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
 - Kazakh covers 578 strings of the core wallet screens; `values-kk` uses the single plural form the language needs.
 
 ## Memo journal (watch-only Zcash)
 
-A wallet created from a Unified Full Viewing Key shows a **Memo journal** row on the ZEC balance page. The screen lists every incoming shielded transaction with its amount, date, confirmations and **all** memos (upstream kept only the first memo of a transaction). A search field filters by memo text, donor code or txid; the header shows the count and the sum of the rows currently visible.
+A wallet created from a Unified Full Viewing Key shows a **Memo journal** row on the ZEC balance page. The screen lists the wallet's shielded transactions, incoming and outgoing, with amount, date, confirmations and **all** memos of each (upstream kept only the first memo of a transaction). A search field filters by memo text, donor code or txid. The header shows the count and sum of incoming rows (Total received) and of outgoing rows (Total sent) among the rows currently visible.
 
-Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and spend variants of `docs/ZIP_DRAFT_PUBLIC_FUND_MEMOS.md`) get a badge (Donation, Vote, Anchor, Spend) with the parsed fields; any other memo is shown as plain text. The parser follows the reading rules of the draft: tolerant to case, spaces and `I/L/O` in donor codes, optional check symbol, 512-byte limit, invisible and control characters removed for display. Empty, broken or oversize memos never crash it.
+Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and spend variants of `docs/ZIP_DRAFT_PUBLIC_FUND_MEMOS.md`, summed up in [`docs/AQ1.md`](docs/AQ1.md)) get a badge (Donation, Vote, Anchor, Spend) with the parsed fields; any other memo is shown as plain text. The parser follows the reading rules of the draft: tolerant to case, spaces and `I/L/O` in donor codes, optional check symbol, 512-byte limit, invisible and control characters removed for display. Empty, broken or oversize memos never crash it.
+
+- **Direction rule.** Anyone can send the fund a transaction with any memo, but only the spending key creates an outgoing one. So donations and votes count on incoming rows only, spends and proposal anchors on outgoing rows only. A fund memo on the other direction counts as nothing: the row shows its text as plain text with the note "Not counted: wrong direction". An outgoing row's amount is everything that left the account, fee included; a transaction the account sends only to itself (an anchor) counts as its fee.
+- **Kind filter.** One button cycles All, Donations, Votes and Spends. It combines with the search, and the totals, the campaign rows and the CSV export follow the rows on screen.
+- **Campaign totals.** A "By campaign" block groups the visible rows by AQ1 slug: incoming transactions, the sum received and, when the fund spent from the campaign, "Spent" with the outgoing sum. Campaigns are sorted by the sum received.
+- **CSV export.** The share button writes the visible rows to `memo-journal-<date>.csv` in the app cache and opens the Android share sheet. Columns: `txid, date, direction, amount_zec, type, campaign, donor_code, memo`; `date` is ISO 8601 UTC, `direction` is `in` or `out`, `type` is donation, vote, spend, anchor, text, none or other (a fund memo on the wrong direction). The file follows RFC 4180: CRLF line ends, fields with a comma, quote or line break quoted, quotes doubled. A memo that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading `'`, so a spreadsheet never runs it as a formula. The file starts with a UTF-8 BOM, so spreadsheet apps read Kazakh and Russian text correctly.
+- **Tap to copy.** A tap or long press on a row copies its donor code (the txid when the row has none) and shows "Copied".
 
 Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoJournal` filter and totals, view model, screen). Tests: `FundMemoTest` (15) and `MemoJournalTest` (5), `:walletkit-chain-zcash:testDebugUnitTest`.
 
-Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–14): the four incoming payments of the fund's 17 Dec test run appear with their memos and badges.
+Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–19 and both recordings): the four incoming payments and the two outgoing transactions of the fund's 17 Dec test run appear with their memos and badges, and the exported CSV holds the same six rows.
 
 ## Build
 
