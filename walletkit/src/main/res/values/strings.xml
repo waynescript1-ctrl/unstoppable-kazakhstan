@@ -2387,4 +2387,5 @@
         <item quantity="other">%1$d transactions</item>
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 of the last export</string>
+    <string name="Zcash_MemoJournal_CampaignFilter">Campaign: %1$s</string>
 </resources>

@@ -241,4 +241,40 @@ class MemoJournalTest {
         )
         assertEquals(listOf("zeta", "alpha"), MemoJournal.campaignTotals(rows).map { it.slug })
     }
+
+    @Test
+    fun campaignFilterKeepsThatCampaignInBothDirections() {
+        val rows = MemoJournal.filter(withOutgoing, "", campaign = "baspana-almaty")
+        assertEquals(listOf("don1", "don2", "spd1", "anc1"), rows.map { it.txId })
+        assertEquals(listOf("auyl-mektep"), MemoJournal.filter(mixed, "", campaign = "auyl-mektep").map { MemoJournal.campaign(it) }.distinct())
+        assertEquals(listOf("both"), MemoJournal.filter(mixed, "", campaign = "auyl-mektep").map { it.txId })
+    }
+
+    @Test
+    fun campaignFilterCombinesWithKindAndQuery() {
+        assertEquals(listOf("spd1"), MemoJournal.filter(withOutgoing, "", MemoJournalKind.Spends, "baspana-almaty").map { it.txId })
+        assertEquals(listOf("don1"), MemoJournal.filter(withOutgoing, "shelter", campaign = "baspana-almaty").map { it.txId })
+        assertTrue(MemoJournal.filter(withOutgoing, "", MemoJournalKind.Votes, "baspana-almaty").isEmpty())
+        assertTrue(MemoJournal.filter(withOutgoing, "", campaign = "no-such-campaign").isEmpty())
+    }
+
+    @Test
+    fun campaignFilterLeavesOutEntriesWithoutACampaign() {
+        // the forged incoming spend quotes the slug but names no campaign; the search still finds it
+        assertTrue(MemoJournal.filter(withOutgoing, "forged", campaign = "baspana-almaty").isEmpty())
+        assertEquals(listOf("fake"), MemoJournal.filter(withOutgoing, "forged").map { it.txId })
+    }
+
+    @Test
+    fun campaignTotalsOfAFilteredCampaignAreThatCampaignOnly() {
+        val totals = MemoJournal.campaignTotals(MemoJournal.filter(mixed, "", campaign = "baspana-almaty"))
+        assertEquals(listOf(CampaignTotals("baspana-almaty", 2, BigDecimal("1.0001"))), totals)
+    }
+
+    @Test
+    fun tappingACampaignTogglesTheSelection() {
+        assertEquals("asar", CampaignSelection.toggle(null, "asar"))
+        assertEquals(null, CampaignSelection.toggle("asar", "asar"))
+        assertEquals("baspana-almaty", CampaignSelection.toggle("asar", "baspana-almaty"))
+    }
 }

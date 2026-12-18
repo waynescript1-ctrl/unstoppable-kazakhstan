@@ -62,6 +62,12 @@ sealed interface CampaignAmount {
     data class Spent(override val value: BigDecimal) : CampaignAmount
 }
 
+/** The campaign the journal is narrowed to, chosen by a tap on its row. */
+object CampaignSelection {
+    /** A tap on [tapped]: selects it, or clears the selection when it is already [current]. */
+    fun toggle(current: String?, tapped: String): String? = if (current == tapped) null else tapped
+}
+
 /** Which entries the journal shows: all of them, or only those carrying a counted fund memo of one type. */
 enum class MemoJournalKind { All, Donations, Votes, Spends }
 
@@ -88,16 +94,19 @@ object MemoJournal {
 
     /**
      * Entries of [kind] whose memo text or transaction id contains [query], ignoring case; a blank
-     * query keeps every entry of [kind].
+     * query keeps every entry of [kind]. With a [campaign] only the entries of that campaign stay.
      */
     fun filter(
         entries: List<MemoJournalEntry>,
         query: String,
         kind: MemoJournalKind = MemoJournalKind.All,
+        campaign: String? = null,
     ): List<MemoJournalEntry> {
         val q = query.trim()
-        if (q.isEmpty() && kind == MemoJournalKind.All) return entries
-        return entries.filter { entry -> isOfKind(entry, kind) && matches(entry, q) }
+        if (q.isEmpty() && kind == MemoJournalKind.All && campaign == null) return entries
+        return entries.filter { entry ->
+            isOfKind(entry, kind) && matches(entry, q) && (campaign == null || campaign(entry) == campaign)
+        }
     }
 
     /** An entry is a donation (a vote, a spend) when any of its memos counts as one. */

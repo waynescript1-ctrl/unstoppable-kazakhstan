@@ -91,7 +91,7 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
                     exportTitle = exportTitle,
                 )
                 HsDivider()
-                JournalList(uiState)
+                JournalList(uiState, viewModel::onCampaignTap, viewModel::onCampaignClear)
             }
             BottomSearchBar(
                 searchQuery = searchQuery,
@@ -107,7 +107,9 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
 }
 
 @Composable
-private fun JournalList(uiState: ZcashMemoJournalUiState) {
+private fun JournalList(uiState: ZcashMemoJournalUiState, onCampaignTap: (String) -> Unit, onCampaignClear: () -> Unit) {
+    // The chip stays even when the narrowed journal is empty, so the filter can always be cleared
+    uiState.campaign?.let { CampaignChip(it, onCampaignClear) }
     if (uiState.rows.isEmpty()) {
         ListEmptyView(
             text = stringResource(
@@ -120,7 +122,9 @@ private fun JournalList(uiState: ZcashMemoJournalUiState) {
     LazyColumn {
         if (uiState.campaigns.isNotEmpty()) {
             item { CampaignsHeader() }
-            items(uiState.campaigns, key = { "campaign:" + it.slug }) { CampaignRow(it) }
+            items(uiState.campaigns, key = { "campaign:" + it.slug }) {
+                CampaignRow(it, selected = it.slug == uiState.campaign, onClick = { onCampaignTap(it.slug) })
+            }
             item { HsDivider() }
         }
         items(uiState.rows, key = { it.txId }) { entry ->

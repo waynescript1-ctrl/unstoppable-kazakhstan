@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -104,11 +106,12 @@ internal fun CampaignsHeader() {
 }
 
 @Composable
-internal fun CampaignRow(campaign: CampaignTotals) {
+internal fun CampaignRow(campaign: CampaignTotals, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(ComposeAppTheme.colors.lawrence)
+            .background(if (selected) ComposeAppTheme.colors.blade else ComposeAppTheme.colors.lawrence)
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -128,6 +131,38 @@ internal fun CampaignRow(campaign: CampaignTotals) {
                 }
                 if (index == 0) subhead2_leah(text) else caption_grey(text)
             }
+        }
+    }
+}
+
+/** The campaign the journal is narrowed to; the cross clears it. */
+@Composable
+internal fun CampaignChip(slug: String, onClear: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .background(ComposeAppTheme.colors.blade)
+                .clickable(onClick = onClear)
+                .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            subhead2_leah(
+                stringResource(R.string.Zcash_MemoJournal_CampaignFilter, slug),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(
+                modifier = Modifier.size(16.dp),
+                painter = painterResource(R.drawable.close_24),
+                contentDescription = stringResource(R.string.Button_Reset),
+                tint = ComposeAppTheme.colors.grey,
+            )
         }
     }
 }
