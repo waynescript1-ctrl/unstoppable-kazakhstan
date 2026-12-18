@@ -2,6 +2,10 @@
 
 Fork of Unstoppable Wallet for the Unstoppable Challenge question "What would you add to a Zcash wallet built for Kazakhstan?". Branch: `kazakhstan-edition`.
 
+![One memo format, one name client, three wallets: the donor pays from this fork with an AQ1 memo, a payer in Zingo pays a ZNS name after a Zcash.me profile check, the Ashyq Qor fund counts the gift by its public viewing key, and anyone audits with a watch-only wallet](docs/kazakhstan-edition/pipeline.png)
+
+This fork is one of three parts that share one memo format (`AQ1`) and one ZNS client: the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund, this wallet, and a Zingo branch that checks a Zcash.me profile before a payment to a name.
+
 ## What was added and why
 
 | Feature | Why for Kazakhstan |
@@ -70,3 +74,21 @@ Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and sp
 Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoJournal` filter and totals, view model, screen). Tests: `FundMemoTest` (15) and `MemoJournalTest` (5), `:walletkit-chain-zcash:testDebugUnitTest`.
 
 Limits: the badge is a label, not proof. The draft counts spend and anchor memos only on outgoing rows and donation and vote memos only on incoming ones; the journal lists incoming transactions only and does not apply that direction rule, so anyone can make an incoming memo look like a spend. Not verified on a device: the wallet here is mainnet-only and the public Ashyq Qor fund key is a testnet key.
+
+## Build
+
+```
+./gradlew :app:assembleBaseDebug          # debug APK; run from a path without non-ASCII characters
+./gradlew :walletkit:testDebugUnitTest :walletkit-chain-zcash:testDebugUnitTest
+./gradlew detekt :architecture-tests:test # the static checks AGENTS.md requires before a pull request
+```
+
+JDK 17 or newer and the Android SDK are needed (the unit and architecture tests were run with JDK 21: 907 tests, all passing). Debug builds can watch a testnet viewing key with `-PzcashTestnet=true` (a TESTNET badge marks it).
+
+## Use of AI
+
+The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
+
+---
+
+<sub><i>«Адамшылықтың алды — махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>
