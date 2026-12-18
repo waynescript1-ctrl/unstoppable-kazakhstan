@@ -363,16 +363,6 @@
     <ID>EnumNaming:Account.kt:AccountType.Derivation$bip86 : Derivation</ID>
     <ID>EnumNaming:BitcoinCashCoinType.kt:BitcoinCashCoinType$type0 : BitcoinCashCoinType</ID>
     <ID>EnumNaming:BitcoinCashCoinType.kt:BitcoinCashCoinType$type145 : BitcoinCashCoinType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$de : LocaleType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$en : LocaleType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$es : LocaleType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$fa : LocaleType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$fr : LocaleType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$ko : LocaleType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$pt_br : LocaleType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$ru : LocaleType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$tr : LocaleType</ID>
-    <ID>EnumNaming:LocaleHelper.kt:LocaleType$zh : LocaleType</ID>
     <ID>ExplicitItLambdaMultipleParameters:BackupConfirmKeyPage.kt:{ index, it -&gt; if (index != 0) { Spacer(modifier = Modifier.height(16.dp)) } val borderColor = if (uiState.currentHiddenWordItemIndex == index) { ComposeAppTheme.colors.orange50 } else { ComposeAppTheme.colors.blade } Row( modifier = Modifier .fillMaxWidth() .height(44.dp) .padding(horizontal = 16.dp) .clip(RoundedCornerShape(16.dp)) .border(1.dp, borderColor, RoundedCornerShape(16.dp)) .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically ) { body_leah(text = it.toString(), modifier = Modifier.testTag(TestTags.quizPosition(index))) } }</ID>
     <ID>FunctionNaming:EvmNetworkPage.kt:private fun LazyListScope.CustomRpcListSection</ID>
     <ID>FunctionNaming:TonConnectSessionList.kt:private fun LazyListScope.TCSection</ID>
