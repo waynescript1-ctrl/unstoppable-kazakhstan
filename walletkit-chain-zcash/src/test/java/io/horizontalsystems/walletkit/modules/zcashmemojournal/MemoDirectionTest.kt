@@ -83,4 +83,14 @@ class MemoDirectionTest {
         assertEquals(1, outgoing.memos.size)
         assertTrue(outgoing.memos[0].parsed is FundMemo.Anchor)
     }
+
+    @Test
+    fun amountOfARow() {
+        val net = BigDecimal("1.0001")
+        val fee = BigDecimal("0.0001")
+        assertEquals(net, MemoDirection.amount(incoming = true, toSelf = false, netValue = net, fee = null))
+        assertEquals(net, MemoDirection.amount(incoming = false, toSelf = false, netValue = net, fee = fee))
+        assertEquals(fee, MemoDirection.amount(incoming = false, toSelf = true, netValue = net, fee = fee))
+        assertEquals(BigDecimal.ZERO, MemoDirection.amount(incoming = false, toSelf = true, netValue = net, fee = null))
+    }
 }
