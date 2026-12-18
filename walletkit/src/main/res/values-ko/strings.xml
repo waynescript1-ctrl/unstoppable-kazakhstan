@@ -1986,4 +1986,36 @@
     <string name="Send_PhishingAddress_ChangeAddress">주소 변경</string>
     <string name="SettingsSecurity_PhishingCheck_Description">EVM, Tron, NEAR, Stellar, XRP, Solana에서 전송 전에 주소를 검사합니다.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Sapling 주소는 더 이상 새 자금을 받을 수 없습니다. 수신자에게 통합 주소(Unified Address)를 요청하세요.</string>
+    <string name="Zcash_MemoJournal_Title">메모 장부</string>
+    <string name="Zcash_MemoJournal_Subtitle">모든 메모</string>
+    <string name="Zcash_MemoJournal_Transactions">받은 거래</string>
+    <string name="Zcash_MemoJournal_Total">총 수령액</string>
+    <string name="Zcash_MemoJournal_Empty">아직 받은 거래가 없습니다. 지갑이 동기화되면 장부가 채워집니다.</string>
+    <string name="Zcash_MemoJournal_NoMemo">메모 없음</string>
+    <string name="Zcash_MemoJournal_Pending">보류 중</string>
+    <plurals name="Zcash_MemoJournal_Confirmations">
+        <item quantity="other">%1$d회 확인</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_Donation">기부</string>
+    <string name="Zcash_MemoJournal_Spend">지출</string>
+    <string name="Zcash_MemoJournal_Vote">투표</string>
+    <string name="Zcash_MemoJournal_Anchor">앵커</string>
+    <string name="Zcash_MemoJournal_VoteYes">투표: 찬성</string>
+    <string name="Zcash_MemoJournal_VoteNo">투표: 반대</string>
+    <string name="Zcash_MemoJournal_FilterAll">전체</string>
+    <string name="Zcash_MemoJournal_FilterDonations">기부</string>
+    <string name="Zcash_MemoJournal_FilterVotes">투표</string>
+    <string name="Zcash_MemoJournal_ByCampaign">캠페인별</string>
+    <string name="Zcash_MemoJournal_Export">CSV 내보내기</string>
+    <string name="Zcash_MemoJournal_ExportFailed">CSV 파일을 쓸 수 없습니다</string>
+    <string name="Zcash_MemoJournal_FilterSpends">지출</string>
+    <string name="Zcash_MemoJournal_OutgoingTransactions">보낸 거래</string>
+    <string name="Zcash_MemoJournal_TotalSent">총 송금액</string>
+    <string name="Zcash_MemoJournal_NotCounted">집계 제외: 잘못된 방향</string>
+    <string name="Zcash_MemoJournal_CampaignSpent">지출 %1$s</string>
+    <plurals name="Zcash_MemoJournal_CampaignCount">
+        <item quantity="other">거래 %1$d건</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_ExportHash">마지막 내보내기의 SHA-256</string>
+    <string name="Zcash_MemoJournal_CampaignFilter">캠페인: %1$s</string>
 </resources>
