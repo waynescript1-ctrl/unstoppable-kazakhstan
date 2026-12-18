@@ -121,4 +121,15 @@ class FallbackFiatRatesTest {
         assertFalse(r.refreshIfStale("KZT"))
         assertEquals(BigDecimal("400"), store.rate)
     }
+
+    @Test
+    fun rateFromTheFutureIsStale() {
+        // the clock was set back after the last load: the saved time lies ahead of now, and the
+        // rate must not count as fresh until the clock catches up
+        val store = MemoryStore(BigDecimal("464.16"), time + 30L * 24 * 60 * 60 * 1000)
+        val r = rates(store, "470")
+        assertTrue(r.refreshIfStale("KZT"))
+        assertEquals(0, BigDecimal("470").compareTo(store.rate))
+        assertEquals(time, store.updatedAt)
+    }
 }

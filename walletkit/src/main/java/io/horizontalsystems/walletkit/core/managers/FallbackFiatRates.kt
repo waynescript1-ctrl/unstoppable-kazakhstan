@@ -49,7 +49,8 @@ class FallbackFiatRates(
         return value != null
     }
 
-    private fun isFresh() = store.rate != null && now() - store.updatedAt < REFRESH_INTERVAL_MS
+    // A saved time ahead of now (the clock was set back) is not fresh: the age is unknown
+    private fun isFresh() = store.rate != null && (now() - store.updatedAt) in 0 until REFRESH_INTERVAL_MS
 
     private fun loadRate(currencyCode: String): BigDecimal? = try {
         fetchRate(currencyCode)
