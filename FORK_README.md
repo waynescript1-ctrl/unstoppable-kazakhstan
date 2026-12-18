@@ -95,6 +95,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 | Resulting donation request: 0,05 ZEC, AQ1 memo, label | [36](docs/kazakhstan-edition/36_kk_donation_request.png) |
 | Memo journal with the Donations filter (Қайырымдылықтар): 2 donations, 0,09 ZEC, campaign row and totals follow the filter | [39](docs/kazakhstan-edition/39_kk_memo_journal_donations.png) |
 | Balance in Kazakh with tenge after the amount: 12 461 ₸, ZEC price 311 533 ₸ | [40](docs/kazakhstan-edition/40_kk_balance_tenge_after_amount.png) |
+| Send ZEC in Kazakh, fiat amount typed in tenge: 5000 ₸, converted to ZEC | [41](docs/kazakhstan-edition/41_kk_send_fiat_input_tenge.png) |
 
 ## Video
 
@@ -104,7 +105,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 780 tests, `:walletkit-chain-zcash:testDebugUnitTest` 259 tests, `:architecture-tests:test` 25 tests; all 1064 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `:walletkit-chain-zcash:testDebugUnitTest` 259 tests, `:architecture-tests:test` 25 tests; all 1072 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -121,6 +122,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 780 tests, `
 - `ZcashRequestAmountTest`: 5 tests (a request amount above 21 000 000 ZEC cannot be confirmed)
 - `RequestConfirmTest`: 4 tests (the Set Amount Confirm button: enabled or grey for the cap, the memo limit and other coins)
 - `CurrencySymbolPlacementTest`: 6 tests (the tenge after the amount with a no-break space, `5 000 ₸`, other symbols in front, "< " and large-number words, the Kazakh large-number format)
+- `FiatAmountSymbolTest`: 8 tests (the fiat amount typed in Send: the `0 ₸` hint, the tenge after the digits, other symbols in front, and cursor offsets that stay inside the typed digits)
 - `ZcashMemoBytesTest`: 8 tests (512-byte limit with Kazakh letters and emoji)
 
 `walletkit-chain-zcash`:
@@ -145,7 +147,7 @@ The emulator runs also found and fixed three real defects in this branch: the te
 - Tenge prices use the National Bank of Kazakhstan USD rate as a display fallback; sending and swapping never depend on it.
 - Historical fiat values in tenge convert prices from the last 24 hours only, so an old transaction never shows a tenge value computed at today's rate.
 - The tenge rate loader retries after 5 s, 30 s and 2 min and keeps the last good rate for 12 hours.
-- Tenge amounts are written as in Kazakhstan, with the sign after the number: `12 461 ₸`, `1,43 млрд ₸`. The number follows the app language (in Kazakh: decimal comma, groups split by a no-break space), and no-break spaces keep the number, the word and the sign on one line.
+- Tenge amounts are written as in Kazakhstan, with the sign after the number: `12 461 ₸`, `1,43 млрд ₸`. The number follows the app language (in Kazakh: decimal comma, groups split by a no-break space), and no-break spaces keep the number, the word and the sign on one line. The fiat amount typed in Send follows the same rule: `5000 ₸` as it is typed, with the cursor kept inside the digits.
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal shows the newest 1000 transactions, incoming and outgoing.
 - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
@@ -192,7 +194,7 @@ Checked on the Android emulator with a debug testnet build and the public Ashyq 
 ./gradlew detekt :architecture-tests:test # the static checks AGENTS.md requires before a pull request
 ```
 
-JDK 17 or newer and the Android SDK are needed (the unit and architecture tests were run with JDK 21 on 19 Dec 2026: 1064 tests, all passing: 780 in `walletkit`, 259 in `walletkit-chain-zcash`, 25 in `architecture-tests`). Debug builds can watch a testnet viewing key with `-PzcashTestnet=true` (a TESTNET badge marks it).
+JDK 17 or newer and the Android SDK are needed (the unit and architecture tests were run with JDK 21 on 19 Dec 2026: 1072 tests, all passing: 788 in `walletkit`, 259 in `walletkit-chain-zcash`, 25 in `architecture-tests`). Debug builds can watch a testnet viewing key with `-PzcashTestnet=true` (a TESTNET badge marks it).
 
 ## Use of AI
 
