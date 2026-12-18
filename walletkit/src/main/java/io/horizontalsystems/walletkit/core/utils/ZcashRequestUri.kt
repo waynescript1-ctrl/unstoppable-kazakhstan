@@ -18,7 +18,22 @@ object ZcashRequestUri {
         object InvalidAmount : Result()
     }
 
-    fun isTransparent(address: String) = address.startsWith("t")
+    private val MAX_AMOUNT = BigDecimal("21000000")
+    private val amountRegex = Regex("^[0-9]+(\\.[0-9]{1,8})?$")
+
+    // Every transparent encoding (P2PKH t1, P2SH t3, TEX tex1, and their testnet forms) has one
+    // of these prefixes; Sapling (zs) and Unified (u) addresses never do. The wallet's native
+    // validator is asynchronous and unavailable to this pure parser.
+    private val transparentPrefixes = listOf("t1", "t3", "tex1", "tm", "t2", "textest1")
+
+    fun isTransparent(address: String) = transparentPrefixes.any { address.startsWith(it) }
+
+    /** ZIP-321 amount: non-negative, at most 8 decimal places, at most 21 000 000 ZEC. */
+    fun isValidAmount(amount: BigDecimal): Boolean =
+        amount.signum() >= 0 && amount.stripTrailingZeros().scale() <= MAX_AMOUNT_DECIMALS && amount <= MAX_AMOUNT
+
+    /** The amount text of a `zcash:` link: plain decimal digits only, then [isValidAmount]. */
+    fun isValidAmountText(text: String): Boolean = amountRegex.matches(text) && isValidAmount(BigDecimal(text))
 
     fun memoBytes(memo: String) = memo.toByteArray(Charsets.UTF_8).size
 
@@ -27,8 +42,7 @@ object ZcashRequestUri {
 
         if (amount != null && amount.signum() > 0) {
             val plain = amount.stripTrailingZeros()
-            // ZIP-321: at most 8 decimal places
-            if (plain.scale() > MAX_AMOUNT_DECIMALS) return Result.InvalidAmount
+            if (!isValidAmount(plain)) return Result.InvalidAmount
             params += "amount=" + plain.toPlainString()
         }
 
