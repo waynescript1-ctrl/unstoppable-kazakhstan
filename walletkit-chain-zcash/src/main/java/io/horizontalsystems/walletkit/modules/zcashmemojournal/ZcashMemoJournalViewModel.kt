@@ -28,13 +28,13 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
 
     init {
         viewModelScope.launch {
-            adapter.memoJournalChangedFlow
+            adapter.memoJournal.changedFlow
                 .onStart { emit(Unit) }
                 .debounce(300)
                 .collect {
                     // Decoding every memo is not free; keep it off the main thread
                     val (entries, tip) = withContext(Dispatchers.Default) {
-                        adapter.memoJournal() to adapter.memoJournalTipHeight
+                        adapter.memoJournal.entries() to adapter.memoJournal.tipHeight
                     }
                     all = entries
                     tipHeight = tip
