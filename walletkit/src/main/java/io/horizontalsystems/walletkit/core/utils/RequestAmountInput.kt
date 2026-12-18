@@ -10,14 +10,16 @@ object RequestAmountInput {
 
     /** The text to show for [input], or null when the keystroke is refused and the old text stays. */
     fun accept(input: String, maxDecimals: Int?): String? {
-        val text = input.trim().replace(',', '.')
-        val match = amountRegex.matchEntire(text) ?: return null
+        val match = amountRegex.matchEntire(input.trim().replace(',', '.'))
+        val fraction = match?.groupValues?.get(3).orEmpty()
+        val tooPrecise = maxDecimals != null && fraction.length > maxDecimals
+        return if (match == null || tooPrecise) null else shown(match)
+    }
+
+    private fun shown(match: MatchResult): String {
         val whole = match.groupValues[1]
         val hasSeparator = match.groups[2] != null
-        val fraction = match.groupValues[3]
-        if (maxDecimals != null && fraction.length > maxDecimals) return null
-
         val wholeShown = whole.trimStart('0').ifEmpty { if (whole.isNotEmpty() || hasSeparator) "0" else "" }
-        return if (hasSeparator) "$wholeShown.$fraction" else wholeShown
+        return if (hasSeparator) "$wholeShown.${match.groupValues[3]}" else wholeShown
     }
 }
