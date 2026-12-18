@@ -38,25 +38,22 @@ object ZcashRequestUri {
     fun memoBytes(memo: String) = memo.toByteArray(Charsets.UTF_8).size
 
     fun build(address: String, amount: BigDecimal?, memo: String?, label: String?): Result {
-        val params = mutableListOf<String>()
+        val plainAmount = amount?.takeIf { it.signum() > 0 }?.stripTrailingZeros()
+        val memoBytes = memo?.takeIf { it.isNotEmpty() }?.toByteArray(Charsets.UTF_8)
 
-        if (amount != null && amount.signum() > 0) {
-            val plain = amount.stripTrailingZeros()
-            if (!isValidAmount(plain)) return Result.InvalidAmount
-            params += "amount=" + plain.toPlainString()
+        val error = when {
+            plainAmount != null && !isValidAmount(plainAmount) -> Result.InvalidAmount
+            memoBytes != null && isTransparent(address) -> Result.MemoOnTransparentAddress
+            memoBytes != null && memoBytes.size > MAX_MEMO_BYTES -> Result.MemoTooLong
+            else -> null
         }
+        if (error != null) return error
 
-        if (!memo.isNullOrEmpty()) {
-            if (isTransparent(address)) return Result.MemoOnTransparentAddress
-            val bytes = memo.toByteArray(Charsets.UTF_8)
-            if (bytes.size > MAX_MEMO_BYTES) return Result.MemoTooLong
-            params += "memo=" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
-        }
-
-        if (!label.isNullOrEmpty()) {
-            params += "label=" + percentEncode(label)
-        }
-
+        val params = listOfNotNull(
+            plainAmount?.let { "amount=" + it.toPlainString() },
+            memoBytes?.let { "memo=" + Base64.getUrlEncoder().withoutPadding().encodeToString(it) },
+            label?.takeIf { it.isNotEmpty() }?.let { "label=" + percentEncode(it) },
+        )
         val uri = if (params.isEmpty()) address else "zcash:$address?" + params.joinToString("&")
         return Result.Success(uri)
     }
@@ -65,11 +62,13 @@ object ZcashRequestUri {
     fun percentEncode(value: String): String = buildString {
         for (b in value.toByteArray(Charsets.UTF_8)) {
             val c = b.toInt() and 0xFF
-            if (c.toChar() in 'A'..'Z' || c.toChar() in 'a'..'z' || c.toChar() in '0'..'9' || c.toChar() in "-._~") {
+            if (isUnreserved(c.toChar())) {
                 append(c.toChar())
             } else {
                 append('%').append("%02X".format(c))
             }
         }
     }
+
+    private fun isUnreserved(ch: Char) = ch in 'A'..'Z' || ch in 'a'..'z' || ch in '0'..'9' || ch in "-._~"
 }

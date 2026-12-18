@@ -197,7 +197,8 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
 
     private fun decodeQueryComponent(value: String): String = try {
         URLDecoder.decode(value.replace("+", "%2B"), "UTF-8")
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
+        // a malformed percent escape: keep the text as written
         value
     }
 
