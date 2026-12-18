@@ -2026,6 +2026,13 @@
     <string name="Zcash_MemoJournal_FilterAll">Все</string>
     <string name="Zcash_MemoJournal_FilterDonations">Пожертвования</string>
     <string name="Zcash_MemoJournal_FilterVotes">Голоса</string>
+    <string name="Zcash_MemoJournal_ByCampaign">По кампаниям</string>
+    <plurals name="Zcash_MemoJournal_CampaignCount">
+        <item quantity="one">%1$d транзакция</item>
+        <item quantity="few">%1$d транзакции</item>
+        <item quantity="many">%1$d транзакций</item>
+        <item quantity="other">%1$d транзакции</item>
+    </plurals>
     <string name="Balance_Zcash_Shielded">Защищённый</string>
     <string name="Send_DialogMemoHint">Заметка</string>
 </resources>
