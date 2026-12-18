@@ -201,16 +201,16 @@ JDK 17 or newer and the Android SDK are needed (the last test run, with JDK 21, 
 
 ## Branches for upstream pull requests
 
-Each branch below is cut from upstream `develop` and holds one part of this fork, ready to be proposed to upstream as its own pull request:
+Each `pr2/*` branch is cut from upstream `develop` at `7427c0698` (18 Dec 2026) and holds one part of this fork, ready to be proposed to upstream as its own pull request. Each builds on its own and passes `detekt`, `:architecture-tests:test`, the unit tests of `walletkit` and `walletkit-chain-zcash`, and `check_translations.py`. Any two of them merge cleanly apart from the new strings each appends to the end of the same `strings.xml` files.
 
-| Branch | What it adds to upstream |
-|---|---|
-| `zcash-uri-duplicate-params` | `zcash:` payment links that repeat a parameter are refused (ZIP 321), with tests |
-| `zcash-uri-amount-strict` | `zcash:` payment amounts outside the ZIP 321 amount grammar are refused, with tests |
-| `zcash-remove-dead-memo-decoder` | removes an unused Zcash memo decoder |
-| `pr/kazakh-locale` | Kazakh in the language list with its flag and native name, and the Kazakh translation of the core wallet screens |
-| `pr/memo-journal` | every memo of an incoming Zcash transaction, the fund memo parser and the memo journal of watch-only Zcash wallets |
-| `pr/debug-testnet` | on top of `pr/memo-journal`: debug builds that watch a Zcash testnet viewing key, with the TESTNET badge and the release-build guard |
+| Branch | Commits | What it adds to upstream |
+|---|---|---|
+| `pr2/memo-journal` | 3 | every memo of a Zcash transaction; the AQ1 fund memo parser with its direction rule and the 72 shared vectors (`docs/AQ1.md`); the memo journal of watch-only Zcash wallets: kind filter, campaign rows and filter, CSV export with SHA-256, tap to copy |
+| `pr2/zcash-request` | 2 | `zcash:` links read as ZIP 321 defines them (memo, label, message, duplicate parameters, amount grammar and cap, `req-`); Set Amount on Receive of a Zcash wallet with amount rules, memo byte counter, label and AQ1 donation memo, also for a watch-only Zcash wallet; the Confirm button greys out for a request that cannot be built |
+| `pr2/tenge` | 3 | KZT as base currency with the National Bank of Kazakhstan rate as a fallback, retries and the rate notice under the balance; tenge amounts written with the sign after the number; the same in the fiat amount typed in Send |
+| `pr2/kazakh-locale` | 2 | the Kazakh translation of every string, and Kazakh in the language list with its flag |
+
+The debug-only Zcash testnet switch stays in `kazakhstan-edition`. The `pr/memo-journal`, `pr/kazakh-locale` and `pr/debug-testnet` branches and the single-commit `zcash-uri-duplicate-params` and `zcash-uri-amount-strict` are earlier drafts, which the `pr2/*` set replaces. `zcash-remove-dead-memo-decoder` stays a separate one-commit cleanup.
 
 `kazakhstan-edition` is the whole fork. The `night/*` branches are its work steps, all merged into it except `night/per-output`, an alternative split of donations by output kept for comparison.
 
