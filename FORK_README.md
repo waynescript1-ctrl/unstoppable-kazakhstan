@@ -104,3 +104,12 @@ The code, tests and documentation of this fork were written with Claude Code (An
 ---
 
 <sub><i>«Адамшылықтың алды — махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>
+
+## Try it
+
+Debug builds (private release): https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1
+
+- `unstoppable-kazakhstan-debug.apk`: the normal wallet. SHA-256 `a8c3ec8f8af6ae711f3113481ff7bc0cf7eccfb5aa30da85b21e5319e86e0fd6`
+- `unstoppable-kazakhstan-debug-testnet.apk`: Zcash on testnet with a ZCASH TESTNET label, for demoing the memo journal; no real funds. SHA-256 `9d28738e117ced3fb3f9369be4155fbb771d33c6f18286972afcb78ffdb0d15c`
+
+Install: `adb install -r <file>.apk`, or copy it to the phone and open it (allow installs from this source). Android 9+ (minSdk 28). Both are signed with the debug key.
