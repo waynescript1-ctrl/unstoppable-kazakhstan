@@ -154,7 +154,7 @@ class MarketKitWrapper(
                     get() = prefs.getLong("kzt_updated_at", 0)
                     set(value) = prefs.edit().putLong("kzt_updated_at", value).apply()
             },
-            fetchRate = { FallbackFiatRates.fetchFromNationalBank(it) }
+            fetchRate = { FallbackFiatRates.fetchFromNationalBank() }
         )
     }
     // Lives as long as the process, like this singleton; nothing in it needs cancelling.
@@ -180,24 +180,24 @@ class MarketKitWrapper(
         fallbackScope.launch {
             try {
                 var attempt = 0
-                while (true) {
-                    if (fallbackRates.refreshIfStale(currencyCode)) {
-                        marketKit.refreshCoinPrices(fallbackRates.apiCode(currencyCode))
-                    }
-                    if (fallbackRates.rate(currencyCode) != null) {
-                        _fallbackRateUnavailable.value = false
-                        break
-                    }
-                    if (++attempt >= RATE_RETRY_DELAYS_MS.size + 1) {
-                        _fallbackRateUnavailable.value = true
-                        break
-                    }
-                    delay(RATE_RETRY_DELAYS_MS[attempt - 1])
+                var loaded = loadFallbackRate(currencyCode)
+                while (!loaded && attempt < RATE_RETRY_DELAYS_MS.size) {
+                    delay(RATE_RETRY_DELAYS_MS[attempt++])
+                    loaded = loadFallbackRate(currencyCode)
                 }
+                _fallbackRateUnavailable.value = !loaded
             } finally {
                 rateLoading.set(false)
             }
         }
+    }
+
+    /** One attempt: loads a stale rate and tells whether a rate is now cached. */
+    private fun loadFallbackRate(currencyCode: String): Boolean {
+        if (fallbackRates.refreshIfStale(currencyCode)) {
+            marketKit.refreshCoinPrices(fallbackRates.apiCode(currencyCode))
+        }
+        return fallbackRates.rate(currencyCode) != null
     }
 
     fun refreshCoinPrices(currencyCode: String) {

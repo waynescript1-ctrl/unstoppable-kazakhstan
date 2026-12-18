@@ -4,6 +4,7 @@ import io.horizontalsystems.marketkit.models.CoinPrice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
@@ -16,7 +17,11 @@ class FallbackFiatRatesTest {
     private var failing = false
 
     private fun rates(store: FallbackRateStore, value: String = "464.16") =
-        FallbackFiatRates(store, { calls++; if (failing) throw java.io.IOException("offline"); BigDecimal(value) }, { time })
+        FallbackFiatRates(store, {
+            calls++
+            if (failing) throw java.io.IOException("offline")
+            BigDecimal(value)
+        }, { time })
 
     private val price = CoinPrice("zcash", "USD", BigDecimal("50"), null, null, 1L)
 
@@ -105,8 +110,7 @@ class FallbackFiatRatesTest {
     @Test
     fun oversizedResponse_isRefused() {
         val big = java.io.StringReader("x".repeat(FallbackFiatRates.MAX_RESPONSE_CHARS + 1))
-        val failed = try { FallbackFiatRates.readLimited(big); false } catch (e: IllegalStateException) { true }
-        assertTrue(failed)
+        assertThrows(IllegalStateException::class.java) { FallbackFiatRates.readLimited(big) }
         assertEquals("ok", FallbackFiatRates.readLimited(java.io.StringReader("ok")))
     }
 

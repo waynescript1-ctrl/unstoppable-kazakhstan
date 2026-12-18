@@ -9,6 +9,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import timber.log.Timber
 
 /** Persistent place for the last good rate and the time it was loaded. */
 interface FallbackRateStore {
@@ -36,33 +37,41 @@ class FallbackFiatRates(
 
     /** Loads a new rate when the cached one is older than 12 hours; keeps the old one on failure. */
     fun refreshIfStale(currencyCode: String): Boolean {
-        if (currencyCode != KZT) return false
-        if (store.rate != null && now() - store.updatedAt < REFRESH_INTERVAL_MS) return false
+        if (currencyCode != KZT || isFresh()) return false
 
-        return try {
-            val value = fetchRate(currencyCode)
-            if (value.signum() <= 0) return false
+        val value = loadRate(currencyCode)?.takeIf { it.signum() > 0 }
+        if (value != null) {
             store.rate = value
             store.updatedAt = now()
-            true
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: java.io.IOException) {
-            false
-        } catch (e: IllegalArgumentException) {
-            // includes NumberFormatException from a malformed rate
-            false
-        } catch (e: IllegalStateException) {
-            // a non-200 answer
-            false
         }
+        return value != null
     }
 
-    fun convert(price: CoinPrice, currencyCode: String): CoinPrice? {
-        if (!isFallback(currencyCode)) return price
-        val rate = rate(currencyCode) ?: return null
-        return price.copy(currencyCode = currencyCode, value = price.value.multiply(rate, MathContext.DECIMAL64))
+    private fun isFresh() = store.rate != null && now() - store.updatedAt < REFRESH_INTERVAL_MS
+
+    private fun loadRate(currencyCode: String): BigDecimal? = try {
+        fetchRate(currencyCode)
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: java.io.IOException) {
+        Timber.w(e, "Tenge rate download failed")
+        null
+    } catch (e: IllegalArgumentException) {
+        // includes NumberFormatException from a malformed rate
+        Timber.w(e, "Tenge rate is malformed")
+        null
+    } catch (e: IllegalStateException) {
+        // a non-200 answer
+        Timber.w(e, "Tenge rate server refused the request")
+        null
     }
+
+    fun convert(price: CoinPrice, currencyCode: String): CoinPrice? =
+        if (!isFallback(currencyCode)) {
+            price
+        } else {
+            rate(currencyCode)?.let { price.copy(currencyCode = currencyCode, value = price.value.multiply(it, MathContext.DECIMAL64)) }
+        }
 
     fun convert(value: BigDecimal, currencyCode: String): BigDecimal? {
         if (!isFallback(currencyCode)) return value
@@ -74,10 +83,10 @@ class FallbackFiatRates(
      * [HISTORY_WINDOW_SECONDS] are converted at the cached rate; for anything older the
      * conversion would be a wrong number, so null is returned and the value is shown as unknown.
      */
-    fun convertHistorical(value: BigDecimal, currencyCode: String, timestampSeconds: Long): BigDecimal? {
-        if (!isFallback(currencyCode)) return value
-        if (now() / 1000 - timestampSeconds > HISTORY_WINDOW_SECONDS) return null
-        return convert(value, currencyCode)
+    fun convertHistorical(value: BigDecimal, currencyCode: String, timestampSeconds: Long): BigDecimal? = when {
+        !isFallback(currencyCode) -> value
+        now() / 1000 - timestampSeconds > HISTORY_WINDOW_SECONDS -> null
+        else -> convert(value, currencyCode)
     }
 
     companion object {
@@ -89,7 +98,7 @@ class FallbackFiatRates(
         val supportedCodes = setOf(KZT)
 
         /** National Bank of Kazakhstan official rate, tenge per 1 USD. */
-        fun fetchFromNationalBank(currencyCode: String, now: Long = System.currentTimeMillis()): BigDecimal {
+        fun fetchFromNationalBank(now: Long = System.currentTimeMillis()): BigDecimal {
             val format = SimpleDateFormat("dd.MM.yyyy", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Almaty") }
             val url = URL("https://nationalbank.kz/rss/get_rates.cfm?fdate=${format.format(Date(now))}")
             require(url.protocol == "https")
