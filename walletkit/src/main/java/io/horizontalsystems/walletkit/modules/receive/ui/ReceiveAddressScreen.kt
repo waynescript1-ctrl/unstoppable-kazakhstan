@@ -563,7 +563,8 @@ fun AmountInputDialog(
     val memoTooLong = ZcashRequestUri.memoBytes(memo ?: "") > ZcashRequestUri.MAX_MEMO_BYTES
 
     val textState =
-        remember { mutableStateOf(TextFieldValue(text = initialAmount?.toString() ?: "")) }
+        // Plain digits: toString would show a small amount as 1E-8
+        remember { mutableStateOf(TextFieldValue(text = initialAmount?.stripTrailingZeros()?.toPlainString() ?: "")) }
     val focusRequester = remember { FocusRequester() }
     Dialog(onDismissRequest = onDismissRequest) {
         Column(
