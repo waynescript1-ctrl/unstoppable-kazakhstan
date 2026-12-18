@@ -102,4 +102,22 @@ class Aq1DonationMemoTest {
         val memo = Aq1DonationMemo.build("a".repeat(48), "7KQ2M9XD")
         assertEquals(61, ZcashRequestUri.memoBytes(memo))
     }
+
+    @Test
+    fun requestMemoWithoutCampaignIsTheTextAsTyped() {
+        assertEquals(" thanks ", Aq1DonationMemo.requestMemo("", "7KQ2M9XD", " thanks "))
+        assertEquals("", Aq1DonationMemo.requestMemo("   ", "7KQ2M9XD", ""))
+    }
+
+    @Test
+    fun requestMemoWithCampaignIsTheDonationMemo() {
+        assertEquals("AQ1|baspana-almaty|7KQ2M9XD", Aq1DonationMemo.requestMemo(" Baspana-Almaty", "7KQ2M9XD", ""))
+        assertEquals("AQ1|baspana-almaty|7KQ2M9XD|for the shelter", Aq1DonationMemo.requestMemo("baspana-almaty", "7KQ2M9XD", "for the shelter"))
+    }
+
+    @Test
+    fun requestMemoWithInvalidCampaignIsNull() {
+        assertNull(Aq1DonationMemo.requestMemo("baspana almaty", "7KQ2M9XD", "x"))
+        assertNull(Aq1DonationMemo.requestMemo("қор", "7KQ2M9XD", "x"))
+    }
 }

@@ -57,4 +57,18 @@ object Aq1DonationMemo {
         val valid = fields.size >= 3 && fields[0] == PREFIX && isCampaign(fields[1]) && isDonorCode(fields[2])
         return if (valid) Parts(fields[1], fields[2], fields.getOrElse(3) { "" }) else null
     }
+
+    /**
+     * The memo of a payment request with an optional fund campaign: without one, [text] as typed;
+     * with a valid one, the donation memo with [code] and [text] as its note; null while the
+     * campaign typed is not valid.
+     */
+    fun requestMemo(campaignInput: String, code: String, text: String): String? {
+        val campaign = normalizeCampaign(campaignInput)
+        return when {
+            campaign.isEmpty() -> text
+            isCampaign(campaign) -> build(campaign, code, text)
+            else -> null
+        }
+    }
 }
