@@ -545,6 +545,18 @@ private fun ReceiveActionButton(
     }
 }
 
+// A zcash request (the one with a decimals limit) cannot carry an amount above the supply cap
+private fun canConfirmRequest(
+    showMemoAndLabel: Boolean,
+    memo: String?,
+    memoTooLong: Boolean,
+    maxDecimals: Int?,
+    amountText: String,
+): Boolean {
+    val memoOk = !showMemoAndLabel || (memo != null && !memoTooLong)
+    return memoOk && (maxDecimals == null || ZcashRequestUri.isRequestAmountText(amountText))
+}
+
 @Composable
 fun AmountInputDialog(
     initialAmount: BigDecimal? = null,
@@ -654,7 +666,7 @@ fun AmountInputDialog(
                 }
                 HSpacer(8.dp)
                 HsTextButton(
-                    enabled = !showMemoAndLabel || (memo != null && !memoTooLong),
+                    enabled = canConfirmRequest(showMemoAndLabel, memo, memoTooLong, maxDecimals, textState.value.text),
                     onClick = {
                         onAmountConfirm.invoke(
                             textState.value.text.toBigDecimalOrNull(),

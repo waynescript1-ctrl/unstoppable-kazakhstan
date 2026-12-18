@@ -35,6 +35,15 @@ object ZcashRequestUri {
     /** The amount text of a `zcash:` link: plain decimal digits only, then [isValidAmount]. */
     fun isValidAmountText(text: String): Boolean = amountRegex.matches(text) && isValidAmount(BigDecimal(text))
 
+    /**
+     * Whether the Set Amount dialog may confirm [text]: no amount (empty or zero), or one
+     * [isValidAmount] accepts, so the request link can always be built.
+     */
+    fun isRequestAmountText(text: String): Boolean {
+        val amount = text.toBigDecimalOrNull()
+        return text.isEmpty() || amount != null && (amount.signum() == 0 || isValidAmount(amount))
+    }
+
     fun memoBytes(memo: String) = memo.toByteArray(Charsets.UTF_8).size
 
     fun build(address: String, amount: BigDecimal?, memo: String?, label: String?): Result {
