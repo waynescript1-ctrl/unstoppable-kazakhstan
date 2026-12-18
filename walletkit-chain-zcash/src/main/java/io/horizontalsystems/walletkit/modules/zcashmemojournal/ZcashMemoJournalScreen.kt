@@ -1,5 +1,6 @@
 package io.horizontalsystems.walletkit.modules.zcashmemojournal
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,10 @@ import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.helpers.DateHelper
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
+import io.horizontalsystems.walletkit.ui.compose.Select
+import io.horizontalsystems.walletkit.ui.compose.TranslatableString
+import io.horizontalsystems.walletkit.ui.compose.WithTranslatableTitle
+import io.horizontalsystems.walletkit.ui.compose.components.ButtonSecondaryToggle
 import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
 import io.horizontalsystems.walletkit.ui.compose.components.ListEmptyView
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
@@ -39,6 +44,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBar
 import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBarSpace
+import io.horizontalsystems.walletkit.uiv3.components.tabs.TabsSectionButtons
 import java.math.BigDecimal
 import java.util.Date
 
@@ -55,6 +61,15 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
         Box(modifier = Modifier.fillMaxSize()) {
             Column {
                 Totals(uiState)
+                HsDivider()
+                TabsSectionButtons(
+                    left = {
+                        ButtonSecondaryToggle(
+                            select = Select(KindOption.of(uiState.kind), KindOption.entries),
+                            onSelect = { viewModel.onKindChange(it.kind) }
+                        )
+                    }
+                )
                 HsDivider()
                 if (uiState.rows.isEmpty()) {
                     ListEmptyView(
@@ -83,6 +98,19 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
                 }
             )
         }
+    }
+}
+
+private enum class KindOption(val kind: MemoJournalKind, @StringRes val titleRes: Int) : WithTranslatableTitle {
+    All(MemoJournalKind.All, R.string.Zcash_MemoJournal_FilterAll),
+    Donations(MemoJournalKind.Donations, R.string.Zcash_MemoJournal_FilterDonations),
+    Votes(MemoJournalKind.Votes, R.string.Zcash_MemoJournal_FilterVotes);
+
+    override val title: TranslatableString
+        get() = TranslatableString.ResString(titleRes)
+
+    companion object {
+        fun of(kind: MemoJournalKind) = entries.first { it.kind == kind }
     }
 }
 
