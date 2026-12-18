@@ -9,6 +9,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import timber.log.Timber
 
 /** Persistent place for the last good rate and the time it was loaded. */
@@ -139,5 +141,29 @@ class FallbackFiatRates(
             val quant = BigDecimal(tag("quant") ?: "1")
             return rate.divide(quant, MathContext.DECIMAL64)
         }
+    }
+}
+
+/**
+ * Whether the "rate unavailable" note under the balance shows: after the rate of the currency in
+ * use failed to load, and never for a currency the rate server serves directly.
+ */
+class FallbackRateStatus(private val isFallback: (String) -> Boolean) {
+    @Volatile
+    private var currency: String? = null
+
+    private val _unavailable = MutableStateFlow(false)
+    val unavailable: StateFlow<Boolean> = _unavailable
+
+    /** Prices are being requested in [code]. */
+    fun onCurrencyUsed(code: String) {
+        currency = code
+        if (!isFallback(code)) _unavailable.value = false
+    }
+
+    /** The load of the rate for [code] ended, its last attempt [loaded] or not. */
+    fun onLoadFinished(code: String, loaded: Boolean) {
+        // retries run for minutes: a result for a currency no longer in use says nothing now
+        if (code == currency) _unavailable.value = !loaded
     }
 }

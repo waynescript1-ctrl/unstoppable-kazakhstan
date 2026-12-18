@@ -22,7 +22,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
@@ -162,10 +161,10 @@ class MarketKitWrapper(
 
     private val rateLoading = AtomicBoolean(false)
 
-    private val _fallbackRateUnavailable = MutableStateFlow(false)
+    private val fallbackRateStatus = FallbackRateStatus { FallbackFiatRates.supportedCodes.contains(it) }
 
     /** True after the tenge rate failed to load on every attempt; prices in tenge are then missing. */
-    val fallbackRateUnavailable: StateFlow<Boolean> = _fallbackRateUnavailable
+    val fallbackRateUnavailable: StateFlow<Boolean> = fallbackRateStatus.unavailable
 
     init {
         // opens the preferences file off the main thread, before the first price request needs it
@@ -175,11 +174,9 @@ class MarketKitWrapper(
     // Loads the tenge rate in the background; once it arrives, prices are requested again so that
     // the observers receive a first converted value instead of waiting for the next manual refresh.
     private fun ensureFallbackRate(currencyCode: String) {
-        if (!fallbackRates.isFallback(currencyCode)) {
-            // A currency the rate server knows needs no fallback rate: nothing is missing
-            _fallbackRateUnavailable.value = false
-            return
-        }
+        // A currency the rate server knows needs no fallback rate: nothing is missing
+        fallbackRateStatus.onCurrencyUsed(currencyCode)
+        if (!fallbackRates.isFallback(currencyCode)) return
         if (!rateLoading.compareAndSet(false, true)) return
         fallbackScope.launch {
             try {
@@ -189,7 +186,7 @@ class MarketKitWrapper(
                     delay(RATE_RETRY_DELAYS_MS[attempt++])
                     loaded = loadFallbackRate(currencyCode)
                 }
-                _fallbackRateUnavailable.value = !loaded
+                fallbackRateStatus.onLoadFinished(currencyCode, loaded)
             } finally {
                 rateLoading.set(false)
             }
