@@ -19,16 +19,20 @@ import io.horizontalsystems.subscriptions.core.UserSubscriptionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import retrofit2.Response
 import java.math.BigDecimal
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MarketKitWrapper(
     context: Context,
@@ -153,9 +157,20 @@ class MarketKitWrapper(
             fetchRate = { FallbackFiatRates.fetchFromNationalBank(it) }
         )
     }
+    // Lives as long as the process, like this singleton; nothing in it needs cancelling.
     private val fallbackScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val rateLoading = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val rateLoading = AtomicBoolean(false)
+
+    private val _fallbackRateUnavailable = MutableStateFlow(false)
+
+    /** True after the tenge rate failed to load on every attempt; prices in tenge are then missing. */
+    val fallbackRateUnavailable: StateFlow<Boolean> = _fallbackRateUnavailable
+
+    init {
+        // opens the preferences file off the main thread, before the first price request needs it
+        fallbackScope.launch { fallbackRates }
+    }
 
     // Loads the tenge rate in the background; once it arrives, prices are requested again so that
     // the observers receive a first converted value instead of waiting for the next manual refresh.
@@ -164,8 +179,20 @@ class MarketKitWrapper(
         if (!rateLoading.compareAndSet(false, true)) return
         fallbackScope.launch {
             try {
-                if (fallbackRates.refreshIfStale(currencyCode)) {
-                    marketKit.refreshCoinPrices(fallbackRates.apiCode(currencyCode))
+                var attempt = 0
+                while (true) {
+                    if (fallbackRates.refreshIfStale(currencyCode)) {
+                        marketKit.refreshCoinPrices(fallbackRates.apiCode(currencyCode))
+                    }
+                    if (fallbackRates.rate(currencyCode) != null) {
+                        _fallbackRateUnavailable.value = false
+                        break
+                    }
+                    if (++attempt >= RATE_RETRY_DELAYS_MS.size + 1) {
+                        _fallbackRateUnavailable.value = true
+                        break
+                    }
+                    delay(RATE_RETRY_DELAYS_MS[attempt - 1])
                 }
             } finally {
                 rateLoading.set(false)
@@ -193,8 +220,11 @@ class MarketKitWrapper(
 
     fun coinPriceObservable(tag: String, coinUid: String, currencyCode: String): Flow<CoinPrice> =
         if (coinUid.isCustomCoin) neverFlow()
-        else ensureFallbackRate(currencyCode).let { marketKit.coinPriceObservable(tag, coinUid, fallbackRates.apiCode(currencyCode))
-            .mapNotNull { fallbackRates.convert(it, currencyCode) } }
+        else {
+            ensureFallbackRate(currencyCode)
+            marketKit.coinPriceObservable(tag, coinUid, fallbackRates.apiCode(currencyCode))
+                .mapNotNull { fallbackRates.convert(it, currencyCode) }
+        }
 
     fun coinPriceMapObservable(tag: String, coinUids: List<String>, currencyCode: String): Flow<Map<String, CoinPrice>> {
         val coinUidsNoCustom = coinUids.removeCustomCoins()
@@ -210,17 +240,18 @@ class MarketKitWrapper(
     private fun Map<String, CoinPrice>.convertPrices(currencyCode: String): Map<String, CoinPrice> =
         mapNotNull { (uid, price) -> fallbackRates.convert(price, currencyCode)?.let { uid to it } }.toMap()
 
-    // Coin Historical Price
+    // Coin Historical Price: for tenge, only the last day is converted (the app has no dated rates);
+    // older values are null, shown as unknown rather than recalculated at today's rate.
 
     suspend fun coinHistoricalPriceSingle(coinUid: String, currencyCode: String, timestamp: Long): BigDecimal? =
         if (coinUid.isCustomCoin) null
         else marketKit.coinHistoricalPriceSingle(coinUid, fallbackRates.apiCode(currencyCode), timestamp)
-            ?.let { fallbackRates.convert(it, currencyCode) }
+            ?.let { fallbackRates.convertHistorical(it, currencyCode, timestamp) }
 
     fun coinHistoricalPrice(coinUid: String, currencyCode: String, timestamp: Long) =
         if (coinUid.isCustomCoin) null
         else marketKit.coinHistoricalPrice(coinUid, fallbackRates.apiCode(currencyCode), timestamp)
-            ?.let { fallbackRates.convert(it, currencyCode) }
+            ?.let { fallbackRates.convertHistorical(it, currencyCode, timestamp) }
 
     // Posts
 
@@ -371,4 +402,7 @@ class MarketKitWrapper(
         return requestWithAuthToken { marketKit.vaultSingle(address, currencyCode, periodType) }
     }
 
+    private companion object {
+        val RATE_RETRY_DELAYS_MS = longArrayOf(5_000, 30_000, 120_000)
+    }
 }

@@ -45,7 +45,15 @@ class FallbackFiatRates(
             store.rate = value
             store.updatedAt = now()
             true
-        } catch (e: Exception) {
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: java.io.IOException) {
+            false
+        } catch (e: IllegalArgumentException) {
+            // includes NumberFormatException from a malformed rate
+            false
+        } catch (e: IllegalStateException) {
+            // a non-200 answer
             false
         }
     }
@@ -61,7 +69,20 @@ class FallbackFiatRates(
         return rate(currencyCode)?.let { value.multiply(it, MathContext.DECIMAL64) }
     }
 
+    /**
+     * A converted value for a past moment. The app holds no dated rates, so only the last
+     * [HISTORY_WINDOW_SECONDS] are converted at the cached rate; for anything older the
+     * conversion would be a wrong number, so null is returned and the value is shown as unknown.
+     */
+    fun convertHistorical(value: BigDecimal, currencyCode: String, timestampSeconds: Long): BigDecimal? {
+        if (!isFallback(currencyCode)) return value
+        if (now() / 1000 - timestampSeconds > HISTORY_WINDOW_SECONDS) return null
+        return convert(value, currencyCode)
+    }
+
     companion object {
+        const val HISTORY_WINDOW_SECONDS = 24 * 60 * 60L
+        const val MAX_RESPONSE_CHARS = 256 * 1024
         const val USD = "USD"
         const val KZT = "KZT"
         const val REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000L
@@ -71,16 +92,31 @@ class FallbackFiatRates(
         fun fetchFromNationalBank(currencyCode: String, now: Long = System.currentTimeMillis()): BigDecimal {
             val format = SimpleDateFormat("dd.MM.yyyy", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Almaty") }
             val url = URL("https://nationalbank.kz/rss/get_rates.cfm?fdate=${format.format(Date(now))}")
+            require(url.protocol == "https")
             val connection = (url.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000
                 readTimeout = 10_000
+                instanceFollowRedirects = false
             }
             try {
                 check(connection.responseCode == 200) { "HTTP ${connection.responseCode}" }
-                return parseNationalBankRss(connection.inputStream.bufferedReader().readText(), "USD")
+                return parseNationalBankRss(readLimited(connection.inputStream.bufferedReader()), "USD")
             } finally {
                 connection.disconnect()
             }
+        }
+
+        /** Reads at most [MAX_RESPONSE_CHARS]; a larger body is not a rate list. */
+        fun readLimited(reader: java.io.Reader): String {
+            val buffer = CharArray(MAX_RESPONSE_CHARS + 1)
+            var length = 0
+            while (length < buffer.size) {
+                val n = reader.read(buffer, length, buffer.size - length)
+                if (n < 0) break
+                length += n
+            }
+            check(length <= MAX_RESPONSE_CHARS) { "Response too large" }
+            return String(buffer, 0, length)
         }
 
         /** Tenge for one unit of [code] from the National Bank RSS body. */

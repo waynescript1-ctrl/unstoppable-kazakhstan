@@ -86,4 +86,35 @@ class FallbackFiatRatesTest {
     fun rssWithoutUsdFails() {
         FallbackFiatRates.parseNationalBankRss("<rates></rates>", "USD")
     }
+
+    @Test
+    fun historicalValueWithinADay_isConverted() {
+        val r = rates(MemoryStore(BigDecimal("400"), time))
+        val ts = time / 1000 - 3600
+        assertEquals(0, BigDecimal("4000").compareTo(r.convertHistorical(BigDecimal("10"), "KZT", ts)))
+    }
+
+    @Test
+    fun olderHistoricalValue_isUnknownNotRecalculatedAtTodaysRate() {
+        val r = rates(MemoryStore(BigDecimal("400"), time))
+        val ts = time / 1000 - FallbackFiatRates.HISTORY_WINDOW_SECONDS - 1
+        assertNull(r.convertHistorical(BigDecimal("10"), "KZT", ts))
+        assertEquals(BigDecimal("10"), r.convertHistorical(BigDecimal("10"), "USD", ts))
+    }
+
+    @Test
+    fun oversizedResponse_isRefused() {
+        val big = java.io.StringReader("x".repeat(FallbackFiatRates.MAX_RESPONSE_CHARS + 1))
+        val failed = try { FallbackFiatRates.readLimited(big); false } catch (e: IllegalStateException) { true }
+        assertTrue(failed)
+        assertEquals("ok", FallbackFiatRates.readLimited(java.io.StringReader("ok")))
+    }
+
+    @Test
+    fun malformedRate_keepsTheOldOne() {
+        val store = MemoryStore(BigDecimal("400"), 0)
+        val r = FallbackFiatRates(store, { throw NumberFormatException("bad") }, { time })
+        assertFalse(r.refreshIfStale("KZT"))
+        assertEquals(BigDecimal("400"), store.rate)
+    }
 }
