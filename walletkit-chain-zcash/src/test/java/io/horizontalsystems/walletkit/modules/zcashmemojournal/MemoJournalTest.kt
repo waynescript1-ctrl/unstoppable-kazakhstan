@@ -139,4 +139,13 @@ class MemoJournalTest {
         val votes = MemoJournal.campaignTotals(MemoJournal.filter(mixed, "", MemoJournalKind.Votes))
         assertEquals(listOf(CampaignTotals("auyl-mektep", 1, BigDecimal("0.5")), CampaignTotals("baspana-almaty", 1, BigDecimal("0.0001"))), votes)
     }
+
+    @Test
+    fun donorCodeIsTheCodeOfTheFirstDonationOrVote() {
+        assertEquals("7KQ2M9XD", MemoJournal.donorCode(mixed[0]))
+        assertEquals("05VA0QHP", MemoJournal.donorCode(mixed[1]))
+        assertEquals(null, MemoJournal.donorCode(mixed[3]))
+        assertEquals(null, MemoJournal.donorCode(mixed[4]))
+        assertEquals(null, MemoJournal.donorCode(mixed[5]))
+    }
 }

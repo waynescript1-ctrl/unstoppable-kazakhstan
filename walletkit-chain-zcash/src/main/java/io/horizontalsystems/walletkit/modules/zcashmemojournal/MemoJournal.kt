@@ -89,6 +89,9 @@ object MemoJournal {
             .map { (slug, group) -> CampaignTotals(slug, group.size, group.fold(BigDecimal.ZERO) { acc, e -> acc + e.amount }) }
             .sortedWith(compareByDescending<CampaignTotals> { it.sum }.thenBy { it.slug })
 
+    /** The donor code of [entry]'s first donation or vote memo, or null when it has none. */
+    fun donorCode(entry: MemoJournalEntry): String? = entry.memos.firstNotNullOfOrNull { searchable(it.parsed).ifEmpty { null } }
+
     private fun slugOf(memo: FundMemo): String? = when (memo) {
         is FundMemo.Donation -> memo.slug
         is FundMemo.Vote -> memo.slug
