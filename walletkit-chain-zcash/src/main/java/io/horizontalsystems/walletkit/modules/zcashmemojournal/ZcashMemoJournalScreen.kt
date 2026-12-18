@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -84,32 +84,14 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
                     uiState = uiState,
                     onKindChange = viewModel::onKindChange,
                     onExport = {
-                        scope.launch { exportCsv(context, view, viewModel.csv(), exportTitle) }
+                        scope.launch {
+                            exportCsv(context, view, viewModel.csv(), exportTitle)?.let(viewModel::onExported)
+                        }
                     },
                     exportTitle = exportTitle,
                 )
                 HsDivider()
-                if (uiState.rows.isEmpty()) {
-                    ListEmptyView(
-                        text = stringResource(
-                            if (uiState.allCount == 0) R.string.Zcash_MemoJournal_Empty else R.string.Search_NotFounded
-                        ),
-                        icon = R.drawable.warning_filled_24
-                    )
-                } else {
-                    LazyColumn {
-                        if (uiState.campaigns.isNotEmpty()) {
-                            item { CampaignsHeader() }
-                            items(uiState.campaigns, key = { "campaign:" + it.slug }) { CampaignRow(it) }
-                            item { HsDivider() }
-                        }
-                        items(uiState.rows, key = { it.txId }) { entry ->
-                            EntryRow(entry, uiState.tipHeight)
-                            HsDivider()
-                        }
-                        item { BottomSearchBarSpace() }
-                    }
-                }
+                JournalList(uiState)
             }
             BottomSearchBar(
                 searchQuery = searchQuery,
@@ -121,6 +103,31 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun JournalList(uiState: ZcashMemoJournalUiState) {
+    if (uiState.rows.isEmpty()) {
+        ListEmptyView(
+            text = stringResource(
+                if (uiState.allCount == 0) R.string.Zcash_MemoJournal_Empty else R.string.Search_NotFounded
+            ),
+            icon = R.drawable.warning_filled_24
+        )
+        return
+    }
+    LazyColumn {
+        if (uiState.campaigns.isNotEmpty()) {
+            item { CampaignsHeader() }
+            items(uiState.campaigns, key = { "campaign:" + it.slug }) { CampaignRow(it) }
+            item { HsDivider() }
+        }
+        items(uiState.rows, key = { it.txId }) { entry ->
+            EntryRow(entry, uiState.tipHeight)
+            HsDivider()
+        }
+        item { BottomSearchBarSpace() }
     }
 }
 
@@ -151,14 +158,16 @@ private fun FilterBar(
     )
 }
 
-private suspend fun exportCsv(context: Context, view: View, csv: String, title: String) {
+/** Writes and shares the CSV; returns the SHA-256 of the file, or null when it could not be written. */
+private suspend fun exportCsv(context: Context, view: View, csv: String, title: String): String? =
     try {
-        val uri = MemoJournalCsvShare.write(context, csv)
-        context.startActivity(MemoJournalCsvShare.chooser(uri, title))
+        val export = MemoJournalCsvShare.write(context, csv)
+        context.startActivity(MemoJournalCsvShare.chooser(export, title))
+        export.sha256
     } catch (_: IOException) {
         HudHelper.showErrorMessage(view, R.string.Zcash_MemoJournal_ExportFailed)
+        null
     }
-}
 
 private enum class KindOption(val kind: MemoJournalKind, @StringRes val titleRes: Int) : WithTranslatableTitle {
     All(MemoJournalKind.All, R.string.Zcash_MemoJournal_FilterAll),
@@ -171,79 +180,6 @@ private enum class KindOption(val kind: MemoJournalKind, @StringRes val titleRes
 
     companion object {
         fun of(kind: MemoJournalKind) = entries.first { it.kind == kind }
-    }
-}
-
-@Composable
-private fun Totals(uiState: ZcashMemoJournalUiState) {
-    val totals = uiState.totals
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ComposeAppTheme.colors.lawrence)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        TotalsLine(R.string.Zcash_MemoJournal_Transactions, totals.count, R.string.Zcash_MemoJournal_Total, totals.sum)
-        // Outgoing rows appear once the fund has spent: the line stays away until then
-        if (totals.sentCount > 0) {
-            TotalsLine(R.string.Zcash_MemoJournal_OutgoingTransactions, totals.sentCount, R.string.Zcash_MemoJournal_TotalSent, totals.sentSum)
-        }
-    }
-}
-
-@Composable
-private fun TotalsLine(@StringRes countTitle: Int, count: Int, @StringRes sumTitle: Int, sum: BigDecimal) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Column {
-            caption_grey(stringResource(countTitle))
-            subhead1_leah(count.toString())
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            caption_grey(stringResource(sumTitle))
-            subhead1_leah(formatZec(sum))
-        }
-    }
-}
-
-@Composable
-private fun CampaignsHeader() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ComposeAppTheme.colors.lawrence)
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)
-    ) {
-        caption_grey(stringResource(R.string.Zcash_MemoJournal_ByCampaign))
-    }
-}
-
-@Composable
-private fun CampaignRow(campaign: CampaignTotals) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ComposeAppTheme.colors.lawrence)
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            subhead2_leah(campaign.slug, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            caption_grey(
-                LocalContext.current.resources.getQuantityString(
-                    R.plurals.Zcash_MemoJournal_CampaignCount, campaign.count, campaign.count
-                )
-            )
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            campaign.amounts().forEachIndexed { index, amount ->
-                val text = when (amount) {
-                    is CampaignAmount.Received -> formatZec(amount.value)
-                    is CampaignAmount.Spent -> stringResource(R.string.Zcash_MemoJournal_CampaignSpent, formatZec(amount.value))
-                }
-                if (index == 0) subhead2_leah(text) else caption_grey(text)
-            }
-        }
     }
 }
 
@@ -343,4 +279,4 @@ private fun MemoView(memo: JournalMemo) {
     }
 }
 
-private fun formatZec(value: BigDecimal): String = App.numberFormatter.formatCoinFull(value, "ZEC", 8)
+internal fun formatZec(value: BigDecimal): String = App.numberFormatter.formatCoinFull(value, "ZEC", 8)

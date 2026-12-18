@@ -619,4 +619,5 @@
     <string name="SyncError">Синхрондау қатесі. Қайталап көріңіз.</string>
     <string name="Balance_Zcash_Shielded">Қорғалған</string>
     <string name="Send_DialogMemoHint">Жазба</string>
+    <string name="Zcash_MemoJournal_ExportHash">Соңғы экспорттың SHA-256 хэші</string>
 </resources>

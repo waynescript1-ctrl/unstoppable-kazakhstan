@@ -21,6 +21,7 @@ data class ZcashMemoJournalUiState(
     val tipHeight: Long?,
     val query: String,
     val kind: MemoJournalKind,
+    val exportSha256: String? = null,
 )
 
 class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUiState<ZcashMemoJournalUiState>() {
@@ -28,6 +29,7 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
     private var tipHeight: Long? = null
     private var query = ""
     private var kind = MemoJournalKind.All
+    private var exportSha256: String? = null
 
     init {
         viewModelScope.launch {
@@ -57,6 +59,12 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         return withContext(Dispatchers.Default) { MemoJournalCsv.build(rows) }
     }
 
+    /** Keeps the hash of the file just exported, shown in the header so two exports can be compared. */
+    fun onExported(sha256: String) {
+        exportSha256 = sha256
+        emitState()
+    }
+
     fun onKindChange(value: MemoJournalKind) {
         kind = value
         emitState()
@@ -66,6 +74,7 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         val rows = MemoJournal.filter(all, query, kind)
         return ZcashMemoJournalUiState(
             rows, MemoJournal.totals(rows), MemoJournal.campaignTotals(rows), all.size, tipHeight, query, kind,
+            exportSha256,
         )
     }
 

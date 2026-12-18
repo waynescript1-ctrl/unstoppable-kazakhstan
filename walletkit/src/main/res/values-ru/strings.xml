@@ -2047,4 +2047,5 @@
     </plurals>
     <string name="Balance_Zcash_Shielded">Защищённый</string>
     <string name="Send_DialogMemoHint">Заметка</string>
+    <string name="Zcash_MemoJournal_ExportHash">SHA-256 последнего экспорта</string>
 </resources>
