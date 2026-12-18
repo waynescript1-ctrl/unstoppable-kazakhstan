@@ -76,6 +76,22 @@ Journal tools and the donation request, same debug testnet build on the Android 
 | After an export: the header shows "SHA-256 of the last export" `f1a8281b…f7281293`, equal to `shasum -a 256` of the CSV pulled from the emulator | [25](docs/kazakhstan-edition/25_memo_journal_export_hash.png) |
 | Screen recording, 28 s: All, Donations, Votes, Spends, All | [journal-tools-emulator.mp4](docs/kazakhstan-edition/video/journal-tools-emulator.mp4) |
 
+Kazakh interface, same debug testnet build on the Android emulator, filmed on 19 Dec 2026 after the full translation; screens 26–33 showed English before it:
+
+| Screen | File |
+|---|---|
+| Language list in Kazakh, Қазақ тілі checked | [26](docs/kazakhstan-edition/26_kk_language_list.png) |
+| Markets: gainers, Top 100, market cap as `$1,43 млрд` | [27](docs/kazakhstan-edition/27_kk_markets.png) |
+| Coin page (UNI): chart, indicators, market cap, supply, Buy and Sell | [28](docs/kazakhstan-edition/28_kk_coin_page.png) |
+| Swap BTC → XMR: route score, rate, "Баланс жеткіліксіз" | [29](docs/kazakhstan-edition/29_kk_swap.png) |
+| Send ETH: amount, recipient, Standard and Private tabs | [30](docs/kazakhstan-edition/30_kk_send.png) |
+| Security: passcode, balance auto-hide, phishing check, scam and swap protection, robbery protection | [31](docs/kazakhstan-edition/31_kk_security.png) |
+| Manage wallets: Wallet 1 with "Сақтық көшірме қажет", the watch wallet Ashyq Qor fund | [32](docs/kazakhstan-edition/32_kk_manage_wallets.png) |
+| Wallet 1: manual and local backup, unlink wallet (the recovery phrase screen blocks screenshots by design) | [33](docs/kazakhstan-edition/33_kk_wallet_backup.png) |
+| Memo journal: totals, campaign `baspana-almaty`, Spend, Vote and Anchor rows | [34](docs/kazakhstan-edition/34_kk_memo_journal.png) |
+| Set Amount of the watch wallet: Fund campaign, donor code, note hint, label | [35](docs/kazakhstan-edition/35_kk_donation_dialog.png) |
+| Resulting donation request: 0,05 ZEC, AQ1 memo, label | [36](docs/kazakhstan-edition/36_kk_donation_request.png) |
+
 ## Video
 
 [![Unstoppable Wallet · Kazakhstan edition](docs/kazakhstan-edition/video/poster.jpg)](docs/kazakhstan-edition/video/unstoppable-kazakhstan-edition.mp4)
@@ -108,7 +124,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 755 tests, `
 - `Aq1VectorsTest`: 3 tests (every test vector of `docs/AQ1.md`)
 - `Aq1DonationMemoRoundTripTest`: 3 tests (memos built on Receive read back by the journal parser)
 
-The emulator run also found and fixed two real defects in this branch: the tenge rate was fetched only on a manual refresh (all prices read "n/a"), and the memo and label fields lost keyboard focus after each key.
+The emulator runs also found and fixed three real defects in this branch: the tenge rate was fetched only on a manual refresh (all prices read "n/a"), the memo and label fields lost keyboard focus after each key, and opening the memo journal while the wallet was still starting closed the app (the journal now waits for the wallet).
 
 ## Design notes
 
