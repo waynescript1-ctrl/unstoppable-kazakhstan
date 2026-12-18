@@ -75,6 +75,9 @@ fun TokenAmountInput(
     // While the fiat amount cannot be entered, says so in its place instead of showing the
     // last known amount
     showFiatUnavailable: Boolean = false,
+    // Puts the currency symbol of the fiat amount where the currency writes it (the tenge
+    // after the number) instead of in front
+    fiatSymbolFollowsPlacement: Boolean = false,
 ) {
     // The fiat field leaves the block when its rate is lost. If the user was typing in it,
     // typing goes on in the token amount, which keeps the last calculated value.
@@ -130,9 +133,10 @@ fun TokenAmountInput(
                             }
                         },
                         contentPadding = fiatPadding,
+                        symbolFollowsPlacement = fiatSymbolFollowsPlacement,
                     )
                 } else {
-                    FiatLinePlaceholder(currency, Modifier.padding(fiatPadding))
+                    FiatLinePlaceholder(currency, Modifier.padding(fiatPadding), fiatSymbolFollowsPlacement)
                 }
             }
         }
@@ -377,10 +381,10 @@ fun FiatUnavailable(
 
 /** Invisible fiat line reserving the space the fiat text or input takes once a rate is known. */
 @Composable
-fun FiatLinePlaceholder(currency: Currency, modifier: Modifier = Modifier) {
+fun FiatLinePlaceholder(currency: Currency, modifier: Modifier = Modifier, symbolFollowsPlacement: Boolean = false) {
     Text(
         modifier = modifier.alpha(0f),
-        text = "${currency.symbol}0",
+        text = FiatAmountSymbol.hint(currency.symbol, symbolFollowsPlacement),
         style = ComposeAppTheme.typography.body,
         color = ComposeAppTheme.colors.andy,
     )

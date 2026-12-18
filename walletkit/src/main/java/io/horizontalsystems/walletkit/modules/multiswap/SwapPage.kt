@@ -116,6 +116,7 @@ import io.horizontalsystems.marketkit.models.Token
 import io.horizontalsystems.walletkit.uiv3.components.BoxBordered
 import io.horizontalsystems.walletkit.uiv3.components.bottombars.ButtonsGroupVertical
 import io.horizontalsystems.walletkit.uiv3.components.controls.AvailableBalanceRow
+import io.horizontalsystems.walletkit.uiv3.components.controls.FiatAmountSymbol
 import io.horizontalsystems.walletkit.uiv3.components.controls.FiatUnavailable
 import io.horizontalsystems.walletkit.helpers.HudHelper
 import io.horizontalsystems.walletkit.modules.crosspay.CrossPayTabBody
@@ -1137,12 +1138,20 @@ fun FiatAmountInput(
     modifier: Modifier = Modifier,
     // Inside the field, so a tap on it focuses the field
     contentPadding: PaddingValues = PaddingValues(),
+    // See TokenAmountInput: the Swap fields keep the symbol in front
+    symbolFollowsPlacement: Boolean = false,
 ) {
     val state = remember { AmountFieldState(value) }
     LaunchedEffect(value) { state.sync(value) }
     val text = state.textFieldValue.text
 
-    val displayTransformation = remember(currency.symbol) { currencySymbolPrefix(currency.symbol) }
+    val displayTransformation = remember(currency.symbol, symbolFollowsPlacement) {
+        if (symbolFollowsPlacement) {
+            VisualTransformation { FiatAmountSymbol.transform(it.text, currency.symbol, followsPlacement = true) }
+        } else {
+            currencySymbolPrefix(currency.symbol)
+        }
+    }
     BasicTextField(
         modifier = modifier
             .fillMaxWidth()
@@ -1171,7 +1180,7 @@ fun FiatAmountInput(
                 if (text.isEmpty()) {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                         Text(
-                            text = "${currency.symbol}0",
+                            text = FiatAmountSymbol.hint(currency.symbol, symbolFollowsPlacement),
                             style = ComposeAppTheme.typography.body,
                             color = ComposeAppTheme.colors.andy,
                         )
