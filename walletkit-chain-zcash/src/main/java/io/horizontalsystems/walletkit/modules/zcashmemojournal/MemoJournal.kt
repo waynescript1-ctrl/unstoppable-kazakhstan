@@ -21,6 +21,9 @@ data class MemoJournalEntry(
 
 data class MemoJournalTotals(val count: Int, val sum: BigDecimal)
 
+/** The entries of one fund campaign (an AQ1 slug): how many and how much they received. */
+data class CampaignTotals(val slug: String, val count: Int, val sum: BigDecimal)
+
 /** Which entries the journal shows: all of them, or only those carrying a fund donation or vote. */
 enum class MemoJournalKind { All, Donations, Votes }
 
@@ -71,6 +74,28 @@ object MemoJournal {
 
     fun totals(entries: List<MemoJournalEntry>) =
         MemoJournalTotals(entries.size, entries.fold(BigDecimal.ZERO) { acc, e -> acc + e.amount })
+
+    /** The campaign of [entry]: the slug of its first AQ1 memo, or null when it has none. */
+    fun campaign(entry: MemoJournalEntry): String? = entry.memos.firstNotNullOfOrNull { slugOf(it.parsed) }
+
+    /**
+     * [entries] grouped by [campaign], largest sum first, then by slug. Each entry counts once, under
+     * its own campaign; entries without an AQ1 memo are left out.
+     */
+    fun campaignTotals(entries: List<MemoJournalEntry>): List<CampaignTotals> =
+        entries
+            .mapNotNull { entry -> campaign(entry)?.let { it to entry } }
+            .groupBy({ it.first }, { it.second })
+            .map { (slug, group) -> CampaignTotals(slug, group.size, group.fold(BigDecimal.ZERO) { acc, e -> acc + e.amount }) }
+            .sortedWith(compareByDescending<CampaignTotals> { it.sum }.thenBy { it.slug })
+
+    private fun slugOf(memo: FundMemo): String? = when (memo) {
+        is FundMemo.Donation -> memo.slug
+        is FundMemo.Vote -> memo.slug
+        is FundMemo.Spend -> memo.slug
+        is FundMemo.Anchor -> memo.slug
+        is FundMemo.Plain, FundMemo.Empty -> null
+    }
 
     // The normalized donor code is searchable too: a donor may type it in another case or with dashes
     private fun searchable(memo: FundMemo): String = when (memo) {

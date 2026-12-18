@@ -103,4 +103,40 @@ class MemoJournalTest {
         assertTrue(MemoJournal.filter(broken, "", MemoJournalKind.Votes).isEmpty())
         assertTrue(MemoJournal.filter(broken, "", MemoJournalKind.Donations).isEmpty())
     }
+
+    @Test
+    fun campaignIsTheSlugOfTheFirstFundMemo() {
+        assertEquals("baspana-almaty", MemoJournal.campaign(mixed[0]))
+        assertEquals("auyl-mektep", MemoJournal.campaign(mixed[2]))
+        assertEquals(null, MemoJournal.campaign(mixed[4]))
+        assertEquals(null, MemoJournal.campaign(mixed[5]))
+        assertEquals("asar", MemoJournal.campaign(entry("x", "1", "plain first", "AQ1|asar|7KQ2M9XD|")))
+    }
+
+    @Test
+    fun campaignTotalsGroupBySlugLargestSumFirst() {
+        val totals = MemoJournal.campaignTotals(mixed)
+        assertEquals(listOf("baspana-almaty", "auyl-mektep"), totals.map { it.slug })
+        assertEquals(2, totals[0].count)
+        assertEquals(0, BigDecimal("1.0001").compareTo(totals[0].sum))
+        assertEquals(2, totals[1].count)
+        assertEquals(0, BigDecimal("0.7").compareTo(totals[1].sum))
+    }
+
+    @Test
+    fun campaignTotalsBreakTiesBySlugAndSkipPlainEntries() {
+        val tied = listOf(
+            entry("1", "1", "AQ1|zeta|7KQ2M9XD|"),
+            entry("2", "1", "AQ1|alpha|7KQ2M9XD|"),
+            entry("3", "5", "no fund memo"),
+        )
+        assertEquals(listOf("alpha", "zeta"), MemoJournal.campaignTotals(tied).map { it.slug })
+        assertTrue(MemoJournal.campaignTotals(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun campaignTotalsFollowTheFilter() {
+        val votes = MemoJournal.campaignTotals(MemoJournal.filter(mixed, "", MemoJournalKind.Votes))
+        assertEquals(listOf(CampaignTotals("auyl-mektep", 1, BigDecimal("0.5")), CampaignTotals("baspana-almaty", 1, BigDecimal("0.0001"))), votes)
+    }
 }
