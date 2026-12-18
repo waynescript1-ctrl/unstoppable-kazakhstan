@@ -600,6 +600,11 @@
     <string name="Zcash_MemoJournal_ByCampaign">Науқандар бойынша</string>
     <string name="Zcash_MemoJournal_Export">CSV экспорттау</string>
     <string name="Zcash_MemoJournal_ExportFailed">CSV файлын жазу мүмкін болмады</string>
+    <string name="Zcash_MemoJournal_FilterSpends">Шығыстар</string>
+    <string name="Zcash_MemoJournal_OutgoingTransactions">Шығыс транзакциялар</string>
+    <string name="Zcash_MemoJournal_TotalSent">Барлығы жіберілді</string>
+    <string name="Zcash_MemoJournal_NotCounted">Есепке алынбайды: бағыты сәйкес емес</string>
+    <string name="Zcash_MemoJournal_CampaignSpent">Жұмсалды: %1$s</string>
     <plurals name="Zcash_MemoJournal_CampaignCount">
         <item quantity="other">Транзакциялар: %1$d</item>
     </plurals>
