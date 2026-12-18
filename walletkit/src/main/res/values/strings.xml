@@ -2366,4 +2366,7 @@
     <string name="Zcash_MemoJournal_Anchor">Anchor</string>
     <string name="Zcash_MemoJournal_VoteYes">Vote: yes</string>
     <string name="Zcash_MemoJournal_VoteNo">Vote: no</string>
+    <string name="Zcash_MemoJournal_FilterAll">All</string>
+    <string name="Zcash_MemoJournal_FilterDonations">Donations</string>
+    <string name="Zcash_MemoJournal_FilterVotes">Votes</string>
 </resources>
