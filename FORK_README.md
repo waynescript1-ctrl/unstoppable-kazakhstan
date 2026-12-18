@@ -103,7 +103,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 766 tests, `:walletkit-chain-zcash:testDebugUnitTest` 251 tests, `:architecture-tests:test` 25 tests; all 1042 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 774 tests, `:walletkit-chain-zcash:testDebugUnitTest` 259 tests, `:architecture-tests:test` 25 tests; all 1058 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -113,10 +113,12 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 766 tests, `
 - `AddressUriParserAmountTest`: 9 tests (amount and percent-encoded `&`/`=` in payment links)
 - `FallbackFiatRatesTest`: 13 tests (National Bank RSS parsing, 12-hour cache, keeping the last good rate on failure, a saved time ahead of the clock)
 - `FallbackRateStatusTest`: 5 tests (the "rate unavailable" note belongs to the currency in use)
+- `FiatRateNoteTest`: 4 tests (the note under the balance total shows while the rate is missing and the balance is not hidden)
 - `ReceiveRequestGateTest`: 4 tests (Set Amount for a Zcash viewing key, for wallets with keys, and not for other watch accounts)
 - `Aq1DonationMemoTest`: 15 tests (donor code alphabet and length, check symbol, campaign slug rules, memo building and parsing)
 - `RequestAmountInputTest`: 11 tests (digits, one separator, comma as dot, 8 decimals, leading zeros)
 - `ZcashRequestAmountTest`: 5 tests (a request amount above 21 000 000 ZEC cannot be confirmed)
+- `RequestConfirmTest`: 4 tests (the Set Amount Confirm button: enabled or grey for the cap, the memo limit and other coins)
 - `ZcashMemoBytesTest`: 8 tests (512-byte limit with Kazakh letters and emoji)
 
 `walletkit-chain-zcash`:
@@ -126,6 +128,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 766 tests, `
 - `MemoJournalTest`: 30 tests (search, kind filter, totals, campaign totals and campaign filter, copy value)
 - `MemoJournalOutputValuesTest`: 11 tests (how a row's amount falls to the campaigns its memos name)
 - `JournalSourceTest`: 5 tests (the journal waits for the Zcash wallet to start)
+- `JournalLayoutTest`: 8 tests (what the journal screen shows: campaign chip, empty wallet versus no match, sent totals, export hash, row and memo lines)
 - `MemoDirectionTest`: 10 tests (direction rule, outgoing and to-self amounts)
 - `MemoJournalCsvTest`: 11 tests (columns, RFC 4180 quoting, formula guard)
 - `MemoJournalExportTest`: 7 tests (exported bytes and SHA-256, vectors checked against Python's `hashlib`)
@@ -186,7 +189,7 @@ Checked on the Android emulator with a debug testnet build and the public Ashyq 
 ./gradlew detekt :architecture-tests:test # the static checks AGENTS.md requires before a pull request
 ```
 
-JDK 17 or newer and the Android SDK are needed (the unit and architecture tests were run with JDK 21 on 19 Dec 2026: 1042 tests, all passing: 766 in `walletkit`, 251 in `walletkit-chain-zcash`, 25 in `architecture-tests`). Debug builds can watch a testnet viewing key with `-PzcashTestnet=true` (a TESTNET badge marks it).
+JDK 17 or newer and the Android SDK are needed (the unit and architecture tests were run with JDK 21 on 19 Dec 2026: 1058 tests, all passing: 774 in `walletkit`, 259 in `walletkit-chain-zcash`, 25 in `architecture-tests`). Debug builds can watch a testnet viewing key with `-PzcashTestnet=true` (a TESTNET badge marks it).
 
 ## Use of AI
 
