@@ -34,6 +34,7 @@ class LanguageManager {
     }
 
     fun getNativeName(tag: String): String {
+        if (tag == "kk") return "Қазақша"
         val locale = Locale.forLanguageTag(tag)
         return locale.getDisplayName(locale).replaceFirstChar(Char::uppercase)
     }
