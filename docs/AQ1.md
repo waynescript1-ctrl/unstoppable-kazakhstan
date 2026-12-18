@@ -84,6 +84,8 @@ is the fee. The CSV export names the direction (`in`, `out`) and exports an unco
 Every row is parsed by `Aq1VectorsTest`, which reads this table from this file. In the memo
 column `\|` stands for `|`. Columns that do not apply to a type are empty.
 
+The same 72 reference vectors (`aq1MemoVectors.json`, written by `scripts/aq1-vectors/generate.py` of the Zingo fork from the fund's reference parser `core/memo.py`) are checked by the Kotlin parser of this fork (`Aq1ReferenceVectorsTest`) and by the TypeScript parser of the Zingo fork.
+
 | Memo | Type | Slug | Proposal | Code | Vote | Text |
 |------|------|------|----------|------|------|------|
 | `AQ1\|baspana-almaty\|7KQ2M9XD\|for the shelter` | donation | baspana-almaty | | 7KQ2M9XD | | for the shelter |
