@@ -1993,4 +1993,5 @@
     <string name="Send_PhishingAddress_ChangeAddress">Changer d\'adresse</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Vérifie les adresses avant l\'envoi sur EVM, Tron, NEAR, Stellar, XRP et Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Les adresses Sapling n\'acceptent plus de nouveaux fonds. Demandez au destinataire une adresse unifiée (Unified Address).</string>
+    <string name="Balance_FiatRateUnavailable">Taux du tenge indisponible : les prix en ₸ s\'afficheront dès son chargement</string>
 </resources>

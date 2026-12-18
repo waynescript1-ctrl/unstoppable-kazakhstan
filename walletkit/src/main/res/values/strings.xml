@@ -2345,4 +2345,5 @@
     <string name="Send_PhishingAddress_ChangeAddress">Change Address</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Checks addresses before sending on EVM, Tron, NEAR, Stellar, XRP, and Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Sapling addresses no longer accept new funds. Ask the recipient for a Unified Address.</string>
+    <string name="Balance_FiatRateUnavailable">Tenge rate unavailable: prices in ₸ appear once it loads</string>
 </resources>
