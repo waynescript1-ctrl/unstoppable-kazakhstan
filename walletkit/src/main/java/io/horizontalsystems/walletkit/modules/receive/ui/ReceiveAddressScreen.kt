@@ -67,6 +67,7 @@ import io.horizontalsystems.designkit.components.HSIconButton
 import io.horizontalsystems.designkit.theme.ColoredTextStyle
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.DebugZcashTestnetBadge
 import io.horizontalsystems.walletkit.core.stats.StatEntity
 import io.horizontalsystems.walletkit.core.stats.StatEvent
 import io.horizontalsystems.walletkit.core.stats.StatPage
@@ -206,6 +207,14 @@ fun ReceiveAddressScreen(
                                         textAlign = TextAlign.Center,
                                     )
 
+                                    DebugZcashTestnetBadge.receiveLabel(uiState.blockchainName)?.let { label ->
+                                        VSpacer(12.dp)
+                                        subhead_grey(
+                                            modifier = Modifier.padding(horizontal = 46.dp),
+                                            text = label,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    }
                                     val testNetBadge =
                                         if (!uiState.mainNet) " (TestNet)" else ""
                                     uiState.blockchainName?.let { blockchainName ->
