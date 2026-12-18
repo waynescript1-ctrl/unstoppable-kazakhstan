@@ -41,6 +41,8 @@ import io.horizontalsystems.walletkit.core.ILocalStorage
 import io.horizontalsystems.walletkit.core.IReceiveAdapter
 import io.horizontalsystems.walletkit.core.adapters.zcash.ISendZcashAdapter
 import io.horizontalsystems.walletkit.core.ITransactionsAdapter
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournal
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalEntry
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.UnsupportedAccountException
 import io.horizontalsystems.walletkit.core.providers.Translator
@@ -70,6 +72,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.runBlocking
@@ -220,6 +223,29 @@ class ZcashAdapter(
 
     override val lastBlockInfo: LastBlockInfo?
         get() = synchronizer.latestHeight?.value?.toInt()?.let { LastBlockInfo(it) }
+
+    /** Incoming transactions with all their memos, newest first, for the memo journal. */
+    fun memoJournal(): List<MemoJournalEntry> =
+        transactionsProvider.incomingTransactions().map { tx ->
+            MemoJournal.entry(
+                txId = tx.transactionHash.toReversedHex(),
+                minedHeight = tx.minedHeight,
+                timestamp = tx.timestamp,
+                amount = tx.value.convertZatoshiToZec(decimalCount),
+                rawMemos = tx.memos,
+            )
+        }
+
+    /** Chain tip, for counting confirmations. */
+    val memoJournalTipHeight: Long?
+        get() = synchronizer.latestHeight?.value
+
+    /** Emits when the journal may have changed: new transactions or a new block. */
+    val memoJournalChangedFlow: Flow<Unit>
+        get() = merge(
+            transactionsProvider.getNewTransactionsFlow(FilterTransactionType.All, null).map { },
+            _lastBlockUpdatedFlow
+        )
 
     override val lastBlockUpdatedFlow: Flow<Unit>
         get() = _lastBlockUpdatedFlow
