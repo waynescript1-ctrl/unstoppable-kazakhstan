@@ -1,3 +1,7 @@
+> **Kazakhstan edition of Unstoppable Wallet (Zcash Build Weekend entry).** This is a fork: the long history below is upstream's. Our work is the 34 commits on top of upstream `develop`: **[see only our changes](../../compare/develop...kazakhstan-edition)**.
+>
+> What it adds: Kazakh language, tenge with a National Bank rate fallback, a Zcash payment request with memo and label on Receive (ZIP-321), a memo journal for watch-only Zcash wallets, and a debug-only testnet switch. Details, screenshots, build steps and limits: **[FORK_README.md](FORK_README.md)**.
+
 # Unstoppable Wallet
 
 We dream of a world… A world where private property is untouchable and market access is unconditional.
