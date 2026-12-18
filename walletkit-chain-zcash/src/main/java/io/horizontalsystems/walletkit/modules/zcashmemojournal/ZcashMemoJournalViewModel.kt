@@ -51,6 +51,12 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         emitState()
     }
 
+    /** The visible rows as CSV, built off the main thread. */
+    suspend fun csv(): String {
+        val rows = uiState.rows
+        return withContext(Dispatchers.Default) { MemoJournalCsv.build(rows) }
+    }
+
     fun onKindChange(value: MemoJournalKind) {
         kind = value
         emitState()
