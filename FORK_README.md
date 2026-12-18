@@ -49,6 +49,12 @@ Memo journal, debug build with `-PzcashTestnet=true`, watch-only wallet from the
 | Search "QMG4": one donor's donation and vote, 0.0601 ZEC | [14](docs/kazakhstan-edition/14_memo_journal_search.png) |
 | Screen recording, 30 s | [memo-journal-emulator.mp4](docs/kazakhstan-edition/video/memo-journal-emulator.mp4) |
 
+## Video
+
+[![Unstoppable Wallet · Kazakhstan edition](docs/kazakhstan-edition/video/poster.jpg)](docs/kazakhstan-edition/video/unstoppable-kazakhstan-edition.mp4)
+
+[Watch the 93-second video](docs/kazakhstan-edition/video/unstoppable-kazakhstan-edition.mp4), with subtitles in [English](docs/kazakhstan-edition/video/unstoppable-kazakhstan-edition.en.srt), [Kazakh](docs/kazakhstan-edition/video/unstoppable-kazakhstan-edition.kk.srt) and [Russian](docs/kazakhstan-edition/video/unstoppable-kazakhstan-edition.ru.srt). Phone screens in it are recordings of the debug build on the Android emulator.
+
 ## Tests
 
 Unit tests (`:walletkit:testDebugUnitTest`), all passing in the last run:
