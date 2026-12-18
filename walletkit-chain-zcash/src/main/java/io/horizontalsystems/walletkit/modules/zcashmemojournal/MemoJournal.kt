@@ -92,6 +92,9 @@ object MemoJournal {
     /** The donor code of [entry]'s first donation or vote memo, or null when it has none. */
     fun donorCode(entry: MemoJournalEntry): String? = entry.memos.firstNotNullOfOrNull { searchable(it.parsed).ifEmpty { null } }
 
+    /** What a tap on [entry] copies: its donor code, or the transaction id when it has none. */
+    fun copyValue(entry: MemoJournalEntry): String = donorCode(entry) ?: entry.txId
+
     // The normalized donor code is searchable too: a donor may type it in another case or with dashes
     private fun searchable(memo: FundMemo): String = when (memo) {
         is FundMemo.Donation -> memo.code

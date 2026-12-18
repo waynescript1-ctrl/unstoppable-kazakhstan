@@ -148,4 +148,12 @@ class MemoJournalTest {
         assertEquals(null, MemoJournal.donorCode(mixed[4]))
         assertEquals(null, MemoJournal.donorCode(mixed[5]))
     }
+
+    @Test
+    fun copyValueIsTheDonorCodeOrTheTransactionId() {
+        assertEquals("7KQ2M9XD", MemoJournal.copyValue(mixed[0]))
+        assertEquals("05VA0QHP", MemoJournal.copyValue(mixed[1]))
+        assertEquals("spnd", MemoJournal.copyValue(mixed[3]))
+        assertEquals("none", MemoJournal.copyValue(mixed[5]))
+    }
 }
