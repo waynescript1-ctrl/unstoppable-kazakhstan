@@ -53,6 +53,20 @@ Memo journal, debug build with `-PzcashTestnet=true`, watch-only wallet from the
 | Search "QMG4": one donor's donation and vote, 0.0601 ZEC | [14](docs/kazakhstan-edition/14_memo_journal_search.png) |
 | Screen recording, 30 s | [memo-journal-emulator.mp4](docs/kazakhstan-edition/video/memo-journal-emulator.mp4) |
 
+Journal tools and the donation request, same debug testnet build on the Android emulator, filmed on 18 Dec 2026; the journal now lists the fund's outgoing transactions as well:
+
+| Screen | File |
+|---|---|
+| Journal: 4 incoming (0.0902 ZEC received), 2 outgoing (0.0502 ZEC sent), campaign `baspana-almaty` with its sum and spending, Spend and Anchor rows | [15](docs/kazakhstan-edition/15_memo_journal_campaign_totals.png) |
+| Filter Votes: two votes (yes, no), totals and campaign row follow the filter | [16](docs/kazakhstan-edition/16_memo_journal_votes.png) |
+| Votes plus search `13h42` in lower case: the vote of donor `13H42PX3` | [17](docs/kazakhstan-edition/17_memo_journal_votes_search.png) |
+| Export: Android share sheet with `memo-journal-2026-12-18.csv` | [18](docs/kazakhstan-edition/18_memo_journal_csv_share_sheet.png) |
+| Tap on a vote row: the green Copied note and the Android clipboard preview with donor code `QMG4K8YH` | [19](docs/kazakhstan-edition/19_memo_journal_tap_copies_donor_code.png) |
+| Set Amount with campaign `baspana-almaty`, donor code `E90Q-WA2D-Q`, note, 43 / 512 bytes | [20](docs/kazakhstan-edition/20_receive_fund_campaign_donor_code.png) |
+| Resulting request: QR, 0.05 ZEC, memo `AQ1\|baspana-almaty\|E90QWA2D\|for the shelter` | [21](docs/kazakhstan-edition/21_receive_donation_request_qr.png) |
+| Amount field after typing `0.123456789x9`: it keeps `0.12345678` | [22](docs/kazakhstan-edition/22_receive_amount_input_rules.png) |
+| Screen recording, 28 s: All, Donations, Votes, Spends, All | [journal-tools-emulator.mp4](docs/kazakhstan-edition/video/journal-tools-emulator.mp4) |
+
 ## Video
 
 [![Unstoppable Wallet · Kazakhstan edition](docs/kazakhstan-edition/video/poster.jpg)](docs/kazakhstan-edition/video/unstoppable-kazakhstan-edition.mp4)
