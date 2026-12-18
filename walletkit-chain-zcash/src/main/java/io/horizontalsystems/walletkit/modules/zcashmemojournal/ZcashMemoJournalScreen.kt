@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.captionSB_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
+import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBar
 import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBarSpace
@@ -225,9 +227,17 @@ private fun CampaignRow(campaign: CampaignTotals) {
 
 @Composable
 private fun EntryRow(entry: MemoJournalEntry, tipHeight: Long?) {
+    val view = LocalView.current
+    // Tap or long-press copies the donor code (the transaction id when there is none)
+    val copy = {
+        TextHelper.copyText(MemoJournal.copyValue(entry))
+        HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
+        Unit
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .combinedClickable(onClick = copy, onLongClick = copy)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
