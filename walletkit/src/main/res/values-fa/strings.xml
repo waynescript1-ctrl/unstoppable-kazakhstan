@@ -2015,4 +2015,12 @@
     <string name="Zcash_MemoJournal_CampaignFilter">کمپین: %1$s</string>
     <string name="Balance_Zcash_Shielded">محافظت‌شده</string>
     <string name="Send_DialogMemoHint">یادداشت</string>
+    <string name="Balance_Receive_Label">برچسب</string>
+    <string name="Balance_Receive_LabelHint">برچسب (اختیاری)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d بایت</string>
+    <string name="Balance_Receive_MemoTooLong">یادداشت بیشتر از %1$d بایت است</string>
+    <string name="Balance_Receive_CampaignHint">کمپین صندوق (اختیاری)</string>
+    <string name="Balance_Receive_CampaignInvalid">کمپین: حروف کوچک لاتین، ارقام و خط تیره</string>
+    <string name="Balance_Receive_NoteHint">یادداشت برای صندوق</string>
+    <string name="Balance_Receive_DonorCode">کد اهداکننده %1$s: اهداکننده با آن این پرداخت را در دفتر یادداشت‌های صندوق پیدا می‌کند</string>
 </resources>

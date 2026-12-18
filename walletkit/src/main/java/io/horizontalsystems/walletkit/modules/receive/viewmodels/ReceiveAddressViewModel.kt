@@ -13,6 +13,7 @@ import io.horizontalsystems.walletkit.core.providers.Translator
 import io.horizontalsystems.walletkit.entities.ViewState
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.receive.ReceiveModule
+import io.horizontalsystems.walletkit.modules.receive.ReceiveRequestGate
 import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.marketkit.models.TokenType
 import kotlinx.coroutines.Dispatchers
@@ -30,11 +31,14 @@ class ReceiveAddressViewModel(
     private var usedAddresses: List<UsedAddress> = listOf()
     private var usedChangeAddresses: List<UsedAddress> = listOf()
     private var amount: BigDecimal? = null
+    private var memo: String? = null
+    private var label: String? = null
     private var blockchainName: String? = null
     private var addressFormat: String? = null
     private var addressType: String? = null
     private var mainNet = true
     private var watchAccount = wallet.account.isWatchAccount
+    private val requestAllowed = ReceiveRequestGate.canBuildRequest(wallet.account.type, wallet.token.blockchainType)
     private val addressUriService = AddressUriService(wallet.token)
 
     private var addressUriState = addressUriService.stateFlow.value
@@ -77,8 +81,12 @@ class ReceiveAddressViewModel(
         addressType = addressType,
         watchAccount = watchAccount,
         amount = amount,
+        memo = memo,
+        label = label,
+        memoSupported = wallet.token.blockchainType == BlockchainType.Zcash && !isTransparentAddress,
         amountString = amount?.let { App.numberFormatter.formatCoinFull(it, wallet.token.coin.code, wallet.token.decimals) },
         alertText = null,
+        requestAllowed = requestAllowed,
     )
 
     private fun setNetworkName() {
@@ -139,6 +147,16 @@ class ReceiveAddressViewModel(
         this.amount = amount
 
         addressUriService.setAmount(amount)
+
+        emitState()
+    }
+
+    fun setZcashRequest(amount: BigDecimal?, memo: String?, label: String?) {
+        this.amount = amount
+        this.memo = memo?.takeIf { it.isNotEmpty() }
+        this.label = label?.takeIf { it.isNotEmpty() }
+
+        addressUriService.setZcashRequest(amount, this.memo, this.label)
 
         emitState()
     }

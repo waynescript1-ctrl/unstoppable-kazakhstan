@@ -2032,4 +2032,12 @@
     <string name="Zcash_MemoJournal_CampaignFilter">Kampagne: %1$s</string>
     <string name="Balance_Zcash_Shielded">Abgeschirmt</string>
     <string name="Send_DialogMemoHint">Memo</string>
+    <string name="Balance_Receive_Label">Bezeichnung</string>
+    <string name="Balance_Receive_LabelHint">Bezeichnung (optional)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d Bytes</string>
+    <string name="Balance_Receive_MemoTooLong">Das Memo ist länger als %1$d Bytes</string>
+    <string name="Balance_Receive_CampaignHint">Spendenkampagne (optional)</string>
+    <string name="Balance_Receive_CampaignInvalid">Kampagne: lateinische Kleinbuchstaben, Ziffern und Bindestriche</string>
+    <string name="Balance_Receive_NoteHint">Notiz an den Fonds</string>
+    <string name="Balance_Receive_DonorCode">Spendercode %1$s: Damit findet der Spender diese Zahlung im Memo-Journal des Fonds</string>
 </resources>

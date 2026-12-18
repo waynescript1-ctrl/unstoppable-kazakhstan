@@ -92,6 +92,9 @@ fun ReceiveScreen(
         title = stringResource(R.string.Deposit_Title, wallet.coin.code),
         uiState = uiState,
         setAmount = { amount -> addressViewModel.setAmount(amount) },
+        setZcashRequest = if (wallet.token.blockchainType == BlockchainType.Zcash) {
+            { amount, memo, label -> addressViewModel.setZcashRequest(amount, memo, label) }
+        } else null,
         onErrorClick = { addressViewModel.onErrorClick() },
         slot1 = {
             if (uiState.usedAddresses.isNotEmpty()) {

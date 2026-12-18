@@ -2020,4 +2020,12 @@
     <string name="Zcash_MemoJournal_CampaignFilter">캠페인: %1$s</string>
     <string name="Balance_Zcash_Shielded">보호됨</string>
     <string name="Send_DialogMemoHint">메모</string>
+    <string name="Balance_Receive_Label">라벨</string>
+    <string name="Balance_Receive_LabelHint">라벨 (선택 사항)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d 바이트</string>
+    <string name="Balance_Receive_MemoTooLong">메모가 %1$d 바이트를 초과합니다</string>
+    <string name="Balance_Receive_CampaignHint">기금 캠페인 (선택 사항)</string>
+    <string name="Balance_Receive_CampaignInvalid">캠페인: 라틴 소문자, 숫자, 하이픈만 사용</string>
+    <string name="Balance_Receive_NoteHint">기금에 남기는 메모</string>
+    <string name="Balance_Receive_DonorCode">기부자 코드 %1$s: 기부자는 이 코드로 기금의 메모 장부에서 이 결제를 찾습니다</string>
 </resources>

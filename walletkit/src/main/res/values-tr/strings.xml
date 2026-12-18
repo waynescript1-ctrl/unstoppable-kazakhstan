@@ -2028,4 +2028,12 @@
     <string name="Zcash_MemoJournal_CampaignFilter">Kampanya: %1$s</string>
     <string name="Balance_Zcash_Shielded">Korumalı</string>
     <string name="Send_DialogMemoHint">Not</string>
+    <string name="Balance_Receive_Label">Etiket</string>
+    <string name="Balance_Receive_LabelHint">Etiket (isteğe bağlı)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d bayt</string>
+    <string name="Balance_Receive_MemoTooLong">Not %1$d baytı aşıyor</string>
+    <string name="Balance_Receive_CampaignHint">Fon kampanyası (isteğe bağlı)</string>
+    <string name="Balance_Receive_CampaignInvalid">Kampanya: küçük Latin harfleri, rakamlar ve tireler</string>
+    <string name="Balance_Receive_NoteHint">Fona not</string>
+    <string name="Balance_Receive_DonorCode">Bağışçı kodu %1$s: bağışçı bu ödemeyi fonun not günlüğünde bu kodla bulur</string>
 </resources>

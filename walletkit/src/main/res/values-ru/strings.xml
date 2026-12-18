@@ -2040,4 +2040,12 @@
     <string name="Zcash_MemoJournal_CampaignFilter">Кампания: %1$s</string>
     <string name="Balance_Zcash_Shielded">Защищённый</string>
     <string name="Send_DialogMemoHint">Memo</string>
+    <string name="Balance_Receive_Label">Метка</string>
+    <string name="Balance_Receive_LabelHint">Метка (необязательно)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d байт</string>
+    <string name="Balance_Receive_MemoTooLong">Memo длиннее %1$d байт</string>
+    <string name="Balance_Receive_CampaignHint">Кампания фонда (необязательно)</string>
+    <string name="Balance_Receive_CampaignInvalid">Кампания: строчные латинские буквы, цифры и дефис</string>
+    <string name="Balance_Receive_NoteHint">Заметка для фонда</string>
+    <string name="Balance_Receive_DonorCode">Код донора %1$s: по нему донор найдёт этот платёж в журнале memo фонда</string>
 </resources>

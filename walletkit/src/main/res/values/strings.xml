@@ -2379,4 +2379,12 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 of the last export</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Campaign: %1$s</string>
+    <string name="Balance_Receive_Label">Label</string>
+    <string name="Balance_Receive_LabelHint">Label (optional)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d bytes</string>
+    <string name="Balance_Receive_MemoTooLong">The memo is longer than %1$d bytes</string>
+    <string name="Balance_Receive_CampaignHint">Fund campaign (optional)</string>
+    <string name="Balance_Receive_CampaignInvalid">Campaign: lower-case Latin letters, digits and dashes</string>
+    <string name="Balance_Receive_NoteHint">Note to the fund</string>
+    <string name="Balance_Receive_DonorCode">Donor code %1$s: the donor finds this payment by it in the fund\'s memo journal</string>
 </resources>

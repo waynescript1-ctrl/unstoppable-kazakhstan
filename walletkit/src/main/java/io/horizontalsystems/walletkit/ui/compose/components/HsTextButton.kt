@@ -10,11 +10,13 @@ import io.horizontalsystems.designkit.theme.MyRippleConfiguration
 @Composable
 fun HsTextButton(
     onClick: () -> Unit,
+    enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
 ) {
     CompositionLocalProvider(LocalRippleConfiguration provides MyRippleConfiguration) {
         TextButton(
-            onClick = onClick
+            onClick = onClick,
+            enabled = enabled,
         ) {
             content()
         }

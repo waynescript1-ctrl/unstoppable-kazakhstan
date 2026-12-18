@@ -2024,4 +2024,12 @@
     <string name="Zcash_MemoJournal_CampaignFilter">募捐活动：%1$s</string>
     <string name="Balance_Zcash_Shielded">屏蔽</string>
     <string name="Send_DialogMemoHint">备忘录</string>
+    <string name="Balance_Receive_Label">标签</string>
+    <string name="Balance_Receive_LabelHint">标签（可选）</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d 字节</string>
+    <string name="Balance_Receive_MemoTooLong">备忘录超过 %1$d 字节</string>
+    <string name="Balance_Receive_CampaignHint">基金募捐活动（可选）</string>
+    <string name="Balance_Receive_CampaignInvalid">募捐活动：仅限小写拉丁字母、数字和连字符</string>
+    <string name="Balance_Receive_NoteHint">给基金的留言</string>
+    <string name="Balance_Receive_DonorCode">捐赠者代码 %1$s：捐赠者凭此代码在基金的备忘录日志中找到这笔付款</string>
 </resources>

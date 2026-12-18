@@ -2027,4 +2027,12 @@
     <string name="Zcash_MemoJournal_CampaignFilter">Campaña: %1$s</string>
     <string name="Balance_Zcash_Shielded">Protegido</string>
     <string name="Send_DialogMemoHint">Memo</string>
+    <string name="Balance_Receive_Label">Etiqueta</string>
+    <string name="Balance_Receive_LabelHint">Etiqueta (opcional)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d bytes</string>
+    <string name="Balance_Receive_MemoTooLong">El memo supera los %1$d bytes</string>
+    <string name="Balance_Receive_CampaignHint">Campaña del fondo (opcional)</string>
+    <string name="Balance_Receive_CampaignInvalid">Campaña: letras latinas minúsculas, dígitos y guiones</string>
+    <string name="Balance_Receive_NoteHint">Nota para el fondo</string>
+    <string name="Balance_Receive_DonorCode">Código de donante %1$s: con él el donante encuentra este pago en el diario de memos del fondo</string>
 </resources>
