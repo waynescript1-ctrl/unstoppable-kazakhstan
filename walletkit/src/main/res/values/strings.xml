@@ -2369,4 +2369,9 @@
     <string name="Zcash_MemoJournal_FilterAll">All</string>
     <string name="Zcash_MemoJournal_FilterDonations">Donations</string>
     <string name="Zcash_MemoJournal_FilterVotes">Votes</string>
+    <string name="Zcash_MemoJournal_ByCampaign">By campaign</string>
+    <plurals name="Zcash_MemoJournal_CampaignCount">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
 </resources>
