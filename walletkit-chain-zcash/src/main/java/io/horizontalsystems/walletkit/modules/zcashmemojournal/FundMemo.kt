@@ -29,14 +29,19 @@ sealed interface FundMemo {
         private val spendProposalRegex = Regex("^[Pp]([1-9][0-9]{0,8})[ \\t]*\\|[ \\t]*(.*)$", RegexOption.DOT_MATCHES_ALL)
         private val keyRegex = Regex("[0-9]{1,3}\\.[$CROCKFORD]{16}")
         private val digestRegex = Regex("[0-9a-f]{64}")
+        private val invisibleTypes = setOf(
+            Character.CONTROL, Character.FORMAT, Character.SURROGATE,
+            Character.PRIVATE_USE, Character.UNASSIGNED,
+        )
 
         /** Reads [raw], the decoded text of one memo; null stands for no memo. */
         fun parse(raw: String?): FundMemo {
-            if (raw == null) return Empty
-            val text = raw.trimUnicode()
-            if (text.isEmpty()) return Empty
-            if (text.toByteArray(Charsets.UTF_8).size > MAX_MEMO_BYTES) return Plain(display(text))
-            return parseAq1(text) ?: Plain(display(text))
+            val text = raw?.trimUnicode()
+            return when {
+                text.isNullOrEmpty() -> Empty
+                text.toByteArray(Charsets.UTF_8).size > MAX_MEMO_BYTES -> Plain(display(text))
+                else -> parseAq1(text) ?: Plain(display(text))
+            }
         }
 
         /** The text shown to a person: invisible and control characters removed, spaces collapsed. */
@@ -50,25 +55,22 @@ sealed interface FundMemo {
                 if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) {
                     if (!lastSpace && sb.isNotEmpty()) sb.append(' ')
                     lastSpace = true
-                    continue
+                } else if (Character.getType(cp).toByte() !in invisibleTypes) {
+                    sb.appendCodePoint(cp)
+                    lastSpace = false
                 }
-                when (Character.getType(cp).toByte()) {
-                    Character.CONTROL, Character.FORMAT, Character.SURROGATE,
-                    Character.PRIVATE_USE, Character.UNASSIGNED -> continue
-                }
-                sb.appendCodePoint(cp)
-                lastSpace = false
             }
             return sb.toString().trimEnd()
         }
 
         private fun parseAq1(text: String): FundMemo? {
             val parts = text.split('|', limit = 4)
-            if (parts.size < 3) return null
-            if (parts.take(3).any { part -> part.any { it.code > 127 } }) return null
-            if (parts[0].trimBlank().uppercase() != "AQ1") return null
-            val slug = parts[1].trimBlank().lowercase()
-            if (!slugRegex.matches(slug)) return null
+            // at least three fields, the first three in ASCII, the first one AQ1
+            val isAq1 = parts.size >= 3 &&
+                parts.take(3).none { part -> part.any { it.code > 127 } } &&
+                parts[0].trimBlank().uppercase() == "AQ1"
+            val slug = parts.getOrNull(1)?.trimBlank()?.lowercase()
+            if (!isAq1 || slug == null || !slugRegex.matches(slug)) return null
             val marker = parts[2].trimBlank()
             val rest = parts.getOrNull(3)?.trimUnicode() ?: ""
 
@@ -84,52 +86,61 @@ sealed interface FundMemo {
 
                 "VOTE" -> parseVote(slug, rest)
                 "PROP" -> parseAnchor(slug, rest)
-                else -> {
-                    val code = normalizeCode(marker) ?: return null
-                    Donation(slug, code, display(rest))
-                }
+                else -> normalizeCode(marker)?.let { code -> Donation(slug, code, display(rest)) }
             }
         }
 
         private fun parseVote(slug: String, rest: String): FundMemo? {
-            if (rest.any { it.code > 127 }) return null
-            val fields = rest.split('|').map { it.trimBlank() }
-            if (fields.size != 4) return null
-            val proposal = proposalRegex.matchEntire(fields[0])?.groupValues?.get(1)?.toLong() ?: return null
-            val code = normalizeCode(fields[1]) ?: return null
+            val fields = asciiFields(rest, count = 4) ?: return null
+            val proposal = proposalNumber(fields[0])
+            val code = normalizeCode(fields[1])
             val yes = when (fields[2].lowercase()) {
                 "yes" -> true
                 "no" -> false
-                else -> return null
+                else -> null
             }
-            val key = fields[3].uppercase()
-            if (!keyRegex.matches(key)) return null
-            return Vote(slug, proposal, code, yes, key.substringBefore('.').toInt())
+            val level = fields[3].uppercase().takeIf { keyRegex.matches(it) }?.substringBefore('.')?.toInt()
+            return when {
+                proposal == null || code == null -> null
+                yes == null || level == null -> null
+                else -> Vote(slug, proposal, code, yes, level)
+            }
         }
 
         private fun parseAnchor(slug: String, rest: String): FundMemo? {
-            if (rest.any { it.code > 127 }) return null
-            val fields = rest.split('|').map { it.trimBlank() }
-            if (fields.size != 2) return null
-            val proposal = proposalRegex.matchEntire(fields[0])?.groupValues?.get(1)?.toLong() ?: return null
-            if (!digestRegex.matches(fields[1])) return null
-            return Anchor(slug, proposal, fields[1])
+            val fields = asciiFields(rest, count = 2) ?: return null
+            val proposal = proposalNumber(fields[0])
+            val digest = fields[1].takeIf { digestRegex.matches(it) }
+            return if (proposal != null && digest != null) Anchor(slug, proposal, digest) else null
         }
+
+        /** The `|`-separated fields of [rest], or null when it is not ASCII or the count differs. */
+        private fun asciiFields(rest: String, count: Int): List<String>? =
+            rest.takeIf { text -> text.none { it.code > 127 } }
+                ?.split('|')
+                ?.map { it.trimBlank() }
+                ?.takeIf { it.size == count }
+
+        private fun proposalNumber(value: String) = proposalRegex.matchEntire(value)?.groupValues?.get(1)?.toLong()
 
         /** An 8-character donor code, or 9 with a matching check symbol; null when it is neither. */
         internal fun normalizeCode(value: String): String? {
             val code = value.uppercase()
                 .replace('I', '1').replace('L', '1').replace('O', '0')
                 .filter { it != '-' && it != ' ' }
-            if (code.length != 8 && code.length != 9) return null
             val body = code.take(8)
-            if (body.any { it !in CROCKFORD }) return null
-            if (code.length == 9) {
-                var v = 0L
-                body.forEach { v = v * 32 + CROCKFORD.indexOf(it) }
-                if (code[8] != CHECK_SYMBOLS[(v % 37).toInt()]) return null
+            // the check symbol is computed only once the body is known to be Crockford base32
+            val valid = body.all { it in CROCKFORD } && when (code.length) {
+                8 -> true
+                9 -> code[8] == checkSymbol(body)
+                else -> false
             }
-            return body
+            return body.takeIf { valid }
+        }
+
+        private fun checkSymbol(body: String): Char {
+            val v = body.fold(0L) { acc, c -> acc * 32 + CROCKFORD.indexOf(c) }
+            return CHECK_SYMBOLS[(v % 37).toInt()]
         }
 
         private fun String.trimBlank() = trim(' ', '\t')

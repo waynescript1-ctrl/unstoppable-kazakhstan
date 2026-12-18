@@ -14,9 +14,8 @@ data class MemoJournalEntry(
     val memos: List<JournalMemo>,
 ) {
     fun confirmations(tipHeight: Long?): Int {
-        val mined = minedHeight ?: return 0
-        val tip = tipHeight ?: return 0
-        return (tip - mined + 1).coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
+        if (minedHeight == null || tipHeight == null) return 0
+        return (tipHeight - minedHeight + 1).coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
     }
 }
 
