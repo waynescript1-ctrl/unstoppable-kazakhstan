@@ -62,6 +62,23 @@ A memo that does not match is shown as plain text, with invisible characters rem
 whitespace collapsed. A memo over 512 bytes of UTF-8 is never read as AQ1. An empty memo, or one
 of zero bytes and spaces only, is no memo.
 
+## Direction
+
+The journal lists incoming and outgoing transactions of the account and reads a memo by the
+direction of its transaction (`MemoDirection`):
+
+| Memo type          | Counts on      | On the other direction |
+|--------------------|----------------|------------------------|
+| donation, vote     | incoming rows  | plain text, marked *Not counted* |
+| spend, anchor      | outgoing rows  | plain text, marked *Not counted* |
+
+Anyone can send the fund an incoming transaction with any memo; only the spending key creates an
+outgoing one. A spend receipt or an anchor arriving from outside therefore never shows as the
+fund's own. The amount of an outgoing row is everything that left the account, fee included; a
+transaction the account sends only to itself, such as an anchor, is one outgoing row whose amount
+is the fee. The CSV export names the direction (`in`, `out`) and exports an uncounted memo as type
+`other`.
+
 ## Test vectors
 
 Every row is parsed by `Aq1VectorsTest`, which reads this table from this file. In the memo
