@@ -1990,4 +1990,47 @@
     <string name="Send_PhishingAddress_ChangeAddress">更改地址</string>
     <string name="SettingsSecurity_PhishingCheck_Description">在 EVM、Tron、NEAR、Stellar、XRP 和 Solana 上发送前检查地址。</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Sapling 地址不再接收新资金。请向收款方索取统一地址（Unified Address）。</string>
+    <string name="Balance_Zcash_Shielded">屏蔽</string>
+    <string name="Send_DialogMemoHint">备忘录</string>
+    <string name="Balance_Receive_Label">标签</string>
+    <string name="Balance_Receive_LabelHint">标签（可选）</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d 字节</string>
+    <string name="Balance_Receive_MemoTooLong">备忘录超过 %1$d 字节</string>
+    <string name="Balance_Receive_CampaignHint">基金募捐活动（可选）</string>
+    <string name="Balance_Receive_CampaignInvalid">募捐活动：仅限小写拉丁字母、数字和连字符</string>
+    <string name="Balance_Receive_NoteHint">给基金的留言</string>
+    <string name="Balance_Receive_DonorCode">捐赠者代码 %1$s：捐赠者凭此代码在基金的备忘录日志中找到这笔付款</string>
+    <string name="Balance_FiatRateUnavailable">坚戈汇率不可用：汇率加载后将显示以 ₸ 计价的价格</string>
+    <string name="Zcash_MemoJournal_Title">备忘录日志</string>
+    <string name="Zcash_MemoJournal_Subtitle">全部备忘录</string>
+    <string name="Zcash_MemoJournal_Transactions">收到的交易</string>
+    <string name="Zcash_MemoJournal_Total">收款总额</string>
+    <string name="Zcash_MemoJournal_Empty">暂无收到的交易。钱包同步时日志会逐步填充。</string>
+    <string name="Zcash_MemoJournal_NoMemo">无备忘录</string>
+    <string name="Zcash_MemoJournal_Pending">待处理</string>
+    <plurals name="Zcash_MemoJournal_Confirmations">
+        <item quantity="other">%1$d 次确认</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_Donation">捐赠</string>
+    <string name="Zcash_MemoJournal_Spend">支出</string>
+    <string name="Zcash_MemoJournal_Vote">投票</string>
+    <string name="Zcash_MemoJournal_Anchor">锚定</string>
+    <string name="Zcash_MemoJournal_VoteYes">投票：赞成</string>
+    <string name="Zcash_MemoJournal_VoteNo">投票：反对</string>
+    <string name="Zcash_MemoJournal_FilterAll">全部</string>
+    <string name="Zcash_MemoJournal_FilterDonations">捐赠</string>
+    <string name="Zcash_MemoJournal_FilterVotes">投票</string>
+    <string name="Zcash_MemoJournal_ByCampaign">按募捐活动</string>
+    <string name="Zcash_MemoJournal_Export">导出 CSV</string>
+    <string name="Zcash_MemoJournal_ExportFailed">无法写入 CSV 文件</string>
+    <string name="Zcash_MemoJournal_FilterSpends">支出</string>
+    <string name="Zcash_MemoJournal_OutgoingTransactions">发出的交易</string>
+    <string name="Zcash_MemoJournal_TotalSent">发送总额</string>
+    <string name="Zcash_MemoJournal_NotCounted">未计入：方向错误</string>
+    <string name="Zcash_MemoJournal_CampaignSpent">已支出 %1$s</string>
+    <plurals name="Zcash_MemoJournal_CampaignCount">
+        <item quantity="other">%1$d 笔交易</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_ExportHash">上次导出的 SHA-256</string>
+    <string name="Zcash_MemoJournal_CampaignFilter">募捐活动：%1$s</string>
 </resources>
