@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -162,7 +163,8 @@ private suspend fun exportCsv(context: Context, view: View, csv: String, title: 
 private enum class KindOption(val kind: MemoJournalKind, @StringRes val titleRes: Int) : WithTranslatableTitle {
     All(MemoJournalKind.All, R.string.Zcash_MemoJournal_FilterAll),
     Donations(MemoJournalKind.Donations, R.string.Zcash_MemoJournal_FilterDonations),
-    Votes(MemoJournalKind.Votes, R.string.Zcash_MemoJournal_FilterVotes);
+    Votes(MemoJournalKind.Votes, R.string.Zcash_MemoJournal_FilterVotes),
+    Spends(MemoJournalKind.Spends, R.string.Zcash_MemoJournal_FilterSpends);
 
     override val title: TranslatableString
         get() = TranslatableString.ResString(titleRes)
@@ -174,20 +176,32 @@ private enum class KindOption(val kind: MemoJournalKind, @StringRes val titleRes
 
 @Composable
 private fun Totals(uiState: ZcashMemoJournalUiState) {
-    Row(
+    val totals = uiState.totals
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(ComposeAppTheme.colors.lawrence)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column {
-            caption_grey(stringResource(R.string.Zcash_MemoJournal_Transactions))
-            subhead1_leah(uiState.totals.count.toString())
+        TotalsLine(R.string.Zcash_MemoJournal_Transactions, totals.count, R.string.Zcash_MemoJournal_Total, totals.sum)
+        // Outgoing rows appear once the fund has spent: the line stays away until then
+        if (totals.sentCount > 0) {
+            TotalsLine(R.string.Zcash_MemoJournal_OutgoingTransactions, totals.sentCount, R.string.Zcash_MemoJournal_TotalSent, totals.sentSum)
         }
+    }
+}
+
+@Composable
+private fun TotalsLine(@StringRes countTitle: Int, count: Int, @StringRes sumTitle: Int, sum: BigDecimal) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
-            caption_grey(stringResource(R.string.Zcash_MemoJournal_Total))
-            subhead1_leah(formatZec(uiState.totals.sum))
+            caption_grey(stringResource(countTitle))
+            subhead1_leah(count.toString())
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            caption_grey(stringResource(sumTitle))
+            subhead1_leah(formatZec(sum))
         }
     }
 }
@@ -221,7 +235,12 @@ private fun CampaignRow(campaign: CampaignTotals) {
                 )
             )
         }
-        subhead2_leah(formatZec(campaign.sum))
+        Column(horizontalAlignment = Alignment.End) {
+            subhead2_leah(formatZec(campaign.sum))
+            if (campaign.spent.signum() > 0) {
+                caption_grey(stringResource(R.string.Zcash_MemoJournal_CampaignSpent, formatZec(campaign.spent)))
+            }
+        }
     }
 }
 
@@ -242,7 +261,7 @@ private fun EntryRow(entry: MemoJournalEntry, tipHeight: Long?) {
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            subhead1_leah("+" + formatZec(entry.amount))
+            subhead1_leah((if (entry.incoming) "+" else "-") + formatZec(entry.amount))
             val confirmations = entry.confirmations(tipHeight)
             subhead2_grey(
                 if (entry.minedHeight == null) stringResource(R.string.Zcash_MemoJournal_Pending)
@@ -314,6 +333,9 @@ private fun MemoView(memo: JournalMemo) {
         }
         if (body.isNotEmpty()) {
             subhead2_grey(body, maxLines = 6, overflow = TextOverflow.Ellipsis)
+        }
+        if (memo.misdirected) {
+            caption_grey(stringResource(R.string.Zcash_MemoJournal_NotCounted))
         }
     }
 }
