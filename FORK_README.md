@@ -41,6 +41,7 @@ Unit tests (`:walletkit:testDebugUnitTest`), all passing in the last run:
 
 - `ZcashRequestUriTest`: 9 tests (ZIP-321 request building, memo encoding, byte limit)
 - `ZcashPaymentUriTest`: 16 tests
+- `ZcashUriDuplicateParamsTest`, `ZcashUriAmountTest`, `ZcashUriRulesTest`: `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
 - `AddressUriParserAmountTest`: 9 tests (amount and percent-encoded `&`/`=` in payment links)
 - `FallbackFiatRatesTest`: 8 tests (National Bank RSS parsing, 12-hour cache, keeping the last good rate on failure)
 
@@ -49,6 +50,12 @@ The emulator run also found and fixed two real defects in this branch: the tenge
 ## Known limits
 
 - Tenge rates are a display fallback only: the official National Bank USD rate multiplies USD prices. It is not a market rate, and nothing in sending or swapping depends on it.
+- Historical fiat values in tenge: the app keeps no dated rates, so converting an old price at today's rate would be wrong. Only prices from the last 24 hours are converted; for older transactions the fiat value is shown as unknown. Switch the base currency to USD to see history.
+- If the tenge rate cannot be loaded the app retries three times (after 5 s, 30 s, 2 min); until it loads, tenge prices stay empty (`MarketKitWrapper.fallbackRateUnavailable` is true, not yet shown in the UI).
+- Receive addresses of Zcash wallets are Orchard-only (NU8). This is a product decision outside the Kazakhstan scope and would need its own upstream discussion and pull request.
+- The memo journal shows the newest 1000 incoming transactions.
+- The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` fails if a release BuildConfig contains it.
+- The Kazakh translation covers part of the strings; the `values-kk` pluralization has one form only, as the language needs.
 - Kazakh covers 578 strings, the core wallet screens. Other screens fall back to English (for example "Blockchain Settings", "About App", "Receive ZEC", "Shielded" are still English). The translation was machine-assisted and needs review by a native speaker before release.
 - The amount field of the request dialog is a plain text field (inherited from upstream) and does not reject letters.
 - Tested on an emulator with an empty wallet and no real payment; scanning the QR with a second wallet and receiving a memo on mainnet is not yet verified end to end.
