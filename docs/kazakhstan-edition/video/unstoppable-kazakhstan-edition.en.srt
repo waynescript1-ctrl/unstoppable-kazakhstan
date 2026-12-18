@@ -1,0 +1,75 @@
+1
+00:00:04,100 --> 00:00:06,963
+A Zcash wallet for a shop in Pavlodar,
+
+2
+00:00:07,013 --> 00:00:08,650
+and for a public fund.
+
+3
+00:00:09,500 --> 00:00:12,572
+First, tenge. KZT is now a base currency.
+
+4
+00:00:12,622 --> 00:00:19,806
+If the rate server has no tenge, the wallet falls back to the National Bank of Kazakhstan rate,
+
+5
+00:00:19,856 --> 00:00:21,100
+for display only.
+
+6
+00:00:21,900 --> 00:00:25,720
+Before, the Receive screen gave you an address and an amount.
+
+7
+00:00:26,000 --> 00:00:30,301
+Now the shop adds a memo with the order number, and a label.
+
+8
+00:00:30,351 --> 00:00:33,420
+The counter keeps the memo under 512 bytes.
+
+9
+00:00:33,800 --> 00:00:37,408
+It all goes into one ZIP-321 link and one QR code.
+
+10
+00:00:37,458 --> 00:00:41,577
+The payment stays shielded, and the memo arrives with it,
+
+11
+00:00:41,627 --> 00:00:44,430
+so the shop knows which order was paid.
+
+12
+00:00:44,800 --> 00:00:48,462
+The whole wallet also speaks Kazakh.
+
+13
+00:00:48,512 --> 00:00:49,700
+578 strings.
+
+14
+00:00:59,700 --> 00:01:03,631
+And the lazy auditor: anyone with the fund's viewing key
+
+15
+00:01:03,681 --> 00:01:07,540
+can see every gift and its memo, without asking anyone.
+
+16
+00:01:14,700 --> 00:01:17,366
+907 tests pass, detekt is clean,
+
+17
+00:01:17,416 --> 00:01:21,950
+and ten branches are ready for upstream pull requests.
+
+18
+00:01:26,400 --> 00:01:29,625
+Abai wrote: the foremost of humanity
+
+19
+00:01:29,675 --> 00:01:31,990
+is love, justice, feeling.
