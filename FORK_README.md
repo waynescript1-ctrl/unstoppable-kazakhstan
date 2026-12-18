@@ -71,6 +71,9 @@ Journal tools and the donation request, same debug testnet build on the Android 
 | Set Amount with campaign `baspana-almaty`, donor code `E90Q-WA2D-Q`, note, 43 / 512 bytes | [20](docs/kazakhstan-edition/20_receive_fund_campaign_donor_code.png) |
 | Resulting request: QR, 0.05 ZEC, memo `AQ1\|baspana-almaty\|E90QWA2D\|for the shelter` | [21](docs/kazakhstan-edition/21_receive_donation_request_qr.png) |
 | Amount field after typing `0.123456789x9`: it keeps `0.12345678` | [22](docs/kazakhstan-edition/22_receive_amount_input_rules.png) |
+| Watch wallet "Ashyq Qor fund" (viewing key only): request for 0.05 ZEC, memo `AQ1\|baspana-almaty\|XV3FY3YQ\|for the shelter`, label `Ashyq Qor` | [23](docs/kazakhstan-edition/23_watch_wallet_donation_request.png) |
+| Journal narrowed to `baspana-almaty`: the campaign chip above the list and the highlighted campaign row | [24](docs/kazakhstan-edition/24_memo_journal_campaign_chip.png) |
+| After an export: the header shows "SHA-256 of the last export" `f1a8281b…f7281293`, equal to `shasum -a 256` of the CSV pulled from the emulator | [25](docs/kazakhstan-edition/25_memo_journal_export_hash.png) |
 | Screen recording, 28 s: All, Donations, Votes, Spends, All | [journal-tools-emulator.mp4](docs/kazakhstan-edition/video/journal-tools-emulator.mp4) |
 
 ## Video
