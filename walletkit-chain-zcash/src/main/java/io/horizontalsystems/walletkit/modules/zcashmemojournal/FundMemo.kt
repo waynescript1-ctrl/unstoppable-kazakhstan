@@ -16,7 +16,7 @@ sealed interface FundMemo {
     data class Plain(val text: String) : FundMemo
     data class Donation(val slug: String, val code: String, val note: String) : FundMemo
     data class Spend(val slug: String, val proposal: Long?, val receipt: String) : FundMemo
-    data class Vote(val slug: String, val proposal: Long, val code: String, val yes: Boolean, val level: Int) : FundMemo
+    data class Vote(val slug: String, val proposal: Long, val code: String, val yes: Boolean, val level: Int, val key: String) : FundMemo
     data class Anchor(val slug: String, val proposal: Long, val digest: String) : FundMemo
 
     companion object {
@@ -101,11 +101,13 @@ sealed interface FundMemo {
                 "no" -> false
                 else -> null
             }
-            val level = fields[3].uppercase().takeIf { keyRegex.matches(it) }?.substringBefore('.')?.toInt()
+            val levelAndKey = fields[3].uppercase().takeIf { keyRegex.matches(it) }
+            val level = levelAndKey?.substringBefore('.')?.toInt()
+            val key = levelAndKey?.substringAfter('.').orEmpty()
             return when {
                 proposal == null || code == null -> null
                 yes == null || level == null -> null
-                else -> Vote(slug, proposal, code, yes, level)
+                else -> Vote(slug, proposal, code, yes, level, key)
             }
         }
 

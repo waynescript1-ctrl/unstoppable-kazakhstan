@@ -45,11 +45,11 @@ class FundMemoParityTest {
     @Test
     fun voteFieldsWithAsciiControlSpaceAround() {
         assertEquals(
-            FundMemo.Vote("baspana-almaty", 1, "ABCDEFGH", true, 1),
+            FundMemo.Vote("baspana-almaty", 1, "ABCDEFGH", true, 1, key),
             FundMemo.parse("AQ1|baspana-almaty|VOTE|P1|ABCDEFGH\u000b|yes|1.$key")
         )
         assertEquals(
-            FundMemo.Vote("baspana-almaty", 1, "ABCDEFGH", true, 1),
+            FundMemo.Vote("baspana-almaty", 1, "ABCDEFGH", true, 1, key),
             FundMemo.parse("AQ1|baspana-almaty|VOTE|P1\r|ABCDEFGH|yes|1.$key")
         )
     }

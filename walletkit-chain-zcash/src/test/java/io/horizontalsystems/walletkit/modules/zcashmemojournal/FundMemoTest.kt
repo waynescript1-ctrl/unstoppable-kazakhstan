@@ -62,11 +62,11 @@ class FundMemoTest {
     @Test
     fun vote() {
         assertEquals(
-            FundMemo.Vote("baspana-almaty", 1, "05VA0QHP", true, 0),
+            FundMemo.Vote("baspana-almaty", 1, "05VA0QHP", true, 0, "7NS9NANXQWWV3HWA"),
             FundMemo.parse("AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA")
         )
         assertEquals(
-            FundMemo.Vote("baspana-almaty", 1, "05VA0QHP", false, 1),
+            FundMemo.Vote("baspana-almaty", 1, "05VA0QHP", false, 1, "N287TZHAERKN66K9"),
             FundMemo.parse("AQ1|baspana-almaty|VOTE|1|05VA0QHP|NO|1.n287tzhaerkn66k9")
         )
     }
