@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 data class ZcashMemoJournalUiState(
     val rows: List<MemoJournalEntry>,
     val totals: MemoJournalTotals,
+    val campaigns: List<CampaignTotals>,
     val allCount: Int,
     val tipHeight: Long?,
     val query: String,
@@ -57,7 +58,9 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
 
     override fun createState(): ZcashMemoJournalUiState {
         val rows = MemoJournal.filter(all, query, kind)
-        return ZcashMemoJournalUiState(rows, MemoJournal.totals(rows), all.size, tipHeight, query, kind)
+        return ZcashMemoJournalUiState(
+            rows, MemoJournal.totals(rows), MemoJournal.campaignTotals(rows), all.size, tipHeight, query, kind,
+        )
     }
 
     class Factory(private val wallet: Wallet) : ViewModelProvider.Factory {
