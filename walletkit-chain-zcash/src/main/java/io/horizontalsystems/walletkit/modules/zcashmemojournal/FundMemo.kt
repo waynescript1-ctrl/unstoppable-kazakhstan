@@ -36,11 +36,13 @@ sealed interface FundMemo {
 
         /** Reads [raw], the decoded text of one memo; null stands for no memo. */
         fun parse(raw: String?): FundMemo {
-            val text = raw?.trimUnicode()
+            // as the reference parser: trailing NULs of the memo field go, a leading one stays
+            val text = raw?.trimEnd('\u0000')?.trimUnicode()
             return when {
                 text.isNullOrEmpty() -> Empty
                 text.toByteArray(Charsets.UTF_8).size > MAX_MEMO_BYTES -> Plain(display(text))
-                else -> parseAq1(text) ?: Plain(display(text))
+                // nothing to show (only NULs and spaces) reads as no memo, as before
+                else -> parseAq1(text) ?: display(text).let { if (it.isEmpty()) Empty else Plain(it) }
             }
         }
 
@@ -121,11 +123,12 @@ sealed interface FundMemo {
                 ?.map { it.trimBlank() }
                 ?.takeIf { it.size == count }
 
-        private fun proposalNumber(value: String) = proposalRegex.matchEntire(value)?.groupValues?.get(1)?.toLong()
+        private fun proposalNumber(value: String) =
+            proposalRegex.matchEntire(value.trimUnicode())?.groupValues?.get(1)?.toLong()
 
         /** An 8-character donor code, or 9 with a matching check symbol; null when it is neither. */
         internal fun normalizeCode(value: String): String? {
-            val code = value.uppercase()
+            val code = value.trimUnicode().uppercase()
                 .replace('I', '1').replace('L', '1').replace('O', '0')
                 .filter { it != '-' && it != ' ' }
             val body = code.take(8)
@@ -145,7 +148,8 @@ sealed interface FundMemo {
 
         private fun String.trimBlank() = trim(' ', '\t')
 
+        // Python's str.strip(): every whitespace character, NUL not among them
         private fun String.trimUnicode() =
-            trim { it == '\u0000' || it.isWhitespace() || Character.isSpaceChar(it) }
+            trim { it.isWhitespace() || Character.isSpaceChar(it) || it == '\u0085' }
     }
 }
