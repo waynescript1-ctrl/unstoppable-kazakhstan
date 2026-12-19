@@ -113,7 +113,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 558 tests, `:architecture-tests:test` 34 tests; all 1426 pass, in one full run at `189bd6ca9`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 565 tests, `:architecture-tests:test` 34 tests; all 1433 pass, in one full run at `42fd2c8a2`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
 
 `walletkit`:
 
@@ -174,6 +174,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 - `CashierTotalsTest`: 3 tests (totals shown until hidden, the choice kept per shop; forgotten with the shop's other switches; the mask hides every figure)
 - `CashierAdversarialTest`: 12 tests (5 bugs found and fixed: an edited ZEC amount settled by dust, an order that cannot build its memo, a counter edited below the orders, the counter past nine digits, an order dated ahead of a corrected clock; 7 attempts already safe: odd typed amounts, less than the invoice, another shop's or order's memo, emoji, right-to-left text and hidden controls, 10 000 orders, an edited or foreign link, a damaged file)
 - `CashierZReportTest`: 10 tests (an overpaid order with mined payments counted as paid, the Z-report CSV row by row, no payer text in it, no cell that starts a formula, same bytes and hash, the day's summary, an unmined payment not counted as paid, local midnight)
+- `CashierReconcileTest`: 7 tests (the shift reconciliation: every payment of the day a paid order, a payment without an order counted apart by its amount, a payment listed twice counted once, an underpaid order paid up by its remainder is one order, another day's or an unmined payment left out, an underpaid order alone is not paid, a paid order whose payment is gone is missing)
 - `CashierDayTest`: 8 tests (an order issued before midnight and paid after it, an invoice open at midnight, a late payment for yesterday's order, an unmined payment for an older order, yesterday's settled orders, an unknown code, no shop name set, another shop)
 - `CashierRateTest`: 5 tests (the price's age checked at use, not at arrival; a price dated ahead of a phone whose clock is behind; no or no positive price; a tenge rate older than 3 days)
 - `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address)
