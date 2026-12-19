@@ -20,6 +20,9 @@ object CashierLinkCheck {
         /** Pays another address than this cashier's: never to be shown or paid. */
         data object OtherAddress : Result
 
+        /** This wallet's own address is not known yet, so no link can be checked against it: refused. */
+        data object AddressNotReady : Result
+
         /** Pays this cashier and names order [number], but its amount or memo is not the order's. */
         data class Changed(val number: Int) : Result
 
@@ -45,7 +48,8 @@ object CashierLinkCheck {
         val amount = (uri?.amount as? AddressUri.Amount.Decimals)?.value
         return when {
             uri == null -> Result.NotALink
-            ownAddress.isEmpty() || !sameAddress(uri.address, ownAddress) -> Result.OtherAddress
+            ownAddress.isEmpty() -> Result.AddressNotReady
+            !sameAddress(uri.address, ownAddress) -> Result.OtherAddress
             order == null -> Result.NoOrder
             memo != order.memo || amount == null -> Result.Changed(order.number)
             amount.compareTo(order.amountZec) == 0 -> Result.Matches(order.number)

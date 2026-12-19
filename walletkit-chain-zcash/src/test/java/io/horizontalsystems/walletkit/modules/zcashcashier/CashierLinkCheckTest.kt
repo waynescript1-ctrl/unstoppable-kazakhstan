@@ -94,7 +94,11 @@ class CashierLinkCheckTest {
     @Test
     fun withoutAnAddressOfItsOwnTheCashierPassesNoLink() {
         val uri = CashierInvoice.uri(ours, order)!!
-        assertEquals(CashierLinkCheck.Result.OtherAddress, CashierLinkCheck.check(uri, "", orders))
+        // still refused, but said as what it is: this wallet's address is not known yet
+        assertEquals(CashierLinkCheck.Result.AddressNotReady, CashierLinkCheck.check(uri, "", orders))
         assertFalse(CashierInvoice.verified(uri, "", order))
+        assertEquals(CashierLinkCheck.Result.AddressNotReady, CashierLinkCheck.check(link(thief), "", orders))
+        // what is no link at all is still said to be no link
+        assertEquals(CashierLinkCheck.Result.NotALink, CashierLinkCheck.check("hello", "", orders))
     }
 }

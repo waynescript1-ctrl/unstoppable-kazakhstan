@@ -335,6 +335,9 @@ chat, sends the customer's money elsewhere. Two checks (`CashierLinkCheck`, test
     so an edited note or tenge amount is caught too);
   - *pays this cashier but names no order of this phone*;
   - *not a Zcash payment link this wallet accepts* (also every link the ZIP-321 rules refuse);
+  - *this wallet's address is not ready yet, so the link cannot be checked* while the wallet has
+    not given its address yet: still refused, only not called another address
+    (`CashierLinkCheckTest.withoutAnAddressOfItsOwnTheCashierPassesNoLink`);
   - only an exact match says *order #n as issued*.
 
 Limits: the cashier's own address is the wallet's receive address, which is the same on every
@@ -460,6 +463,10 @@ screen says to check the date (`CashierLedgerTest.aClockThatJumpedFarAheadDropsN
 already there, so an earlier one is never replaced) and a new ledger starts; the cashier screen
 then says in red that the saved orders could not be read, that their file was kept, and that
 numbering starts again from 1. If the file cannot be moved aside, nothing is saved over it.
+If a save fails (a full disk, a folder that cannot be written), the cashier screen says in red
+that orders could not be saved and that the latest ones are lost if the app is closed, until a
+later save works (`CashierLedgerStoreTest.aLedgerThatCouldNotBeSavedIsReportedUntilASaveWorks`);
+the screen's own wiring of that line is read from the code, not tested.
 An order in a readable file that the app could not have issued is dropped alone, never read as
 it is: a ZEC amount of zero, below zero or not worth its tenge at its rate (beyond one zatoshi),
 a rate or tenge amount out of range, a shop, code or number no memo can carry, or a second order

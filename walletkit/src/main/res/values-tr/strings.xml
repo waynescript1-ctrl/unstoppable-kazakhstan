@@ -2105,6 +2105,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">Bu kasaya ait olduğu söylenen bir bağlantıyı (örneğin bir müşteriye gönderileni) yapıştırın ve bu cüzdana ödeyip ödemediğini görün.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Bu cüzdanın kabul ettiği bir Zcash ödeme bağlantısı değil.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">Bu bağlantıyı kullanmayın: bu kasaya değil, başka bir adrese ödüyor. QR kod ya da bağlantı değiştirilmiş olabilir.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">Bu cüzdanın adresi henüz hazır değil, bu yüzden bağlantı kontrol edilemiyor. Birazdan tekrar deneyin.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">Bu bağlantıyı kullanmayın: #%1$d siparişini anıyor ama tutarı ya da notu siparişle uyuşmuyor.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Bu bağlantı bu kasaya ödüyor ama bu telefonun hiçbir siparişini anmıyor. Ödenmiş sipariş saymayın.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Bu bağlantı, kesildiği haliyle #%1$d siparişi: bu kasanın adresi, tutarı ve notu.</string>
@@ -2136,6 +2137,7 @@
     <string name="Zcash_Cashier_Paid">Ödendi</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Onay bekleniyor</string>
     <string name="Zcash_Cashier_LedgerDamaged">Kayıtlı siparişler okunamadı. Dosyaları silinmedi, saklandı; sipariş numaraları yeniden 1\'den başlar.</string>
+    <string name="Zcash_Cashier_NotSaved">Siparişler bu telefona kaydedilemedi. Uygulama kapanırsa son siparişler kaybolur. Telefonun boş alanını kontrol edin.</string>
     <string name="Zcash_Cashier_CheckDate">Telefonun tarihi son siparişten 35 günden fazla sonra, bu yüzden eski siparişler silinmedi. Tarih yanlışsa telefonun ayarlarından düzeltin.</string>
     <string name="Zcash_Cashier_Underpaid">Eksik ödeme</string>
     <string name="Zcash_Cashier_Overpaid">Fazla ödeme</string>

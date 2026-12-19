@@ -2109,6 +2109,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">Füge einen Link ein, der angeblich von dieser Kasse stammt, etwa einen an einen Kunden gesendeten, um zu sehen, ob er an diese Wallet zahlt.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Kein Zcash-Zahlungslink, den diese Wallet akzeptiert.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">Diesen Link nicht verwenden: Er zahlt an eine andere Adresse, nicht an diese Kasse. QR-Code oder Link wurden möglicherweise ausgetauscht.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">Die Adresse dieser Wallet ist noch nicht bereit, daher kann der Link nicht geprüft werden. Versuchen Sie es gleich noch einmal.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">Diesen Link nicht verwenden: Er nennt Bestellung #%1$d, aber Betrag oder Memo weichen von der Bestellung ab.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Dieser Link zahlt an diese Kasse, nennt aber keine Bestellung dieses Telefons. Nicht als bezahlte Bestellung werten.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Dieser Link ist Bestellung #%1$d wie ausgestellt: Adresse dieser Kasse, Betrag und Memo.</string>
@@ -2140,6 +2141,7 @@
     <string name="Zcash_Cashier_Paid">Bezahlt</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Wartet auf Bestätigung</string>
     <string name="Zcash_Cashier_LedgerDamaged">Die gespeicherten Bestellungen konnten nicht gelesen werden. Ihre Datei wurde behalten, nicht gelöscht; die Bestellnummern beginnen wieder bei 1.</string>
+    <string name="Zcash_Cashier_NotSaved">Bestellungen konnten auf diesem Telefon nicht gespeichert werden. Wird die App geschlossen, gehen die letzten Bestellungen verloren. Prüfen Sie den freien Speicher des Telefons.</string>
     <string name="Zcash_Cashier_CheckDate">Das Datum des Telefons liegt mehr als 35 Tage nach der letzten Bestellung, daher wurden keine alten Bestellungen entfernt. Ist das Datum falsch, korrigiere es in den Einstellungen des Telefons.</string>
     <string name="Zcash_Cashier_Underpaid">Zu wenig bezahlt</string>
     <string name="Zcash_Cashier_Overpaid">Zu viel bezahlt</string>

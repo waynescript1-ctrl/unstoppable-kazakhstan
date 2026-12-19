@@ -2109,6 +2109,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">Cole um link que seria deste caixa, como um enviado a um cliente, para ver se ele paga esta carteira.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Não é um link de pagamento Zcash aceito por esta carteira.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">Não use este link: ele paga outro endereço, não este caixa. O QR code ou o link pode ter sido trocado.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">O endereço desta carteira ainda não está pronto, então o link não pode ser verificado. Tente de novo em instantes.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">Não use este link: ele cita o pedido #%1$d, mas o valor ou o memo diferem do pedido.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Este link paga este caixa, mas não cita nenhum pedido deste telefone. Não o considere um pedido pago.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Este link é o pedido #%1$d como emitido: endereço deste caixa, valor e memo.</string>
@@ -2140,6 +2141,7 @@
     <string name="Zcash_Cashier_Paid">Pago</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Aguardando confirmação</string>
     <string name="Zcash_Cashier_LedgerDamaged">Não foi possível ler os pedidos salvos. O arquivo foi mantido, não apagado; a numeração dos pedidos recomeça do 1.</string>
+    <string name="Zcash_Cashier_NotSaved">Não foi possível salvar os pedidos neste celular. Se o app for fechado, os últimos pedidos serão perdidos. Verifique o espaço livre do celular.</string>
     <string name="Zcash_Cashier_CheckDate">A data do telefone é mais de 35 dias depois do último pedido, então nenhum pedido antigo foi removido. Se a data estiver errada, corrija-a nas configurações do telefone.</string>
     <string name="Zcash_Cashier_Underpaid">Pago a menos</string>
     <string name="Zcash_Cashier_Overpaid">Pago a mais</string>

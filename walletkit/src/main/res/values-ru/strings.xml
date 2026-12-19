@@ -2117,6 +2117,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">Вставьте ссылку, выданную от имени этой кассы (например, отправленную покупателю), чтобы проверить, придёт ли оплата по ней на этот кошелёк.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Это не ссылка на оплату Zcash, которую принимает кошелёк.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">Не используйте эту ссылку: оплата по ней уйдёт на другой адрес, а не в эту кассу. QR-код или ссылку могли подменить.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">Адрес этого кошелька ещё не готов, поэтому ссылку нельзя проверить. Попробуйте ещё раз чуть позже.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">Не используйте эту ссылку: в ней заказ №%1$d, но сумма или мемо не совпадают с заказом.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Оплата по этой ссылке придёт в эту кассу, но в ней нет ни одного заказа этого телефона. Не считайте её оплаченным заказом.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Это заказ №%1$d в том виде, в каком он выставлен: адрес этой кассы, сумма и мемо.</string>
@@ -2148,6 +2149,7 @@
     <string name="Zcash_Cashier_Paid">Оплачен</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Ожидает подтверждения</string>
     <string name="Zcash_Cashier_LedgerDamaged">Сохранённые заказы не удалось прочитать. Их файл не удалён, а сохранён; нумерация заказов начинается заново с 1.</string>
+    <string name="Zcash_Cashier_NotSaved">Не удалось сохранить заказы на этом телефоне. Если закрыть приложение, последние заказы пропадут. Проверьте свободное место на телефоне.</string>
     <string name="Zcash_Cashier_CheckDate">Дата на телефоне больше чем на 35 дней позже последнего заказа, поэтому старые заказы не удалены. Если дата неверна, исправьте её в настройках телефона.</string>
     <string name="Zcash_Cashier_Underpaid">Недоплата</string>
     <string name="Zcash_Cashier_Overpaid">Переплата</string>

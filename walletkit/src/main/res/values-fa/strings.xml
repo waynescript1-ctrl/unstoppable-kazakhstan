@@ -2092,6 +2092,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">پیوندی را که گفته می‌شود از این صندوق است، مثلاً پیوندی که برای مشتری فرستاده شده، بچسبانید تا ببینید آیا به این کیف پول پرداخت می‌کند.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">این پیوند پرداخت Zcash که این کیف پول بپذیرد نیست.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">از این پیوند استفاده نکنید: به نشانی دیگری پرداخت می‌کند، نه به این صندوق. ممکن است کد QR یا پیوند عوض شده باشد.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">نشانی این کیف پول هنوز آماده نیست، پس پیوند را نمی‌توان بررسی کرد. کمی بعد دوباره امتحان کنید.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">از این پیوند استفاده نکنید: سفارش #%1$d را نام می‌برد، اما مبلغ یا یادداشت آن با سفارش فرق دارد.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">این پیوند به این صندوق پرداخت می‌کند اما هیچ سفارشی از این گوشی را نام نمی‌برد. آن را سفارش پرداخت‌شده ندانید.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">این پیوند همان سفارش #%1$d است که صادر شد: نشانی این صندوق، مبلغ و یادداشت.</string>
@@ -2123,6 +2124,7 @@
     <string name="Zcash_Cashier_Paid">پرداخت شده</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">در انتظار تأیید</string>
     <string name="Zcash_Cashier_LedgerDamaged">سفارش‌های ذخیره‌شده خوانده نشدند. فایل آن‌ها حذف نشد و نگه داشته شد؛ شماره‌گذاری سفارش‌ها دوباره از ۱ شروع می‌شود.</string>
+    <string name="Zcash_Cashier_NotSaved">سفارش‌ها در این گوشی ذخیره نشد. اگر برنامه بسته شود، سفارش‌های اخیر از بین می‌روند. فضای خالی گوشی را بررسی کنید.</string>
     <string name="Zcash_Cashier_CheckDate">تاریخ گوشی بیش از ۳۵ روز پس از آخرین سفارش است، پس هیچ سفارش قدیمی حذف نشد. اگر تاریخ نادرست است، آن را در تنظیمات گوشی درست کنید.</string>
     <string name="Zcash_Cashier_Underpaid">کم‌پرداخت</string>
     <string name="Zcash_Cashier_Overpaid">بیش‌پرداخت</string>

@@ -2104,6 +2104,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">Pega un enlace que se dice de esta caja, como uno enviado a un cliente, para ver si paga a esta billetera.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">No es un enlace de pago de Zcash que esta billetera acepte.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">No uses este enlace: paga a otra dirección, no a esta caja. El código QR o el enlace pueden haber sido sustituidos.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">La dirección de esta billetera aún no está lista, así que el enlace no se puede comprobar. Inténtalo de nuevo en un momento.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">No uses este enlace: nombra el pedido #%1$d, pero su importe o memo no coinciden con el pedido.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Este enlace paga a esta caja, pero no nombra ningún pedido de este teléfono. No lo tomes como un pedido pagado.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Este enlace es el pedido #%1$d tal como se emitió: dirección de esta caja, importe y memo.</string>
@@ -2135,6 +2136,7 @@
     <string name="Zcash_Cashier_Paid">Pagado</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Esperando confirmación</string>
     <string name="Zcash_Cashier_LedgerDamaged">No se pudieron leer los pedidos guardados. Su archivo se conservó, no se borró; la numeración de pedidos vuelve a empezar en 1.</string>
+    <string name="Zcash_Cashier_NotSaved">No se pudieron guardar los pedidos en este teléfono. Si se cierra la app, se pierden los últimos pedidos. Comprueba el espacio libre del teléfono.</string>
     <string name="Zcash_Cashier_CheckDate">La fecha del teléfono es más de 35 días posterior al último pedido, así que no se eliminaron pedidos antiguos. Si la fecha es incorrecta, corrígela en los ajustes del teléfono.</string>
     <string name="Zcash_Cashier_Underpaid">Pago insuficiente</string>
     <string name="Zcash_Cashier_Overpaid">Pago excesivo</string>

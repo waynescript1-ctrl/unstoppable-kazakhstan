@@ -19,9 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import timber.log.Timber
 import java.io.File
-import java.io.IOException
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.ZoneId
@@ -89,6 +87,8 @@ data class ZcashCashierUiState(
     val ledgerDamaged: Boolean,
     /** The phone's date is far past the newest order: no old order was dropped; the date may be wrong. */
     val clockAhead: Boolean,
+    /** The last change could not be saved: orders issued since are lost if the app is closed. */
+    val saveFailed: Boolean = false,
 ) {
     val amountKzt: BigDecimal? get() = typed.amountKzt
     val tipKzt: BigDecimal? get() = typed.tipKzt
@@ -358,12 +358,11 @@ class ZcashCashierViewModel(
     private fun save() {
         val snapshot = ledger
         viewModelScope.launch(Dispatchers.IO) {
-            try {
-                // saves may start out of order; only the newest ledger is written, and last
-                saveMutex.withLock { if (snapshot === ledger) store.save(snapshot) }
-            } catch (e: IOException) {
-                Timber.e(e, "cashier ledger not saved")
-            }
+            // saves may start out of order; only the newest ledger is written, and last
+            val failedBefore = store.saveFailed
+            saveMutex.withLock { if (snapshot === ledger) store.trySave(snapshot) }
+            // never silent: an order that was not saved is gone after a restart
+            if (store.saveFailed != failedBefore) emitState()
         }
     }
 
@@ -375,16 +374,12 @@ class ZcashCashierViewModel(
         val date = CashierDay.of(now, zone)
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
-        val announce = voiceSettings.isOn(ledger.shop)
-        val signal = voiceSettings.isSignalOn(ledger.shop)
+        val (announce, signal) = voiceSettings.isOn(ledger.shop) to voiceSettings.isSignalOn(ledger.shop)
         val address = adapter.receiveAddress
         // a public address gets no invoice, nor does an unknown tip (an invoice's time is in blocks)
         val issuable = addressShielded == true && tipHeight != null
         val link = current?.let { linkOf(it, address) }
-        // createState runs on the main thread with every new state, so each change is seen once;
-        // what settled stays queued until the screen reports it said, even if no screen listens now
-        val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
-        alerts.add(settledNow, now, voiceOn = announce, signalOn = signal)
+        queueSettled(book.orders, now, announce, signal)
         return ZcashCashierUiState(
             shopInput = shopInput,
             shopValid = shopValid,
@@ -413,7 +408,7 @@ class ZcashCashierViewModel(
             currentLinkFailed = link?.failed == true,
             currentRemainderUri = link?.remainder,
             linkCheckText = linkCheckText,
-            linkCheck = linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders, CashierRemainder.of(book.orders)) },
+            linkCheck = checkPasted(address, book.orders),
             orders = book.orders,
             unmatched = book.unmatched,
             summary = CashierZReport.summary(book),
@@ -428,7 +423,19 @@ class ZcashCashierViewModel(
             addressPublic = addressShielded == false,
             ledgerDamaged = ledgerDamaged,
             clockAhead = clockAhead,
+            saveFailed = store.saveFailed,
         )
+    }
+
+    /** What [CashierLinkCheck] says of the pasted link; null while nothing is pasted. */
+    private fun checkPasted(address: String, orders: List<OrderState>): CashierLinkCheck.Result? =
+        linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders, CashierRemainder.of(orders)) }
+
+    // createState runs on the main thread with every new state, so each change is seen once;
+    // what settled stays queued until the screen reports it said, even if no screen listens now
+    private fun queueSettled(orders: List<OrderState>, now: Long, announce: Boolean, signal: Boolean) {
+        val settledNow = announcer.onOrders(orders, dataRead = loaded && entriesLoaded)
+        alerts.add(settledNow, now, voiceOn = announce, signalOn = signal)
     }
 
     /**
