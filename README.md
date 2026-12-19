@@ -37,14 +37,14 @@ From a clone of `kazakhstan-edition`, with JDK 21 and the Android SDK (section 6
 ./gradlew detekt :architecture-tests:test                                          # privacy rules, Paid only from notes
 ./gradlew :app:checkReleaseHasNoTestnetSwitch                                      # release builds cannot run testnet
 python3 .github/scripts/check_translations.py                                      # every string in all 11 languages
-shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk                             # rc3: 502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164
+shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk                             # rc4: ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1
 ```
 
-`scripts/verify-from-clone.sh` does the first two and the translation check from a fresh clone, builds the testnet APK and prints the tests per module and the APK's SHA-256 (a local build's hash differs from rc3's).
+`scripts/verify-from-clone.sh` does the first two and the translation check from a fresh clone, builds the testnet APK and prints the tests per module and the APK's SHA-256 (a local build's hash differs from rc4's).
 
 ## Try the cashier (2 minutes after sync)
 
-1. Download `unstoppable-kazakhstan-debug-testnet.apk` (156 MB) from [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc3) and check its SHA-256: `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164`.
+1. Download `unstoppable-kazakhstan-debug-testnet.apk` (156 MB) from [build-weekend-2026-rc4](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc4) and check its SHA-256: `ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1`.
 2. `adb install -r unstoppable-kazakhstan-debug-testnet.apk` on an ARM phone or emulator with Android 9 or later. It runs on Zcash testnet (a ZCASH TESTNET label is shown) and holds no real funds.
 3. *Manage Wallets* > *Watch Wallet* with a testnet viewing key, for example the Ashyq Qor fund's (`infra/fund.ufvk.txt` in the [Ashyq Qor repository](https://github.com/waynescript1-ctrl/ashyq-qor), birthday 4752783). Wait until the wallet is synced.
 4. *Balance* > ZEC > *Cashier*. Type the shop name `dukeni-almaty`.
@@ -53,7 +53,7 @@ shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk                          
 7. Paste the order's link into *Check a payment link* with its amount changed: the warning turns red.
 8. Pay the QR from another testnet wallet by scanning it or pasting its link into Send: the order turns *Waiting for confirmation*, then *Paid ✓*. This was done on the emulator for orders #7 and #8 (txids in *What is proven*).
 
-rc3 is commit `883b4f692`; features added after it (the remainder QR, Hide totals and later) need a build from source (section 4).
+rc4 is commit `5693d9d41` (156 485 069 bytes); it holds everything this README describes up to that commit, the pasted-link fix included.
 
 An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/unstoppable-wallet-android) for the Zcash Build Weekend ([buildz.cash](https://buildz.cash)). Branch: `kazakhstan-edition`. Only our changes: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). Full feature notes, screenshots and video: [FORK_README.md](FORK_README.md). The upstream README is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md). Who can use it, what it costs and what it protects: [docs/ADOPTER_VALUE.md](docs/ADOPTER_VALUE.md).
 
@@ -143,7 +143,7 @@ The projects share formats, not code: the AQ1 memo shape and its 72 reference ve
 
 ## 4. Installation
 
-**Option A: APK from the release (about a minute).** [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc3) (pre-release, debug-signed, Android 9+, Zcash testnet). File `unstoppable-kazakhstan-debug-testnet.apk`, built on 19 Dec 2026 from `883b4f692` with `-PzcashTestnet=true`, SHA-256 `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164`. Check it with `shasum -a 256 <file>`, install with `adb install -r <file>`, then add a watch wallet from a viewing key (Manage Wallets > Watch Wallet) and open Balance > ZEC > Cashier. It holds the cashier and everything in sections 2 and 3 up to that commit; later commits need a build from source. The older [rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier.
+**Option A: APK from the release (about a minute).** [build-weekend-2026-rc4](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc4) (pre-release, debug-signed, Android 9+, Zcash testnet). File `unstoppable-kazakhstan-debug-testnet.apk`, built on 19 Dec 2026 from `5693d9d41` with `-PzcashTestnet=true`, SHA-256 `ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1`. Check it with `shasum -a 256 <file>`, install with `adb install -r <file>`, then add a watch wallet from a viewing key (Manage Wallets > Watch Wallet) and open Balance > ZEC > Cashier. It holds the cashier and everything in sections 2 and 3 up to that commit; later commits need a build from source. The older [rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier.
 
 **Option B: build from source.**
 
@@ -224,7 +224,7 @@ Manual steps (what you should see):
 
 **Incomplete features**
 
-- The release APK `build-weekend-2026-rc3` is built from `883b4f692`; commits after it are only in a build from source. The rc1 APK predates the cashier.
+- The release APK `build-weekend-2026-rc4` is built from `5693d9d41`; commits after it are only in a build from source. The rc1 APK predates the cashier.
 - Android only. The iOS Unstoppable Wallet is not covered.
 - The cashier (added during the event, 19 Dec) is checked by JVM tests (225 tests in 33 classes under `walletkit-chain-zcash/src/test/.../zcashcashier/`, counted by `@Test`: memo vectors, products, the link check, expiry by block height, the journal read, amounts, the rate's age and the tenge rate's, matching, the day around midnight, Z-report, TalkBack labels, the viewing-key gate, the ledger file and its damage notice, the confirmation rule, the talking cashier's words, language, when it speaks and its queue, tips, the quiet signal's queue, the minimum invoice, the shop link, the shift QR, paid only from received notes, the 10-minute clock check, the remainder of an underpaid order, the two-language customer display, hiding the totals and the adversarial checks of the ledger file, the order counter and the clock). It was run on the emulator with the testnet build and a fund's viewing key (sync, rate, orders issued with their QR, an order turning *Expired*, the list of payments without an order, the Z-report export); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. The talking cashier has not been heard on a device: its words, language choice and timing are unit-tested, the Android text-to-speech calls are not. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
 
