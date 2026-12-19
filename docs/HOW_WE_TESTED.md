@@ -23,6 +23,8 @@ They do not reach Compose drawing, Android services (text-to-speech, the share s
 
 ## Emulator runs (ARM emulator, debug build)
 
+The emulator is the AVD `wl_demo`: Android 14 (API 34), Google APIs, `arm64-v8a` system image (`abi.type = arm64-v8a` in its `config.ini`), on an Apple-silicon Mac.
+
 As recorded in [README.md](../README.md) and [FORK_README.md](../FORK_README.md#screenshots-android-emulator-debug-build-empty-wallet):
 
 - Kazakh interface, tenge after the number, payment and donation requests, a request from a
@@ -43,11 +45,15 @@ cashier watched a testnet viewing key.
 - **Order #8**, 300 ₸ = 0.00097291 ZEC, paid from Zingo (another app, Wallet 2, sent through Nym
   after one Nym timeout): txid `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`. Testnet blocks came fast and the order had expired by
   blocks; the cashier showed *Paid ✓ · Paid after expiry* and a receipt citing the txid. Screen: [live-b7-cashier-8.png](img/live-b7-cashier-8.png).
+- **Test funds**: 0.01 TAZ was sent to each of the two emulator wallets, Unstoppable (txid
+  `e83a3677b3c9c05963f08dd64af219fb034e75ae553660a946499520ac57f210`) and Zingo Wallet 2 (txid
+  `0010d1b021bd164abd3dffcae27df675d097344ec60773e576e176402eb746a0`).
 - **Path step 2**: Unstoppable scanned the Ashyq Qor fund's ZIP-321 QR from the gallery; the
   amount 0.002 and the memo `AQ1|auyl-mektep|115X5DVS|path live: one donation` were filled in,
   and it sent txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`. In this test setup the fund's address belongs to the same testnet
   wallet the cashier watches, so the cashier listed the payment under *Payments without an order*
-  as *Memo names another shop*; it was not counted as an order.
+  as *Memo names another shop*; it was not counted as an order. For step 3, Zingo (Wallet 2)
+  opened the same link and showed its Review screen through Nym; it did not send.
 - **Found live, then fixed**: pasting a `zcash:` link into the recipient field of Send kept only the address, the amount and the memo were dropped (upstream behaviour), while scanning kept them. The fix came after this run: a pasted link now fills the amount and memo as a scanned one does, and a refused link fills nothing (`PastedPaymentLinkTest`). It was then checked on the emulator, see order #9.
 - **Order #9**, with the rc4 APK (`build-weekend-2026-rc4`, built from `5693d9d41`): 200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`. Its link was pasted into Send, which filled the amount and the memo; sent as txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`. The cashier showed *Paid ✓*, block 4763123. Screens: [the filled Send form](img/live-p2-paste-filled.png), [orders #7 to #9 paid](img/live-p4-paid9.png).
 - **Order #10**, with the rc4 APK: 150 ₸ = 0.00048715 ZEC, memo `AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT`. The cashier wallet issued it and its link was copied; Wallet 1 pasted it into Send, which filled the amount and the memo; Confirm, Send: txid `370056eb6f69982de8c9bcd8a1bc68fa9a04a678ace6eabbf1c423064464b370`. The cashier showed *Paid ✓* and the receipt. Recording: [video/cashier-e2e.mp4](video/cashier-e2e.mp4) (30 s, 540 px, no sound, cut from three screen recordings with the switch between wallets left out); screen: [live-p5-paid10.png](img/live-p5-paid10.png).
@@ -58,10 +64,12 @@ Other screens and clips of these runs are kept on the laptop, not in the reposit
 ## What never ran
 
 - The Z-report rows of the paid orders above were not recorded; the refund note (an
-  overpaid order) was not seen on a device. No payment between two physical phones.
-- Of the features added on 19 Dec, only the receipt, the *Paid after expiry* mark and the pasted-link fill were seen
-  in the live run; the rate source line, shift check, public address notice, customer display,
-  fee hint and block line were not checked on the emulator.
+  overpaid order) was not seen on a device. The payments were checked on an Android emulator (ARM64 system image, testnet); not on a phone.
+- Of the features added on 19 Dec, these have a record in the repository: the receipt, *Paid after
+  expiry*, the pasted-link fill, and in the Kazakh run of order #11 the shift check (five green lines),
+  the rate source line, the fee hint under the QR and the block line (`растау саны: 9 · блок 4763232`).
+  Tips (2 000 ₸ + 10 % = 2 200 ₸) and the customer display were seen on the rc3 build; that clip is
+  kept on the laptop. The public address notice and the remainder QR were not seen on the emulator.
 - The talking cashier has not been heard on a device; TalkBack reading was not run on a device.
 - The midnight carry-over of an open order, a clock that jumped ahead, and a chain reorg were
   run only as unit tests.
