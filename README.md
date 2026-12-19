@@ -125,6 +125,15 @@ The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates belo
 
 So all features listed above existed before the event except the cashier with a viewing key, built during the event on 19 Dec; the event work is in the commits after `cb3fe950b`.
 
+## Upstream contributions
+
+Two changes from this fork were offered back to Unstoppable Wallet as pull requests to [horizontalsystems/unstoppable-wallet-android](https://github.com/horizontalsystems/unstoppable-wallet-android):
+
+| PR | What it does | Status |
+|---|---|---|
+| [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) | Read ZIP-321 memo, label and message from `zcash:` payment links | open |
+| [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) | Remove the unused Zcash memo decoder | open |
+
 ## Challenge
 
 - Submitted to the **Unstoppable Open-Source Challenge** only (no category). The author's main project, Ashyq Qor, is a separate submission.
