@@ -2106,6 +2106,13 @@
     <string name="Zcash_Cashier_CheckLink_NoOrder">Bu bağlantı bu kasaya ödüyor ama bu telefonun hiçbir siparişini anmıyor. Ödenmiş sipariş saymayın.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Bu bağlantı, kesildiği haliyle #%1$d siparişi: bu kasanın adresi, tutarı ve notu.</string>
     <string name="Zcash_Cashier_QrDescription">#%1$d siparişinin ödeme QR kodu</string>
+    <string name="Zcash_Cashier_CustomerView">Müşteriye göster</string>
+    <string name="Zcash_Cashier_CustomerView_Scan">Zcash ile ödemek için tarayın</string>
+    <string name="Zcash_Cashier_CustomerView_Back">Kasaya dön</string>
+    <string name="Zcash_Cashier_FeeHint">Müşterinin cüzdanı bu tutara küçük bir ağ ücreti ekler.</string>
+    <string name="Zcash_Cashier_Refund_Title">Faturadan %1$s fazla ödendi</string>
+    <string name="Zcash_Cashier_Refund_Description">Bu telefon gönderemez. Fazlayı iade etmek için mağazanın harcama cüzdanından alıcının verdiği bir adrese gönderin: korumalı ödemenin yanıt adresi yoktur.</string>
+    <string name="Zcash_Cashier_Refund_Copy">Tutarı kopyala</string>
     <string name="Zcash_Cashier_InvoiceCode">Fatura kodu %1$s</string>
     <string name="Zcash_Cashier_Today">Bugün, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d siparişten %1$d ödendi</string>

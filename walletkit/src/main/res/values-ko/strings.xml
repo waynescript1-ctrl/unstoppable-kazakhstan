@@ -2098,6 +2098,13 @@
     <string name="Zcash_Cashier_CheckLink_NoOrder">이 링크는 이 계산대로 결제되지만 이 휴대폰의 주문을 가리키지 않습니다. 결제된 주문으로 보지 마세요.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">이 링크는 발행된 그대로의 주문 #%1$d입니다: 이 계산대의 주소, 금액, 메모.</string>
     <string name="Zcash_Cashier_QrDescription">주문 #%1$d 결제 QR 코드</string>
+    <string name="Zcash_Cashier_CustomerView">고객에게 보여주기</string>
+    <string name="Zcash_Cashier_CustomerView_Scan">스캔하여 Zcash로 결제</string>
+    <string name="Zcash_Cashier_CustomerView_Back">계산대로 돌아가기</string>
+    <string name="Zcash_Cashier_FeeHint">고객의 지갑이 이 금액에 소액의 네트워크 수수료를 더합니다.</string>
+    <string name="Zcash_Cashier_Refund_Title">청구서보다 %1$s 더 결제됨</string>
+    <string name="Zcash_Cashier_Refund_Description">이 휴대폰은 보낼 수 없습니다. 초과분을 환불하려면 가게의 지출 키 지갑에서 구매자가 알려 준 주소로 보내세요. 보호된 결제에는 회신할 주소가 없습니다.</string>
+    <string name="Zcash_Cashier_Refund_Copy">금액 복사</string>
     <string name="Zcash_Cashier_InvoiceCode">청구서 코드 %1$s</string>
     <string name="Zcash_Cashier_Today">오늘, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d건 중 %1$d건 결제됨</string>

@@ -87,18 +87,21 @@ internal fun ShiftCheck(uiState: ZcashCashierUiState, voiceState: SpeakerState?)
     }
 }
 
-private fun rowText(row: CashierShiftCheck.Row): Int = when (row.item) {
-    Item.Clock -> when (row.mark) {
-        Mark.Ok -> R.string.Zcash_Cashier_Shift_ClockOk
-        Mark.Bad -> R.string.Zcash_Cashier_Shift_ClockBad
-        Mark.Unknown -> R.string.Zcash_Cashier_Shift_ClockUnknown
-    }
-    Item.TengeRate -> if (row.mark == Mark.Ok) R.string.Zcash_Cashier_Shift_TengeRateOk else R.string.Zcash_Cashier_Shift_TengeRateBad
-    Item.Price -> if (row.mark == Mark.Ok) R.string.Zcash_Cashier_Shift_PriceOk else R.string.Zcash_Cashier_Shift_PriceBad
-    Item.Voice -> when (row.mark) {
-        Mark.Ok -> R.string.Zcash_Cashier_Shift_VoiceOk
-        Mark.Bad -> R.string.Zcash_Cashier_Shift_VoiceBad
-        Mark.Unknown -> R.string.Zcash_Cashier_Shift_VoiceUnknown
-    }
-    Item.Synced -> if (row.mark == Mark.Ok) R.string.Zcash_Cashier_Shift_SyncedOk else R.string.Zcash_Cashier_Shift_SyncedBad
-}
+// a check with no grey state (the rate, the price, the sync) is red while not known
+private fun rowText(row: CashierShiftCheck.Row): Int =
+    ROW_TEXT[row.item to row.mark] ?: ROW_TEXT.getValue(row.item to Mark.Bad)
+
+private val ROW_TEXT = mapOf(
+    (Item.Clock to Mark.Ok) to R.string.Zcash_Cashier_Shift_ClockOk,
+    (Item.Clock to Mark.Bad) to R.string.Zcash_Cashier_Shift_ClockBad,
+    (Item.Clock to Mark.Unknown) to R.string.Zcash_Cashier_Shift_ClockUnknown,
+    (Item.TengeRate to Mark.Ok) to R.string.Zcash_Cashier_Shift_TengeRateOk,
+    (Item.TengeRate to Mark.Bad) to R.string.Zcash_Cashier_Shift_TengeRateBad,
+    (Item.Price to Mark.Ok) to R.string.Zcash_Cashier_Shift_PriceOk,
+    (Item.Price to Mark.Bad) to R.string.Zcash_Cashier_Shift_PriceBad,
+    (Item.Voice to Mark.Ok) to R.string.Zcash_Cashier_Shift_VoiceOk,
+    (Item.Voice to Mark.Bad) to R.string.Zcash_Cashier_Shift_VoiceBad,
+    (Item.Voice to Mark.Unknown) to R.string.Zcash_Cashier_Shift_VoiceUnknown,
+    (Item.Synced to Mark.Ok) to R.string.Zcash_Cashier_Shift_SyncedOk,
+    (Item.Synced to Mark.Bad) to R.string.Zcash_Cashier_Shift_SyncedBad,
+)

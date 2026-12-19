@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.designkit.components.ButtonSize
@@ -24,6 +25,8 @@ import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.helpers.HudHelper
+import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.formatZec
 import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
@@ -83,5 +86,36 @@ internal fun ReceiptCard(state: OrderState) {
                 onClick = { qrShown = !qrShown },
             )
         }
+    }
+}
+
+/** Copy and Share of an invoice's verified link. */
+@Composable
+internal fun LinkButtons(uri: String) {
+    val view = LocalView.current
+    val context = LocalContext.current
+    val shareTitle = stringResource(R.string.Button_Share)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        HSButton(
+            variant = ButtonVariant.Secondary,
+            size = ButtonSize.Small,
+            title = stringResource(R.string.Button_Copy),
+            onClick = {
+                TextHelper.copyText(uri)
+                HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
+            },
+        )
+        HSButton(
+            variant = ButtonVariant.Secondary,
+            size = ButtonSize.Small,
+            title = shareTitle,
+            onClick = {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, uri)
+                }
+                context.startActivity(Intent.createChooser(send, shareTitle))
+            },
+        )
     }
 }

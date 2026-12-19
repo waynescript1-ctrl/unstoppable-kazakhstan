@@ -2093,6 +2093,13 @@
     <string name="Zcash_Cashier_CheckLink_NoOrder">این پیوند به این صندوق پرداخت می‌کند اما هیچ سفارشی از این گوشی را نام نمی‌برد. آن را سفارش پرداخت‌شده ندانید.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">این پیوند همان سفارش #%1$d است که صادر شد: نشانی این صندوق، مبلغ و یادداشت.</string>
     <string name="Zcash_Cashier_QrDescription">کد QR پرداخت سفارش #%1$d</string>
+    <string name="Zcash_Cashier_CustomerView">نمایش به مشتری</string>
+    <string name="Zcash_Cashier_CustomerView_Scan">برای پرداخت با Zcash اسکن کنید</string>
+    <string name="Zcash_Cashier_CustomerView_Back">بازگشت به صندوق</string>
+    <string name="Zcash_Cashier_FeeHint">کیف پول مشتری کارمزد کوچک شبکه را به این مبلغ می‌افزاید.</string>
+    <string name="Zcash_Cashier_Refund_Title">%1$s بیش از صورت‌حساب پرداخت شد</string>
+    <string name="Zcash_Cashier_Refund_Description">این گوشی نمی‌تواند ارسال کند. برای بازگرداندن مازاد، آن را از کیف پول خرج فروشگاه به نشانی‌ای که خریدار می‌دهد بفرستید: پرداخت محافظت‌شده نشانی برای پاسخ ندارد.</string>
+    <string name="Zcash_Cashier_Refund_Copy">کپی مبلغ</string>
     <string name="Zcash_Cashier_InvoiceCode">کد صورت‌حساب %1$s</string>
     <string name="Zcash_Cashier_Today">امروز، %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d از %2$d پرداخت شده</string>

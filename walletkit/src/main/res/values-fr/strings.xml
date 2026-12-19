@@ -2107,6 +2107,13 @@
     <string name="Zcash_Cashier_CheckLink_NoOrder">Ce lien paie cette caisse mais ne nomme aucune commande de ce téléphone. Ne le considérez pas comme une commande payée.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Ce lien est la commande n° %1$d telle qu\'émise : adresse de cette caisse, montant et mémo.</string>
     <string name="Zcash_Cashier_QrDescription">QR code de paiement de la commande n° %1$d</string>
+    <string name="Zcash_Cashier_CustomerView">Montrer au client</string>
+    <string name="Zcash_Cashier_CustomerView_Scan">Scannez pour payer en Zcash</string>
+    <string name="Zcash_Cashier_CustomerView_Back">Retour à la caisse</string>
+    <string name="Zcash_Cashier_FeeHint">Le portefeuille du client ajoute de petits frais de réseau à ce montant.</string>
+    <string name="Zcash_Cashier_Refund_Title">%1$s payé en plus de la facture</string>
+    <string name="Zcash_Cashier_Refund_Description">Ce téléphone ne peut pas envoyer. Pour rembourser l\'excédent, envoyez-le depuis le portefeuille de dépense de la boutique à une adresse donnée par l\'acheteur : un paiement protégé n\'a pas d\'adresse de réponse.</string>
+    <string name="Zcash_Cashier_Refund_Copy">Copier le montant</string>
     <string name="Zcash_Cashier_InvoiceCode">Code de facture %1$s</string>
     <string name="Zcash_Cashier_Today">Aujourd\'hui, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d sur %2$d payées</string>

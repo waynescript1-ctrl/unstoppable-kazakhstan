@@ -1894,6 +1894,13 @@
     <string name="Zcash_Cashier_CheckLink_NoOrder">Сілтеме осы кассаға төлейді, бірақ бұл телефонның бірде-бір тапсырысын атамайды. Оны төленген тапсырыс деп санамаңыз.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Бұл — шығарылған күйіндегі №%1$d тапсырыс: осы кассаның мекенжайы, сомасы және мемосы.</string>
     <string name="Zcash_Cashier_QrDescription">№%1$d тапсырыстың төлем QR коды</string>
+    <string name="Zcash_Cashier_CustomerView">Сатып алушыға көрсету</string>
+    <string name="Zcash_Cashier_CustomerView_Scan">Zcash-пен төлеу үшін сканерлеңіз</string>
+    <string name="Zcash_Cashier_CustomerView_Back">Кассаға оралу</string>
+    <string name="Zcash_Cashier_FeeHint">Сатып алушының әмияны бұл сомаға желінің шағын комиссиясын қосады.</string>
+    <string name="Zcash_Cashier_Refund_Title">Шоттан %1$s артық төленді</string>
+    <string name="Zcash_Cashier_Refund_Description">Бұл телефоннан жіберу мүмкін емес. Артығын қайтару үшін оны дүкеннің жұмсау кілті бар әмиянынан сатып алушы берген мекенжайға жіберіңіз: қорғалған төлемде жауап беретін мекенжай жоқ.</string>
+    <string name="Zcash_Cashier_Refund_Copy">Соманы көшіру</string>
     <string name="Zcash_Cashier_InvoiceCode">Шот коды %1$s</string>
     <string name="Zcash_Cashier_Today">Бүгін, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d ішінен %1$d төленді</string>

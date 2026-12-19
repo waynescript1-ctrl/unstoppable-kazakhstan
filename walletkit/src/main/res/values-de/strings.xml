@@ -2110,6 +2110,13 @@
     <string name="Zcash_Cashier_CheckLink_NoOrder">Dieser Link zahlt an diese Kasse, nennt aber keine Bestellung dieses Telefons. Nicht als bezahlte Bestellung werten.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Dieser Link ist Bestellung #%1$d wie ausgestellt: Adresse dieser Kasse, Betrag und Memo.</string>
     <string name="Zcash_Cashier_QrDescription">Zahlungs-QR-Code der Bestellung #%1$d</string>
+    <string name="Zcash_Cashier_CustomerView">Dem Kunden zeigen</string>
+    <string name="Zcash_Cashier_CustomerView_Scan">Scannen, um mit Zcash zu bezahlen</string>
+    <string name="Zcash_Cashier_CustomerView_Back">Zurück zur Kasse</string>
+    <string name="Zcash_Cashier_FeeHint">Die Wallet des Kunden fügt diesem Betrag eine kleine Netzwerkgebühr hinzu.</string>
+    <string name="Zcash_Cashier_Refund_Title">%1$s mehr als die Rechnung bezahlt</string>
+    <string name="Zcash_Cashier_Refund_Description">Dieses Telefon kann nicht senden. Um den Überschuss zu erstatten, sende ihn aus der Wallet des Ladens mit Ausgabeschlüssel an eine Adresse, die der Käufer nennt: Eine geschützte Zahlung hat keine Antwortadresse.</string>
+    <string name="Zcash_Cashier_Refund_Copy">Betrag kopieren</string>
     <string name="Zcash_Cashier_InvoiceCode">Rechnungscode %1$s</string>
     <string name="Zcash_Cashier_Today">Heute, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d von %2$d bezahlt</string>

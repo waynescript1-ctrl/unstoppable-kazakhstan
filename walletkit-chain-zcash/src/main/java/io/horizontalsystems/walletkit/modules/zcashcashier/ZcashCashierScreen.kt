@@ -27,13 +27,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
@@ -87,6 +90,13 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
     val keyboard = LocalSoftwareKeyboardController.current
     val listState = rememberLazyListState()
     val voiceState = cashierVoice(uiState.announce, uiState.toAnnounce, viewModel::onAnnounced)
+    var customerView by rememberSaveable { mutableStateOf(false) }
+    // only the current order, and only while it waits with a verified link or has settled
+    val display = CashierCustomerDisplay.of(uiState.current, uiState.currentUri)
+    if (customerView && display != null) {
+        CustomerDisplayScreen(display) { customerView = false }
+        return
+    }
 
     HSScaffold(
         title = DebugZcashTestnetBadge.titled(stringResource(R.string.Zcash_Cashier_Title)),
@@ -101,12 +111,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
                     issueEnabled = false
                     scope.launch {
                         try {
-                            if (viewModel.issue(product)) {
-                                // the keyboard would cover the new invoice's QR code
-                                focusManager.clearFocus()
-                                keyboard?.hide()
-                                listState.animateScrollToItem(CURRENT_INVOICE_ITEM)
-                            }
+                            if (viewModel.issue(product)) showNewInvoice(focusManager, keyboard, listState)
                         } finally {
                             issueEnabled = true
                         }
@@ -133,6 +138,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
             },
             onOrderTap = viewModel::onOrderTap,
             onLinkCheckChange = viewModel::onLinkCheckChange,
+            onCustomerView = { customerView = true }.takeIf { display != null },
         )
     }
 }
@@ -180,12 +186,13 @@ private fun CashierList(
     onExport: () -> Unit,
     onOrderTap: (Int) -> Unit,
     onLinkCheckChange: (String) -> Unit,
+    onCustomerView: (() -> Unit)?,
 ) {
     LazyColumn(state = listState) {
         item { form() }
         uiState.current?.let { current ->
             item { HsDivider() }
-            item { CurrentInvoice(current, uiState.currentUri, uiState.currentLinkFailed, uiState.heightKnown) }
+            item { CurrentInvoice(current, uiState.currentUri, uiState.currentLinkFailed, uiState.heightKnown, onCustomerView) }
         }
         item { HsDivider() }
         item { LinkCheck(uiState.linkCheckText, uiState.linkCheck, onLinkCheckChange) }
@@ -320,11 +327,8 @@ private fun amountDescription(uiState: ZcashCashierUiState): String {
 }
 
 @Composable
-private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean, heightKnown: Boolean) {
+private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean, heightKnown: Boolean, onCustomerView: (() -> Unit)?) {
     val order = state.order
-    val view = LocalView.current
-    val context = LocalContext.current
-    val shareTitle = stringResource(R.string.Button_Share)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -337,6 +341,10 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean,
         StatusLine(state, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         // paid and mined: the buyer's receipt (no address, no memo), before the link of the invoice
         ReceiptCard(state)
+        RefundNote(state)
+        onCustomerView?.let {
+            HSButton(title = stringResource(R.string.Zcash_Cashier_CustomerView), size = ButtonSize.Small, onClick = it)
+        }
         if (uri == null) {
             caption_lucian(
                 text = stringResource(
@@ -352,31 +360,10 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean,
         }
         if (state.status == OrderStatus.Waiting) {
             InvoiceQr(uri, stringResource(R.string.Zcash_Cashier_QrDescription, order.number))
+            caption_grey(stringResource(R.string.Zcash_Cashier_FeeHint))
         }
         caption_grey(stringResource(R.string.Zcash_Cashier_InvoiceCode, Aq1DonationMemo.displayCode(order.code)))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HSButton(
-                variant = ButtonVariant.Secondary,
-                size = ButtonSize.Small,
-                title = stringResource(R.string.Button_Copy),
-                onClick = {
-                    TextHelper.copyText(uri)
-                    HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
-                },
-            )
-            HSButton(
-                variant = ButtonVariant.Secondary,
-                size = ButtonSize.Small,
-                title = shareTitle,
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, uri)
-                    }
-                    context.startActivity(Intent.createChooser(send, shareTitle))
-                },
-            )
-        }
+        LinkButtons(uri)
     }
 }
 
@@ -415,6 +402,13 @@ private fun cashierVoice(on: Boolean, toAnnounce: List<OrderState>, onAnnounce: 
         if (state is SpeakerState.Ready) toAnnounce.forEach { speaker.announce(it, onAnnounce) }
     }
     return state
+}
+
+/** The keyboard would cover the new invoice's QR code: hidden, and the list scrolled to the invoice. */
+private suspend fun showNewInvoice(focusManager: FocusManager, keyboard: SoftwareKeyboardController?, listState: LazyListState) {
+    focusManager.clearFocus()
+    keyboard?.hide()
+    listState.animateScrollToItem(CURRENT_INVOICE_ITEM)
 }
 
 // the form, the divider, then the invoice just issued

@@ -199,6 +199,24 @@ Mined: 19.12.2026 14:05
 - No receipt while a payment is unmined, for an underpaid order, or for an order paid together
   with other orders by one transaction (its split is a guess the cashier checks first).
 
+## Customer display, fee and refunds
+
+- **Show to customer** under the current invoice turns the whole screen to the buyer
+  (`CashierCustomerDisplay`): the order number and product, the tenge amount large, the ZEC below,
+  the QR, and once the order settles *✓ Paid* without a QR. It draws nothing else: no balance, no
+  history, no other order, no day's total. Back returns to the cashier. It is offered only while
+  the order waits with a verified link (shielded address, known height) or has settled; when the
+  order expires or the link is withdrawn the cashier screen comes back by itself.
+- **Network fee.** Under the QR: the customer's wallet adds a small network fee on top of the
+  amount. No number is given: the app has no ZIP-317 fee constant of its own; the payer's wallet
+  computes the fee. The invoice amount and label do not change.
+- **Refund of an overpaid order.** Once an *Overpaid* order's payments are mined, the invoice
+  shows how much came in above it (`CashierRefund.extra`) with *Copy amount*, and says that this
+  phone cannot send: it holds only a viewing key, and a shielded payment carries no address to
+  reply to. The owner sends the extra from the shop's spending wallet to an address the buyer
+  gives. Nothing is sent on its own, and no Send screen is opened from the cashier (a watch-only
+  wallet has none). No amount is offered for an order paid together with others.
+
 ## Swapped QR codes and links
 
 A QR code taped over the cashier's screen, or an invoice link edited after it was shared in a

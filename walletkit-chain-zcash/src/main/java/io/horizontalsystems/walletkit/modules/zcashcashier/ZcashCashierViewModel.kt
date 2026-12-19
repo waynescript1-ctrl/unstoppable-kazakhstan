@@ -303,10 +303,9 @@ class ZcashCashierViewModel(
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
         val announce = voiceSettings.isOn(ledger.shop)
         val address = adapter.receiveAddress
-        val shielded = addressShielded == true
-        // a public address gets no invoice link: its payment would carry no memo and show everything
-        // nor while the tip is unknown: whether the invoice still holds its rate is told in blocks
-        val link = current?.takeIf { shielded && tipHeight != null }?.let { CashierInvoice.shown(address, it.order) }
+        // a public address gets no invoice, nor does an unknown tip (an invoice's time is in blocks)
+        val issuable = addressShielded == true && tipHeight != null
+        val link = current?.let { linkOf(it, address) }
         // createState runs on the main thread with every new state, so each change is seen once;
         // what settled stays queued until the screen reports it said, even if no screen listens now
         val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
@@ -327,9 +326,9 @@ class ZcashCashierViewModel(
             heightKnown = tipHeight != null,
             previewZec = preview,
             nextNumber = ledger.nextNumber,
-            canIssue = shielded && shopValid && preview != null && tipHeight != null,
+            canIssue = issuable && shopValid && preview != null,
             products = ledger.products,
-            canIssueProduct = shielded && shopValid && currentRate != null && tipHeight != null,
+            canIssueProduct = issuable && shopValid && currentRate != null,
             current = current,
             currentUri = link?.uri,
             currentLinkFailed = link?.failed == true,
@@ -348,6 +347,13 @@ class ZcashCashierViewModel(
             clockAhead = clockAhead,
         )
     }
+
+    /**
+     * The link of [current], only for a shielded address (a public one's payment would carry no
+     * memo and show everything) and a known tip (whether it still holds its rate is told in blocks).
+     */
+    private fun linkOf(current: OrderState, address: String): CashierInvoice.Shown? =
+        if (addressShielded == true && tipHeight != null) CashierInvoice.shown(address, current.order) else null
 
     class Factory(
         private val adapter: ZcashAdapter,

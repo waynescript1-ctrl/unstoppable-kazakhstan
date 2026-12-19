@@ -2110,6 +2110,13 @@
     <string name="Zcash_Cashier_CheckLink_NoOrder">Este link paga este caixa, mas não cita nenhum pedido deste telefone. Não o considere um pedido pago.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Este link é o pedido #%1$d como emitido: endereço deste caixa, valor e memo.</string>
     <string name="Zcash_Cashier_QrDescription">QR code de pagamento do pedido #%1$d</string>
+    <string name="Zcash_Cashier_CustomerView">Mostrar ao cliente</string>
+    <string name="Zcash_Cashier_CustomerView_Scan">Escaneie para pagar com Zcash</string>
+    <string name="Zcash_Cashier_CustomerView_Back">Voltar ao caixa</string>
+    <string name="Zcash_Cashier_FeeHint">A carteira do cliente adiciona uma pequena taxa de rede a este valor.</string>
+    <string name="Zcash_Cashier_Refund_Title">Pago %1$s a mais que a fatura</string>
+    <string name="Zcash_Cashier_Refund_Description">Este telefone não pode enviar. Para devolver o excedente, envie-o da carteira de gasto da loja para um endereço que o comprador informar: um pagamento protegido não tem endereço de resposta.</string>
+    <string name="Zcash_Cashier_Refund_Copy">Copiar valor</string>
     <string name="Zcash_Cashier_InvoiceCode">Código da fatura %1$s</string>
     <string name="Zcash_Cashier_Today">Hoje, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d de %2$d pagos</string>
