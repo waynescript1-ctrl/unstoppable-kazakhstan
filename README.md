@@ -1,5 +1,7 @@
 # Unstoppable Wallet: Unstoppable Kazakhstan edition
 
+<p><img src="docs/video/cashier-e2e-20s.gif" width="270" alt="The cashier on an Android emulator: shift check, an order with its QR, the link pasted into Send"><br><sub>Android emulator, testnet. First 20 s of <a href="docs/video/cashier-e2e.mp4">docs/video/cashier-e2e.mp4</a></sub></p>
+
 > **What stays hidden:** who paid the shop or the fund. The payment is shielded Zcash, and its memo (order or campaign, donor code) travels encrypted inside it on chain (the Zcash SDK's encryption, not tested by this fork). The payment link or QR itself shows the memo in clear text to whoever sees it: [who learns what](docs/WHO_LEARNS_WHAT.md).\
 > **What can be checked:** whoever holds the payee's viewing key sees every payment with its memo and the order or campaign it pays: the shop owner for the shop, and anyone for the Ashyq Qor fund, which publishes its key. A cashier phone with that key cannot spend (`CashierCannotSpendTest`).\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
@@ -7,18 +9,15 @@
 ### Check it in 5 minutes (no phone needed)
 
 1. Watch the [30 s recorded payment](docs/video/cashier-e2e.mp4): invoice, link pasted into Send, *Paid ✓* with the receipt (testnet, Android emulator).
-2. Run these and compare with the expected output (`#` lines):
+2. Run these and compare:
 
-```
-curl -sLO https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/download/build-weekend-2026-rc4/unstoppable-kazakhstan-debug-testnet.apk && shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk
-# ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1  unstoppable-kazakhstan-debug-testnet.apk
-python3 -c "import base64,sys;m=sys.argv[1];print(base64.urlsafe_b64decode(m+'='*(-len(m)%4)).decode())" QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ
-# AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT   (order #10's memo, readable in its link; encrypted only on chain)
-./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests 'io.horizontalsystems.walletkit.modules.zcashcashier.*'
-# BUILD SUCCESSFUL; 259 cashier tests in walletkit-chain-zcash/build/test-results/testDebugUnitTest/ (needs JDK 21 and the Android SDK)
-./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests '*CashierLinkCommandTest'
-# 4 tests pass: the links of live orders #9 to #12, the #12 remainder link and 14 links that must not pass (docs/LINK_CHECK.md)
-```
+| Command | What you see |
+|---------|--------------|
+| `curl -sLO https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/download/build-weekend-2026-rc4/unstoppable-kazakhstan-debug-testnet.apk && shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk` | `ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1  unstoppable-kazakhstan-debug-testnet.apk` |
+| `python3 -c "import base64,sys;m=sys.argv[1];print(base64.urlsafe_b64decode(m+'='*(-len(m)%4)).decode())" QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ` | `AQ1\|dukeni-almaty\|VHCV4E44\|#10 150 KZT`: order #10's memo, readable in its link; encrypted only on chain |
+| `./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests 'io.horizontalsystems.walletkit.modules.zcashcashier.*'` | `BUILD SUCCESSFUL`; 259 cashier tests in `walletkit-chain-zcash/build/test-results/testDebugUnitTest/` (needs JDK 21 and the Android SDK) |
+| `./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests '*CashierLinkCommandTest'` | 4 tests pass: the links of live orders #9 to #12, the #12 remainder link and 14 links that must not pass ([docs/LINK_CHECK.md](docs/LINK_CHECK.md)) |
+
 3. Read: [What is proven / what is not](#what-is-proven--what-is-not) · [Who learns what](docs/WHO_LEARNS_WHAT.md) · [Claims audit](docs/CLAIMS_AUDIT.md) (every factual sentence with its test, txid or limit).
 4. Run a shop with it: [one-page shop guide](docs/SHOP_GUIDE.md) in Kazakh, Russian and English (setup, a sale, end of day, underpaid, overpaid, late, a stranger's link).
 
@@ -66,7 +65,6 @@ python3 .github/scripts/check_translations.py                                   
 ```
 
 `scripts/verify-from-clone.sh` does the first two and the translation check from a fresh clone, builds the testnet APK and prints the tests per module and the APK's SHA-256 (a local build's hash differs from rc4's).
-
 
 ## Try the cashier (2 minutes after sync)
 
@@ -170,8 +168,6 @@ Prerequisites:
 - JDK 21 (the last test run used JDK 21; the modules target Java 17).
 - Android SDK with platform 37 (`compileSdk = 37`, `minSdk = 28` in [gradle/libs.versions.toml](gradle/libs.versions.toml)); set `ANDROID_HOME` or `sdk.dir` in `local.properties`.
 - Gradle comes with the wrapper (9.6.0); dependencies, the Zcash SDK included, are downloaded by Gradle (Maven Central, Google, JitPack).
-- An ARM device or ARM emulator (arm64-v8a or armeabi-v7a): the JitPack build of the Zcash SDK ships only ARM ABIs.
-- A checkout path without non-ASCII characters.
 
 ```
 git clone https://github.com/waynescript1-ctrl/unstoppable-kazakhstan.git
@@ -179,6 +175,12 @@ cd unstoppable-kazakhstan            # default branch: kazakhstan-edition
 ./gradlew :app:assembleBaseDebug     # APK in app/build/outputs/apk/base/debug/
 adb install -r app/build/outputs/apk/base/debug/<apk file>
 ```
+
+**If it does not run:**
+- Gradle stops on Java or cannot find the SDK: point `JAVA_HOME` at a JDK 21 and set `ANDROID_HOME` (or `sdk.dir` in `local.properties`); keep the checkout path free of non-ASCII characters.
+- No network: add `--offline` to the Gradle commands; it works only once the dependencies are in `~/.gradle` (as in `scripts/verify-from-clone.sh --offline`).
+- Memory: [gradle.properties](gradle.properties) asks for an 8 GB heap (`-Xmx8192M`) for Gradle and for the Kotlin daemon; close other heavy programs first.
+- Emulator: use an ARM device or ARM emulator (arm64-v8a or armeabi-v7a); the JitPack build of the Zcash SDK ships only ARM ABIs. `maestro/scripts/avd-create.sh` gives its AVD 4096 MB of RAM (`hw.ramSize`). The live payments ran on a testnet build: add `-PzcashTestnet=true` (debug builds only, see the next section).
 
 ## 5. Running the Project
 
@@ -202,10 +204,9 @@ Expected results (last run 19 Dec 2026, JDK 21):
 - Optional, from scratch: `scripts/verify-from-clone.sh [--offline] [--keep] [URL [BRANCH]]` clones the repository (default: this fork, `kazakhstan-edition`) into a new temporary folder, runs the commands above (the APK with `-PzcashTestnet=true`), prints the tests per module and failures from the JUnit XML, the translation line and the APK's SHA-256, and deletes the folder. It needs the JDK, the Android SDK and several GB of disk and RAM; `--offline` only if the Gradle cache already holds the dependencies.
 - Unit tests: `:walletkit:testDebugUnitTest` 834, `:walletkit-chain-zcash:testDebugUnitTest` 577, `:architecture-tests:test` 34; 1445 tests, all pass (one full run at `57b3135c3`). The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
-- `check_translations.py`: `1939 strings checked against 10 locales` and `All strings are translated.`
+- `check_translations.py`: `1946 strings checked against 10 locales` and `All strings are translated.`
 - ZIP-321 conformance: `Zip321ConformanceTest` (7 tests, counted in the 834 above) runs all 147 vectors of zip321-kit (`walletkit/src/test/resources/zip321-vectors.json`, copied unchanged from the `ideas` branch at `65ff5b623`) through `AddressUriParser`. **127 agree** (accepted with the same address, amount, memo, label and message, or refused). **8 are refused on purpose**: 4 multi-payment links, 2 with `req-asset`, 2 whose memo is not UTF-8 text. **11 invalid only because of the address** (checksum, receivers, network) pass the URI parser; such addresses are checked later on the Send screen by the Zcash SDK, which this JVM test does not run. **1 is a mismatch**: a memo to a `tutest1` address (a draft encoding of a transparent-only Unified Address that the parser does not know as transparent) is accepted by the URI parser. Zcash links are read by `Zip321Parser` from the text as written: no percent escape in the address, a parameter name, `amount` or `memo`; names compared without case; no empty address, `zcash://` or `#`; an address only in base58 or one-case bech32, never Sprout (`zc`, `zt`); canonical memo; strict UTF-8 in `label` and `message` (more cases in `Zip321StrictTest`). One deviation on purpose: the two names Unstoppable's own Receive screen writes into a Zcash amount link, `blockchain_uid=zcash` and `token_uid=native`, are accepted once each with exactly these values and ignored, so links shared from store builds still pay; any other value, and every other name with `_`, is refused. The test lists every vector outside the first group, so any change in the parser's answer to a vector fails it.
-
-Manual steps for each feature (what you should see): [FORK_README.md](FORK_README.md#how-to-try-each-feature).
+- Manual steps for each feature (what you should see): [FORK_README.md](FORK_README.md#how-to-try-each-feature).
 
 ## 7. Project Limitations
 
@@ -234,7 +235,6 @@ The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates belo
   - 18 Dec: all memos of a transaction, the AQ1 parser and the memo journal, the debug testnet switch, stricter ZIP-321 rules, the kind filter, direction rule, CSV export and its SHA-256, the campaign filter, AQ1 donation memos, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, the full Kazakh translation, emulator screenshots and recordings.
   - 19 Dec before 06:00 UTC: TalkBack labels, leaving out expired transactions, donor-code search as the receipt writes it, shared vector checks, test counts.
 - **During:** every commit after `cb3fe950b` (`git log cb3fe950b..kazakhstan-edition`). The first one is this README, rewritten to the buildz.cash template. So all features listed above existed before the event except the cashier with a viewing key, built during the event on 19 Dec; the event work is in the commits after `cb3fe950b`.
-
 
 ## Upstream contributions
 
