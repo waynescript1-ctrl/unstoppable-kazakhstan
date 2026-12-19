@@ -12,7 +12,10 @@ import java.util.Locale
  * rules makes the whole link unreadable (null), never a link with a part left out.
  *
  * - no authority (`zcash://`) and no fragment (`#`); the address is in the path or in `address`,
- *   never both and never empty, and holds no percent escape;
+ *   never both and never empty, and is written in one of the alphabets Zcash addresses use:
+ *   base58 (transparent `t1`, `t3`, `tm`, `t2`) or bech32/bech32m (`zs1`, `u1`, `tex1` and their
+ *   testnet forms), the latter all lower case or all upper case; a Sprout address (base58 `zc`,
+ *   `zt`) is refused, as ZIP-321 requires;
  * - parameter names follow `ALPHA *(ALPHA / DIGIT / "-")`, compared without case, each at most
  *   once; a name with an index (`.1`) is a request of several payments and is refused, a malformed
  *   index (`address.`, `.-1`, `.a`, `.0`) too; a `req-` name is refused;
@@ -39,6 +42,9 @@ internal object Zip321Parser {
     private val nameRegex = Regex("^[A-Za-z][A-Za-z0-9-]*$")
     private val base64UrlRegex = Regex("^[A-Za-z0-9_-]*$")
     private val hexRegex = Regex("^[0-9A-Fa-f]{2}$")
+    private val base58Regex = Regex("^[1-9A-HJ-NP-Za-km-z]+$")
+    private val bech32Regex = Regex("^[a-z0-9]+1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+$")
+    private val sproutPrefixes = listOf("zc", "zt")
     private val known = setOf("address", "amount", "memo", "label", "message")
 
     // Unstoppable's own Receive screen (before this fork) writes a Zcash amount link as
@@ -60,7 +66,19 @@ internal object Zip321Parser {
         val queryAddress = params["address"]
         // the address in the path or in `address`, never both, never empty, never escaped
         val address = if (queryAddress != null && path.isNotEmpty()) null else queryAddress ?: path
-        return address?.takeIf { it.isNotEmpty() && '%' !in it }?.let { request(it, params) }
+        return address?.takeIf { validAddress(it) }?.let { request(it, params) }
+    }
+
+    /**
+     * The address is written in base58 or bech32 (one case), and is not Sprout. Whether it is a
+     * real address of the right network is decided later, by the Zcash SDK on the Send screen.
+     */
+    private fun validAddress(address: String): Boolean {
+        val base58 = base58Regex.matches(address)
+        val bech32 = bech32Regex.matches(address) ||
+            (address == address.uppercase(Locale.ROOT) && bech32Regex.matches(address.lowercase(Locale.ROOT)))
+        val sprout = base58 && sproutPrefixes.any { address.startsWith(it) }
+        return (base58 || bech32) && !sprout
     }
 
     private fun request(address: String, params: Map<String, String>): Request? {

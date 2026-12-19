@@ -100,13 +100,15 @@ class Zip321ConformanceTest {
         "memo-dash-underscore" to "memo is not UTF-8 text",
     )
 
-    // invalid only because of the address (checksum, encoding, Sprout, wrong receivers, network,
-    // a character outside the address); the URI parser leaves addresses to the Send screen
+    // invalid only because of the address (checksum, encoding, wrong receivers, network), though
+    // written in a Zcash address alphabet; the URI parser leaves these to the Send screen. A
+    // Sprout address, mixed case, or a character outside base58 and bech32 is refused by the
+    // parser itself (addr-sprout, addr-sapling-mixedcase, addr-garbage, path-bad-char agree).
     private val addressLeftToSdk = setOf(
-        "addr-sapling-mixedcase", "addr-t1-checksum", "addr-zs-checksum", "addr-ua-checksum",
-        "addr-sapling-bech32m", "addr-sprout", "addr-garbage", "addr-btc", "addr-ua-transparent-only",
+        "addr-t1-checksum", "addr-zs-checksum", "addr-ua-checksum",
+        "addr-sapling-bech32m", "addr-btc", "addr-ua-transparent-only",
         "addr-ua-p2pkh-and-p2sh", "addr-ua-descending", "addr-ua-wrong-padding",
-        "addr-ua-rev2-zu-transparent", "network-context-mismatch", "path-bad-char",
+        "addr-ua-rev2-zu-transparent", "network-context-mismatch",
     )
     private val addressErrors = setOf(
         "INVALID_ADDRESS", "SPROUT_NOT_ALLOWED", "NETWORK_MISMATCH", "ADDRESS_SYNTAX",
@@ -140,9 +142,9 @@ class Zip321ConformanceTest {
         assertTrue("listed ids not in the file: ${listed - ids}", ids.containsAll(listed))
 
         val agrees = ids.size - listed.size
-        assertEquals(123, agrees)
+        assertEquals(127, agrees)
         assertEquals(8, refusedOnPurpose.size)
-        assertEquals(15, addressLeftToSdk.size)
+        assertEquals(11, addressLeftToSdk.size)
         assertEquals(1, knownMismatches.size)
         assertEquals(147, agrees + refusedOnPurpose.size + addressLeftToSdk.size + knownMismatches.size)
     }

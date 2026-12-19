@@ -80,4 +80,43 @@ class Zip321StrictTest {
         val amount = uri("$sapling?AMOUNT=1.5").amount as AddressUri.Amount.Decimals
         assertEquals(0, amount.value.compareTo(BigDecimal("1.5")))
     }
+
+    @Test
+    fun everyKindOfZcashAddressTheWalletPaysIsRead() {
+        val addresses = listOf(
+            "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+            "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+            "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+            "t2HpymCLeySYD1DUvPSEruhRKwK5o7G1PT7",
+            "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+            "textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53",
+            address,
+            "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+            "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+            "utest1qpsw0d7s6e5t7dv8x8yyw5e4v4jh8p5kux6g5v4kthh0nngwh2c5ue2x8p3wxy7qsqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7egr7p",
+            // a bech32 address all in capitals, as an alphanumeric QR code carries it
+            address.uppercase(),
+        )
+        for (a in addresses) {
+            assertEquals(a, a, uri("zcash:$a?amount=1").address)
+            assertEquals(a, a, uri("zcash:?address=$a&amount=1").address)
+        }
+    }
+
+    @Test
+    fun anAddressOutsideTheZcashAlphabetsOrASproutAddressIsRefused() {
+        val refused = listOf(
+            "$address-x",
+            "${address.take(10).uppercase()}${address.drop(10)}",
+            "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ruky_kwn",
+            "hello",
+            "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y0",
+            "zc8E7R3StiJq1T1UaCdygazuEVBe9xddGdYBLMe8WNgnBTVRGiGwY9MEeVKqhWNtmbPmwi4S1uJtPobqCq4azuLJrKCFjcj",
+            "ztJ1EWLKcGwF2S4NA17pAJVdco8Sdkz4AQPxt1cLTEfNuyNswJJc2BbBqYrsRZsp31xbVZwhF7c7a2L9jsF3p3ZwRWpqqyS",
+        )
+        for (a in refused) {
+            assertEquals(a, AddressUriResult.WrongUri, parser.parse("zcash:$a?amount=1"))
+            assertEquals(a, AddressUriResult.WrongUri, parser.parse("zcash:?address=$a&amount=1"))
+        }
+    }
 }
