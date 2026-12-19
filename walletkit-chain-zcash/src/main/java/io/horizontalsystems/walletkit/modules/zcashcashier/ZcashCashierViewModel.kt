@@ -413,11 +413,7 @@ class ZcashCashierViewModel(
             linkCheck = checkPasted(address, book.orders),
             orders = book.orders,
             unmatched = book.unmatched,
-            summary = CashierZReport.summary(
-                book,
-                CashierReconcile.of(book, entries, date, zone),
-                CashierShiftHours.of(ledger.orders, date, zone),
-            ),
+            summary = CashierZReport.daySummary(book, ledger, entries, date, zone),
             date = date,
             zReportFileName = CashierZReport.fileName(ledger.shop.ifEmpty { "shop" }, date),
             exportSha256 = exportSha256,

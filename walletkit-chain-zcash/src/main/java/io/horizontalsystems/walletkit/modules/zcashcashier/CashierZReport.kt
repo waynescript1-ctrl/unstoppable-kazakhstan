@@ -155,6 +155,13 @@ object CashierZReport {
         )
     }
 
+    /**
+     * The summary the cashier screen shows for [date]: the figures of [book], its reconciliation
+     * against [entries], and the times of the first and last orders of [ledger] issued that day.
+     */
+    fun daySummary(book: CashierBook, ledger: CashierLedger, entries: List<MemoJournalEntry>, date: LocalDate, zone: ZoneId): CashierSummary =
+        summary(book, CashierReconcile.of(book, entries, date, zone), CashierShiftHours.of(ledger.orders, date, zone))
+
     private fun status(status: OrderStatus) = when (status) {
         OrderStatus.Waiting -> "waiting"
         OrderStatus.Expired -> "expired"
