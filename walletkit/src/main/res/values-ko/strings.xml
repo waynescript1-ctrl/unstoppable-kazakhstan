@@ -2120,6 +2120,7 @@
     <string name="Zcash_Cashier_PaidOf">%2$d건 중 %1$d건 결제됨</string>
     <string name="Zcash_Cashier_ZReport">Z 리포트 (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">마지막 Z 리포트의 SHA-256</string>
+    <string name="Zcash_Cashier_ShiftHours">첫 주문 %1$s, 마지막 주문 %2$s</string>
     <string name="Zcash_Cashier_NoOrders">오늘 주문 없음</string>
     <string name="Zcash_Cashier_Unmatched">주문 없는 결제</string>
     <string name="Zcash_Cashier_ShowInvoice">청구서 보기</string>

@@ -113,7 +113,8 @@ An eye button next to the day's summary hides the day's totals while a customer 
 screen: the paid count and the tenge and ZEC totals show `•••`, and the shift report's QR is not
 offered (it carries the totals); a tap on the mask or the eye shows them again. Shown by default;
 kept per shop in the cashier's preferences and removed with the wallet. The Z-report file and its
-hash are not affected (`CashierTotals`; tests: `CashierTotalsTest`).
+hash are not affected (`CashierTotals`; tests: `CashierTotalsTest`). The times of the day's first
+and last orders stay visible: they are times, not amounts.
 
 ## Tips
 
@@ -374,6 +375,12 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
 formula. The day runs from local midnight on the phone.
 
+**First and last order.** Under the day's summary the cashier shows *First order 09:12, last order
+18:40*: when the day's first and last orders were issued (not paid), by issue time, in the phone's
+time zone, HH:mm. An order issued at 23:59 belongs to its own day, one at 00:00 to the next. On a
+day without orders the line is not shown. The CSV is unchanged: each order row already has its
+`issued_at` (tests: `CashierShiftHoursTest`).
+
 **Shift report QR.** Under the day's summary, *Show QR* builds one QR code for the accountant
 (`CashierShiftQr`), as text:
 
@@ -382,6 +389,8 @@ formula. The day runs from local midnight on the phone.
     date: 2026-12-19
     orders: 12
     paid: 10
+    first_order: 09:12
+    last_order: 18:40
     total_kzt: 25000
     total_zec: 0.1
     csv_sha256: <64 hex digits>
@@ -389,7 +398,8 @@ formula. The day runs from local midnight on the phone.
 The figures are those of the day's summary (*paid*: orders paid and mined; the totals: what came
 in for the day's orders, at each order's rate of issue), and the hash is the SHA-256 of the
 Z-report file the export writes at that moment, so the CSV sent later can be checked against it.
-It carries no address, memo, invoice code or txid (tests: `CashierShareTest`).
+The `first_order` and `last_order` lines are left out on a day without orders.
+It carries no address, memo, invoice code or txid (tests: `CashierShareTest`, `CashierShiftHoursTest`).
 
 ### Shift reconciliation
 
