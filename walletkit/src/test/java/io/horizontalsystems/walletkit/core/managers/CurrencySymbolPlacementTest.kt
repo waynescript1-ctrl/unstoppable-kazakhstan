@@ -2,6 +2,7 @@ package io.horizontalsystems.walletkit.core.managers
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.File
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
@@ -41,5 +42,12 @@ class CurrencySymbolPlacementTest {
     fun noSymbolLeavesTheNumber() {
         assertEquals("0,05", CurrencySymbolPlacement.decorate("0,05", null, lessThan = false))
         assertEquals("< 0,05", CurrencySymbolPlacement.decorate("0,05", null, lessThan = true))
+    }
+
+    @Test
+    fun kazakhLargeNumbersDoNotBreakBeforeTheWord() {
+        val kk = File("src/main/res/values-kk/strings.xml").readText()
+        val format = Regex("<string name=\"LargeNumberFormat\">([^<]*)</string>").find(kk)!!.groupValues[1]
+        assertEquals("%1\$s\\u00A0%2\$s", format)
     }
 }
