@@ -83,9 +83,20 @@ class CashierLedgerTest {
         // a year ahead: pruning by this clock would drop every order
         assertTrue(two.clockLooksAhead(NOW + 365 * DAY))
         assertEquals(two, two.pruneAt(NOW + 365 * DAY))
-        // 60 days after the newest order is still trusted
+        // up to 35 days after the newest order is still trusted
         assertFalse(two.clockLooksAhead(NOW + DAY + CashierLedger.CLOCK_JUMP_SECONDS))
         assertFalse(CashierLedger().clockLooksAhead(NOW + 365 * DAY))
+    }
+
+    @Test
+    fun aClockFortyDaysAheadDropsNoOrder() {
+        // between the 35 days orders are kept and the old 60-day guard: everything used to go
+        val (one, _) = ledger.issue(BigDecimal("100"), rate, "7KQ2M9XD", NOW, HEIGHT)!!
+        val (two, _) = one.issue(BigDecimal("100"), rate, "05VA0QHP", NOW + DAY, HEIGHT)!!
+        assertTrue(two.clockLooksAhead(NOW + DAY + 40 * DAY))
+        assertEquals(listOf(1, 2), two.pruneAt(NOW + DAY + 40 * DAY).orders.map { it.number })
+        // the newest order is never pruned: at exactly 35 days it is still kept
+        assertEquals(listOf(2), two.pruneAt(NOW + DAY + CashierLedger.KEEP_SECONDS).orders.map { it.number })
     }
 
     @Test
