@@ -192,7 +192,7 @@ python3 .github/scripts/check_translations.py
 Expected results (last run 19 Dec 2026, JDK 21):
 
 - `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`.
-- What ran where, and what never ran: [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md).
+- What ran where, and what never ran: [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md); each factual sentence of the main docs with its test, txid or limit: [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 - Optional, from scratch: `scripts/verify-from-clone.sh [--offline] [--keep] [URL [BRANCH]]` clones the repository (default: this fork, `kazakhstan-edition`) into a new temporary folder, runs the commands above (the APK with `-PzcashTestnet=true`), prints the tests per module and failures from the JUnit XML, the translation line and the APK's SHA-256, and deletes the folder. It needs the JDK, the Android SDK and several GB of disk and RAM; `--offline` only if the Gradle cache already holds the dependencies.
 - Unit tests: `:walletkit:testDebugUnitTest` 834, `:walletkit-chain-zcash:testDebugUnitTest` 552, `:architecture-tests:test` 31; 1417 tests, all pass (one full run at `671bbdd9d`). The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.

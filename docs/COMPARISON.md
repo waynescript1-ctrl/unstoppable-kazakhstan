@@ -8,7 +8,7 @@ text does not say.
 | | Unstoppable Kazakhstan (this fork) | ZecWaiter | ZecDesk |
 |---|---|---|---|
 | What it is | A cashier inside an Android wallet: tenge amount → ZIP-321 invoice → *Paid ✓* | An AI café waiter (their claim, not checked by us) | An HTTP 402 API with ZIP-321 payment (their claim, not checked by us) |
-| Where it runs | The wallet on the shop's own phone; the fork runs no server of its own | Not stated | Behind an HTTP 402 API (their claim, not checked by us); the host is not stated |
+| Where it runs | The wallet on the shop's own phone; the fork runs no server of its own (the repository holds no server code; not a test) | Not stated | Behind an HTTP 402 API (their claim, not checked by us); the host is not stated |
 | Where the spending key is | Not on the cashier phone: the cashier opens only in a wallet made from a viewing key (`CashierCannotSpendTest`) | Payments are watched with a viewing key and zcash-devtool (their claim, not checked by us); where the spending key is kept: not stated | Not stated |
 | Tenge rate and its date | National Bank of Kazakhstan rate; the screen shows its source and date, for example *₸ rate: National Bank of Kazakhstan, 19.12.2026* (`CashierRateSourceTest`) | Prices in ₸ (their claim, not checked by us); rate source: not stated | Not stated |
 | Invoice expiry | By block height, 12 blocks after issue; the phone's clock does not move it (`CashierBlockExpiryTest`) | Not stated | Not stated |

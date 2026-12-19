@@ -427,7 +427,8 @@ payment came in and how much, so the cashier does not have to look at the screen
   name in the app's private preferences (`cashier_voice`). The default is read from the code
   (`CashierVoiceSettings`), not tested.
 - **Lifetime.** Android's `TextToSpeech` is created when the cashier screen opens with the switch
-  on, and shut down when the screen closes or the switch is turned off. Nothing is said while
+  on, and shut down when the screen closes or the switch is turned off (read from the code; the
+  `TextToSpeech` calls are not tested). Nothing is said while
   another screen is in front; what settled meanwhile is said on return (see *Not lost, not late*).
   Closing the cashier ends its watch: an order paid while it is closed is not announced.
 
@@ -491,7 +492,7 @@ cashier who misuses it, cannot move the shop's money. The cashier screen only bu
 requests (addresses derived from the viewing key) and reads the wallet's transactions.
 
 **What the viewing key reveals.** A full viewing key shows everything of that account, not only
-the shop's invoices:
+the shop's invoices (this is how Zcash viewing keys work; the list is not tested by this fork):
 
 - every incoming shielded payment, its amount, memo and time;
 - every outgoing payment the account makes (recipient, amount, memo, fee), because the UFVK
