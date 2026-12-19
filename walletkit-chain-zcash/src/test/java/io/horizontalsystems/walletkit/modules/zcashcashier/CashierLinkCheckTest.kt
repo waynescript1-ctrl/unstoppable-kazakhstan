@@ -36,9 +36,9 @@ class CashierLinkCheckTest {
         val capitals = uri.replace("zcash:$ours", "ZCASH:${ours.uppercase()}")
         assertEquals(CashierLinkCheck.Result.Matches(42), CashierLinkCheck.check(capitals, ours, orders))
         assertEquals(CashierLinkCheck.Result.Matches(42), CashierLinkCheck.check(uri.replace("zcash:", "Zcash:"), ours, orders))
-        // bech32 never mixes case: half capitals is not this address
+        // bech32 never mixes case: half capitals is no address at all, so the wallet refuses the link
         val mixed = ours.take(20).uppercase() + ours.drop(20)
-        assertEquals(CashierLinkCheck.Result.OtherAddress, CashierLinkCheck.check(uri.replace(ours, mixed), ours, orders))
+        assertEquals(CashierLinkCheck.Result.NotALink, CashierLinkCheck.check(uri.replace(ours, mixed), ours, orders))
         assertEquals(CashierLinkCheck.Result.OtherAddress, CashierLinkCheck.check(link(thief).replace(thief, thief.uppercase()), ours, orders))
     }
 
