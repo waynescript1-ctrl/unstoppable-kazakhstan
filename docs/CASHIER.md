@@ -229,6 +229,12 @@ after it appears on both days' reports with all its payments.
   the outgoing and older rows would push an order's payment out, and a day's Z-report exported
   again later would change (`CashierJournal`, tests: `CashierJournalTest`). The memo journal
   screen keeps its 1 000-row limit.
+- A note of **0 ZEC** with an order's memo is no payment of it. The memo is on the QR, and such
+  a note costs only a fee to send; it changes nothing: the order is not *Underpaid, 0 received*
+  and still expires, a real payment is not held back until the note is mined nor called paid in
+  parts, and the note does not make the order late (tests: `CashierZeroValueNoteTest`). The 0
+  share of a payment naming several orders with unknown outputs still flags the order as paid
+  together (see below).
 - A payment pays the order with **the same shop and code**. Codes are compared in the normalized
   form, so `7kq2-m9xd-f` pays `7KQ2M9XD`.
 - *Paid* when what came in is within half a tenge of the invoice at the rate of issue, and never
