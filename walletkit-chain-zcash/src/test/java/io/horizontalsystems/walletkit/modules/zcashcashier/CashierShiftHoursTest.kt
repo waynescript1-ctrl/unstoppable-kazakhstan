@@ -11,7 +11,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * docs/CASHIER.md#end-of-day: the Z-report's first and last order of the day, by when they were
+ * docs/CASHIER.md#z-report: the Z-report's first and last order of the day, by when they were
  * issued, in the shop's local time. Times only: no amount, address, memo or code.
  */
 class CashierShiftHoursTest {
