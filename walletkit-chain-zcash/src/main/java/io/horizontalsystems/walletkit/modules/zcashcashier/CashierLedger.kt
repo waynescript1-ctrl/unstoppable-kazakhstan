@@ -73,13 +73,18 @@ data class CashierLedger(
     ): Pair<CashierLedger, ShopOrder>? {
         val zec = CashierAmount.zecFor(amountKzt, rateKztPerZec)
         val valid = zec != null && Aq1DonationMemo.isCampaign(shop) && Aq1DonationMemo.isDonorCode(code) &&
-            amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && CashierAmount.isTiyn(amountKzt) && canNumber(code) &&
-            tipHeight > 0 && (item == null || CashierProducts.name(item) == item) &&
-            (tipKzt == null || CashierTip.fits(tipKzt, amountKzt)) && meetsMinimum(amountKzt)
+            validAmount(amountKzt, tipKzt) && canNumber(code) &&
+            tipHeight > 0 && (item == null || CashierProducts.name(item) == item)
         if (!valid || zec == null) return null
         val order = ShopOrder(nextNumber, shop, code, amountKzt, rateKztPerZec, zec, now, now + TTL_SECONDS, tipHeight, item, tipKzt)
         return copy(nextNumber = nextNumber + 1, orders = orders + order) to order
     }
+
+    // a tenge amount a typed one could be (above zero, at most the limit, whole tiyn), its tip at
+    // most a tenth of it, and not below the shop's minimum
+    private fun validAmount(amountKzt: BigDecimal, tipKzt: BigDecimal?): Boolean =
+        amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && CashierAmount.isTiyn(amountKzt) &&
+            (tipKzt == null || CashierTip.fits(tipKzt, amountKzt)) && meetsMinimum(amountKzt)
 
     // a next number the memo can carry (the counter stops at MAX_NUMBER) and a code not yet taken
     private fun canNumber(code: String): Boolean = nextNumber in 1..MAX_NUMBER && orders.none { it.code == code }
