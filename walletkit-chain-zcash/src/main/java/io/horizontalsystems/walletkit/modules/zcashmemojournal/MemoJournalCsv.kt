@@ -57,6 +57,7 @@ object MemoJournalCsv {
         FundMemo.Empty, null -> "none"
     }
 
-    private fun neutralize(text: String): String =
+    /** [text] with a `'` in front when a spreadsheet would read it as a formula; free text goes through it. */
+    fun neutralize(text: String): String =
         if (text.isNotEmpty() && text[0] in formulaStarts) "'$text" else text
 }

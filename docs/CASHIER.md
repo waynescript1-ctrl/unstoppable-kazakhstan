@@ -239,6 +239,7 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 | paid_kzt_at_issue_rate | `paid_zec × rate_kzt_per_zec`, to the tiyn |
 | confirmed | `yes` when every payment is mined |
 | txids | its payments, separated by `;` |
+| product | the product it was issued for, empty for a typed amount or an unmatched row; added as the last column so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so a spreadsheet does not read it as a formula |
 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
 formula. The day runs from local midnight on the phone.

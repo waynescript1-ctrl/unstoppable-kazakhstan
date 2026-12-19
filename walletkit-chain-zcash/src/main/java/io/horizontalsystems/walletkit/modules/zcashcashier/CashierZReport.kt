@@ -75,7 +75,7 @@ data class CashierSummary(
 object CashierZReport {
     val HEADER = listOf(
         "row", "order", "shop", "code", "issued_at", "status", "amount_kzt", "rate_kzt_per_zec",
-        "expected_zec", "paid_zec", "paid_kzt_at_issue_rate", "confirmed", "txids",
+        "expected_zec", "paid_zec", "paid_kzt_at_issue_rate", "confirmed", "txids", "product",
     )
 
     fun fileName(shop: String, date: LocalDate) = "z-report-$shop-$date.csv"
@@ -102,6 +102,8 @@ object CashierZReport {
             if (state.payments.isEmpty()) "" else state.paidKzt.toPlainString(),
             if (state.payments.isEmpty()) "" else yesNo(state.confirmed),
             state.payments.joinToString(";") { it.txId },
+            // the one field a person typed: made harmless if it starts like a formula
+            MemoJournalCsv.neutralize(order.item.orEmpty()),
         )
     }
 
@@ -119,6 +121,7 @@ object CashierZReport {
         "",
         yesNo(payment.confirmed),
         payment.txId,
+        "",
     )
 
     fun summary(book: CashierBook): CashierSummary {
@@ -152,7 +155,8 @@ object CashierZReport {
 
     private fun yesNo(value: Boolean) = if (value) "yes" else "no"
 
-    // Every field is a number, a slug, a code, a txid or a fixed word: none can start a formula
+    // Every field is a number, a slug, a code, a txid or a fixed word, none of which can start a
+    // formula, except the product name, which is neutralized in orderRecord
     private fun StringBuilder.appendRecord(fields: List<String>) {
         fields.joinTo(this, separator = ",") { MemoJournalCsv.field(it) }
         append("\r\n")
