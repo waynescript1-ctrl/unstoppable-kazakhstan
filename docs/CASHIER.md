@@ -234,11 +234,17 @@ after it appears on both days' reports with all its payments.
   and still expires, a real payment is not held back until the note is mined nor called paid in
   parts, and the note does not make the order late (tests: `CashierZeroValueNoteTest`). The 0
   share of a payment naming several orders with unknown outputs still flags the order as paid
-  together (see below). Known limit: a note of a few zatoshi is a payment. Sent with an unpaid
-  order's memo, it makes the order *Underpaid* (with a remainder link for the rest); sent next to
-  a full payment and left unmined, it keeps the order *Waiting for confirmation* until it is mined
-  or expires; mined after the expiry height, it marks the order late. Nothing is lost, the
-  cashier only waits.
+  together (see below).
+- **The mined payments decide.** An order is *Paid ✓* once its mined payments, in block order,
+  reach the invoice (within half a tenge). A payment still unmined next to them is extra: it does
+  not keep the order *Waiting for confirmation*, and while unmined it shows as more received
+  (*Overpaid*, if it is more than the tolerance) as any extra does. A payment mined after the one
+  that completed the invoice is extra too and never makes the order late; lateness is judged on
+  the payments up to that one (`CashierMatch.covering`). So a note of a few zatoshi that anyone
+  who read the QR can send cannot hold a paid order back or make it late; alone, it does make an
+  unpaid order *Underpaid*, since something did arrive. The receipt lists and sums the mined
+  payments only, and the amount to give back of an extra is shown only once every payment is
+  mined (tests: `CashierDustNoteTest`).
 - A payment pays the order with **the same shop and code**. Codes are compared in the normalized
   form, so `7kq2-m9xd-f` pays `7KQ2M9XD`.
 - *Paid* when what came in is within half a tenge of the invoice at the rate of issue, and never
@@ -255,7 +261,7 @@ after it appears on both days' reports with all its payments.
   invoice. A remainder paid after the invoice's blocks ran out still adds up and is marked late.
   No remainder is offered for an order paid together with others (the split is a guess) (tests:
   `CashierRemainderTest`).
-- **Overpaid counts as paid** once every payment is mined: the customer paid at least the
+- **Overpaid counts as paid** once the mined payments reach the invoice: the customer paid at least the
   invoice, so the order shows *Overpaid ✓* (still red, with what came in), counts in the day's
   *paid* orders and is announced (`OrderState.settled`, tests:
   `CashierZReportTest.anOverpaidOrderWhosePaymentsAreMinedCountsAsPaid`,
@@ -387,7 +393,7 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 | amount_kzt, rate_kzt_per_zec, expected_zec | the invoice and its rate of issue |
 | paid_zec | the sum of its payments |
 | paid_kzt_at_issue_rate | `paid_zec × rate_kzt_per_zec`, to the tiyn |
-| confirmed | `yes` when every payment is mined |
+| confirmed | `yes` when every payment is mined, or the mined ones already reach the invoice |
 | txids | its payments, separated by `;` |
 | product | the product it was issued for, empty for a typed amount or an unmatched row; added after `txids` so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so a spreadsheet does not read it as a formula |
 | tip_kzt | the tip included in `amount_kzt`, empty without one and for unmatched rows; the last column |
@@ -455,7 +461,7 @@ payment came in and how much, so the cashier does not have to look at the screen
   once it is mined. An order is announced once; if its payment later drops out (an unmined
   transaction expired, or a block was undone), it stops being *Paid* and is announced again only
   when it is paid and mined again (`CashierAnnouncer`, tests: `CashierAnnouncerTest`).
-  *Overpaid* with every payment mined is announced like *Paid*, with the invoice's amount (the
+  *Overpaid* whose mined payments reach the invoice is announced like *Paid*, with the invoice's amount (the
   customer paid at least that; the screen keeps *Overpaid* in red with what came in, so the cashier
   sees the extra). *Underpaid* is not announced: the cashier has to look.
 - **Not lost, not late.** What settles while the speech engine is still starting, or while
@@ -489,7 +495,7 @@ payment came in and how much, so the cashier does not have to look at the screen
 
 For a noisy market or a quiet café, the switch *Quiet signal* under the voice switch makes the
 phone vibrate briefly and the screen flash green once when an order is paid. It follows the same
-rule as the voice (paid in full with every payment mined, seen turning so by the open screen,
+rule as the voice (paid in full by mined payments, seen turning so by the open screen,
 within 2 minutes) but has a queue of its own (`CashierAlerts`, tests: `CashierAlertsTest`):
 it works with the voice or instead of it, and signalling an order never takes it off the voice's
 queue. It shows and says nothing about the order. Off by default, kept per shop name next to the
