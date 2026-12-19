@@ -110,6 +110,18 @@ class CashierProductTest {
         assertEquals("Шұбат", CashierLedgerJson.decode(text)!!.orders.single().item)
     }
 
+    @Test
+    fun aPriceWithMoreThanTwoDecimalsInTheFileIsDroppedAndNeverIssued() {
+        // the memo's note carries tenge to the tiyn; a price edited to a third decimal would make
+        // the invoice ask for one amount and its memo name another
+        val text = CashierLedgerJson.encode(shop.withProduct("Шұбат", "1500")!!.withProduct("Құрт", "800")!!)
+            .replace("\"priceKzt\":\"1500\"", "\"priceKzt\":\"1500.555\"")
+        assertEquals(listOf(CashierProduct("Құрт", BigDecimal("800"))), CashierLedgerJson.decode(text)!!.products)
+        assertNull(shop.issue(BigDecimal("1500.555"), rate, "7KQ2M9XD", NOW, HEIGHT, "Шұбат"))
+        // trailing zeros are no extra decimals
+        assertEquals(BigDecimal("1500.500"), shop.issue(BigDecimal("1500.500"), rate, "7KQ2M9XD", NOW, HEIGHT)!!.second.amountKzt)
+    }
+
     private companion object {
         const val NOW = 1_766_000_000L
         const val HEIGHT = 3_000_000L
