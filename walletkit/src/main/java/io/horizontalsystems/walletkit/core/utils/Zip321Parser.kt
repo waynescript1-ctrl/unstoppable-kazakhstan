@@ -41,6 +41,12 @@ internal object Zip321Parser {
     private val hexRegex = Regex("^[0-9A-Fa-f]{2}$")
     private val known = setOf("address", "amount", "memo", "label", "message")
 
+    // Unstoppable's own Receive screen (before this fork) writes a Zcash amount link as
+    // `zcash:<address>?blockchain_uid=zcash&amount=X&token_uid=native`. These two names, with
+    // exactly these values, are accepted and ignored so such links still pay; any other value
+    // of them, and every other name outside ZIP-321's grammar, is refused.
+    private val legacy = mapOf("blockchain_uid" to "zcash", "token_uid" to "native")
+
     // ZIP-321 qchar: unreserved, pct-encoded, allowed-delims, ":" and "@"
     private const val QCHAR_EXTRA = "-._~!$'()*+,;:@%"
 
@@ -78,8 +84,8 @@ internal object Zip321Parser {
             if (segment.isEmpty()) continue
             val name = segment.substringBefore('=').lowercase(Locale.ROOT)
             val value = if ('=' in segment) segment.substringAfter('=') else null
-            val ok = validName(name) && names.add(name) &&
-                (value?.let { validValue(name, it) } ?: (name !in known))
+            val ok = names.add(name) && legacy[name]?.let { it == value }
+                ?: (validName(name) && (value?.let { validValue(name, it) } ?: (name !in known)))
             if (!ok) return null
             if (value != null && name in known) result[name] = value
         }

@@ -53,6 +53,28 @@ class Zip321StrictTest {
         assertEquals(AddressUriResult.WrongUri, parser.parse("$sapling?tx_amount=5"))
     }
 
+    // as Unstoppable's Receive screen (AddressUriService before this fork) shares an amount
+    @Test
+    fun anAmountLinkWrittenByUnstoppableItselfIsReadWithItsAmount() {
+        val result = uri("$sapling?blockchain_uid=zcash&amount=1.5&token_uid=native")
+        assertEquals(0, (result.amount as AddressUri.Amount.Decimals).value.compareTo(BigDecimal("1.5")))
+        assertEquals(address, result.address)
+        // the two names are ignored: they set nothing
+        assertEquals(setOf(AddressUri.Field.Amount), result.parameters.keys)
+        assertEquals(setOf(AddressUri.Field.Amount), uri("$sapling?amount=1.5&Token_UID=native").parameters.keys)
+    }
+
+    @Test
+    fun theLegacyNamesWithAnotherValueOrTwiceAreRefused() {
+        for (query in listOf(
+            "blockchain_uid=ethereum&amount=1", "amount=1&token_uid=eip20:0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "blockchain_uid=ZCASH&amount=1", "blockchain_uid=zcash&amount=1&blockchain_uid=zcash",
+            "token_uid=native&TOKEN_UID=native", "blockchain_uid", "token_uid=",
+        )) {
+            assertEquals(query, AddressUriResult.WrongUri, parser.parse("$sapling?$query"))
+        }
+    }
+
     @Test
     fun anUppercaseAmountIsTheAmount() {
         val amount = uri("$sapling?AMOUNT=1.5").amount as AddressUri.Amount.Decimals
