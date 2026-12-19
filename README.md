@@ -6,6 +6,12 @@
 
 **Step 2 of the path of one donation** ([docs/path-of-money.svg](docs/path-of-money.svg)): the wallet that pays in tenge terms. The other steps are separate submissions: 1 [zip321-kit](https://github.com/waynescript1-ctrl/zip321-kit), 3 [zingo-zns-profile](https://github.com/waynescript1-ctrl/zingo-zns-profile), 4 [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor), 5 [Mör](https://github.com/waynescript1-ctrl/mor). The fund's own link for its testnet donation (0.01 TAZ to `auyl-mektep`) is read by this wallet's strict ZIP-321 parser with its address, amount and memo (`CashierFundLinkTest`); that donation was paid from the fund's own donor wallet, not from this app.
 
+### Found in Zcash, and fixed
+
+- **A pasted payment link lost its amount and memo.** Before: a `zcash:` link pasted into Send kept only the address (upstream behaviour, found on the emulator), so a pasted invoice could not match its order. After: it fills the same address, amount and memo as a scanned one, and order #9 was paid that way (`a1db3fede`, `PastedPaymentLinkTest`).
+- **ZIP 321 MUST violations, 17 → 0.** Before: the wallet's link parser (this branch at `13327a9`) accepted 17 zip321-kit vectors that a MUST of ZIP 321 forbids. After: all 17 are refused (`667bbfdfd`, `Zip321StrictTest`, `Zip321ConformanceTest`; [docs/ZIP321_MUST.md](docs/ZIP321_MUST.md)).
+- **Payment detection in the fork's own cashier.** Before: a transaction listed twice could be read from the wrong copy, and a cashier screen left open on a deleted wallet could write its orders back. After: an unmined copy wins, otherwise the copy in the highest block, and nothing is written once the wallet is deleted (`1b1cf08b8`, `CashierDetectionAdversarialTest`).
+
 ## What is proven / what is not
 
 Proven, each by the test or recorded run named:
@@ -20,9 +26,13 @@ Proven, each by the test or recorded run named:
 - Three live testnet payments of cashier invoices on the ARM emulator. With the build installed 19 Dec 14:50 (debug, testnet): order #7 (1 000 ₸ = 0.00323821 ZEC) paid from Unstoppable, txid `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`, turned *Paid ✓* in block 4763011; order #8 (300 ₸ = 0.00097291 ZEC) paid from Zingo, txid `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`, turned *Paid ✓ · Paid after expiry* with a receipt citing the txid. With the rc4 APK, order #9 (200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`) was paid with the rc4 APK by pasting its link into Send, which filled the amount and the memo: txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`, *Paid ✓* in block 4763123 ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)).
 - On an ARM emulator with the testnet build and the fund's viewing key: sync, the rate, an order issued with its QR, the order turning *Expired*, and the Z-report export with its SHA-256 ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#emulator-runs-arm-emulator-debug-build)).
 
+<p><img src="docs/img/live-u-cashier-invoice-qr.png" width="230" alt="Cashier: order #7, 1,000 ₸ = 0.00323821 ZEC, its QR and invoice code, Waiting"> <img src="docs/img/live-p2-paste-filled.png" width="230" alt="Send ZEC: the pasted link of order #9 filled 0.0006524 ZEC, a testnet address and the memo AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT"> <img src="docs/img/live-p4-paid9.png" width="230" alt="Cashier: orders #9, #8 and #7 Paid ✓ with their blocks; #8 Paid after expiry"></p>
+
+QR of order #7 → order #9's link pasted into Send, amount and memo filled → orders #7 to #9 *Paid ✓* (testnet, emulator).
+
 Not proven:
 
-- The Z-report rows of the two paid orders were not recorded; the payments were made on an emulator, not between two phones.
+- The Z-report rows of the paid orders were not recorded; the payments were made on an emulator, not between two phones.
 - Not run on a physical phone; the talking cashier has not been heard on a device.
 - Keep-screen-on, the remainder QR and the bilingual customer display are not covered by tests as drawn on screen: only the text they carry is (`CashierCustomerDisplayTest`, `CashierRemainderTest`); Compose drawing is not unit-tested.
 - Of the features added on 19 Dec, only the receipt, the *Paid after expiry* mark and the pasted-link fill were seen on the emulator (live run above); the rest (rate source line, shift check, customer display and later) were not checked there.
@@ -119,6 +129,8 @@ Code paths are under `walletkit-chain-zcash/src/main/java/io/horizontalsystems/w
 
 What ran: the JVM tests above; on the emulator with the testnet build and the Ashyq Qor fund's viewing key, sync, the rate, orders issued with their QR, an order turning *Expired*, the list of payments without an order, and the Z-report export with its SHA-256 (19 Dec 2026). Live testnet payments on the emulator: order #7 paid from Unstoppable (`29e605fd…`, *Paid ✓*, block 4763011) and order #8 paid from Zingo after it had expired by blocks (`7001c619…`, *Paid ✓ · Paid after expiry*, receipt), and with the rc4 APK order #9 paid by pasting its link into Send (`9ae84df8…`, *Paid ✓*, block 4763123); details in [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026). The Z-report rows of these orders were not recorded. Block-height expiry and the link check are covered by unit tests only.
 
+**Next to other category I projects** ([docs/COMPARISON.md](docs/COMPARISON.md)): this fork runs in the wallet on the shop's phone without the spending key, with the National Bank ₸ rate and its date, expiry by block height, a Z-report, a Kazakh interface, three live testnet txids and the zip321-kit vectors; for ZecWaiter (AI café waiter) and ZecDesk (HTTP 402 API) the table repeats only their own claims, not checked by us.
+
 ## Part of a pipeline
 
 This fork is one of five separate projects by the same author. Each works alone and is submitted on its own. Together they follow one gift: Aigerim from Pavlodar helps an animal shelter.
@@ -187,38 +199,9 @@ Expected results (last run 19 Dec 2026, JDK 21):
 - `check_translations.py`: `1937 strings checked against 10 locales` and `All strings are translated.`
 - ZIP-321 conformance: `Zip321ConformanceTest` (7 tests, counted in the 834 above) runs all 147 vectors of zip321-kit (`walletkit/src/test/resources/zip321-vectors.json`, copied unchanged from the `ideas` branch at `65ff5b623`) through `AddressUriParser`. **127 agree** (accepted with the same address, amount, memo, label and message, or refused). **8 are refused on purpose**: 4 multi-payment links, 2 with `req-asset`, 2 whose memo is not UTF-8 text. **11 invalid only because of the address** (checksum, receivers, network) pass the URI parser; such addresses are checked later on the Send screen by the Zcash SDK, which this JVM test does not run. **1 is a mismatch**: a memo to a `tutest1` address (a draft encoding of a transparent-only Unified Address that the parser does not know as transparent) is accepted by the URI parser. Zcash links are read by `Zip321Parser` from the text as written: no percent escape in the address, a parameter name, `amount` or `memo`; names compared without case; no empty address, `zcash://` or `#`; an address only in base58 or one-case bech32, never Sprout (`zc`, `zt`); canonical memo; strict UTF-8 in `label` and `message` (more cases in `Zip321StrictTest`). One deviation on purpose: the two names Unstoppable's own Receive screen writes into a Zcash amount link, `blockchain_uid=zcash` and `token_uid=native`, are accepted once each with exactly these values and ignored, so links shared from store builds still pay; any other value, and every other name with `_`, is refused. The test lists every vector outside the first group, so any change in the parser's answer to a vector fails it.
 
-**ZIP 321 MUST violations: 17 → 0.** [zip321-kit's CONFORMANCE.md](https://github.com/waynescript1-ctrl/zip321-kit/blob/main/docs/CONFORMANCE.md) counted 17 vectors where Unstoppable's `AddressUriParser` (this branch at `13327a9`, before `Zip321Parser`) accepted what a MUST of ZIP 321 forbids. Each is now checked by `Zip321ConformanceTest.everyVector_hasItsListedOutcome` and `Zip321ConformanceTest.invalidVectors_areNotAcceptedUnlessListed`:
+**ZIP 321 MUST violations: 17 → 0**: the 17 vectors, the MUST each broke and the test that refuses it are in [docs/ZIP321_MUST.md](docs/ZIP321_MUST.md).
 
-| vector | link (shortened) | MUST broken | now |
-|---|---|---|---|
-| `zip-invalid-pct-in-amount` | `?amount=1%30` | percent escape outside `qchar` | refused |
-| `zip-invalid-pct-in-name` | `?%61mount=1` | percent escape outside `qchar` | refused |
-| `zip-invalid-pct-in-address` | `zcash:%74m…` | percent escape outside `qchar` | refused |
-| `memo-pct` | `?memo=SG%6B` | percent escape outside `qchar` | refused |
-| `zip-invalid-authority` | `zcash://tm…` | grammar | refused |
-| `empty-address-param` | `?address=&amount=1` | address needed for each index | refused |
-| `amount-only` | `zcash:?amount=1` | address needed for each index | refused |
-| `unknown-only` | `zcash:?foo=bar` | address needed for each index | refused |
-| `index-empty` | `?address.=…` | grammar | refused |
-| `index-nonnumeric` | `?address.a=…` | grammar | refused |
-| `index-negative` | `?address.-1=…` | grammar | refused |
-| `label-slash` | `?message=a/b` | grammar | refused |
-| `fragment` | `?amount=1#x` | grammar | refused |
-| `name-starts-digit` | `?1abc=2` | grammar | refused |
-| `name-underscore` | `?a_b=2` | grammar | refused |
-| `path-bad-char` | `zcash:zs1…-x?amount=1` | grammar (a `-` in the address) | refused (also `Zip321StrictTest.anAddressOutsideTheZcashAlphabetsOrASproutAddressIsRefused`) |
-| `addr-sprout` | `zcash:zc8E7R…` | Sprout addresses MUST NOT be supported | refused (also `Zip321StrictTest.anAddressOutsideTheZcashAlphabetsOrASproutAddressIsRefused`) |
-
-Manual steps (what you should see):
-
-1. **Kazakh:** Settings > Appearance > Language > Қазақша. Every screen switches to Kazakh.
-2. **Tenge:** Settings > Appearance > Base Currency > KZT. After the first rate download (needs internet) prices read like `12 461 ₸`, the sign after the number.
-3. **Payment request:** Balance > ZEC > Receive > Shielded > Set Amount; enter amount, memo, label > Confirm. The QR and Copy/Share give `zcash:<address>?amount=...&memo=...&label=...`. At 21 000 001 ZEC Confirm is grey.
-4. **Donation request:** in the same dialog type a campaign, e.g. `baspana-almaty`. The dialog shows a donor code like `E90Q-WA2D-Q`; the memo becomes `AQ1|baspana-almaty|E90QWA2D|<note>` and the byte counter counts all of it.
-5. **Memo journal:** testnet build (`-PzcashTestnet=true`). Manage Wallets > Watch Wallet with the fund's viewing key (`infra/fund.ufvk.txt` in the [Ashyq Qor repository](https://github.com/waynescript1-ctrl/ashyq-qor), birthday 4752783). After sync, Balance > ZEC > Memo journal lists the fund's testnet transactions with badges; on 18 Dec this was 4 incoming (0.0902 ZEC) and 2 outgoing (0.0502 ZEC).
-6. **Journal tools:** type a donor code or one group of four in the search; tap the kind button to cycle All, Donations, Votes, Spends; tap a campaign row to narrow the list (a chip clears it); tap a row to copy its donor code; tap Share to export CSV: the share text is `<sha256>  memo-journal-<date>.csv` and the header shows the same hash.
-7. **Request from a watch-only wallet:** in the watch wallet, ZEC > Receive > Set Amount with a Fund campaign gives the same AQ1 request.
-8. **Cashier:** in a wallet watched from a viewing key, Balance > ZEC > Cashier (under Memo journal). Type a shop name (`dukeni-almaty`) and an amount in tenge: under the amount the ZEC value and `1 ZEC = … ₸` appear (needs the price, so internet); Issue order #1 shows the QR, the link (Copy/Share) and the invoice code. Under the form, *Products*: add a product with a name and a price (e.g. `Шұбат 1 л`, `1500`); a tap on it issues the next order at that price, with the name in the request's label. The order is listed as *Waiting* and turns *Expired* after 12 blocks (about 15 minutes; counted in blocks, not by the phone's clock). Paying the QR from another wallet (testnet build with the fund's key, or any shop key) shows *Waiting for confirmation* once the watch wallet sees the payment and turns it *Paid ✓* once the payment is mined; the share icon of the day's summary exports `z-report-<shop>-<date>.csv` and shows its SHA-256. The matching rules are checked by `CashierMatchTest` and `CashierVectorsTest` (`walletkit-chain-zcash/src/test/resources/cashierVectors.json`).
+Manual steps for each feature (what you should see): [FORK_README.md](FORK_README.md#how-to-try-each-feature).
 
 ## 7. Project Limitations
 
@@ -252,16 +235,7 @@ So all features listed above existed before the event except the cashier with a 
 
 ## Upstream contributions
 
-Two changes from this fork were offered back to Unstoppable Wallet as pull requests to [horizontalsystems/unstoppable-wallet-android](https://github.com/horizontalsystems/unstoppable-wallet-android):
-
-State as `gh pr view` showed it on 19 Dec 2026. No maintainer review is recorded on either pull request yet.
-
-| PR | What it does | Status |
-|---|---|---|
-| [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) | Read ZIP-321 memo, label and message from `zcash:` payment links | open; the automated reviewer (CodeRabbit) asked for changes, a commit answering them was pushed on 19 Dec 09:21 UTC, waiting for a new review |
-| [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) | Remove the unused Zcash memo decoder | open; approved by the automated reviewer (CodeRabbit), not merged |
-
-The same pull request carries the fix for a link like `zcash:<addr>?amount=1%30`, which the upstream parser read as 10 ZEC because it decoded `%` before reading the amount. In this fork the fix goes further: `zcash:` links are read by `Zip321Parser` on the raw text (commit 2bb5b902d), and 127 of the 147 zip321-kit vectors agree (section 6).
+Two changes were offered back to Unstoppable Wallet as pull requests [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) (read ZIP-321 memo, label and message, with the `amount=1%30` fix) and [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) (remove the unused Zcash memo decoder); both open on 19 Dec 2026, no maintainer review yet. Status and details: [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md#pull-requests-to-upstream).
 
 ## Challenge
 

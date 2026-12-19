@@ -27,3 +27,16 @@ All runs used `./gradlew --offline :walletkit:testDebugUnitTest` or `:walletkit-
 - **Row 1:** the two upstream lines of `ZcashTransactionsProvider.kt` put back: `val memo = synchronizer.getMemos(it).firstOrNull()`, and the `ZcashTransaction(...)` call without the memo list. The whole upstream file cannot be used because the memo journal needs `allTransactions()`. The three tests named fail. The test uses a stand-in for the SDK synchronizer that reports the memos given.
 - **Row 7:** `ZcashBlockDate.estimate` reduced to the upstream call, the SDK date for the height as it is. The three tests named fail. In the test, the SDK's answer is modelled on its bundled checkpoints: 2 500 blocks apart, the newest `3654110.json` at 1796705374 (8 Dec 2026). That the SDK dates a height by the checkpoint at or below it was read from the SDK bytecode (`SdkSynchronizer.estimateBirthdayDate` calls `CheckpointTool.loadNearest`). It was not observed on a device.
 - **Row 1, the empty memo coming first:** this assumes that the SDK can report a sent transaction's change output, which has no memo, before the output that carries one. The fork's provider comment records this order. It was not reproduced on a device.
+
+## Pull requests to upstream
+
+Two changes from this fork were offered back to Unstoppable Wallet as pull requests to [horizontalsystems/unstoppable-wallet-android](https://github.com/horizontalsystems/unstoppable-wallet-android):
+
+State as `gh pr view` showed it on 19 Dec 2026. No maintainer review is recorded on either pull request yet.
+
+| PR | What it does | Status |
+|---|---|---|
+| [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) | Read ZIP-321 memo, label and message from `zcash:` payment links | open; the automated reviewer (CodeRabbit) asked for changes, a commit answering them was pushed on 19 Dec 09:21 UTC, waiting for a new review |
+| [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) | Remove the unused Zcash memo decoder | open; approved by the automated reviewer (CodeRabbit), not merged |
+
+Pull request #10080 also carries the fix for a link like `zcash:<addr>?amount=1%30`, which the upstream parser read as 10 ZEC because it decoded `%` before reading the amount. In this fork the fix goes further: `zcash:` links are read by `Zip321Parser` on the raw text (commit 2bb5b902d), and 127 of the 147 zip321-kit vectors agree (README, section 6).
