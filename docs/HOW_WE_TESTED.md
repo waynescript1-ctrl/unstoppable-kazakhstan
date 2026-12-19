@@ -50,8 +50,9 @@ cashier watched a testnet viewing key.
   as *Memo names another shop*; it was not counted as an order.
 - **Found live, then fixed**: pasting a `zcash:` link into the recipient field of Send kept only the address, the amount and the memo were dropped (upstream behaviour), while scanning kept them. The fix came after this run: a pasted link now fills the amount and memo as a scanned one does, and a refused link fills nothing (`PastedPaymentLinkTest`). It was then checked on the emulator, see order #9.
 - **Order #9**, with the rc4 APK (`build-weekend-2026-rc4`, built from `5693d9d41`): 200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`. Its link was pasted into Send, which filled the amount and the memo; sent as txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`. The cashier showed *Paid ✓*, block 4763123. Screens: [the filled Send form](img/live-p2-paste-filled.png), [orders #7 to #9 paid](img/live-p4-paid9.png).
+- **Order #10**, with the rc4 APK: 150 ₸ = 0.00048715 ZEC, memo `AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT`. The cashier wallet issued it and its link was copied; Wallet 1 pasted it into Send, which filled the amount and the memo; Confirm, Send: txid `370056eb6f69982de8c9bcd8a1bc68fa9a04a678ace6eabbf1c423064464b370`. The cashier showed *Paid ✓* and the receipt. Recording: [video/cashier-e2e.mp4](video/cashier-e2e.mp4) (30 s, 540 px, no sound, cut from three screen recordings with the switch between wallets left out); screen: [live-p5-paid10.png](img/live-p5-paid10.png).
 
-Screens and clips of these runs are kept on the laptop, not in the repository.
+Other screens and clips of these runs are kept on the laptop, not in the repository.
 
 ## What never ran
 
