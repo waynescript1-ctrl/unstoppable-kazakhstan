@@ -158,6 +158,30 @@ class CashierLedgerStoreTest {
     }
 
     @Test
+    fun aLedgerLeftOnlyInTheTemporaryFileIsReadBack() {
+        // a save that stopped after the old file was removed and before the new one was renamed
+        val filesDir = tmp.newFolder("files")
+        CashierLedgerStore(filesDir, "account-1").save(ledger)
+        val saved = File(filesDir, "cashier/account-1.json")
+        assertTrue(saved.renameTo(File(filesDir, "cashier/account-1.json.tmp")))
+        val store = CashierLedgerStore(filesDir, "account-1")
+        assertEquals(ledger, store.load())
+        assertFalse(store.damaged)
+        // and it is the ledger file again
+        assertEquals(listOf("cashier${File.separator}account-1.json"), filesUnder(filesDir))
+    }
+
+    @Test
+    fun aHalfWrittenTemporaryFileIsNotALedger() {
+        val filesDir = tmp.newFolder("files")
+        File(filesDir, "cashier").mkdirs()
+        File(filesDir, "cashier/account-1.json.tmp").writeText("{\"version\":")
+        val store = CashierLedgerStore(filesDir, "account-1")
+        assertEquals(CashierLedger(), store.load())
+        assertFalse(store.damaged)
+    }
+
+    @Test
     fun aSaveThatWorksNeverReportsAFailure() {
         val store = CashierLedgerStore(tmp.newFolder("files"), "account-1")
         assertTrue(store.trySave(ledger))
