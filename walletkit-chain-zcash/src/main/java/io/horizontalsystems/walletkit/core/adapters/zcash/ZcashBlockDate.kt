@@ -21,7 +21,8 @@ object ZcashBlockDate {
         checkpointDate: suspend (height: Long) -> Date?,
     ): Date? {
         if (height <= newestCheckpointHeight) return checkpointDate(height)
-        val newest = checkpointDate(newestCheckpointHeight) ?: return null
-        return Date(newest.time + (height - newestCheckpointHeight) * BLOCK_SPACING_SECONDS * 1000)
+        return checkpointDate(newestCheckpointHeight)?.let { newest ->
+            Date(newest.time + (height - newestCheckpointHeight) * BLOCK_SPACING_SECONDS * 1000)
+        }
     }
 }
