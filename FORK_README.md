@@ -1,10 +1,10 @@
 # Unstoppable Wallet: Kazakhstan edition (Android fork)
 
-Fork of Unstoppable Wallet for the Unstoppable Challenge question "What would you add to a Zcash wallet built for Kazakhstan?". Branch: `kazakhstan-edition`.
+Fork of Unstoppable Wallet for the Unstoppable Open-Source Challenge, category I Payments, on the question "What would you add to a Zcash wallet built for Kazakhstan?". Branch: `kazakhstan-edition`.
 
 ![One memo format, one name client, three wallets: the donor pays from this fork with an AQ1 memo, a payer in Zingo pays a ZNS name after a Zcash.me profile check, the Ashyq Qor fund counts the gift by its public viewing key, and anyone audits with a watch-only wallet](docs/kazakhstan-edition/pipeline.png)
 
-This fork is one of three parts that share one memo format (`AQ1`) and one ZNS client: the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund, this wallet, and a Zingo branch that checks a Zcash.me profile before a payment to a name.
+This fork is one of three parts that share one memo format (`AQ1`) and one ZNS client: the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund, this wallet, and a Zingo branch that checks a Zcash.me profile before a payment to a name. These three, with zip321-kit and Mor, are five separate projects by the same author, each submitted on its own (README, *Part of a pipeline*).
 
 ## What was added and why
 
@@ -109,12 +109,12 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 811 tests, `:walletkit-chain-zcash:testDebugUnitTest` 445 tests, `:architecture-tests:test` 30 tests; all 1286 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 811 tests, `:walletkit-chain-zcash:testDebugUnitTest` 445 tests, `:architecture-tests:test` 30 tests; all 1286 pass. The totals are from the run at `1f56cd2f9`; the per-class counts below are the `@Test` methods in each file, counted after it; the module totals counted the same way are 811, 445 and 30. The fork's own test classes:
 
 `walletkit`:
 
 - `ZcashRequestUriTest`: 10 tests (ZIP-321 request building, memo encoding, byte limit, unreserved label characters)
-- `ZcashPaymentUriTest`: 16 tests
+- `ZcashPaymentUriTest`: 19 tests
 - `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (10), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
 - `UriEncodedSeparatorTest`: 2 tests (a percent-encoded `&`/`=` inside a value does not replace the amount, `zcash:` and `bitcoin:`); `AddressUriParserAmountTest` (9) is upstream's
 - `FallbackFiatRatesTest`: 20 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, the 24-hour history boundary, a stored rate that is not positive, keeping the last good rate on failure, a saved time ahead of the clock, a rate older than 3 days or saved ahead of the clock is no rate)
@@ -157,20 +157,24 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 811 tests, `
 - `ZcashBlockDateTest`: 5 tests (Block Date of a birthday height past the newest SDK checkpoint, and a height beyond the tip dated in the future)
 - `ZcashNetworkSelectorTest`: 3 tests (testnet only in a debug build with the switch on; mainnet otherwise, and release builds ignore the switch)
 - `CashierVectorsTest`: 7 tests (every case of `cashierVectors.json`: invoice memos built and parsed, read by the memo journal as a donation of the shop, tenge to ZEC and the tolerance, 12 matching scenarios)
-- `CashierMatchTest`: 13 tests (expiry, late and unconfirmed payments, paid twice, a duplicate listing, underpaid, the rate of issue, code normalization, a renamed shop, wrong shop, unmatched payments of the day, several orders in one transaction, order)
-- `CashierLedgerTest`: 7 tests (order numbers, no order without shop, rate or amount, unique codes, pruning, JSON round trip, a damaged file)
+- `CashierMatchTest`: 16 tests (expiry, late and unconfirmed payments, paid twice, a duplicate listing, underpaid, the rate of issue, code normalization, a renamed shop, wrong shop, unmatched payments of the day, several orders in one transaction with known and unknown output values, order)
+- `CashierLedgerTest`: 12 tests (the shop name kept as the memo needs it, order numbers, the block height of issue and expiry 12 blocks later, no order without a height, a clock that jumped ahead, a ledger saved before heights were kept, no order without shop, rate or amount, unique codes, pruning, JSON round trip, a damaged file)
 - `CashierAmountTest`: 3 tests (tenge as typed: spaces, comma, two decimals, the limit)
-- `CashierZReportTest`: 7 tests (the Z-report CSV row by row, no payer text in it, no cell that starts a formula, same bytes and hash, the day's summary, an unmined payment not counted as paid, local midnight)
+- `CashierZReportTest`: 8 tests (an overpaid order with mined payments counted as paid, the Z-report CSV row by row, no payer text in it, no cell that starts a formula, same bytes and hash, the day's summary, an unmined payment not counted as paid, local midnight)
 - `CashierDayTest`: 8 tests (an order issued before midnight and paid after it, an invoice open at midnight, a late payment for yesterday's order, an unmined payment for an older order, yesterday's settled orders, an unknown code, no shop name set, another shop)
-- `CashierRateTest`: 4 tests (the price's age checked at use, not at arrival; no or no positive price; a tenge rate older than 3 days)
+- `CashierRateTest`: 5 tests (the price's age checked at use, not at arrival; a price dated ahead of a phone whose clock is behind; no or no positive price; a tenge rate older than 3 days)
 - `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address)
 - `CashierCannotSpendTest`: 4 tests (the cashier only on a viewing-key wallet; that account holds the key and its birthday only, is a watch account, and does not print the key)
-- `CashierLedgerStoreTest`: 6 tests (the orders are one file in `cashier/`, an account id cannot lead elsewhere, a damaged file is kept aside and reported, never replaces an earlier one, is never saved over; a good file is not damaged)
+- `CashierLedgerStoreTest`: 8 tests (deleting a wallet removes its ledger, leftovers and voice switch, a voice switch another wallet still uses is kept, the orders are one file in `cashier/`, an account id cannot lead elsewhere, a damaged file is kept aside and reported, never replaces an earlier one, is never saved over; a good file is not damaged)
 - `CashierNumberWordsTest`: 6 tests (0 to 999 999 999 in Kazakh, Russian and English words: 0, 1, 2, 5, 11, 21, 100, 101, 1000, 1500, 2000, 4200, 21 000, a million, the largest; Russian тысяча/тысячи/тысяч and одна/две; words only, the range)
-- `CashierVoiceTest`: 10 tests (the talking cashier's sentences, rounding to the whole tenge, only Paid and mined is spoken, the invoice's amount, never zero tenge, nothing but "payment received" and the amount, the voice's language, offline voices only)
+- `CashierVoiceTest`: 11 tests (an overpaid order said with the invoice amount, the talking cashier's sentences, rounding to the whole tenge, only Paid and mined is spoken, the invoice's amount, never zero tenge, nothing but "payment received" and the amount, the voice's language, offline voices only)
 - `CashierAnnouncerTest`: 13 tests (an order is announced once and only on a change to Paid and mined seen live: not on screen open, not before the journal is read, not while unmined, a payment that drops out, a block undone, a late payment, a top-up, overpaid, two at once, an order that comes back)
 - `CashierAnnounceQueueTest`: 5 tests (an announcement waits until it is said, in order, only while the order stays paid, at most 2 minutes, and is forgotten when the voice is turned off)
-- `MemoJournalCsvShareTest`: 4 tests (an export is one file in the cache's export folder, replaces the last one, cannot leave the folder; the file provider shares that folder only and is not exported)
+- `CashierProductTest`: 6 tests (a product name trimmed, kept short and plain; products added only with a valid price and a distinct name; a tapped product issues an order at its price with its name in the label, not the memo; an item that is no valid product name issues no order; products saved with the ledger and removed; a product tampered with in the file is dropped)
+- `CashierLinkCheckTest`: 7 tests (the invoice link reads back as its order; a link to another address refused even with the order's amount and memo; the order's memo with another amount, or its code with another note, reported as changed; a link to this cashier naming no order; what is not an accepted `zcash:` link; no link without an address of the cashier's own)
+- `CashierBlockExpiryTest`: 9 tests (an order waits until the tip reaches its expiry height; moving the phone clock forward or back neither expires nor revives an order; a payment mined after the expiry height pays but is late, one mined in time is not, whatever its timestamp; an unmined payment is late only once the tip reached the height; an unknown tip keeps the order waiting; an order saved before heights were kept follows its clock time; the day keeps an order open by blocks)
+- `CashierJournalTest`: 3 tests (payments read from before the oldest order; an incoming payment read however many rows the wallet has; outgoing and older transactions not read)
+- `MemoJournalCsvShareTest`: 5 tests (exports left from an earlier run deleted at start, an export is one file in the cache's export folder, replaces the last one, cannot leave the folder; the file provider shares that folder only and is not exported)
 
 `architecture-tests`:
 
@@ -260,9 +264,12 @@ The code, tests and documentation of this fork were written with Claude Code (An
 
 ## Try it
 
-Debug builds (private release): https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1
+Debug build (pre-release): [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc2)
 
-- `unstoppable-kazakhstan-debug.apk`: the normal wallet. SHA-256 `a8c3ec8f8af6ae711f3113481ff7bc0cf7eccfb5aa30da85b21e5319e86e0fd6`
-- `unstoppable-kazakhstan-debug-testnet.apk`: Zcash on testnet with a ZCASH TESTNET label, for demoing the memo journal; no real funds. SHA-256 `9d28738e117ced3fb3f9369be4155fbb771d33c6f18286972afcb78ffdb0d15c`
+- `unstoppable-kazakhstan-debug-testnet.apk`: built on 19 Dec 2026 from `1f56cd2f9` with `-PzcashTestnet=true`. Zcash on testnet with a ZCASH TESTNET label; holds the cashier and the memo journal; no real funds. SHA-256 `6ef77e1abfb12350280250f6fd29d384942a90baa860157c06e039390076c8bf`
 
-Install: `adb install -r <file>.apk`, or copy it to the phone and open it (allow installs from this source). Android 9+ (minSdk 28). Both are signed with the debug key.
+For the cashier, add a watch wallet from a viewing key (Manage Wallets > Watch Wallet), then open Balance > ZEC > Cashier.
+
+The older [rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier.
+
+Install: `adb install -r <file>.apk`, or copy it to the phone and open it (allow installs from this source). Android 9+ (minSdk 28). Signed with the debug key.
