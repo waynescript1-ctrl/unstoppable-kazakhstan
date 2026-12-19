@@ -530,7 +530,7 @@ customer; anyone who photographs the screen sees the same.
   wallet (txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`) was listed under *Payments without an order* as *Memo names another
   shop*, not counted as an order. The Z-report rows of these orders were not recorded. No run on
   a physical device is recorded.
-- Known limit (upstream Send screen): Pasting a `zcash:` link into the *Address* field of Send keeps only the address: the amount and the memo are dropped. Scanning the QR, with the camera or from the gallery, keeps them. A customer who pastes a cashier link must type the amount and the memo by hand, or the payment will not match the order.
+- Fixed after the live run: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a scanned one does; on the emulator it had kept only the address (upstream behaviour). A link the strict parser refuses still fills nothing (`PastedPaymentLinkTest`). Changing the recipient from the send screen itself still takes only the address of a link.
 - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers.
   Their codes never collide in practice (40 random bits), but each Z-report covers only its own
   phone's orders.

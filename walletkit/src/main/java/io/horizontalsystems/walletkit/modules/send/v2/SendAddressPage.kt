@@ -28,7 +28,7 @@ data class SendAddressPage(val token: Token, val address: String? = null) : HSPa
             allowNull = false,
             initialAddress = address,
             backIcon = R.drawable.close_24
-        ) { result, risky, owner ->
+        ) { result, risky, owner, _ ->
             result?.let {
                 resultEventBus.sendResult(Result(it, risky, owner))
                 navigation.removeLastOrNull()

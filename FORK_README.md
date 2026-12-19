@@ -133,6 +133,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `
 - `DonorCodeSourceTest`: 2 tests (a donor code is 8 draws of 5 bits from the `SecureRandom` given, and nothing else)
 - `NationalBankRequestTest`: 4 tests (the rate request: the date in Almaty as the only parameter, a fixed User-Agent, no redirect or cache, no request for another currency)
 - `RefusedPaymentLinkTest`: 3 tests (a refused `zcash:` link prefills nothing: scanner and payment links, the send amount, the address field)
+- `PastedPaymentLinkTest`: 3 tests (a `zcash:` link pasted into the recipient field fills the same address, amount and memo as a scanned one; a refused link, a plain address or another chain's link fills nothing)
 
 `walletkit-chain-zcash`:
 

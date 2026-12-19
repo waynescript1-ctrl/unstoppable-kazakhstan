@@ -32,7 +32,7 @@ data class SwapSettingsRecipientPage(val input: Input) : HSPage() {
             zcashTransparentOnly = input.zcashTransparentOnly,
             // A split's address page slides up from the Recipients screen, so it closes with a cross
             backIcon = if (input.splitIndex != null) R.drawable.close_24 else null,
-        ) { address, _, _ ->
+        ) { address, _, _, _ ->
             resultEventBus.sendResult<Result>(Result(address))
             navigation.removeLastOrNull()
         }

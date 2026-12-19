@@ -39,8 +39,13 @@ data class SendRecipientPage(
             buttonTitle = stringResource(R.string.Button_Next),
             allowNull = false,
             initialAddress = address,
-        ) { result, risky, owner ->
+        ) { result, risky, owner, link ->
             result?.let {
+                // A payment link pasted or scanned into the field brings its own amount and memo,
+                // as a link scanned from the balance screen does; a plain address keeps the ones
+                // this page was opened with.
+                val amount = if (link != null) link.amount?.humanReadable(wallet.token.decimals) else amount
+                val memo = if (link != null) link.memo else memo
                 navigation.slideFromRight(
                     SendV2Page(
                         wallet = wallet,

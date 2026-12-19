@@ -34,11 +34,10 @@ import io.horizontalsystems.walletkit.core.address.AddressCheckResult
 import io.horizontalsystems.walletkit.core.address.AddressCheckType
 import io.horizontalsystems.walletkit.entities.Address
 import io.horizontalsystems.walletkit.entities.DataState
-import io.horizontalsystems.walletkit.modules.address.AddressParserModule
-import io.horizontalsystems.walletkit.modules.address.AddressParserViewModel
 import io.horizontalsystems.walletkit.modules.contacts.ContactPage
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.send.address.AddressValidationError
+import io.horizontalsystems.walletkit.modules.send.address.LinkPrefill
 import io.horizontalsystems.walletkit.ui.compose.components.FormsInputAddress
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.uiv3.TestTags
@@ -61,7 +60,9 @@ fun EnterAddressScreen(
     allowOwnAddress: Boolean = false,
     zcashTransparentOnly: Boolean = false,
     backIcon: Int? = null,
-    onResult: (address: Address?, risky: Boolean, owner: AddressOwner?) -> Unit
+    // linkPrefill: the amount and memo of a payment link entered in the field; null for a picked
+    // suggestion or a plain address
+    onResult: (address: Address?, risky: Boolean, owner: AddressOwner?, linkPrefill: LinkPrefill?) -> Unit
 ) {
     val viewModel = viewModel<EnterAddressViewModel>(
         factory = EnterAddressViewModel.Factory(
@@ -71,9 +72,6 @@ fun EnterAddressScreen(
             allowOwnAddress = allowOwnAddress,
             zcashTransparentOnly = zcashTransparentOnly,
         )
-    )
-    val paymentAddressViewModel = viewModel<AddressParserViewModel>(
-        factory = AddressParserModule.Factory(token = token, prefilledAmount = null)
     )
 
     val uiState = viewModel.uiState
@@ -85,7 +83,7 @@ fun EnterAddressScreen(
     LaunchedEffect(uiState.picked) {
         uiState.picked?.let {
             viewModel.onPickedAddressHandled()
-            currentOnResult(it.address, false, it.owner)
+            currentOnResult(it.address, false, it.owner, null)
         }
     }
 
@@ -118,7 +116,6 @@ fun EnterAddressScreen(
                             hint = stringResource(id = R.string.Send_Hint_Address),
                             state = inputFrameState(invalid, uiState.risky, phishingCheck),
                             status = phishingCheck?.let { { PhishingCheckStatus(it) } },
-                            textPreprocessor = paymentAddressViewModel,
                         ) {
                             viewModel.onEnterAddress(it)
                         }
@@ -155,7 +152,7 @@ fun EnterAddressScreen(
                             else -> buttonTitle
                         },
                         onClick = {
-                            onResult.invoke(uiState.address, uiState.risky, uiState.owner)
+                            onResult.invoke(uiState.address, uiState.risky, uiState.owner, uiState.linkPrefill)
                         },
                         enabled = uiState.canBeSendToAddress
                     )

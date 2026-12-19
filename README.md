@@ -51,7 +51,7 @@ shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk                          
 5. Under *Products*, add `Шұбат 1 л` at price `1500` (*Add product*), then tap it: the amount shows `≈ … ZEC`, order #1 gets its QR, and *Show to customer* turns the screen to the buyer.
 6. Leave the order unpaid: it shows *Waiting*, then *Expired* 12 blocks later.
 7. Paste the order's link into *Check a payment link* with its amount changed: the warning turns red.
-8. Pay the QR from another testnet wallet by scanning it (pasting the link into Send drops the amount and memo, see *Known issues*): the order turns *Waiting for confirmation*, then *Paid ✓*. This was done on the emulator for orders #7 and #8 (txids in *What is proven*).
+8. Pay the QR from another testnet wallet by scanning it or pasting its link into Send: the order turns *Waiting for confirmation*, then *Paid ✓*. This was done on the emulator for orders #7 and #8 (txids in *What is proven*).
 
 rc3 is commit `883b4f692`; features added after it (the remainder QR, Hide totals and later) need a build from source (section 4).
 
@@ -231,7 +231,7 @@ Manual steps (what you should see):
 **Known issues**
 
 - Verified on the Android emulator (debug build; screenshots and recordings in [FORK_README.md](FORK_README.md#screenshots-android-emulator-debug-build-empty-wallet)): Kazakh interface, tenge, payment and donation requests, a request from a watch-only wallet, the supply cap, and the memo journal (list, search, kind filter, campaign filter, CSV export and its hash, tap to copy) on the fund's testnet transactions. Covered by unit tests only, not by a recorded emulator run: TalkBack reading, leaving out expired transactions, the check-symbol hint of donor search.
-- Pasting a `zcash:` link into the *Address* field of Send keeps only the address: the amount and the memo are dropped (upstream behaviour, seen in the live run). Scanning the QR, with the camera or from the gallery, keeps them. A customer who pastes a cashier link must type the amount and the memo by hand, or the payment will not match the order.
+- Fixed after the live run: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a scanned one does; on the emulator it had kept only the address (upstream behaviour). A link the strict parser refuses still fills nothing (`PastedPaymentLinkTest`). Changing the recipient from the send screen itself still takes only the address of a link.
 - The memo journal reads the newest 1000 transactions (`MemoJournal.MAX_ENTRIES`).
 - Tenge prices depend on the National Bank of Kazakhstan rate; if it cannot be loaded, or the last rate was loaded more than 3 days ago, prices in ₸ are missing, a note under the balance says so and the cashier issues no tenge invoice.
 - The testnet switch exists only in debug builds; the published APKs are debug-signed.

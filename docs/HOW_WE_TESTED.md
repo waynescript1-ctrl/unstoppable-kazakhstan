@@ -49,7 +49,7 @@ cashier watched a testnet viewing key.
   and it sent txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`. In this test setup the fund's address belongs to the same testnet
   wallet the cashier watches, so the cashier listed the payment under *Payments without an order*
   as *Memo names another shop*; it was not counted as an order.
-- **Found live**: Pasting a `zcash:` link into the *Address* field of Send keeps only the address: the amount and the memo are dropped (upstream behaviour). Scanning the QR, with the camera or from the gallery, keeps them. A customer who pastes a cashier link must type the amount and the memo by hand, or the payment will not match the order.
+- **Found live, then fixed**: pasting a `zcash:` link into the recipient field of Send kept only the address, the amount and the memo were dropped (upstream behaviour), while scanning kept them. The fix came after this run and was not run on the emulator: a pasted link now fills the amount and memo as a scanned one does, and a refused link fills nothing (`PastedPaymentLinkTest`).
 
 Screens and clips of these runs are kept on the laptop, not in the repository.
 
