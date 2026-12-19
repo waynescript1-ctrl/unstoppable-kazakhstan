@@ -81,7 +81,9 @@ Under the issue form the cashier keeps a short product list (up to 20): a name (
 characters, no control characters and none that hide or reorder text, no half of a surrogate
 pair on its own, at most three combining marks on one letter) and a price in tenge
 (as typed amounts: 0.01 to 100 000 000 ₸, at most two decimals). A tap on a product issues the next order at its price,
-exactly as typing the amount and pressing *Issue* does. The product's name goes into the payment
+exactly as typing the amount and pressing *Issue* does: a product whose price (with the chosen
+tip) is worth less than one zatoshi at the current rate cannot be tapped, as that typed amount
+cannot be issued (`CashierAmount.sellable`, tests: `CashierAmountBoundaryTest`). The product's name goes into the payment
 request's **label** (`dukeni-almaty #42 · Шұбат 1 л`), which the customer's wallet shows, and is
 kept with the order for the cashier's list; it never goes into the **memo**, so the invoice memo
 and its matching are unchanged. The list is kept in the ledger file (`products`), and removed
@@ -138,7 +140,9 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
 
 ## Amounts and the rate
 
-- The cashier types tenge (up to 100 000 000 ₸, two decimals, `,` or `.`). Zero, a sign, a third
+- The cashier types tenge (0.01 to 100 000 000 ₸, two decimals, `,` or `.`, the digits 0 to 9;
+  thousands may be grouped with a space, a no-break or a narrow no-break space). Arabic-Indic,
+  Persian or Devanagari digits are refused, not read (tests: `CashierAmountBoundaryTest`). Zero, a sign, a third
   decimal or more than the limit (also once a tip is added) turns the field red with *Enter an
   amount from 0.01 to 100 000 000 ₸ with at most two decimals*; an amount worth less than one
   zatoshi at the rate with *Too small: worth less than 1 zatoshi*. Neither can be issued
