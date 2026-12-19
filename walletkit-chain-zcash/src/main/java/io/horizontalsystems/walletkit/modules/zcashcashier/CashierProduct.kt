@@ -22,12 +22,24 @@ object CashierProducts {
 
     /**
      * [input] as a product name: trimmed, inner runs of spaces made one; null when empty, longer
-     * than [MAX_NAME], or holding a control character or one that hides or reorders text.
+     * than [MAX_NAME], or holding a control character, one that hides or reorders text, half of a
+     * surrogate pair alone, or more than [MAX_MARKS] combining marks on one letter.
      */
     fun name(input: String): String? {
         val name = input.trim().replace(Regex("\\s+"), " ")
         val clean = name.none { it.isISOControl() } && !AddressUriParser.hasHiddenControl(name)
-        return name.takeIf { it.isNotEmpty() && it.length <= MAX_NAME && clean }
+        return name.takeIf { it.isNotEmpty() && it.length <= MAX_NAME && clean && wellFormed(it) }
+    }
+
+    // no lone surrogate half (it is no character and breaks UTF-8), and no pile of combining
+    // marks, which draws over the lines above and below
+    private fun wellFormed(name: String): Boolean {
+        var marks = 0
+        return name.codePoints().allMatch { cp ->
+            val type = Character.getType(cp)
+            marks = if (type == Character.NON_SPACING_MARK.toInt() || type == Character.ENCLOSING_MARK.toInt()) marks + 1 else 0
+            type != Character.SURROGATE.toInt() && marks <= MAX_MARKS
+        }
     }
 
     /** Whether [product], as read from the saved file, could have been added. */
