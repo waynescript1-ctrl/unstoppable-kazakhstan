@@ -360,8 +360,13 @@ Scanning a QR into the check is not built: the link is pasted (no camera permiss
 ## Z-report
 
 The share button of the day's summary writes `z-report-<shop>-<date>.csv` with the memo journal's
-export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes as the share text
-(`<sha256>  <file>`, checked with `sha256sum -c`) and in the screen header.
+export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes in the screen
+header and as the first line of the share text, `<sha256>  <file>`. The second line counts the
+file's records after the header, `records: 12 (orders: 10, unmatched: 2)`, so an accountant sees
+at once whether the file arrived whole; a product name with a line break is one record, not two
+(`CashierZReportShareTextTest`). Saved to a file, the share text is checked with
+`shasum -a 256 -c` (or `sha256sum -c`): the file is reported `OK` and the records line as one
+improperly formatted line, exit status 0 (run by hand with macOS `shasum` and `sha256sum`).
 
 | Column | Value |
 |--------|-------|
