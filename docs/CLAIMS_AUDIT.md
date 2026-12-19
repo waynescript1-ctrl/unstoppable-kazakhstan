@@ -15,13 +15,13 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | Document | proven by test | proven live | checked by command | states a limit | stated only; the doc says so | All |
 |---|---|---|---|---|---|---|
 | README.md | 44 | 17 | 22 | 14 | 5 | 102 |
-| FORK_README.md | 119 | 57 | 17 | 0 | 0 | 193 |
+| FORK_README.md | 120 | 57 | 17 | 0 | 0 | 194 |
 | docs/CASHIER.md | 97 | 0 | 0 | 8 | 12 | 117 |
 | docs/HOW_WE_TESTED.md | 2 | 12 | 4 | 5 | 0 | 23 |
 | docs/COMPARISON.md | 26 | 4 | 1 | 8 | 1 | 40 |
-| All | 288 | 90 | 44 | 35 | 18 | 475 |
+| All | 289 | 90 | 44 | 35 | 18 | 476 |
 
-## Changed in this audit (44)
+## Changed in this audit (45)
 
 - README: the memo is encrypted on chain by the Zcash SDK (not tested by this fork), and the payment link or QR shows it in clear text; links WHO_LEARNS_WHAT.md.
 - README: *cannot spend* now cites `CashierCannotSpendTest`.
@@ -67,6 +67,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 - CASHIER: new section *Shift reconciliation* (`CashierReconcileTest`); its screen line is marked not seen on a device.
 - README, FORK_README, HOW_WE_TESTED, VIDEO_SCRIPT, UPSTREAM_PR_DRAFT: last full run now at `42fd2c8a2`: 834 + 565 + 34 = 1433 tests, 256 of them for the cashier in 38 classes (`CashierReconcileTest`, 7 tests, added; FORK_README lists it).
 - README: the cashier line links the new docs/CASHIER_SCREEN.md (every line, badge, warning and button of the cashier screen, with its exact English text, its tests and, where one exists, the screenshot that shows it).
+- FORK_README: `CashierQrRoundTripTest` (3 tests) listed; LINK_CHECK: new section *The QR code holds the link* and a limit (clean pixels, not a camera).
 
 ## [README.md](../README.md)
 
@@ -316,62 +317,63 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 187 | - `CashierProductTest`: 8 tests (a product name trimmed, kept short and plain; products added only with a valid price and a distinct name; a tapped product issues an … | `CashierProductTest` | proven by test |
 | 188 | - `CashierLinkCheckTest`: 9 tests (the invoice link reads back as its order; a link to another address refused even with the order's amount and memo; the order's memo … | `CashierLinkCheckTest` | proven by test |
 | 189 | - `CashierLinkCommandTest`: 4 tests (the links of live orders #9 to #12 and the #12 remainder, four links to this cashier that are not an invoice and ten the parser … | `CashierLinkCommandTest` | proven by test |
-| 190 | - `CashierBlockExpiryTest`: 9 tests (an order waits until the tip reaches its expiry height; moving the phone clock forward or back neither expires nor revives an order; … | `CashierBlockExpiryTest` | proven by test |
-| 191 | - `CashierJournalTest`: 3 tests (payments read from before the oldest order; an incoming payment read however many rows the wallet has; outgoing and older transactions … | `CashierJournalTest` | proven by test |
-| 192 | - `CashierBlocksTest`: 5 tests (the blocks a waiting invoice has left; no more than twelve after a reorg below its issue height; a settled order's confirmations; nothing … | `CashierBlocksTest` | proven by test |
-| 193 | - `CashierShiftCheckTest`: 9 tests (the phone clock against the estimated tip time: plausible, behind the newest block, far past the estimate, not known without a block … | `CashierShiftCheckTest` | proven by test |
-| 194 | - `CashierRateSourceTest`: 4 tests (the price's age in whole minutes then hours; a price dated ahead within the skew and beyond it; the rate's date as the day in Almaty; … | `CashierRateSourceTest` | proven by test |
-| 195 | - `CashierReceiverTest`: 5 tests (a transparent address is public; Sapling is shielded; a Unified address is shielded only with an Orchard or Sapling receiver; what … | `CashierReceiverTest` | proven by test |
-| 196 | - `CashierCustomerDisplayTest`: 3 tests (a waiting order shows its amounts, number and QR only; a settled order shows Paid without a QR; nothing without an order, a … | `CashierCustomerDisplayTest` | proven by test |
-| 197 | - `CashierFeeHintTest`: 2 tests (the fee hint in every language with no amount; the fee does not change the invoice amount or label) | `CashierFeeHintTest` | proven by test |
-| 198 | - `CashierReceiptTest`: 6 tests (a mined payment gives the buyer a receipt; no address, memo or code in it; none before mining or while underpaid; none for a payment … | `CashierReceiptTest` | proven by test |
-| 199 | - `CashierReceiptPrivacyTest`: 6 tests (the exact lines of a paid, a paid-after-expiry and an overpaid receipt; fields off the list do not change it; no memo, code, full … | `CashierReceiptPrivacyTest` | proven by test |
-| 200 | - `CashierRefundTest`: 2 tests (the extra is what came in above the invoice; no refund amount unless overpaid and mined) | `CashierRefundTest` | proven by test |
-| 201 | - `MemoJournalCsvShareTest`: 5 tests (exports left from an earlier run deleted at start, an export is one file in the cache's export folder, replaces the last one, … | `MemoJournalCsvShareTest` | proven by test |
-| 205 | - `PrivacyRulesTest`: 5 tests (the memo journal and cashier open no network connection; memo, request and rate code logs fixed text only; exports are written by the two … | `PrivacyRulesTest` | proven by test |
-| 206 | - `CashierNetworkSurfaceTest`: 3 tests (the cashier's code names no host; its data sources name exactly the eleven listed hosts; the order, link, receipt and Z-report … | `CashierNetworkSurfaceTest` | proven by test |
-| 207 | - `CashierPaymentRulesTest`: 1 test (an order's state is built only in `CashierMatch.state`; no other code makes a status Paid, copies an order with another status or … | `CashierPaymentRulesTest` | proven by test |
-| 209 | The tenge rate loads when the app starts, not only on a manual refresh; the memo and label fields keep keyboard focus while typing; and the memo journal opened while the … | `JournalSourceTest` | proven by test |
-| 213 | - Tenge prices use the National Bank of Kazakhstan USD rate as a display fallback; a transaction always carries the coin amount, and a tenge amount typed in Send is … | `FallbackFiatRatesTest`, `NationalBankRequestTest` | proven by test |
-| 214 | - Historical fiat values in tenge convert prices from the last 24 hours only, so an old transaction never shows a tenge value computed at today's rate. | `FallbackFiatRatesTest.olderHistoricalValue_isUnknownNotRecalculatedAtTodaysRate` | proven by test |
-| 215 | - The tenge rate loader retries after 5 s, 30 s and 2 min (`MarketKitWrapper.RATE_RETRY_DELAYS_MS`; the delays are not tested) and keeps the last good rate for 12 hours … | `FallbackFiatRatesTest` | proven by test |
-| 216 | - Tenge amounts are written as in Kazakhstan, with the sign after the number: `12 461 ₸`, `1,43 млрд ₸`. The number follows the app language (in Kazakh: decimal comma, … | `CurrencySymbolPlacementTest`, `FiatAmountSymbolTest` | proven by test |
-| 217 | - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver (`ZcashAdapter`; not tested): from NU8, ZIP 219 closes Sapling deposits … | `ZcashSaplingDepositTest` | proven by test |
-| 218 | - The memo journal reads the newest 1000 transactions, incoming and outgoing (`MemoJournal.MAX_ENTRIES`). | `MemoJournalTest` | proven by test |
-| 219 | - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds. | the command named in the line | checked by command |
-| 220 | - Kazakh covers every string of the app (1939 of 1939, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural … | `check_translations.py` | checked by command |
-| 221 | - Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` … | the command named in the line | checked by command |
-| 225 | - **AQ1 donation memo.** The Set Amount dialog of a shielded Zcash address has a "Fund campaign (optional)" field above the memo. With a valid campaign slug (1 to 48 … | `Aq1DonationMemoTest`, `RequestConfirmTest` | proven by test |
-| 226 | - **Byte counter.** The counter under the memo counts the UTF-8 bytes of the memo as it will be sent, campaign and donor code included, against the 512-byte limit of a … | `ZcashMemoBytesTest` | proven by test |
-| 227 | - **Amount input.** The amount field takes ASCII digits and one decimal separator; `,` is read as `.`. A Zcash request keeps at most 8 decimal places, the precision of a … | `RequestAmountInputTest` | proven by test |
-| 228 | - **Tenge rate notice.** With tenge as the base currency, the app loads the National Bank of Kazakhstan rate with retries; if no rate can be loaded, a grey line with an … | `FallbackRateStatusTest`, `FiatRateNoteTest` | proven by test |
-| 230 | Code: `walletkit/.../core/utils/` (`ZcashRequestUri`, `Aq1DonationMemo`, `RequestAmountInput`, `AddressUriParser`) and `walletkit/.../modules/receive/` … | `AddressUriParserAmountTest`, `Aq1DonationMemoTest`, `CurrencySymbolPlacementTest`, `FallbackFiatRatesTest`, `FallbackRateStatusTest`, `FiatAmountSymbolTest`, `FiatRateNoteTest`, `ReceiveRequestGateTest`, `RequestAmountInputTest`, `RequestConfirmTest`, `ZcashMemoBytesTest`, `ZcashPaymentUriTest`, `ZcashRequestAmountTest`, `ZcashRequestUriTest`, `ZcashUriAmountTest`, `ZcashUriDuplicateParamsTest`, `ZcashUriRulesTest` | proven by test |
-| 234 | A wallet created from a Unified Full Viewing Key shows a **Memo journal** row on the ZEC balance page. The screen lists the wallet's shielded transactions, incoming and … | `MemoJournalTest`, `ZcashTransactionMemosTest`; screenshots 11 to 19 | proven by test |
-| 236 | **By campaign** lists each AQ1 campaign among the visible rows: how many of them it has, what it received and what it spent, each amount shown only when it is not zero. … | `MemoJournalTest`, `JournalA11yTest.campaignTapNarrowsOrWidens` | proven by test |
-| 238 | **Export CSV** writes the visible rows and computes SHA-256 of the exact bytes written. The share sheet text is the `sha256sum` line of the file, and the journal header … | `MemoJournalExportTest`, `MemoJournalCsvShareTest` | proven by test |
-| 240 | The wallet that watches the journal also issues the requests: Receive of a watch-only Zcash wallet has Set Amount with the Fund campaign field, since a ZIP-321 request … | `ReceiveRequestGateTest` | proven by test |
-| 242 | Memos in the Ashyq Qor format (`AQ1\|slug\|CODE\|note`, and the vote, anchor and spend variants of the Ashyq Qor draft `docs/ZIP_DRAFT_PUBLIC_FUND_MEMOS.md`, summed up … | `FundMemoTest`, `Aq1VectorsTest` | proven by test |
-| 244 | - **Direction rule.** Anyone can send the fund a transaction with any memo, but only the spending key creates an outgoing one. So donations and votes count on incoming … | `MemoDirectionTest` | proven by test |
-| 245 | - **Kind filter.** One button cycles All, Donations, Votes and Spends. It combines with the search, and the totals, the campaign rows and the CSV export follow the rows … | `MemoJournalTest.kindAndQueryAreCombined` | proven by test |
-| 246 | - **Campaign totals.** Campaigns in "By campaign" are sorted by the sum received, then the sum spent. | `MemoJournalTest.campaignTotalsGroupBySlugLargestSumFirst` | proven by test |
-| 247 | - **Several AQ1 memos in one transaction.** The row lists every memo with its own badge. Its amount counts once, under the campaign of its first fund memo, so the … | `MemoJournalTest`, `JournalLayoutTest.memoLinesOfEveryKind` | proven by test |
-| 248 | - **Parity with the fund's parser.** `FundMemoParityTest` checks AQ1 edge cases (leading and trailing NUL bytes, control and non-ASCII whitespace around donor codes, … | `Aq1ReferenceVectorsTest`, `FundMemoParityTest` | proven by test |
-| 249 | - **CSV export.** The share button writes the visible rows to `memo-journal-.csv` in the app cache and opens the Android share sheet. Columns: `txid, date, direction, …` | `MemoJournalCsvTest`, `MemoJournalCsvShareTest` | proven by test |
-| 250 | - **Find my donation.** The search takes the donor code as the receipt writes it (`E90Q-WA2D-Q`), typed or pasted: case, spaces and dashes do not matter, the check … | the command named in the line | checked by command |
-| 251 | - **Tap to copy.** A tap or long press on a row copies its donor code (the txid when the row has none) and shows "Copied". | `JournalA11yTest.tapCopiesTheDonorCodeOrTheTransactionId`; recording | proven by test |
-| 252 | - **Accessibility.** TalkBack reads each journal row as one sentence ("Donation, baspana-almaty, 7KQ2M9XD, Received 0.05 ZEC, 3 confirmations") with its copy action … | `JournalA11yTest`; not run with TalkBack on a device | proven by test |
-| 256 | Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–19 and both recordings): the four incoming payments and the … | emulator run (HOW_WE_TESTED.md) | proven live |
-| 266 | JDK 17 or newer and the Android SDK are needed (the last test run, with JDK 21, is recorded in Tests). Debug builds can watch a testnet viewing key with … | `walletkit/build.gradle.kts` | checked by command |
-| 270 | Each `pr2/*` branch is cut from upstream `develop` at `7427c0698` (18 Dec 2026) and holds one part of this fork, ready to be proposed to upstream as its own pull … | the command named in the line | checked by command |
-| 274 | \| `pr2/memo-journal` \| `b7380c7d9` \| 6 \| every memo of a Zcash transaction; the AQ1 fund memo parser with its direction rule and the 72 shared vectors … | `git log` of the branch | checked by command |
-| 275 | \| `pr2/zcash-request` \| `da19e0f04` \| 2 \| `zcash:` links read as ZIP 321 defines them (memo, label, message, duplicate parameters, amount grammar and cap, `req-`); … | `git log` of the branch | checked by command |
-| 276 | \| `pr2/tenge` \| `7ec82954d` \| 4 \| KZT as base currency with the National Bank of Kazakhstan rate as a fallback, retries and the rate notice under the balance; tenge … | `git log` of the branch | checked by command |
-| 277 | \| `pr2/kazakh-locale` \| `e5bd7e2d2` \| 2 \| the Kazakh translation of every string, and Kazakh in the language list with its flag \| | `git log` of the branch | checked by command |
-| 279 | The debug-only Zcash testnet switch stays in `kazakhstan-edition`. The `pr/memo-journal`, `pr/kazakh-locale` and `pr/debug-testnet` branches and the single-commit … | `git branch -a` | checked by command |
-| 281 | `kazakhstan-edition` is the whole fork. The `night/*` branches are its work steps, all merged into it except `night/per-output`, an alternative split of donations by … | `git branch --merged` | checked by command |
-| 289 | Debug build (pre-release): build-weekend-2026-rc4 | GitHub release page | checked by command |
-| 291 | - `unstoppable-kazakhstan-debug-testnet.apk`: built on 19 Dec 2026 from `5693d9d41` with `-PzcashTestnet=true`. Zcash on testnet with a ZCASH TESTNET label; holds the … | txid ac8711fc… | proven live |
-| 295 | The older rc1 (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier. | GitHub release page | checked by command |
+| 190 | - `CashierQrRoundTripTest`: 3 tests (each order and remainder link of the example file, encoded as the cashier screen draws its QR and read back by ZXing, is the same … | `CashierQrRoundTripTest` | proven by test |
+| 191 | - `CashierBlockExpiryTest`: 9 tests (an order waits until the tip reaches its expiry height; moving the phone clock forward or back neither expires nor revives an order; … | `CashierBlockExpiryTest` | proven by test |
+| 192 | - `CashierJournalTest`: 3 tests (payments read from before the oldest order; an incoming payment read however many rows the wallet has; outgoing and older transactions … | `CashierJournalTest` | proven by test |
+| 193 | - `CashierBlocksTest`: 5 tests (the blocks a waiting invoice has left; no more than twelve after a reorg below its issue height; a settled order's confirmations; nothing … | `CashierBlocksTest` | proven by test |
+| 194 | - `CashierShiftCheckTest`: 9 tests (the phone clock against the estimated tip time: plausible, behind the newest block, far past the estimate, not known without a block … | `CashierShiftCheckTest` | proven by test |
+| 195 | - `CashierRateSourceTest`: 4 tests (the price's age in whole minutes then hours; a price dated ahead within the skew and beyond it; the rate's date as the day in Almaty; … | `CashierRateSourceTest` | proven by test |
+| 196 | - `CashierReceiverTest`: 5 tests (a transparent address is public; Sapling is shielded; a Unified address is shielded only with an Orchard or Sapling receiver; what … | `CashierReceiverTest` | proven by test |
+| 197 | - `CashierCustomerDisplayTest`: 3 tests (a waiting order shows its amounts, number and QR only; a settled order shows Paid without a QR; nothing without an order, a … | `CashierCustomerDisplayTest` | proven by test |
+| 198 | - `CashierFeeHintTest`: 2 tests (the fee hint in every language with no amount; the fee does not change the invoice amount or label) | `CashierFeeHintTest` | proven by test |
+| 199 | - `CashierReceiptTest`: 6 tests (a mined payment gives the buyer a receipt; no address, memo or code in it; none before mining or while underpaid; none for a payment … | `CashierReceiptTest` | proven by test |
+| 200 | - `CashierReceiptPrivacyTest`: 6 tests (the exact lines of a paid, a paid-after-expiry and an overpaid receipt; fields off the list do not change it; no memo, code, full … | `CashierReceiptPrivacyTest` | proven by test |
+| 201 | - `CashierRefundTest`: 2 tests (the extra is what came in above the invoice; no refund amount unless overpaid and mined) | `CashierRefundTest` | proven by test |
+| 202 | - `MemoJournalCsvShareTest`: 5 tests (exports left from an earlier run deleted at start, an export is one file in the cache's export folder, replaces the last one, … | `MemoJournalCsvShareTest` | proven by test |
+| 206 | - `PrivacyRulesTest`: 5 tests (the memo journal and cashier open no network connection; memo, request and rate code logs fixed text only; exports are written by the two … | `PrivacyRulesTest` | proven by test |
+| 207 | - `CashierNetworkSurfaceTest`: 3 tests (the cashier's code names no host; its data sources name exactly the eleven listed hosts; the order, link, receipt and Z-report … | `CashierNetworkSurfaceTest` | proven by test |
+| 208 | - `CashierPaymentRulesTest`: 1 test (an order's state is built only in `CashierMatch.state`; no other code makes a status Paid, copies an order with another status or … | `CashierPaymentRulesTest` | proven by test |
+| 210 | The tenge rate loads when the app starts, not only on a manual refresh; the memo and label fields keep keyboard focus while typing; and the memo journal opened while the … | `JournalSourceTest` | proven by test |
+| 214 | - Tenge prices use the National Bank of Kazakhstan USD rate as a display fallback; a transaction always carries the coin amount, and a tenge amount typed in Send is … | `FallbackFiatRatesTest`, `NationalBankRequestTest` | proven by test |
+| 215 | - Historical fiat values in tenge convert prices from the last 24 hours only, so an old transaction never shows a tenge value computed at today's rate. | `FallbackFiatRatesTest.olderHistoricalValue_isUnknownNotRecalculatedAtTodaysRate` | proven by test |
+| 216 | - The tenge rate loader retries after 5 s, 30 s and 2 min (`MarketKitWrapper.RATE_RETRY_DELAYS_MS`; the delays are not tested) and keeps the last good rate for 12 hours … | `FallbackFiatRatesTest` | proven by test |
+| 217 | - Tenge amounts are written as in Kazakhstan, with the sign after the number: `12 461 ₸`, `1,43 млрд ₸`. The number follows the app language (in Kazakh: decimal comma, … | `CurrencySymbolPlacementTest`, `FiatAmountSymbolTest` | proven by test |
+| 218 | - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver (`ZcashAdapter`; not tested): from NU8, ZIP 219 closes Sapling deposits … | `ZcashSaplingDepositTest` | proven by test |
+| 219 | - The memo journal reads the newest 1000 transactions, incoming and outgoing (`MemoJournal.MAX_ENTRIES`). | `MemoJournalTest` | proven by test |
+| 220 | - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds. | the command named in the line | checked by command |
+| 221 | - Kazakh covers every string of the app (1939 of 1939, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural … | `check_translations.py` | checked by command |
+| 222 | - Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` … | the command named in the line | checked by command |
+| 226 | - **AQ1 donation memo.** The Set Amount dialog of a shielded Zcash address has a "Fund campaign (optional)" field above the memo. With a valid campaign slug (1 to 48 … | `Aq1DonationMemoTest`, `RequestConfirmTest` | proven by test |
+| 227 | - **Byte counter.** The counter under the memo counts the UTF-8 bytes of the memo as it will be sent, campaign and donor code included, against the 512-byte limit of a … | `ZcashMemoBytesTest` | proven by test |
+| 228 | - **Amount input.** The amount field takes ASCII digits and one decimal separator; `,` is read as `.`. A Zcash request keeps at most 8 decimal places, the precision of a … | `RequestAmountInputTest` | proven by test |
+| 229 | - **Tenge rate notice.** With tenge as the base currency, the app loads the National Bank of Kazakhstan rate with retries; if no rate can be loaded, a grey line with an … | `FallbackRateStatusTest`, `FiatRateNoteTest` | proven by test |
+| 231 | Code: `walletkit/.../core/utils/` (`ZcashRequestUri`, `Aq1DonationMemo`, `RequestAmountInput`, `AddressUriParser`) and `walletkit/.../modules/receive/` … | `AddressUriParserAmountTest`, `Aq1DonationMemoTest`, `CurrencySymbolPlacementTest`, `FallbackFiatRatesTest`, `FallbackRateStatusTest`, `FiatAmountSymbolTest`, `FiatRateNoteTest`, `ReceiveRequestGateTest`, `RequestAmountInputTest`, `RequestConfirmTest`, `ZcashMemoBytesTest`, `ZcashPaymentUriTest`, `ZcashRequestAmountTest`, `ZcashRequestUriTest`, `ZcashUriAmountTest`, `ZcashUriDuplicateParamsTest`, `ZcashUriRulesTest` | proven by test |
+| 235 | A wallet created from a Unified Full Viewing Key shows a **Memo journal** row on the ZEC balance page. The screen lists the wallet's shielded transactions, incoming and … | `MemoJournalTest`, `ZcashTransactionMemosTest`; screenshots 11 to 19 | proven by test |
+| 237 | **By campaign** lists each AQ1 campaign among the visible rows: how many of them it has, what it received and what it spent, each amount shown only when it is not zero. … | `MemoJournalTest`, `JournalA11yTest.campaignTapNarrowsOrWidens` | proven by test |
+| 239 | **Export CSV** writes the visible rows and computes SHA-256 of the exact bytes written. The share sheet text is the `sha256sum` line of the file, and the journal header … | `MemoJournalExportTest`, `MemoJournalCsvShareTest` | proven by test |
+| 241 | The wallet that watches the journal also issues the requests: Receive of a watch-only Zcash wallet has Set Amount with the Fund campaign field, since a ZIP-321 request … | `ReceiveRequestGateTest` | proven by test |
+| 243 | Memos in the Ashyq Qor format (`AQ1\|slug\|CODE\|note`, and the vote, anchor and spend variants of the Ashyq Qor draft `docs/ZIP_DRAFT_PUBLIC_FUND_MEMOS.md`, summed up … | `FundMemoTest`, `Aq1VectorsTest` | proven by test |
+| 245 | - **Direction rule.** Anyone can send the fund a transaction with any memo, but only the spending key creates an outgoing one. So donations and votes count on incoming … | `MemoDirectionTest` | proven by test |
+| 246 | - **Kind filter.** One button cycles All, Donations, Votes and Spends. It combines with the search, and the totals, the campaign rows and the CSV export follow the rows … | `MemoJournalTest.kindAndQueryAreCombined` | proven by test |
+| 247 | - **Campaign totals.** Campaigns in "By campaign" are sorted by the sum received, then the sum spent. | `MemoJournalTest.campaignTotalsGroupBySlugLargestSumFirst` | proven by test |
+| 248 | - **Several AQ1 memos in one transaction.** The row lists every memo with its own badge. Its amount counts once, under the campaign of its first fund memo, so the … | `MemoJournalTest`, `JournalLayoutTest.memoLinesOfEveryKind` | proven by test |
+| 249 | - **Parity with the fund's parser.** `FundMemoParityTest` checks AQ1 edge cases (leading and trailing NUL bytes, control and non-ASCII whitespace around donor codes, … | `Aq1ReferenceVectorsTest`, `FundMemoParityTest` | proven by test |
+| 250 | - **CSV export.** The share button writes the visible rows to `memo-journal-.csv` in the app cache and opens the Android share sheet. Columns: `txid, date, direction, …` | `MemoJournalCsvTest`, `MemoJournalCsvShareTest` | proven by test |
+| 251 | - **Find my donation.** The search takes the donor code as the receipt writes it (`E90Q-WA2D-Q`), typed or pasted: case, spaces and dashes do not matter, the check … | the command named in the line | checked by command |
+| 252 | - **Tap to copy.** A tap or long press on a row copies its donor code (the txid when the row has none) and shows "Copied". | `JournalA11yTest.tapCopiesTheDonorCodeOrTheTransactionId`; recording | proven by test |
+| 253 | - **Accessibility.** TalkBack reads each journal row as one sentence ("Donation, baspana-almaty, 7KQ2M9XD, Received 0.05 ZEC, 3 confirmations") with its copy action … | `JournalA11yTest`; not run with TalkBack on a device | proven by test |
+| 257 | Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–19 and both recordings): the four incoming payments and the … | emulator run (HOW_WE_TESTED.md) | proven live |
+| 267 | JDK 17 or newer and the Android SDK are needed (the last test run, with JDK 21, is recorded in Tests). Debug builds can watch a testnet viewing key with … | `walletkit/build.gradle.kts` | checked by command |
+| 271 | Each `pr2/*` branch is cut from upstream `develop` at `7427c0698` (18 Dec 2026) and holds one part of this fork, ready to be proposed to upstream as its own pull … | the command named in the line | checked by command |
+| 275 | \| `pr2/memo-journal` \| `b7380c7d9` \| 6 \| every memo of a Zcash transaction; the AQ1 fund memo parser with its direction rule and the 72 shared vectors … | `git log` of the branch | checked by command |
+| 276 | \| `pr2/zcash-request` \| `da19e0f04` \| 2 \| `zcash:` links read as ZIP 321 defines them (memo, label, message, duplicate parameters, amount grammar and cap, `req-`); … | `git log` of the branch | checked by command |
+| 277 | \| `pr2/tenge` \| `7ec82954d` \| 4 \| KZT as base currency with the National Bank of Kazakhstan rate as a fallback, retries and the rate notice under the balance; tenge … | `git log` of the branch | checked by command |
+| 278 | \| `pr2/kazakh-locale` \| `e5bd7e2d2` \| 2 \| the Kazakh translation of every string, and Kazakh in the language list with its flag \| | `git log` of the branch | checked by command |
+| 280 | The debug-only Zcash testnet switch stays in `kazakhstan-edition`. The `pr/memo-journal`, `pr/kazakh-locale` and `pr/debug-testnet` branches and the single-commit … | `git branch -a` | checked by command |
+| 282 | `kazakhstan-edition` is the whole fork. The `night/*` branches are its work steps, all merged into it except `night/per-output`, an alternative split of donations by … | `git branch --merged` | checked by command |
+| 290 | Debug build (pre-release): build-weekend-2026-rc4 | GitHub release page | checked by command |
+| 292 | - `unstoppable-kazakhstan-debug-testnet.apk`: built on 19 Dec 2026 from `5693d9d41` with `-PzcashTestnet=true`. Zcash on testnet with a ZCASH TESTNET label; holds the … | txid ac8711fc… | proven live |
+| 296 | The older rc1 (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier. | GitHub release page | checked by command |
 
 ## [docs/CASHIER.md](CASHIER.md)
 
