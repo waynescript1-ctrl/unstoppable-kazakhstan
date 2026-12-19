@@ -111,7 +111,7 @@ class ZcashTransactionsProvider(
             // All memos, one per shielded output: the memo journal reads every one on both
             // directions (a sent transaction's change output may come first with an empty memo).
             val memos = synchronizer.getMemos(it).toList()
-            val memo = memos.firstOrNull()
+            val memo = ZcashTransaction.detailsMemo(memos)
             val outputs = if (it.isSentTransaction) {
                 synchronizer.getTransactionOutputs(it)
             } else {

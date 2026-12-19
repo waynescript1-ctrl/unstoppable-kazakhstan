@@ -21,8 +21,9 @@ class ZcashTransaction : Comparable<ZcashTransaction> {
     val timestamp: Long
     val value: Zatoshi
     val feePaid: Zatoshi?
+    // The memo text transaction details show, see [detailsMemo].
     val memo: String?
-    // Every memo of the transaction, in output order; [memo] is the first one.
+    // Every memo of the transaction, in output order.
     val memos: List<String>
     val failed: Boolean
     val isIncoming: Boolean
@@ -105,6 +106,16 @@ class ZcashTransaction : Comparable<ZcashTransaction> {
         transactionHash.contentEquals(other.transactionHash) -> 0
         timestamp == other.timestamp -> transactionIndex.compareTo(other.transactionIndex)
         else -> timestamp.compareTo(other.timestamp)
+    }
+
+    companion object {
+        /**
+         * Every non-empty memo of the transaction, in output order, one per paragraph; null when
+         * there is none. Showing only the first memo hid the others of a transaction with several
+         * outputs, and hid the memo altogether when an output without one came first.
+         */
+        fun detailsMemo(memos: List<String>): String? =
+            memos.filter { it.isNotBlank() }.joinToString("\n\n").ifEmpty { null }
     }
 
     //taken from here
