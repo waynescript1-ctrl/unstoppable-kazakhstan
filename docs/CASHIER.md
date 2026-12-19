@@ -92,6 +92,11 @@ listed as a payment without an order. Known limit: an order paid before midnight
 after it appears on both days' reports with all its payments.
 
 - Only **incoming** transactions count. A transaction listed twice counts once (by txid).
+- The cashier reads **every** incoming transaction mined since two days before its oldest kept
+  order (and every unmined one), not the memo journal's newest 1 000 rows: on a busy shop's wallet
+  the outgoing and older rows would push an order's payment out, and a day's Z-report exported
+  again later would change (`CashierJournal`, tests: `CashierJournalTest`). The memo journal
+  screen keeps its 1 000-row limit.
 - A payment pays the order with **the same shop and code**. Codes are compared in the normalized
   form, so `7kq2-m9xd-f` pays `7KQ2M9XD`.
 - *Paid* when what came in is within half a tenge of the invoice at the rate of issue, and never

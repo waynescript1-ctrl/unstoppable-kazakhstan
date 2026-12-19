@@ -106,17 +106,8 @@ class ZcashCashierViewModel(
             loaded = true
             currentNumber = ledger.orders.lastOrNull()?.takeIf { CashierDay.of(it.issuedAt, zone) == CashierDay.of(now(), zone) }?.number
             emitState()
-        }
-        viewModelScope.launch {
-            adapter.memoJournal.changedFlow
-                .onStart { emit(Unit) }
-                .debounce(300)
-                .collect {
-                    entries = withContext(Dispatchers.Default) { adapter.memoJournal.entries() }
-                    tipHeight = adapter.memoJournal.tipHeight
-                    entriesLoaded = true
-                    emitState()
-                }
+            // the journal is read once the ledger is: which payments to read depends on its orders
+            readJournal()
         }
         viewModelScope.launch {
             // the price known now, then every new one; a missing price keeps the last
@@ -134,6 +125,20 @@ class ZcashCashierViewModel(
                 emitState()
             }
         }
+    }
+
+    private suspend fun readJournal() {
+        adapter.memoJournal.changedFlow
+            .onStart { emit(Unit) }
+            .debounce(300)
+            .collect {
+                // every incoming payment since the oldest order kept, not the journal's newest rows
+                val since = CashierJournal.since(ledger.orders, now())
+                entries = withContext(Dispatchers.Default) { adapter.memoJournal.cashierEntries(since) }
+                tipHeight = adapter.memoJournal.tipHeight
+                entriesLoaded = true
+                emitState()
+            }
     }
 
     // an expired price, or one converted with a tenge rate older than 3 days, is not good enough
