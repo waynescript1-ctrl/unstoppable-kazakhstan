@@ -1884,7 +1884,7 @@
     <string name="Zcash_Cashier_Receipt_Description">Сатып алушыға: не төленгені, дүкен мекенжайы мен мемосыз.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">QR көрсету</string>
     <string name="Zcash_Cashier_Receipt_HideQr">QR жасыру</string>
-    <string name="Zcash_Cashier_Receipt_QrDescription">№%1$d тапсырыс түбіртегінің QR коды</string>
+    <string name="Zcash_Cashier_Receipt_QrDescription">№%1$d тапсырыс түбіртегінің QR-коды</string>
     <string name="Zcash_Cashier_NoLink">Бұл мекенжайға мемо қосуға болмайды</string>
     <string name="Zcash_Cashier_PublicAddress">Бұл мекенжайға төлемдер жария: оның қорғалған алушысы (Orchard не Sapling) жоқ, оларды кез келген адам көреді, ал мемо жетпейді. Оған шот жазылмайды.</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Бұл шоттың сілтемесі әмиян мекенжайы мен тапсырысқа тексеруден өтпеді, сондықтан көрсетілмейді.</string>
@@ -1896,7 +1896,7 @@
     <string name="Zcash_Cashier_CheckLink_Changed">Бұл сілтемені қолданбаңыз: онда №%1$d тапсырыс аталған, бірақ сомасы не мемосы тапсырыспен сәйкес емес.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Бұл сілтеме бойынша төлем осы кассаға түседі, бірақ онда бұл телефонның бірде-бір тапсырысы аталмаған. Оны төленген тапсырыс деп санамаңыз.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Бұл сілтеме №%1$d тапсырыстың шығарылған күйіндегі шоты: осы кассаның мекенжайы, сомасы және мемосы.</string>
-    <string name="Zcash_Cashier_QrDescription">№%1$d тапсырыстың төлем QR коды</string>
+    <string name="Zcash_Cashier_QrDescription">№%1$d тапсырыстың төлем QR-коды</string>
     <string name="Zcash_Cashier_CustomerView">Сатып алушыға көрсету</string>
     <string name="Zcash_Cashier_CustomerView_Scan">Zcash-пен төлеу үшін сканерлеңіз</string>
     <string name="Zcash_Cashier_CustomerView_Back">Кассаға оралу</string>
