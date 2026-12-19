@@ -109,13 +109,14 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 811 tests, `:walletkit-chain-zcash:testDebugUnitTest` 445 tests, `:architecture-tests:test` 30 tests; all 1286 pass. The totals are from the run at `1f56cd2f9`; the per-class counts below are the `@Test` methods in each file, counted after it; the module totals counted the same way are 811, 445 and 30. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `:walletkit-chain-zcash:testDebugUnitTest` 486 tests, `:architecture-tests:test` 30 tests; all 1345 pass. The totals are from the runs at `bea56c548` (`walletkit`) and `40f712606`; the per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 829, 486 and 30. The fork's own test classes:
 
 `walletkit`:
 
 - `ZcashRequestUriTest`: 10 tests (ZIP-321 request building, memo encoding, byte limit, unreserved label characters)
 - `ZcashPaymentUriTest`: 19 tests
 - `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (10), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
+- `Zip321ConformanceTest` (7): the 147 zip321-kit vectors, each outcome pinned; `Zip321StrictTest` (9): rules of `Zip321Parser` the vectors do not reach, and Unstoppable's own amount links
 - `UriEncodedSeparatorTest`: 2 tests (a percent-encoded `&`/`=` inside a value does not replace the amount, `zcash:` and `bitcoin:`); `AddressUriParserAmountTest` (9) is upstream's
 - `FallbackFiatRatesTest`: 20 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, the 24-hour history boundary, a stored rate that is not positive, keeping the last good rate on failure, a saved time ahead of the clock, a rate older than 3 days or saved ahead of the clock is no rate)
 - `FallbackRateStatusTest`: 5 tests (the "rate unavailable" note belongs to the currency in use)
