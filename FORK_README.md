@@ -10,7 +10,7 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 
 | Feature | Why for Kazakhstan |
 |---|---|
-| Kazakh interface for the whole app: all 1803 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
+| Kazakh interface for the whole app: all 1812 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
 | Tenge (KZT, ₸) as base currency, with the National Bank of Kazakhstan rate as a fallback | A shop or a donor thinks in tenge, not dollars. |
 | Zcash payment request on Receive: amount, memo (up to 512 bytes, live byte counter) and label, encoded as a ZIP-321 link and QR | A shop or a fund can issue "pay 0.05 ZEC, memo = order number" and match the shielded payment by memo. |
 | Fund campaign field in the payment request: builds an AQ1 donation memo with a fresh donor code | A donor gives to a named campaign and later finds the gift in the fund's public journal by a code that says nothing about them. |
@@ -105,7 +105,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `:walletkit-chain-zcash:testDebugUnitTest` 273 tests, `:architecture-tests:test` 25 tests; all 1086 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `:walletkit-chain-zcash:testDebugUnitTest` 280 tests, `:architecture-tests:test` 25 tests; all 1093 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -134,6 +134,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `
 - `DonorCodeQueryTest`: 8 tests (a search read as a donor code: case, spaces, dashes, `I/L/O`, the check symbol, words that only look like codes)
 - `MemoJournalOutputValuesTest`: 11 tests (how a row's amount falls to the campaigns its memos name)
 - `JournalSourceTest`: 5 tests (the journal waits for the Zcash wallet to start)
+- `JournalA11yTest`: 7 tests (what TalkBack reads: a journal row as one sentence, the copy and campaign actions)
 - `JournalLayoutTest`: 9 tests (what the journal screen shows: campaign chip, empty wallet versus no match, sent totals, export hash, check symbol hint, row and memo lines)
 - `MemoDirectionTest`: 10 tests (direction rule, outgoing and to-self amounts)
 - `MemoJournalCsvTest`: 11 tests (columns, RFC 4180 quoting, formula guard)
@@ -155,7 +156,7 @@ Three behaviours were settled during the emulator runs: the tenge rate loads whe
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal reads the newest 1000 transactions, incoming and outgoing (`MemoJournal.MAX_ENTRIES`).
 - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
-- Kazakh covers every string of the app (1804 of 1804, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
+- Kazakh covers every string of the app (1812 of 1812, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
 - Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` reports "All strings are translated" for all ten locales.
 
 ## Payment request details
@@ -187,8 +188,9 @@ Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and sp
 - **CSV export.** The share button writes the visible rows to `memo-journal-<date>.csv` in the app cache and opens the Android share sheet. Columns: `txid, date, direction, amount_zec, type, campaign, donor_code, memo`; `campaign` lists every campaign of the row, separated by `;`; `date` is ISO 8601 UTC, `direction` is `in` or `out`, `type` is donation, vote, spend, anchor, text, none or other (a fund memo on the wrong direction). The file follows RFC 4180: CRLF line ends, fields with a comma, quote or line break quoted, quotes doubled. A memo that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading `'`, so a spreadsheet never runs it as a formula. The file starts with a UTF-8 BOM, so spreadsheet apps read Kazakh and Russian text correctly.
 - **Find my donation.** The search takes the donor code as the receipt writes it (`E90Q-WA2D-Q`), typed or pasted: case, spaces and dashes do not matter, the check symbol may be left out, `I`, `L` and `O` read as `1`, `1` and `0`, and a group of four is enough. The donation rows of that code, and the donor's votes, stay in the list. When the check symbol does not match the code, a red line under the filter bar says "Check symbol does not match". The same 46 donor-search vectors (`donorSearchVectors.json`) are checked by both forks.
 - **Tap to copy.** A tap or long press on a row copies its donor code (the txid when the row has none) and shows "Copied".
+- **Accessibility.** TalkBack reads each journal row as one sentence ("Donation, baspana-almaty, 7KQ2M9XD, Received 0.05 ZEC, 3 confirmations") with its copy action named, campaign rows say whether they are selected, the type filter names itself and its value, the check symbol hint and the errors of Set Amount are read out as they appear, and small controls keep 48 dp touch targets.
 
-Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoDirection` rule, `MemoJournal` filter and totals with `CampaignShares`, `DonorCodeQuery`, `MemoJournalCsv`, `MemoJournalExport` hash, `JournalLayout`, view model, screen). Tests (`:walletkit-chain-zcash:testDebugUnitTest`): `FundMemoTest`, `FundMemoParityTest`, `MemoJournalTest`, `DonorCodeQueryTest`, `MemoJournalOutputValuesTest`, `JournalSourceTest`, `JournalLayoutTest`, `MemoDirectionTest`, `MemoJournalCsvTest`, `MemoJournalExportTest`, `Aq1VectorsTest`, `Aq1ReferenceVectorsTest`, `DonorCodeQueryVectorsTest`, `Aq1DonationMemoRoundTripTest`; counts in [Tests](#tests).
+Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoDirection` rule, `MemoJournal` filter and totals with `CampaignShares`, `DonorCodeQuery`, `JournalA11y`, `MemoJournalCsv`, `MemoJournalExport` hash, `JournalLayout`, view model, screen). Tests (`:walletkit-chain-zcash:testDebugUnitTest`): `FundMemoTest`, `FundMemoParityTest`, `MemoJournalTest`, `DonorCodeQueryTest`, `JournalA11yTest`, `MemoJournalOutputValuesTest`, `JournalSourceTest`, `JournalLayoutTest`, `MemoDirectionTest`, `MemoJournalCsvTest`, `MemoJournalExportTest`, `Aq1VectorsTest`, `Aq1ReferenceVectorsTest`, `DonorCodeQueryVectorsTest`, `Aq1DonationMemoRoundTripTest`; counts in [Tests](#tests).
 
 Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–19 and both recordings): the four incoming payments and, since the direction rule, the two outgoing transactions of the fund's 17 Dec test run appear with their memos and badges; the exported CSV holds the same six rows.
 
