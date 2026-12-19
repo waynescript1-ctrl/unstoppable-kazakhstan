@@ -328,16 +328,16 @@ private fun InvoiceQr(uri: String, description: String) {
 
 /**
  * The speech engine, only while this screen is open and the switch is on; null when off. The
- * orders [toAnnounce] stay queued in the ViewModel until [onSaid] reports them said, so one that
+ * orders [toAnnounce] stay queued in the ViewModel until [onAnnounce] reports them said, so one that
  * settles while the engine starts or another screen is in front is said when this one can speak.
  */
 @Composable
-private fun cashierVoice(on: Boolean, toAnnounce: List<OrderState>, onSaid: (String) -> Unit): SpeakerState? {
+private fun cashierVoice(on: Boolean, toAnnounce: List<OrderState>, onAnnounce: (String) -> Unit): SpeakerState? {
     if (!on) return null
     val speaker = rememberCashierSpeaker(App.languageManager.currentLanguage)
     val state = speaker.state
     LaunchedEffect(speaker, state, toAnnounce) {
-        if (state is SpeakerState.Ready) toAnnounce.forEach { speaker.announce(it, onSaid) }
+        if (state is SpeakerState.Ready) toAnnounce.forEach { speaker.announce(it, onAnnounce) }
     }
     return state
 }

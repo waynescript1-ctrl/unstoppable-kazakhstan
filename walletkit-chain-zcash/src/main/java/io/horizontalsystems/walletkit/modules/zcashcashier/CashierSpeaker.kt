@@ -81,13 +81,9 @@ class CashierSpeaker(context: Context, private val appLanguage: String) {
         val code = order.order.code
         if (inFlight.values.any { it.first == code }) return
         val text = ready.language?.let { CashierVoice.forOrder(order, it) }
-        if (text == null) {
-            onSaid(code)
-            return
-        }
         val id = "cashier-" + utterance++
-        inFlight[id] = code to onSaid
-        if (tts.speak(text, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) {
+        if (text != null) inFlight[id] = code to onSaid
+        if (text == null || tts.speak(text, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) {
             inFlight.remove(id)
             onSaid(code)
         }

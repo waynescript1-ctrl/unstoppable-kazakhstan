@@ -104,8 +104,13 @@ class ZcashCashierViewModel(
                 }
         }
         viewModelScope.launch {
-            onRate(App.marketKit.coinPrice(coinUid, KZT))
-            App.marketKit.coinPriceObservable(TAG, coinUid, KZT).collect { onRate(it) }
+            // the price known now, then every new one; a missing price keeps the last
+            App.marketKit.coinPriceObservable(TAG, coinUid, KZT)
+                .onStart { App.marketKit.coinPrice(coinUid, KZT)?.let { emit(it) } }
+                .collect {
+                    price = it
+                    emitState()
+                }
         }
         // Waiting orders turn Expired with time alone
         viewModelScope.launch {
@@ -114,11 +119,6 @@ class ZcashCashierViewModel(
                 emitState()
             }
         }
-    }
-
-    private fun onRate(price: CoinPrice?) {
-        if (price != null) this.price = price
-        emitState()
     }
 
     // an expired price, or one converted with a tenge rate older than 3 days, is not good enough
