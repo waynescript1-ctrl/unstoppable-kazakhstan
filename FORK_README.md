@@ -105,7 +105,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 789 tests, `:walletkit-chain-zcash:testDebugUnitTest` 281 tests, `:architecture-tests:test` 25 tests; all 1095 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 789 tests, `:walletkit-chain-zcash:testDebugUnitTest` 284 tests, `:architecture-tests:test` 25 tests; all 1098 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -131,6 +131,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 789 tests, `
 - `FundMemoTest`: 17 tests (AQ1 parser, reading rules, 512 UTF-8 bytes)
 - `FundMemoParityTest`: 6 tests (edge cases read as the fund's reference Python parser reads them)
 - `MemoJournalTest`: 34 tests (search, expired transactions left out, donor code as the receipt writes it, kind filter, totals, campaign totals and campaign filter, copy value)
+- `JournalQueryTest`: 3 tests (the search field and a remade journal ViewModel agree on the search)
 - `DonorCodeQueryTest`: 8 tests (a search read as a donor code: case, spaces, dashes, `I/L/O`, the check symbol, words that only look like codes)
 - `MemoJournalOutputValuesTest`: 11 tests (how a row's amount falls to the campaigns its memos name)
 - `JournalSourceTest`: 5 tests (the journal waits for the Zcash wallet to start)
