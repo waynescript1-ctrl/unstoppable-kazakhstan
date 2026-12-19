@@ -22,14 +22,14 @@ This page is for someone deciding whether to take the cashier and the rest of th
 
 **Try it.** Install the testnet APK of [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc3) (`unstoppable-kazakhstan-debug-testnet.apk`, SHA-256 `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164`). Add a watch wallet from a viewing key (Manage Wallets > Watch Wallet), then open Balance > ZEC > Cashier. This APK runs on Zcash testnet only. A shop that takes real ZEC needs a mainnet build from source (README, section 4) until a mainnet release with the cashier exists.
 
-**Merge it.** The size of the change, counted with `git diff --stat 214feb1d0..HEAD`:
+**Merge it.** The size of the change, counted with `git diff --stat 214feb1d0..HEAD` at commit `9129a68fa`:
 
 | Part | Files | Lines added | Lines removed |
 |---|---|---|---|
-| Whole fork, without `.md` files | 219 | 15 382 | 144 |
-| The same, without `.md` files and string resources | 208 | 12 356 | 142 |
-| Cashier code (`walletkit-chain-zcash/.../modules/zcashcashier/`) | 24 | 2 719 | 0 |
-| Cashier tests and `cashierVectors.json` | 19 | 1 871 | 0 |
+| Whole fork | 271 | 23 543 | 164 |
+| The same, without `.md` files, images and string resources (translations) | 205 | 18 008 | 140 |
+| Cashier code (`walletkit-chain-zcash/.../modules/zcashcashier/`) | 42 | 4 400 | 0 |
+| Cashier tests and `cashierVectors.json` | 34 | 3 251 | 0 |
 
 The cashier is a module of its own. Its entry point appears only on a wallet watched from a viewing key (`CashierGate.kt`). It needs no server and no API key.
 
