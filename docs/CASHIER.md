@@ -68,7 +68,21 @@ request's **label** (`dukeni-almaty #42 · Шұбат 1 л`), which the customer
 kept with the order for the cashier's list; it never goes into the **memo**, so the invoice memo
 and its matching are unchanged. The list is kept in the ledger file (`products`), and removed
 with the *Remove* button next to each product (`CashierProducts`, tests: `CashierProductTest`).
-The Z-report does not list the product (its columns are unchanged).
+The Z-report lists the product in its `product` column.
+
+## Tips
+
+Before the invoice is issued the cashier can add a tip: *No tip*, *+5%* or *+10%* above the Issue
+button (`CashierTip`). The tip is a share of the typed amount or the tapped product's price, to
+the tiyn, and the line under the buttons shows it and the total. The invoice is for the total:
+its tenge amount, ZEC amount, QR and memo (`#42 1575 KZT`, the memo's shape unchanged) all carry
+the price and the tip together, so matching, the voice, the customer display and the day's
+figures work on the total as for any invoice. The tip is kept apart on the order (`tipKzt` in
+the ledger file) only for the Z-report's `tip_kzt` column, the line *Tip: …* under the current
+invoice and the buyer's receipt. Only 0, 5 and 10 % are offered; a tip is never more than a
+tenth of the invoice (a tip edited in the file to more is dropped, the order kept), and the
+choice goes back to *No tip* after each invoice, so the next customer never pays a tip they did
+not ask for. Tests: `CashierTipTest`.
 
 ## Amounts and the rate
 
@@ -266,7 +280,8 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 | paid_kzt_at_issue_rate | `paid_zec × rate_kzt_per_zec`, to the tiyn |
 | confirmed | `yes` when every payment is mined |
 | txids | its payments, separated by `;` |
-| product | the product it was issued for, empty for a typed amount or an unmatched row; added as the last column so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so a spreadsheet does not read it as a formula |
+| product | the product it was issued for, empty for a typed amount or an unmatched row; added after `txids` so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so a spreadsheet does not read it as a formula |
+| tip_kzt | the tip included in `amount_kzt`, empty without one and for unmatched rows; the last column |
 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
 formula. The day runs from local midnight on the phone.
@@ -317,6 +332,19 @@ payment came in and how much, so the cashier does not have to look at the screen
   on, and shut down when the screen closes or the switch is turned off. Nothing is said while
   another screen is in front; what settled meanwhile is said on return (see *Not lost, not late*).
   Closing the cashier ends its watch: an order paid while it is closed is not announced.
+
+### Quiet signal
+
+For a noisy market or a quiet café, the switch *Quiet signal* under the voice switch makes the
+phone vibrate briefly and the screen flash green once when an order is paid. It follows the same
+rule as the voice (paid in full with every payment mined, seen turning so by the open screen,
+within 2 minutes) but has a queue of its own (`CashierAlerts`, tests: `CashierAlertsTest`):
+it works with the voice or instead of it, and signalling an order never takes it off the voice's
+queue. It shows and says nothing about the order. Off by default, kept per shop name next to the
+voice switch (`cashier_voice`, key `signal:<shop>`, removed with the wallet); turning it on does
+not replay earlier payments, and it never changes the voice switch. It uses the `VIBRATE`
+permission the app already holds; a phone without a vibrator only flashes. The vibration and the
+flash are Android and Compose code, not unit-tested, and have not been seen on a device.
 
 Known limit: a payment that arrived while the screen was closed but that the wallet only finds
 while it catches up after the screen opened is announced then, since the screen sees it turn

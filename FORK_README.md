@@ -10,7 +10,7 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 
 | Feature | Why for Kazakhstan |
 |---|---|
-| Kazakh interface for the whole app: all 1871 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
+| Kazakh interface for the whole app: all 1916 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
 | Tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as a fallback | A shop or a donor thinks in tenge, not dollars. |
 | Zcash payment request on Receive: amount (up to the 21 000 000 ZEC supply), memo (up to 512 bytes, live byte counter) and label, encoded as a ZIP-321 link and QR; Confirm stays grey for a request that cannot be built | A shop or a fund can issue "pay 0.05 ZEC, memo = order number" and match the shielded payment by memo. |
 | Fund campaign field in the payment request: builds an AQ1 donation memo with a fresh donor code | A donor gives to a named campaign and later finds the gift in the fund's public journal by a code that says nothing about them. |
@@ -109,16 +109,16 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `:walletkit-chain-zcash:testDebugUnitTest` 486 tests, `:architecture-tests:test` 30 tests; all 1345 pass. The totals are from the runs at `bea56c548` (`walletkit`) and `40f712606`; the per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 829, 486 and 30. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `:walletkit-chain-zcash:testDebugUnitTest` 498 tests, `:architecture-tests:test` 30 tests; all 1357 pass. The totals are from the latest run of each module (`walletkit` at `bea56c548`, the others with tips and the quiet signal); the per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 829, 498 and 30. The fork's own test classes:
 
 `walletkit`:
 
 - `ZcashRequestUriTest`: 10 tests (ZIP-321 request building, memo encoding, byte limit, unreserved label characters)
-- `ZcashPaymentUriTest`: 19 tests
+- `ZcashPaymentUriTest`: 20 tests
 - `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (10), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
 - `Zip321ConformanceTest` (7): the 147 zip321-kit vectors, each outcome pinned; `Zip321StrictTest` (9): rules of `Zip321Parser` the vectors do not reach, and Unstoppable's own amount links
 - `UriEncodedSeparatorTest`: 2 tests (a percent-encoded `&`/`=` inside a value does not replace the amount, `zcash:` and `bitcoin:`); `AddressUriParserAmountTest` (9) is upstream's
-- `FallbackFiatRatesTest`: 20 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, the 24-hour history boundary, a stored rate that is not positive, keeping the last good rate on failure, a saved time ahead of the clock, a rate older than 3 days or saved ahead of the clock is no rate)
+- `FallbackFiatRatesTest`: 21 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, the 24-hour history boundary, a stored rate that is not positive, keeping the last good rate on failure, a saved time ahead of the clock, a rate older than 3 days or saved ahead of the clock is no rate)
 - `FallbackRateStatusTest`: 5 tests (the "rate unavailable" note belongs to the currency in use)
 - `FiatRateNoteTest`: 4 tests (the note under the balance total shows while the rate is missing and the balance is not hidden)
 - `ReceiveRequestGateTest`: 4 tests (Set Amount for a Zcash viewing key, for wallets with keys, and not for other watch accounts)
@@ -159,9 +159,11 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `
 - `ZcashNetworkSelectorTest`: 3 tests (testnet only in a debug build with the switch on; mainnet otherwise, and release builds ignore the switch)
 - `CashierVectorsTest`: 7 tests (every case of `cashierVectors.json`: invoice memos built and parsed, read by the memo journal as a donation of the shop, tenge to ZEC and the tolerance, 12 matching scenarios)
 - `CashierMatchTest`: 16 tests (expiry, late and unconfirmed payments, paid twice, a duplicate listing, underpaid, the rate of issue, code normalization, a renamed shop, wrong shop, unmatched payments of the day, several orders in one transaction with known and unknown output values, order)
-- `CashierLedgerTest`: 12 tests (the shop name kept as the memo needs it, order numbers, the block height of issue and expiry 12 blocks later, no order without a height, a clock that jumped ahead, a ledger saved before heights were kept, no order without shop, rate or amount, unique codes, pruning, JSON round trip, a damaged file)
+- `CashierLedgerTest`: 13 tests (the shop name kept as the memo needs it, order numbers, the block height of issue and expiry 12 blocks later, no order without a height, a clock that jumped ahead, a ledger saved before heights were kept, no order without shop, rate or amount, unique codes, pruning, JSON round trip, a damaged file)
 - `CashierAmountTest`: 3 tests (tenge as typed: spaces, comma, two decimals, the limit)
-- `CashierZReportTest`: 8 tests (an overpaid order with mined payments counted as paid, the Z-report CSV row by row, no payer text in it, no cell that starts a formula, same bytes and hash, the day's summary, an unmined payment not counted as paid, local midnight)
+- `CashierTipTest`: 8 tests (5 and 10 % to the tiyn, no other percent, the total within the largest invoice, the memo and amount carry the total, a tip above a tenth refused or dropped from the file, the `tip_kzt` column, the voice says the total and the receipt the tip)
+- `CashierAlertsTest`: 4 tests (the quiet signal with or without the voice, each with its own queue, no replay when turned on, off by default)
+- `CashierZReportTest`: 10 tests (an overpaid order with mined payments counted as paid, the Z-report CSV row by row, no payer text in it, no cell that starts a formula, same bytes and hash, the day's summary, an unmined payment not counted as paid, local midnight)
 - `CashierDayTest`: 8 tests (an order issued before midnight and paid after it, an invoice open at midnight, a late payment for yesterday's order, an unmined payment for an older order, yesterday's settled orders, an unknown code, no shop name set, another shop)
 - `CashierRateTest`: 5 tests (the price's age checked at use, not at arrival; a price dated ahead of a phone whose clock is behind; no or no positive price; a tenge rate older than 3 days)
 - `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address)
@@ -171,8 +173,8 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `
 - `CashierVoiceTest`: 11 tests (an overpaid order said with the invoice amount, the talking cashier's sentences, rounding to the whole tenge, only Paid and mined is spoken, the invoice's amount, never zero tenge, nothing but "payment received" and the amount, the voice's language, offline voices only)
 - `CashierAnnouncerTest`: 13 tests (an order is announced once and only on a change to Paid and mined seen live: not on screen open, not before the journal is read, not while unmined, a payment that drops out, a block undone, a late payment, a top-up, overpaid, two at once, an order that comes back)
 - `CashierAnnounceQueueTest`: 5 tests (an announcement waits until it is said, in order, only while the order stays paid, at most 2 minutes, and is forgotten when the voice is turned off)
-- `CashierProductTest`: 6 tests (a product name trimmed, kept short and plain; products added only with a valid price and a distinct name; a tapped product issues an order at its price with its name in the label, not the memo; an item that is no valid product name issues no order; products saved with the ledger and removed; a product tampered with in the file is dropped)
-- `CashierLinkCheckTest`: 7 tests (the invoice link reads back as its order; a link to another address refused even with the order's amount and memo; the order's memo with another amount, or its code with another note, reported as changed; a link to this cashier naming no order; what is not an accepted `zcash:` link; no link without an address of the cashier's own)
+- `CashierProductTest`: 8 tests (a product name trimmed, kept short and plain; products added only with a valid price and a distinct name; a tapped product issues an order at its price with its name in the label, not the memo; an item that is no valid product name issues no order; products saved with the ledger and removed; a product tampered with in the file is dropped)
+- `CashierLinkCheckTest`: 9 tests (the invoice link reads back as its order; a link to another address refused even with the order's amount and memo; the order's memo with another amount, or its code with another note, reported as changed; a link to this cashier naming no order; what is not an accepted `zcash:` link; no link without an address of the cashier's own)
 - `CashierBlockExpiryTest`: 9 tests (an order waits until the tip reaches its expiry height; moving the phone clock forward or back neither expires nor revives an order; a payment mined after the expiry height pays but is late, one mined in time is not, whatever its timestamp; an unmined payment is late only once the tip reached the height; an unknown tip keeps the order waiting; an order saved before heights were kept follows its clock time; the day keeps an order open by blocks)
 - `CashierJournalTest`: 3 tests (payments read from before the oldest order; an incoming payment read however many rows the wallet has; outgoing and older transactions not read)
 - `MemoJournalCsvShareTest`: 5 tests (exports left from an earlier run deleted at start, an export is one file in the cache's export folder, replaces the last one, cannot leave the folder; the file provider shares that folder only and is not exported)
@@ -192,7 +194,7 @@ The tenge rate loads when the app starts, not only on a manual refresh; the memo
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal reads the newest 1000 transactions, incoming and outgoing (`MemoJournal.MAX_ENTRIES`).
 - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
-- Kazakh covers every string of the app (1871 of 1871, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
+- Kazakh covers every string of the app (1916 of 1916, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
 - Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` reports "All strings are translated" for all ten locales.
 
 ## Payment request details
