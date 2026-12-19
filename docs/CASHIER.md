@@ -284,11 +284,16 @@ Order #42 · Шұбат 1 л
 1 500 ₸ · 0.006 ZEC
 Paid: 0.006 ZEC
 Transaction: a1b2c3d4…6d7e8f90
+Block: 4763011
 Mined: 19.12.2026 14:05
 ```
 
-- One *Transaction* line per payment, the id shortened to its first and last 8 characters; the
-  time is the newest payment's block time on the phone's time zone.
+- One *Transaction* line per payment, the id shortened to its first and last 8 characters, then
+  *Block* with the height of the block that mined it (the payment's height the wallet already
+  holds; no request); the time is the newest payment's block time on the phone's time zone.
+  The order's own issue and expiry heights are not on it
+  (`CashierReceiptTest.eachTransactionIsFollowedByTheBlockThatMinedIt`,
+  `CashierReceiptPrivacyTest.withTheBlockLineTheOnlyHeightsAreThoseOfThePaymentsBlocks`).
 - **Share** sends this text through the system share sheet, as the invoice link is shared;
   **Show QR** draws a QR code of the same text for the buyer's camera. Nothing is saved.
   The share sheet, the QR drawing and that nothing is saved are read from the code, not tested;
