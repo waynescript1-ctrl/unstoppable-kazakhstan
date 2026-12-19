@@ -39,7 +39,7 @@ is the owner's own decision and was not tested.
 
 **Не істеу керек, егер**
 - **«Кем төленді»**: экранда «X жетпейді (≈ Y). Тауарды әзірге бермеңіз.» шығады. «Қалған сомаға QR» көрсетіңіз;
-  екі төлем бірге толық сомаға жетсе, тапсырыс төленеді.
+  екі төлем бірге толық сомаға жетсе, тапсырыс төленеді. Тестнетте №12 тапсырыста осылай көрінді.
 - **«Артық төленді»**: тапсырыс төленген. Артық сома көрсетіледі («Соманы көшіру»). Бұл телефон ақша жібере
   алмайды: артығын дүкеннің негізгі әмиянынан сатып алушы берген мекенжайға қайтарыңыз.
 - **«Мерзімнен кейін төленді»**: ақша түсті, бірақ шоттың мерзімі өткен соң. Сома шот шыққан кездегі бағаммен
@@ -79,7 +79,7 @@ is the owner's own decision and was not tested.
 
 **Что делать, если**
 - **«Недоплата»**: на экране «Не хватает X (≈ Y). Пока не отдавайте товар.» Покажите «QR на остаток»; если два
-  платежа вместе дают полную сумму, заказ оплачен.
+  платежа вместе дают полную сумму, заказ оплачен. Так было в testnet с заказом №12.
 - **«Переплата»**: заказ оплачен. Показана лишняя сумма («Скопировать сумму»). Этот телефон не может
   отправлять: верните лишнее из основного кошелька магазина на адрес, который даст покупатель.
 - **«Оплачено после срока»**: деньги пришли, но после истечения счёта. Сумма считается по курсу на момент
@@ -131,6 +131,7 @@ is the owner's own decision and was not tested.
   remainder*; two payments that add up to the invoice make it paid
   (`CashierRemainderTest.twoPartialPaymentsAddUpToPaid`,
   `CashierRemainderTest.theRemainderLinkAsksExactlyTheMissingAmountWithTheOrdersMemo`).
+  Seen live in order #12 on testnet ([HOW_WE_TESTED](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)).
 - **Overpaid**: the order is paid. The extra amount is shown, with *Copy amount*
   (`CashierRefundTest.theExtraIsWhatCameInAboveTheInvoice`). This phone cannot send: refund the extra
   from the shop's spending wallet to an address the buyer gives.
