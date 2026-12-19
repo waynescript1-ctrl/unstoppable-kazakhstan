@@ -40,7 +40,7 @@ object CashierVoice {
     }
 
     /**
-     * The sentence for [state], or null when the order is not paid with every payment mined, or its
+     * The sentence for [state], or null when the order is not paid in full (or more) with every payment mined, or its
      * amount cannot be said. The amount is the invoice's, in tenge as the cashier typed it: *Paid*
      * means what came in is within half a tenge of it, so the ZEC received is not turned back into
      * a slightly different number.
@@ -62,7 +62,7 @@ object CashierVoice {
 /**
  * Decides which orders to announce. It speaks only of a change it saw itself: an order it first
  * saw not settled (waiting, expired, underpaid, overpaid, or paid by a payment not mined yet) and
- * now sees *Paid* with every payment mined ([OrderState.settled]), a late payment included. An
+ * now sees *Paid* or *Overpaid* with every payment mined ([OrderState.settled]), a late payment included. An
  * order already settled the first time it is seen, as when the screen opens, is never announced.
  * Orders are told apart by their invoice code.
  *
@@ -90,7 +90,7 @@ class CashierAnnouncer {
                     if (code !in done && code in seenUnsettled) newlyPaid += state
                     done += code
                 }
-                // a second payment on top: what was said stays true
+                // a second payment on top, not mined yet: what was said stays true
                 state.status == OrderStatus.Overpaid -> seenUnsettled += code
                 else -> {
                     done -= code

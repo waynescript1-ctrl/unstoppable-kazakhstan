@@ -51,8 +51,12 @@ data class OrderState(
     val confirmed: Boolean get() = payments.isNotEmpty() && payments.all { it.confirmed }
     val paidTwice: Boolean get() = payments.size > 1
 
-    /** Paid and every payment mined: only now may the goods be handed over and "paid" be said. */
-    val settled: Boolean get() = status == OrderStatus.Paid && confirmed
+    /**
+     * At least the invoice received (Paid or Overpaid) and every payment mined: only now may the
+     * goods be handed over, "paid" be said and the order be counted as paid. Overpaid stays marked
+     * so the cashier sees the extra.
+     */
+    val settled: Boolean get() = (status == OrderStatus.Paid || status == OrderStatus.Overpaid) && confirmed
 
     /** Paid in full by a payment not mined yet: it may still drop out, so it is not called paid. */
     val awaitingConfirmation: Boolean get() = status == OrderStatus.Paid && !confirmed

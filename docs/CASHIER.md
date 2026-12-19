@@ -91,6 +91,12 @@ after it appears on both days' reports with all its payments.
   amount received shown.
 - **Paid twice**: two transactions for one order add up, so the order shows *Overpaid* and *Paid
   twice*. Two halves of one invoice add up to *Paid*.
+- **Overpaid counts as paid** once every payment is mined: the customer paid at least the
+  invoice, so the order shows *Overpaid ✓* (still red, with what came in), counts in the day's
+  *paid* orders and is announced (`OrderState.settled`, tests:
+  `CashierZReportTest.anOverpaidOrderWhosePaymentsAreMinedCountsAsPaid`,
+  `CashierVoiceTest.anOverpaidOrderWhosePaymentIsMinedIsSaidWithTheInvoiceAmount`). The extra is
+  not refunded by the cashier (a refund needs the spending key).
 - **Waiting for confirmation**: an order paid in full by a payment that is not mined yet shows
   *Waiting for confirmation* (yellow, no check mark), never *Paid*: an unmined transaction can
   still expire and drop out. It turns *Paid ✓* (green) only when every payment of the order is
@@ -175,7 +181,9 @@ payment came in and how much, so the cashier does not have to look at the screen
   once it is mined. An order is announced once; if its payment later drops out (an unmined
   transaction expired, or a block was undone), it stops being *Paid* and is announced again only
   when it is paid and mined again (`CashierAnnouncer`, tests: `CashierAnnouncerTest`).
-  *Underpaid* and *Overpaid* are not announced: the cashier has to look.
+  *Overpaid* with every payment mined is announced like *Paid*, with the invoice's amount (the
+  customer paid at least that; the screen keeps *Overpaid* in red with what came in, so the cashier
+  sees the extra). *Underpaid* is not announced: the cashier has to look.
 - **Not lost, not late.** What settles while the speech engine is still starting, or while
   another screen covers the cashier, waits in a queue and is said when the cashier screen can
   speak again; it leaves the queue only once the engine reports it said (an utterance cut off

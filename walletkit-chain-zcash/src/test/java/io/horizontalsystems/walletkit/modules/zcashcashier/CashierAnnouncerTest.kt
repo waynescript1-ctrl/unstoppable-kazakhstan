@@ -66,10 +66,11 @@ class CashierAnnouncerTest {
     }
 
     @Test
-    fun overpaidIsNotAnnouncedAndAPaidOrderThatTurnsOverpaidIsNotAnnouncedAgain() {
+    fun overpaidAndMinedIsAnnouncedAndAPaidOrderThatTurnsOverpaidIsNotAnnouncedAgain() {
         val announcer = CashierAnnouncer()
         announcer.onOrders(listOf(waiting(a), waiting(b)))
-        assertTrue(announcer.onOrders(listOf(waiting(a), paid(b, "0.012"))).isEmpty())
+        // more than the invoice, mined: the customer paid, so it is said (it used to stay silent)
+        assertEquals(listOf(2), numbers(announcer.onOrders(listOf(waiting(a), paid(b, "0.012")))))
         assertEquals(listOf(1), numbers(announcer.onOrders(listOf(paid(a), paid(b, "0.012")))))
         // a second payment makes it Overpaid, then the list is shown again: no second announcement
         announcer.onOrders(listOf(paid(a, "0.006", "0.006")))

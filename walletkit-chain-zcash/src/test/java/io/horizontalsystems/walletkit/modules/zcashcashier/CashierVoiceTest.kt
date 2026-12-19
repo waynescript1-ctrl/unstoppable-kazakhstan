@@ -31,6 +31,15 @@ class CashierVoiceTest {
     }
 
     @Test
+    fun anOverpaidOrderWhosePaymentIsMinedIsSaidWithTheInvoiceAmount() {
+        val over = paid(zec = "0.008")
+        assertEquals(OrderStatus.Overpaid, over.status)
+        assertEquals("Payment received. One thousand five hundred tenge.", CashierVoice.forOrder(over, VoiceLanguage.En))
+        VoiceLanguage.entries.forEach { assertNull(CashierVoice.forOrder(paid(zec = "0.008", confirmed = false), it)) }
+        VoiceLanguage.entries.forEach { assertNull(CashierVoice.forOrder(paid(zec = "0.004"), it)) }
+    }
+
+    @Test
     fun anUnminedPaymentIsNeverSaidToBePaid() {
         val unmined = paid(confirmed = false)
         assertEquals(OrderStatus.Paid, unmined.status)
@@ -63,7 +72,8 @@ class CashierVoiceTest {
     fun onlyAPaidOrderIsSpoken() {
         assertNull(CashierVoice.forOrder(CashierMatch.state(order, emptyList(), 0), VoiceLanguage.En))
         assertNull(CashierVoice.forOrder(paid(zec = "0.003"), VoiceLanguage.En))
-        assertNull(CashierVoice.forOrder(paid(zec = "0.012"), VoiceLanguage.En))
+        // overpaid and mined counts as paid (it used to stay silent): the invoice amount is said
+        assertEquals("Payment received. One thousand five hundred tenge.", CashierVoice.forOrder(paid(zec = "0.012"), VoiceLanguage.En))
         // paid after the invoice expired is still Paid
         val late = paid(time = 1000)
         assertTrue(late.late)

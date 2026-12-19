@@ -3,6 +3,7 @@ package io.horizontalsystems.walletkit.modules.zcashcashier
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournal
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalExport
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -65,6 +66,21 @@ class CashierZReportTest {
         assertEquals(0, BigDecimal("5000").compareTo(s.paidKzt))
         assertEquals(1, s.unmatched)
         assertEquals(0, BigDecimal("0.5").compareTo(s.unmatchedZec))
+    }
+
+    @Test
+    fun anOverpaidOrderWhosePaymentsAreMinedCountsAsPaid() {
+        val twice = listOf(
+            MemoJournal.entry("tx1", 100, ISSUED + 30, BigDecimal("0.02"), listOf(paid.memo)),
+            MemoJournal.entry("tx2", 101, ISSUED + 40, BigDecimal("0.02"), listOf(paid.memo)),
+        )
+        val book = CashierMatch.book(listOf(paid, waiting), twice, SHOP, ISSUED + 60, ISSUED)
+        assertEquals(OrderStatus.Overpaid, book.orders.first { it.order.number == 1 }.status)
+        assertTrue(book.orders.first { it.order.number == 1 }.settled)
+        assertEquals(1, CashierZReport.summary(book).paidOrders)
+        // one of the two still unmined: not yet counted
+        val half = listOf(twice[0], MemoJournal.entry("tx2", null, ISSUED + 40, BigDecimal("0.02"), listOf(paid.memo)))
+        assertEquals(0, CashierZReport.summary(CashierMatch.book(listOf(paid, waiting), half, SHOP, ISSUED + 60, ISSUED)).paidOrders)
     }
 
     @Test
