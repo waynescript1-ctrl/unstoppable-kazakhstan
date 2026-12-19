@@ -23,13 +23,14 @@ class JournalLayoutTest {
         allCount: Int = all.size,
         campaign: String? = null,
         hash: String? = null,
+        query: String = "",
     ) = ZcashMemoJournalUiState(
         rows = rows,
         totals = MemoJournal.totals(rows),
         campaigns = MemoJournal.campaignTotals(rows),
         allCount = allCount,
         tipHeight = 110,
-        query = "",
+        query = query,
         kind = MemoJournalKind.All,
         exportSha256 = hash,
         campaign = campaign,
@@ -40,6 +41,14 @@ class JournalLayoutTest {
         assertEquals(JournalLayout.Body.Rows(showsCampaigns = true), JournalLayout.of(state()).body)
         val plain = listOf(all[2])
         assertEquals(JournalLayout.Body.Rows(showsCampaigns = false), JournalLayout.of(state(rows = plain)).body)
+    }
+
+    @Test
+    fun aDonorCodeWithAWrongCheckSymbolShowsTheHint() {
+        assertTrue(JournalLayout.of(state(rows = emptyList(), query = "7KQ2-M9XD-Z")).checkSymbolHint)
+        assertFalse(JournalLayout.of(state(rows = all.take(1), query = "7KQ2-M9XD-F")).checkSymbolHint)
+        assertFalse(JournalLayout.of(state(rows = all.take(1), query = "shelter")).checkSymbolHint)
+        assertFalse(JournalLayout.of(state()).checkSymbolHint)
     }
 
     @Test

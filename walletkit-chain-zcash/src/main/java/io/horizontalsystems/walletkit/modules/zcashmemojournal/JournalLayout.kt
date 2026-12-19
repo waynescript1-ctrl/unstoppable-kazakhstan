@@ -12,6 +12,8 @@ data class JournalLayout(
     /** The hash of the last export, once there was one. */
     val exportHash: String?,
     val body: Body,
+    /** The search names a donor code whose check symbol does not match: a one-line hint says so. */
+    val checkSymbolHint: Boolean,
 ) {
     sealed interface Body {
         /** The wallet has no transactions yet. */
@@ -34,6 +36,7 @@ data class JournalLayout(
                 state.allCount == 0 -> Body.NothingYet
                 else -> Body.NothingMatches
             },
+            checkSymbolHint = DonorCodeQuery.checkSymbolMismatch(state.query),
         )
     }
 }
