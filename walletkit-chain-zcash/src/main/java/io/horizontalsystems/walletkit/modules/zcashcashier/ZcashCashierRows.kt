@@ -93,11 +93,12 @@ internal fun DaySummary(uiState: ZcashCashierUiState, exportTitle: String, onExp
 }
 
 @Composable
-internal fun OrderRow(state: OrderState, selected: Boolean, onTap: () -> Unit) {
+internal fun OrderRow(state: OrderState, selected: Boolean, tipHeight: Long?, onTap: () -> Unit) {
     val order = state.order
     val kzt = formatKzt(order.amountKzt)
     val zec = formatZec(order.amountZec)
-    val label = CashierA11y.orderLabel(state, kzt, zec, formatZec(state.paid), a11yWords())
+    val blocks = blockLine(CashierBlocks.progress(state, tipHeight))
+    val label = listOfNotNull(CashierA11y.orderLabel(state, kzt, zec, formatZec(state.paid), a11yWords()), blocks).joinToString(", ")
     val showLabel = stringResource(R.string.Zcash_Cashier_ShowInvoice)
     Row(
         modifier = Modifier
@@ -121,6 +122,7 @@ internal fun OrderRow(state: OrderState, selected: Boolean, onTap: () -> Unit) {
             if (state.status == OrderStatus.Underpaid || state.status == OrderStatus.Overpaid) {
                 caption_grey(stringResource(R.string.Zcash_Cashier_Received, formatZec(state.paid)))
             }
+            blocks?.let { caption_grey(it) }
         }
     }
 }
@@ -240,3 +242,11 @@ private fun a11yWords(): CashierA11y.Words {
 internal const val TENGE = "₸"
 
 internal fun formatKzt(value: BigDecimal): String = App.numberFormatter.formatFiatFull(value, TENGE)
+
+/** "paid · confirmations: 3 · block 3 000 002" or "blocks left: about 7 (~9 min)"; null while not known. */
+@Composable
+private fun blockLine(progress: CashierBlocks.Progress?): String? = when (progress) {
+    null -> null
+    is CashierBlocks.Progress.Confirmed -> stringResource(R.string.Zcash_Cashier_Confirmations, progress.confirmations, progress.block)
+    is CashierBlocks.Progress.Left -> stringResource(R.string.Zcash_Cashier_BlocksLeft, progress.blocks, progress.minutes)
+}

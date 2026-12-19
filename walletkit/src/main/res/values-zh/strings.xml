@@ -2118,6 +2118,8 @@
     <string name="Zcash_Cashier_Unmatched">无订单的付款</string>
     <string name="Zcash_Cashier_ShowInvoice">显示账单</string>
     <string name="Zcash_Cashier_Received">已收到 %1$s</string>
+    <string name="Zcash_Cashier_Confirmations">已付 · 确认数：%1$d · 区块 %2$d</string>
+    <string name="Zcash_Cashier_BlocksLeft">剩余区块：约 %1$d 个（约 %2$d 分钟）</string>
     <string name="Zcash_Cashier_Unconfirmed">未确认</string>
     <string name="Zcash_Cashier_Late">过期后付款</string>
     <string name="Zcash_Cashier_PaidTwice">重复付款</string>

@@ -2123,6 +2123,8 @@
     <string name="Zcash_Cashier_Unmatched">Paiements sans commande</string>
     <string name="Zcash_Cashier_ShowInvoice">Afficher la facture</string>
     <string name="Zcash_Cashier_Received">Reçu : %1$s</string>
+    <string name="Zcash_Cashier_Confirmations">payé · confirmations : %1$d · bloc %2$d</string>
+    <string name="Zcash_Cashier_BlocksLeft">blocs restants : environ %1$d (~%2$d min)</string>
     <string name="Zcash_Cashier_Unconfirmed">Non confirmé</string>
     <string name="Zcash_Cashier_Late">Payé après expiration</string>
     <string name="Zcash_Cashier_PaidTwice">Payé deux fois</string>

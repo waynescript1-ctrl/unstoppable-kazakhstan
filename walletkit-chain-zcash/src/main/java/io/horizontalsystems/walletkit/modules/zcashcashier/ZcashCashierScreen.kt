@@ -208,7 +208,9 @@ private fun CashierList(
             }
         }
         items(uiState.orders, key = { "order:" + it.order.number }) { state ->
-            OrderRow(state, selected = state.order.number == uiState.current?.order?.number) { onOrderTap(state.order.number) }
+            OrderRow(state, selected = state.order.number == uiState.current?.order?.number, tipHeight = uiState.tipHeight) {
+                onOrderTap(state.order.number)
+            }
             HsDivider()
         }
         if (uiState.unmatched.isNotEmpty()) {
