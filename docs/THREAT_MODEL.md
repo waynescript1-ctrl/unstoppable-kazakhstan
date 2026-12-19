@@ -79,7 +79,7 @@ with this document.
 | # | Claim | About | Check |
 |---|---|---|---|
 | 12 | The memo journal is computed on the phone from the wallet's own data; nothing is uploaded. | network observer, any server | `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection` *(new)*: no file of the memo journal, the cashier or the journal's data source imports a network package or opens a connection. The data come from the SDK's local database, which the SDK fills from lightwalletd (see [Not protected](#what-the-fork-does-not-protect)). |
-| 13 | The CSV is written only when the user taps Export, and only to the app's cache. | other apps, phone thief | `PrivacyRulesTest.exportsAreWrittenOnlyByTheExportActions` *(new)*: the one function that writes an export is called from the two export actions only. `MemoJournalCsvShareTest.anExportIsOneFileInTheExportFolderOfTheCache` *(new)*, `MemoJournalCsvShareTest.aNewExportReplacesThePreviousOne` *(new)*, `MemoJournalCsvShareTest.aNameCannotLeadOutOfTheExportFolder` *(new)*. |
+| 13 | The CSV is written only when the user taps Export (the journal's, or its monthly report's), and only to the app's cache. | other apps, phone thief | `PrivacyRulesTest.exportsAreWrittenOnlyByTheExportActions` *(new)*: an export is written by two functions only, the journal's (which its monthly report also calls) and the Z-report's. `MemoJournalCsvShareTest.anExportIsOneFileInTheExportFolderOfTheCache` *(new)*, `MemoJournalCsvShareTest.aNewExportReplacesThePreviousOne` *(new)*, `MemoJournalCsvShareTest.aNameCannotLeadOutOfTheExportFolder` *(new)*. |
 | 14 | The file leaves the phone only through the Android share sheet the user picks; no other app can read the cache. | other apps | `MemoJournalCsvShareTest.theFileProviderSharesOnlyTheExportFolderAndIsNotExported` *(new)*: the file provider is not exported, grants read access per share, and covers the export folder only. Which app receives the file is the user's choice in Android's share sheet: not covered by tests. |
 | 15 | The exported bytes and their SHA-256 are the same for the same rows, so two auditors can compare exports. | holders of a published key | `MemoJournalExportTest.sameRowsGiveTheSameHashAndOneChangedByteAnother`, `MemoJournalExportTest.checksumLineIsWhatSha256sumChecks`. |
 | 16 | A memo that looks like a spreadsheet formula cannot run as one when the CSV is opened. | payer (memo text is the payer's) | `MemoJournalCsvTest.formulaLikeMemoIsNeutralized`, `MemoJournalCsvTest.fieldsWithCommaQuoteOrLineBreakAreQuoted`. |
@@ -200,14 +200,20 @@ with this document.
 | 66 | While the wallet's own address is not known yet, no link passes the cashier's check, its own invoice link included, and the warning says the wallet's address is not ready instead of saying the link pays another address; text that is no Zcash link at all is still called no link. | the cashier, who would otherwise be told that a good QR code was swapped | `CashierLinkCheckTest.withoutAnAddressOfItsOwnTheCashierPassesNoLink`. Partly: the warning's text on screen is Compose code; see below. |
 | 67 | When the cashier's orders cannot be written to the app's files, the cashier screen shows a red line, *Orders could not be saved on this phone*, until a save works again; a save that works never reports a failure. | the shop, whose orders not saved would be gone after a restart | `CashierLedgerStoreTest.aLedgerThatCouldNotBeSavedIsReportedUntilASaveWorks` *(new)*, `CashierLedgerStoreTest.aSaveThatWorksNeverReportsAFailure` *(new)*. Partly: the red line is Compose code; see below. |
 
-**Count:** 67 claims. 37 are checked by unit tests in full and 28 in part (claims 1, 8, 14, 19,
+### Memo journal monthly report
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 68 | The monthly report counts each mined transaction of the month once, from local midnight to local midnight, and its file holds no memo text. It has no tenge column: the app keeps no tenge rate for past dates and fetches none for it. | holders of the exported file, network observer | `MemoJournalMonthTest.theRowsComeOldestFirstAndTheFileCarriesNoMemo`, `MemoJournalMonthTest.aTransactionListedTwiceCountsOnce`, `MemoJournalMonthTest.anUnminedTransactionIsLeftOut`, `MemoJournalMonthTest.theMonthStartsAtLocalMidnightNotAtUtcMidnight`; no new request: `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection`. |
+
+**Count:** 68 claims. 38 are checked by unit tests in full and 28 in part (claims 1, 8, 14, 19,
 20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60, 61, 64, 65, 66 and 67: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
 expiry claim (50), the swapped-link claim (51), the leftovers claim (52), the products claim (53), the receipt, address and customer
 display claims (54 to 56), the strict ZIP-321 claim (57) and the tips and quiet signal claims
 (58 and 59), the shop link, shift QR and minimum claim (60) and the screenshot and clock claim
-(61), the remainder claim (62), the ledger file claim (63), the pasted-link claim (64), the network surface claim (65) and the claim on orders not saved (67) came with their own tests; the claim on an address not ready (66) came with a test changed to expect it.
+(61), the remainder claim (62), the ledger file claim (63), the pasted-link claim (64), the network surface claim (65), the claim on orders not saved (67) and the monthly report claim (68) came with their own tests; the claim on an address not ready (66) came with a test changed to expect it.
 
 ## Not covered by tests
 
