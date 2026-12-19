@@ -186,6 +186,28 @@ Expected results (last run 19 Dec 2026, JDK 21):
 - `check_translations.py`: `1937 strings checked against 10 locales` and `All strings are translated.`
 - ZIP-321 conformance: `Zip321ConformanceTest` (7 tests, counted in the 829 above) runs all 147 vectors of zip321-kit (`walletkit/src/test/resources/zip321-vectors.json`, copied unchanged from the `ideas` branch at `65ff5b623`) through `AddressUriParser`. **123 agree** (accepted with the same address, amount, memo, label and message, or refused). **8 are refused on purpose**: 4 multi-payment links, 2 with `req-asset`, 2 whose memo is not UTF-8 text. **15 invalid only because of the address** pass the URI parser; addresses are checked later on the Send screen by the Zcash SDK, which this JVM test does not run. **1 is a mismatch**: a memo to a `tutest1` address (a draft encoding of a transparent-only Unified Address that the parser does not know as transparent) is accepted by the URI parser. Zcash links are read by `Zip321Parser` from the text as written: no percent escape in the address, a parameter name, `amount` or `memo`; names compared without case; no empty address, `zcash://` or `#`; canonical memo; strict UTF-8 in `label` and `message` (more cases in `Zip321StrictTest`). One deviation on purpose: the two names Unstoppable's own Receive screen writes into a Zcash amount link, `blockchain_uid=zcash` and `token_uid=native`, are accepted once each with exactly these values and ignored, so links shared from store builds still pay; any other value, and every other name with `_`, is refused. The test lists every vector outside the first group, so any change in the parser's answer to a vector fails it.
 
+**ZIP 321 MUST violations: 17 → 2.** [zip321-kit's CONFORMANCE.md](https://github.com/waynescript1-ctrl/zip321-kit/blob/main/docs/CONFORMANCE.md) counted 17 vectors where Unstoppable's `AddressUriParser` (this branch at `13327a9`, before `Zip321Parser`) accepted what a MUST of ZIP 321 forbids. Each is now checked by `Zip321ConformanceTest.everyVector_hasItsListedOutcome` and `Zip321ConformanceTest.invalidVectors_areNotAcceptedUnlessListed`:
+
+| vector | link (shortened) | MUST broken | now |
+|---|---|---|---|
+| `zip-invalid-pct-in-amount` | `?amount=1%30` | percent escape outside `qchar` | refused |
+| `zip-invalid-pct-in-name` | `?%61mount=1` | percent escape outside `qchar` | refused |
+| `zip-invalid-pct-in-address` | `zcash:%74m…` | percent escape outside `qchar` | refused |
+| `memo-pct` | `?memo=SG%6B` | percent escape outside `qchar` | refused |
+| `zip-invalid-authority` | `zcash://tm…` | grammar | refused |
+| `empty-address-param` | `?address=&amount=1` | address needed for each index | refused |
+| `amount-only` | `zcash:?amount=1` | address needed for each index | refused |
+| `unknown-only` | `zcash:?foo=bar` | address needed for each index | refused |
+| `index-empty` | `?address.=…` | grammar | refused |
+| `index-nonnumeric` | `?address.a=…` | grammar | refused |
+| `index-negative` | `?address.-1=…` | grammar | refused |
+| `label-slash` | `?message=a/b` | grammar | refused |
+| `fragment` | `?amount=1#x` | grammar | refused |
+| `name-starts-digit` | `?1abc=2` | grammar | refused |
+| `name-underscore` | `?a_b=2` | grammar | refused |
+| `path-bad-char` | `zcash:zs1…-x?amount=1` | grammar (a `-` in the address) | **still accepted** by the URI parser, listed as left to the Send screen; not covered by tests |
+| `addr-sprout` | `zcash:zc8E7R…` | Sprout addresses MUST NOT be supported | **still accepted** by the URI parser, listed as left to the Send screen; that the SDK then refuses it is not covered by tests |
+
 Manual steps (what you should see):
 
 1. **Kazakh:** Settings > Appearance > Language > Қазақша. Every screen switches to Kazakh.
