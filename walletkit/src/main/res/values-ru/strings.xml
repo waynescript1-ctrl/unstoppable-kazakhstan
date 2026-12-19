@@ -2091,11 +2091,11 @@
     <string name="Zcash_Cashier_Shift_TengeRateBad">Курса ₸ нет или он старше 3 дней</string>
     <string name="Zcash_Cashier_Shift_PriceOk">Цена ZEC свежая</string>
     <string name="Zcash_Cashier_Shift_PriceBad">Цены ZEC нет или она старше 4 минут</string>
-    <string name="Zcash_Cashier_Shift_VoiceOk">Голос готов объявлять оплаты</string>
-    <string name="Zcash_Cashier_Shift_VoiceBad">Нет офлайн-голоса для объявления оплат</string>
+    <string name="Zcash_Cashier_Shift_VoiceOk">Голос готов объявлять платежи</string>
+    <string name="Zcash_Cashier_Shift_VoiceBad">Нет офлайн-голоса для объявления платежей</string>
     <string name="Zcash_Cashier_Shift_VoiceUnknown">Голосовые объявления выключены или ещё запускаются</string>
     <string name="Zcash_Cashier_Shift_SyncedOk">Кошелёк синхронизирован</string>
-    <string name="Zcash_Cashier_Shift_SyncedBad">Кошелёк не синхронизирован: новые оплаты могут ещё не показываться</string>
+    <string name="Zcash_Cashier_Shift_SyncedBad">Кошелёк не синхронизирован: новые платежи могут ещё не показываться</string>
     <string name="Zcash_Cashier_NoHeight">Ждём высоту блока. Срок счёта считается в блоках.</string>
     <string name="Zcash_Cashier_Issue">Выставить счёт №%1$d</string>
     <string name="Zcash_Cashier_Products">Товары</string>
