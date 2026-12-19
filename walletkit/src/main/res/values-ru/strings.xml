@@ -2162,6 +2162,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Чаевые %1$s · итого %2$s</string>
     <string name="Zcash_Cashier_TipLine">Чаевые: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">Скрыть итоги</string>
+    <string name="Zcash_Cashier_ShowTotals">Показать итоги</string>
+    <string name="Zcash_Cashier_TotalsHidden">Итоги скрыты</string>
+    <string name="Zcash_Cashier_ShortBy">Не хватает %1$s (≈ %2$s). Пока не отдавайте товар.</string>
+    <string name="Zcash_Cashier_RemainderQr">QR на остаток</string>
+    <string name="Zcash_Cashier_RemainderQrDescription">QR-код на остаток заказа №%1$d</string>
+    <string name="Zcash_Cashier_CheckLink_Remainder">Эта ссылка — остаток заказа №%1$d: адрес этой кассы, недостающая сумма и мемо заказа.</string>
+    <string name="Zcash_Cashier_PaidInParts">Оплачен частями</string>
     <string name="Zcash_Cashier_NoScreenshots">«Оплачено» появится здесь, только когда деньги придут на этот кошелёк. Не принимайте скриншот перевода.</string>
     <string name="Zcash_Cashier_ClockOff">Часы телефона расходятся с последним блоком больше чем на 10 минут: время истечения счетов и отчёт за день могут быть неверными. Исправьте дату и время в настройках телефона.</string>
     <string name="Zcash_Cashier_Minimum">Минимальный счёт (необязательно)</string>

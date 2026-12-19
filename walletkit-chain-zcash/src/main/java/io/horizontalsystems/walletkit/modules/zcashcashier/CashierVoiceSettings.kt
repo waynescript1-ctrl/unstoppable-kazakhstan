@@ -6,7 +6,8 @@ import android.content.SharedPreferences
 /**
  * The "Announce payments aloud" switch, kept per shop name; on until the cashier turns it off.
  * The quiet signal (vibration and a flash of the screen when an order is paid) is a switch of
- * its own, off until the cashier turns it on; it never changes the voice switch.
+ * its own, off until the cashier turns it on; it never changes the voice switch. "Hide totals" is
+ * kept here too, per shop, off until turned on.
  */
 interface CashierVoiceSettings {
     fun isOn(shop: String): Boolean
@@ -14,6 +15,10 @@ interface CashierVoiceSettings {
 
     fun isSignalOn(shop: String): Boolean = false
     fun setSignal(shop: String, on: Boolean) = Unit
+
+    /** "Hide totals" ([CashierTotals]): off (totals shown) until the cashier turns it on. */
+    fun isTotalsHidden(shop: String): Boolean = false
+    fun setTotalsHidden(shop: String, hidden: Boolean) = Unit
 
     /** Forgets the switch of [shop]: its wallet was deleted. */
     fun forget(shop: String)
@@ -35,13 +40,21 @@ class CashierVoicePrefs(private val preferences: SharedPreferences) : CashierVoi
         preferences.edit().putBoolean(signalKey(shop), on).apply()
     }
 
+    override fun isTotalsHidden(shop: String): Boolean = preferences.getBoolean(totalsKey(shop), false)
+
+    override fun setTotalsHidden(shop: String, hidden: Boolean) {
+        preferences.edit().putBoolean(totalsKey(shop), hidden).apply()
+    }
+
     override fun forget(shop: String) {
-        preferences.edit().remove(key(shop)).remove(signalKey(shop)).apply()
+        preferences.edit().remove(key(shop)).remove(signalKey(shop)).remove(totalsKey(shop)).apply()
     }
 
     private fun key(shop: String) = "announce:$shop"
 
     private fun signalKey(shop: String) = "signal:$shop"
+
+    private fun totalsKey(shop: String) = "hideTotals:$shop"
 
     private companion object {
         const val NAME = "cashier_voice"

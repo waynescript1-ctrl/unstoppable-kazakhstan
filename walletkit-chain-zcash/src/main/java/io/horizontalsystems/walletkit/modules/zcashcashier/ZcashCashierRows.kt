@@ -47,8 +47,9 @@ import java.math.BigDecimal
 // The cashier's lists: the day's figures, the orders and the payments no order claims
 
 @Composable
-internal fun DaySummary(uiState: ZcashCashierUiState, exportTitle: String, onExport: () -> Unit) {
+internal fun DaySummary(uiState: ZcashCashierUiState, exportTitle: String, onTotalsHiddenChange: (Boolean) -> Unit, onExport: () -> Unit) {
     val summary = uiState.summary
+    val hidden = uiState.totalsHidden
     val view = LocalView.current
     Column(
         modifier = Modifier
@@ -60,12 +61,17 @@ internal fun DaySummary(uiState: ZcashCashierUiState, exportTitle: String, onExp
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                 caption_grey(stringResource(R.string.Zcash_Cashier_Today, uiState.date.toString()))
-                subhead1_leah(stringResource(R.string.Zcash_Cashier_PaidOf, summary.paidOrders, summary.orders))
+                subhead1_leah(CashierTotals.shown(stringResource(R.string.Zcash_Cashier_PaidOf, summary.paidOrders, summary.orders), hidden))
             }
-            Column(modifier = Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.End) {
-                subhead1_leah(formatKzt(summary.paidKzt))
-                caption_grey(formatZec(summary.paidZec))
-            }
+            DayTotals(summary, hidden) { onTotalsHiddenChange(false) }
+            HSIconButton(
+                modifier = Modifier.padding(start = 12.dp),
+                variant = ButtonVariant.Secondary,
+                size = ButtonSize.Small,
+                icon = painterResource(if (hidden) R.drawable.eye_off_24 else R.drawable.eye_on_24),
+                contentDescription = stringResource(if (hidden) R.string.Zcash_Cashier_ShowTotals else R.string.Zcash_Cashier_HideTotals),
+                onClick = { onTotalsHiddenChange(!hidden) },
+            )
             HSIconButton(
                 modifier = Modifier.padding(start = 12.dp),
                 variant = ButtonVariant.Secondary,
@@ -89,6 +95,23 @@ internal fun DaySummary(uiState: ZcashCashierUiState, exportTitle: String, onExp
                 subhead2_leah(MemoJournalExport.shortHash(sha256))
             }
         }
+    }
+}
+
+/** The day's tenge and ZEC totals; masked while hidden, and a tap on the mask shows them. */
+@Composable
+private fun DayTotals(summary: CashierSummary, hidden: Boolean, onShow: () -> Unit) {
+    val hiddenWords = stringResource(R.string.Zcash_Cashier_TotalsHidden)
+    val modifier = if (hidden) {
+        Modifier
+            .clickable(onClickLabel = stringResource(R.string.Zcash_Cashier_ShowTotals), role = Role.Button, onClick = onShow)
+            .clearAndSetSemantics { contentDescription = hiddenWords }
+    } else {
+        Modifier.semantics(mergeDescendants = true) {}
+    }
+    Column(modifier = modifier, horizontalAlignment = Alignment.End) {
+        subhead1_leah(CashierTotals.shown(formatKzt(summary.paidKzt), hidden))
+        caption_grey(CashierTotals.shown(formatZec(summary.paidZec), hidden))
     }
 }
 
@@ -150,6 +173,7 @@ internal fun StatusLine(state: OrderState, modifier: Modifier = Modifier) {
             stringResource(R.string.Zcash_Cashier_Unconfirmed).takeIf { state.payments.isNotEmpty() && !state.confirmed && !state.awaitingConfirmation },
             stringResource(R.string.Zcash_Cashier_Late).takeIf { state.late },
             stringResource(R.string.Zcash_Cashier_PaidTwice).takeIf { state.paidTwice },
+            stringResource(R.string.Zcash_Cashier_PaidInParts).takeIf { state.paidInParts },
             stringResource(R.string.Zcash_Cashier_PaidTogether).takeIf { state.paidTogether },
         )
         if (notes.isNotEmpty()) caption_grey(notes.joinToString(" · "))
@@ -235,6 +259,7 @@ private fun a11yWords(): CashierA11y.Words {
         late = resources.getString(R.string.Zcash_Cashier_Late),
         paidTwice = resources.getString(R.string.Zcash_Cashier_PaidTwice),
         paidTogether = resources.getString(R.string.Zcash_Cashier_PaidTogether),
+        paidInParts = resources.getString(R.string.Zcash_Cashier_PaidInParts),
         received = { resources.getString(R.string.Zcash_Cashier_Received, it) },
     )
 }

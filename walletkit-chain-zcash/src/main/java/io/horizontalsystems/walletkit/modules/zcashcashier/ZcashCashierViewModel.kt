@@ -52,6 +52,8 @@ data class ZcashCashierUiState(
     val current: OrderState?,
     /** The current order's link, only once it read back as exactly that order paid to this wallet. */
     val currentUri: String?,
+    /** The link for what the current order still misses, only once it read back as exactly that. */
+    val currentRemainderUri: String?,
     /** The link was built but did not pass that check, so it is not shown. */
     val currentLinkFailed: Boolean,
     /** What the cashier pasted to check, and what the check says; null while nothing is pasted. */
@@ -68,6 +70,8 @@ data class ZcashCashierUiState(
     val toAnnounce: List<OrderState>,
     /** The quiet signal (vibration and a flash) is on, and the orders it has not signalled yet. */
     val signal: Boolean,
+    /** "Hide totals": the day's totals and the shift QR are masked ([CashierTotals]). */
+    val totalsHidden: Boolean = false,
     val toSignal: List<OrderState>,
     /** The shop's minimum invoice as typed, the minimum kept (null: none), and whether the typed one is no valid amount. */
     val minimumText: String,
@@ -300,6 +304,12 @@ class ZcashCashierViewModel(
         emitState()
     }
 
+    /** "Hide totals" on the cashier screen, kept per shop. */
+    fun onTotalsHiddenChange(hidden: Boolean) {
+        voiceSettings.setTotalsHidden(ledger.shop, hidden)
+        emitState()
+    }
+
     fun onSignalChange(on: Boolean) {
         voiceSettings.setSignal(ledger.shop, on)
         emitState()
@@ -401,8 +411,9 @@ class ZcashCashierViewModel(
             current = current,
             currentUri = link?.uri,
             currentLinkFailed = link?.failed == true,
+            currentRemainderUri = link?.remainder,
             linkCheckText = linkCheckText,
-            linkCheck = linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders) },
+            linkCheck = linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders, CashierRemainder.of(book.orders)) },
             orders = book.orders,
             unmatched = book.unmatched,
             summary = CashierZReport.summary(book),
@@ -412,6 +423,7 @@ class ZcashCashierViewModel(
             announce = announce,
             toAnnounce = alerts.toSay(book.orders, now, announce),
             signal = signal,
+            totalsHidden = voiceSettings.isTotalsHidden(ledger.shop),
             toSignal = alerts.toSignal(book.orders, now, signal),
             addressPublic = addressShielded == false,
             ledgerDamaged = ledgerDamaged,
@@ -424,7 +436,11 @@ class ZcashCashierViewModel(
      * memo and show everything) and a known tip (whether it still holds its rate is told in blocks).
      */
     private fun linkOf(current: OrderState, address: String): CashierInvoice.Shown? =
-        if (addressShielded == true && tipHeight != null) CashierInvoice.shown(address, current.order) else null
+        if (addressShielded == true && tipHeight != null) {
+            CashierInvoice.shown(address, current.order).copy(remainder = CashierRemainder.uri(address, current))
+        } else {
+            null
+        }
 
     class Factory(
         private val adapter: ZcashAdapter,

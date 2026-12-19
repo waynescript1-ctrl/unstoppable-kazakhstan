@@ -10,7 +10,7 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 
 | Feature | Why for Kazakhstan |
 |---|---|
-| Kazakh interface for the whole app: all 1929 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
+| Kazakh interface for the whole app: all 1937 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
 | Tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as a fallback | A shop or a donor thinks in tenge, not dollars. |
 | Zcash payment request on Receive: amount (up to the 21 000 000 ZEC supply), memo (up to 512 bytes, live byte counter) and label, encoded as a ZIP-321 link and QR; Confirm stays grey for a request that cannot be built | A shop or a fund can issue "pay 0.05 ZEC, memo = order number" and match the shielded payment by memo. |
 | Fund campaign field in the payment request: builds an AQ1 donation memo with a fresh donor code | A donor gives to a named campaign and later finds the gift in the fund's public journal by a code that says nothing about them. |
@@ -109,7 +109,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `:walletkit-chain-zcash:testDebugUnitTest` 513 tests, `:architecture-tests:test` 31 tests; all 1373 pass. The totals are from the latest run of each module (`walletkit` at `bea56c548`, the others with the screenshot rule and the clock check); the per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 829, 513 and 31. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `:walletkit-chain-zcash:testDebugUnitTest` 534 tests, `:architecture-tests:test` 31 tests; all 1394 pass. The totals are from the latest run of each module (`walletkit` at `bea56c548`, the others with Hide totals and the adversarial tests); the per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 829, 534 and 31. The fork's own test classes:
 
 `walletkit`:
 
@@ -165,6 +165,9 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `
 - `CashierAlertsTest`: 4 tests (the quiet signal with or without the voice, each with its own queue, no replay when turned on, off by default)
 - `CashierShareTest`: 5 tests (no invoice or product below the shop's minimum, the tip counted; the minimum off by default, kept in the ledger file and dropped if damaged; the shop link with the address and name only; a shop link with another address, an amount, a memo or a message refused; the shift QR with the day's figures and the Z-report's hash and no address, memo, code or txid)
 - `CashierPaidOnlyByNotesTest`: 3 tests (paid by a received note with the order's memo; never paid with nothing received, a sent transaction, no memo, another code or another shop; a note for less is underpaid and an unmined one not settled)
+- `CashierRemainderTest`: 6 tests (two partial payments add up to Paid, marked paid in parts; a partial payment stays Underpaid after expiry and a late remainder still adds up; the remainder link with exactly the missing ZEC and the order's memo; another amount, memo or address refused; a remainder only for an Underpaid order paid by its own payments; the customer display in Kazakh then Russian)
+- `CashierTotalsTest`: 3 tests (totals shown until hidden, the choice kept per shop; forgotten with the shop's other switches; the mask hides every figure)
+- `CashierAdversarialTest`: 12 tests (5 bugs found and fixed: an edited ZEC amount settled by dust, an order that cannot build its memo, a counter edited below the orders, the counter past nine digits, an order dated ahead of a corrected clock; 7 attempts already safe: odd typed amounts, less than the invoice, another shop's or order's memo, emoji, right-to-left text and hidden controls, 10 000 orders, an edited or foreign link, a damaged file)
 - `CashierZReportTest`: 10 tests (an overpaid order with mined payments counted as paid, the Z-report CSV row by row, no payer text in it, no cell that starts a formula, same bytes and hash, the day's summary, an unmined payment not counted as paid, local midnight)
 - `CashierDayTest`: 8 tests (an order issued before midnight and paid after it, an invoice open at midnight, a late payment for yesterday's order, an unmined payment for an older order, yesterday's settled orders, an unknown code, no shop name set, another shop)
 - `CashierRateTest`: 5 tests (the price's age checked at use, not at arrival; a price dated ahead of a phone whose clock is behind; no or no positive price; a tenge rate older than 3 days)
@@ -197,7 +200,7 @@ The tenge rate loads when the app starts, not only on a manual refresh; the memo
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal reads the newest 1000 transactions, incoming and outgoing (`MemoJournal.MAX_ENTRIES`).
 - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
-- Kazakh covers every string of the app (1929 of 1929, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
+- Kazakh covers every string of the app (1937 of 1937, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
 - Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` reports "All strings are translated" for all ten locales.
 
 ## Payment request details

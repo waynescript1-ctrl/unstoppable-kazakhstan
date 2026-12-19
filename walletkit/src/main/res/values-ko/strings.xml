@@ -2142,6 +2142,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">팁 %1$s · 합계 %2$s</string>
     <string name="Zcash_Cashier_TipLine">팁: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">합계 숨기기</string>
+    <string name="Zcash_Cashier_ShowTotals">합계 보기</string>
+    <string name="Zcash_Cashier_TotalsHidden">합계 숨김</string>
+    <string name="Zcash_Cashier_ShortBy">%1$s 부족합니다 (≈ %2$s). 아직 상품을 건네지 마세요.</string>
+    <string name="Zcash_Cashier_RemainderQr">잔액 QR</string>
+    <string name="Zcash_Cashier_RemainderQrDescription">주문 #%1$d 잔액의 QR 코드</string>
+    <string name="Zcash_Cashier_CheckLink_Remainder">이 링크는 주문 #%1$d의 잔액입니다: 이 계산대의 주소, 부족한 금액, 주문 메모.</string>
+    <string name="Zcash_Cashier_PaidInParts">나눠서 결제됨</string>
     <string name="Zcash_Cashier_NoScreenshots">“결제됨”은 돈이 이 지갑에 도착해야만 여기에 표시됩니다. 송금 스크린샷을 받아들이지 마세요.</string>
     <string name="Zcash_Cashier_ClockOff">휴대폰 시계가 최신 블록과 10분 넘게 차이 납니다: 청구서 만료 시각과 오늘 보고서가 틀릴 수 있습니다. 휴대폰 설정에서 날짜와 시간을 고치세요.</string>
     <string name="Zcash_Cashier_Minimum">최소 청구 금액 (선택)</string>

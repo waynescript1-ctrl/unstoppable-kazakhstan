@@ -2149,6 +2149,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Propina %1$s · total %2$s</string>
     <string name="Zcash_Cashier_TipLine">Propina: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">Ocultar totales</string>
+    <string name="Zcash_Cashier_ShowTotals">Mostrar totales</string>
+    <string name="Zcash_Cashier_TotalsHidden">Totales ocultos</string>
+    <string name="Zcash_Cashier_ShortBy">Faltan %1$s (≈ %2$s). No entregues la mercancía todavía.</string>
+    <string name="Zcash_Cashier_RemainderQr">QR del resto</string>
+    <string name="Zcash_Cashier_RemainderQrDescription">Código QR del resto del pedido #%1$d</string>
+    <string name="Zcash_Cashier_CheckLink_Remainder">Este enlace es el resto del pedido #%1$d: la dirección de esta caja, el importe que falta y el memo del pedido.</string>
+    <string name="Zcash_Cashier_PaidInParts">Pagado en partes</string>
     <string name="Zcash_Cashier_NoScreenshots">«Pagado» aparece aquí solo cuando el dinero llega a esta billetera. No aceptes una captura de pantalla de una transferencia.</string>
     <string name="Zcash_Cashier_ClockOff">El reloj del teléfono difiere en más de 10 minutos del último bloque: el vencimiento de las facturas y el informe del día pueden ser incorrectos. Corrige la fecha y la hora en los ajustes del teléfono.</string>
     <string name="Zcash_Cashier_Minimum">Factura mínima (opcional)</string>

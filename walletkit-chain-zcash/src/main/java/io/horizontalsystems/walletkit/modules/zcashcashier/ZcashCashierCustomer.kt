@@ -41,6 +41,7 @@ import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 @Composable
 internal fun CustomerDisplayScreen(display: CashierCustomerDisplay.Display, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
+    KeepScreenOn()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -50,17 +51,18 @@ internal fun CustomerDisplayScreen(display: CashierCustomerDisplay.Display, onBa
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        subhead1_leah(stringResource(R.string.Zcash_Cashier_Order, display.number) + (display.item?.let { " · $it" } ?: ""))
+        // the words in Kazakh, then Russian, whatever the app's language; the amounts once
+        bilingual(R.string.Zcash_Cashier_Order, display.number).forEach { subhead1_leah(it + (display.item?.let { item -> " · $item" } ?: "")) }
         headline1_leah(formatKzt(display.amountKzt))
         headline2_leah(formatZec(display.amountZec))
         val uri = display.uri
         if (uri != null) {
             InvoiceQr(uri, stringResource(R.string.Zcash_Cashier_QrDescription, display.number))
-            body_leah(stringResource(R.string.Zcash_Cashier_CustomerView_Scan))
-            caption_grey(stringResource(R.string.Zcash_Cashier_FeeHint))
+            bilingual(R.string.Zcash_Cashier_CustomerView_Scan).forEach { body_leah(it) }
+            bilingual(R.string.Zcash_Cashier_FeeHint).forEach { caption_grey(it) }
         } else if (display.paid) {
             title3_leah(
-                text = "✓ " + stringResource(R.string.Zcash_Cashier_Paid),
+                text = "✓ " + bilingual(R.string.Zcash_Cashier_Paid).joinToString(" / "),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
             )
         }

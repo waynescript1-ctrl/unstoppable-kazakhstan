@@ -1938,6 +1938,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">Шайпұл %1$s · барлығы %2$s</string>
     <string name="Zcash_Cashier_TipLine">Шайпұл: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">Жиынды жасыру</string>
+    <string name="Zcash_Cashier_ShowTotals">Жиынды көрсету</string>
+    <string name="Zcash_Cashier_TotalsHidden">Жиын жасырылған</string>
+    <string name="Zcash_Cashier_ShortBy">%1$s жетпейді (≈ %2$s). Тауарды әзірге бермеңіз.</string>
+    <string name="Zcash_Cashier_RemainderQr">Қалған сомаға QR</string>
+    <string name="Zcash_Cashier_RemainderQrDescription">№%1$d тапсырыстың қалған сомасына QR-код</string>
+    <string name="Zcash_Cashier_CheckLink_Remainder">Бұл сілтеме — №%1$d тапсырыстың қалған сомасы: осы кассаның мекенжайы, жетпей тұрған сома және тапсырыс мемосы.</string>
+    <string name="Zcash_Cashier_PaidInParts">Бөліп төленді</string>
     <string name="Zcash_Cashier_NoScreenshots">«Төленді» мұнда ақша осы әмиянға түскенде ғана шығады. Аударымның скриншотын қабылдамаңыз.</string>
     <string name="Zcash_Cashier_ClockOff">Телефон сағаты соңғы блоктан 10 минуттан артық айырмашылықта: шоттардың мерзімі мен күндік есеп қате болуы мүмкін. Телефон баптауларында күн мен уақытты түзетіңіз.</string>
     <string name="Zcash_Cashier_Minimum">Ең аз шот (міндетті емес)</string>

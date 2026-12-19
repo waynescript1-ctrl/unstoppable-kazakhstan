@@ -2146,6 +2146,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">小费 %1$s · 合计 %2$s</string>
     <string name="Zcash_Cashier_TipLine">小费：%1$s</string>
+    <string name="Zcash_Cashier_HideTotals">隐藏合计</string>
+    <string name="Zcash_Cashier_ShowTotals">显示合计</string>
+    <string name="Zcash_Cashier_TotalsHidden">合计已隐藏</string>
+    <string name="Zcash_Cashier_ShortBy">还差 %1$s（≈ %2$s）。暂时不要交付商品。</string>
+    <string name="Zcash_Cashier_RemainderQr">余款二维码</string>
+    <string name="Zcash_Cashier_RemainderQrDescription">订单 #%1$d 余款的二维码</string>
+    <string name="Zcash_Cashier_CheckLink_Remainder">此链接是订单 #%1$d 的余款：本收银台的地址、所差金额和订单备注。</string>
+    <string name="Zcash_Cashier_PaidInParts">分次付款</string>
     <string name="Zcash_Cashier_NoScreenshots">只有钱到达本钱包时，这里才会显示“已付款”。请勿接受转账截图。</string>
     <string name="Zcash_Cashier_ClockOff">手机时钟与最新区块相差超过 10 分钟：账单到期时间和当日报告可能不准确。请在手机设置中更正日期和时间。</string>
     <string name="Zcash_Cashier_Minimum">最低账单（可选）</string>

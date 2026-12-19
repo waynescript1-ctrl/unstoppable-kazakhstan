@@ -55,7 +55,11 @@ data class OrderState(
     val late: Boolean = false,
 ) {
     val confirmed: Boolean get() = payments.isNotEmpty() && payments.all { it.confirmed }
-    val paidTwice: Boolean get() = payments.size > 1
+    /** More than one transaction paid it, and together they paid too much. */
+    val paidTwice: Boolean get() = payments.size > 1 && status == OrderStatus.Overpaid
+
+    /** More than one transaction paid it, not too much: a remainder paid after a short first payment. */
+    val paidInParts: Boolean get() = payments.size > 1 && status != OrderStatus.Overpaid
 
     /** A payment of it also named other orders, and how it splits among them is not known. */
     val paidTogether: Boolean get() = payments.any { it.shared }
