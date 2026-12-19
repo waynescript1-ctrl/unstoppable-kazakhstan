@@ -10,7 +10,7 @@
 
 Proven, each by the test or recorded run named:
 
-- Payment links are read strictly: 123 of the 147 zip321-kit vectors agree, 8 more are refused on purpose, and a link like `amount=1%30` is refused instead of read as 10 ZEC (`Zip321ConformanceTest`, `Zip321StrictTest`; section 6).
+- Payment links are read strictly: 127 of the 147 zip321-kit vectors agree, 8 more are refused on purpose, and a link like `amount=1%30` is refused instead of read as 10 ZEC (`Zip321ConformanceTest`, `Zip321StrictTest`; section 6).
 - A cashier order is *Paid* only by a received note carrying its memo, at the rate of issue, and only *Paid ✓* once every payment is mined; a payment that a reorg removes sends the order back, and a transaction read once mined and once unmined never counts as mined (`CashierPaidOnlyByNotesTest`, `CashierMatchTest`, `CashierDetectionAdversarialTest`).
 - An order expires by block height, 12 blocks after issue; moving the phone's clock neither expires nor revives it (`CashierBlockExpiryTest`).
 - A swapped QR or an edited link (other address, other amount or memo) is flagged by *Check a payment link*, and an invoice's own link is shown only if it reads back as its order (`CashierLinkCheckTest`, `CashierAdversarialTest`).
@@ -25,7 +25,7 @@ Not proven:
 - Not run on a physical phone; the talking cashier has not been heard on a device.
 - Keep-screen-on, the remainder QR and the bilingual customer display are not covered by tests as drawn on screen: only the text they carry is (`CashierCustomerDisplayTest`, `CashierRemainderTest`); Compose drawing is not unit-tested.
 - Features added after the emulator run (rate source line, shift check, receipt, customer display and later) were not run on the emulator.
-- Addresses inside a link are checked by the Zcash SDK on the Send screen, which the JVM tests do not run (15 zip321-kit vectors invalid only by their address pass the URI parser).
+- Addresses inside a link are checked by the Zcash SDK on the Send screen, which the JVM tests do not run (11 zip321-kit vectors whose address is written correctly but is not a valid address of the right network pass the URI parser).
 
 ### How to verify our claims
 
@@ -184,9 +184,9 @@ Expected results (last run 19 Dec 2026, JDK 21):
 - Unit tests: `:walletkit:testDebugUnitTest` 829, `:walletkit-chain-zcash:testDebugUnitTest` 534, `:architecture-tests:test` 31; 1394 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
 - `check_translations.py`: `1937 strings checked against 10 locales` and `All strings are translated.`
-- ZIP-321 conformance: `Zip321ConformanceTest` (7 tests, counted in the 829 above) runs all 147 vectors of zip321-kit (`walletkit/src/test/resources/zip321-vectors.json`, copied unchanged from the `ideas` branch at `65ff5b623`) through `AddressUriParser`. **123 agree** (accepted with the same address, amount, memo, label and message, or refused). **8 are refused on purpose**: 4 multi-payment links, 2 with `req-asset`, 2 whose memo is not UTF-8 text. **15 invalid only because of the address** pass the URI parser; addresses are checked later on the Send screen by the Zcash SDK, which this JVM test does not run. **1 is a mismatch**: a memo to a `tutest1` address (a draft encoding of a transparent-only Unified Address that the parser does not know as transparent) is accepted by the URI parser. Zcash links are read by `Zip321Parser` from the text as written: no percent escape in the address, a parameter name, `amount` or `memo`; names compared without case; no empty address, `zcash://` or `#`; canonical memo; strict UTF-8 in `label` and `message` (more cases in `Zip321StrictTest`). One deviation on purpose: the two names Unstoppable's own Receive screen writes into a Zcash amount link, `blockchain_uid=zcash` and `token_uid=native`, are accepted once each with exactly these values and ignored, so links shared from store builds still pay; any other value, and every other name with `_`, is refused. The test lists every vector outside the first group, so any change in the parser's answer to a vector fails it.
+- ZIP-321 conformance: `Zip321ConformanceTest` (7 tests, counted in the 829 above) runs all 147 vectors of zip321-kit (`walletkit/src/test/resources/zip321-vectors.json`, copied unchanged from the `ideas` branch at `65ff5b623`) through `AddressUriParser`. **127 agree** (accepted with the same address, amount, memo, label and message, or refused). **8 are refused on purpose**: 4 multi-payment links, 2 with `req-asset`, 2 whose memo is not UTF-8 text. **11 invalid only because of the address** (checksum, receivers, network) pass the URI parser; such addresses are checked later on the Send screen by the Zcash SDK, which this JVM test does not run. **1 is a mismatch**: a memo to a `tutest1` address (a draft encoding of a transparent-only Unified Address that the parser does not know as transparent) is accepted by the URI parser. Zcash links are read by `Zip321Parser` from the text as written: no percent escape in the address, a parameter name, `amount` or `memo`; names compared without case; no empty address, `zcash://` or `#`; an address only in base58 or one-case bech32, never Sprout (`zc`, `zt`); canonical memo; strict UTF-8 in `label` and `message` (more cases in `Zip321StrictTest`). One deviation on purpose: the two names Unstoppable's own Receive screen writes into a Zcash amount link, `blockchain_uid=zcash` and `token_uid=native`, are accepted once each with exactly these values and ignored, so links shared from store builds still pay; any other value, and every other name with `_`, is refused. The test lists every vector outside the first group, so any change in the parser's answer to a vector fails it.
 
-**ZIP 321 MUST violations: 17 → 2.** [zip321-kit's CONFORMANCE.md](https://github.com/waynescript1-ctrl/zip321-kit/blob/main/docs/CONFORMANCE.md) counted 17 vectors where Unstoppable's `AddressUriParser` (this branch at `13327a9`, before `Zip321Parser`) accepted what a MUST of ZIP 321 forbids. Each is now checked by `Zip321ConformanceTest.everyVector_hasItsListedOutcome` and `Zip321ConformanceTest.invalidVectors_areNotAcceptedUnlessListed`:
+**ZIP 321 MUST violations: 17 → 0.** [zip321-kit's CONFORMANCE.md](https://github.com/waynescript1-ctrl/zip321-kit/blob/main/docs/CONFORMANCE.md) counted 17 vectors where Unstoppable's `AddressUriParser` (this branch at `13327a9`, before `Zip321Parser`) accepted what a MUST of ZIP 321 forbids. Each is now checked by `Zip321ConformanceTest.everyVector_hasItsListedOutcome` and `Zip321ConformanceTest.invalidVectors_areNotAcceptedUnlessListed`:
 
 | vector | link (shortened) | MUST broken | now |
 |---|---|---|---|
@@ -205,8 +205,8 @@ Expected results (last run 19 Dec 2026, JDK 21):
 | `fragment` | `?amount=1#x` | grammar | refused |
 | `name-starts-digit` | `?1abc=2` | grammar | refused |
 | `name-underscore` | `?a_b=2` | grammar | refused |
-| `path-bad-char` | `zcash:zs1…-x?amount=1` | grammar (a `-` in the address) | **still accepted** by the URI parser, listed as left to the Send screen; not covered by tests |
-| `addr-sprout` | `zcash:zc8E7R…` | Sprout addresses MUST NOT be supported | **still accepted** by the URI parser, listed as left to the Send screen; that the SDK then refuses it is not covered by tests |
+| `path-bad-char` | `zcash:zs1…-x?amount=1` | grammar (a `-` in the address) | refused (also `Zip321StrictTest.anAddressOutsideTheZcashAlphabetsOrASproutAddressIsRefused`) |
+| `addr-sprout` | `zcash:zc8E7R…` | Sprout addresses MUST NOT be supported | refused (also `Zip321StrictTest.anAddressOutsideTheZcashAlphabetsOrASproutAddressIsRefused`) |
 
 Manual steps (what you should see):
 
@@ -259,7 +259,7 @@ State as `gh pr view` showed it on 19 Dec 2026. No maintainer review is recorded
 | [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) | Read ZIP-321 memo, label and message from `zcash:` payment links | open; the automated reviewer (CodeRabbit) asked for changes, a commit answering them was pushed on 19 Dec 09:21 UTC, waiting for a new review |
 | [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) | Remove the unused Zcash memo decoder | open; approved by the automated reviewer (CodeRabbit), not merged |
 
-The same pull request carries the fix for a link like `zcash:<addr>?amount=1%30`, which the upstream parser read as 10 ZEC because it decoded `%` before reading the amount. In this fork the fix goes further: `zcash:` links are read by `Zip321Parser` on the raw text (commit 2bb5b902d), and 123 of the 147 zip321-kit vectors agree (section 6).
+The same pull request carries the fix for a link like `zcash:<addr>?amount=1%30`, which the upstream parser read as 10 ZEC because it decoded `%` before reading the amount. In this fork the fix goes further: `zcash:` links are read by `Zip321Parser` on the raw text (commit 2bb5b902d), and 127 of the 147 zip321-kit vectors agree (section 6).
 
 ## Challenge
 
