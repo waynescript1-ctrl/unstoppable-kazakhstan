@@ -105,7 +105,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `:walletkit-chain-zcash:testDebugUnitTest` 280 tests, `:architecture-tests:test` 25 tests; all 1093 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 789 tests, `:walletkit-chain-zcash:testDebugUnitTest` 281 tests, `:architecture-tests:test` 25 tests; all 1095 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -113,7 +113,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `
 - `ZcashPaymentUriTest`: 16 tests
 - `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (9), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
 - `AddressUriParserAmountTest`: 9 tests (amount and percent-encoded `&`/`=` in payment links)
-- `FallbackFiatRatesTest`: 13 tests (National Bank RSS parsing, 12-hour cache, keeping the last good rate on failure, a saved time ahead of the clock)
+- `FallbackFiatRatesTest`: 14 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, keeping the last good rate on failure, a saved time ahead of the clock)
 - `FallbackRateStatusTest`: 5 tests (the "rate unavailable" note belongs to the currency in use)
 - `FiatRateNoteTest`: 4 tests (the note under the balance total shows while the rate is missing and the balance is not hidden)
 - `ReceiveRequestGateTest`: 4 tests (Set Amount for a Zcash viewing key, for wallets with keys, and not for other watch accounts)
@@ -130,7 +130,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `
 
 - `FundMemoTest`: 17 tests (AQ1 parser, reading rules, 512 UTF-8 bytes)
 - `FundMemoParityTest`: 6 tests (edge cases read as the fund's reference Python parser reads them)
-- `MemoJournalTest`: 33 tests (search, donor code as the receipt writes it, kind filter, totals, campaign totals and campaign filter, copy value)
+- `MemoJournalTest`: 34 tests (search, expired transactions left out, donor code as the receipt writes it, kind filter, totals, campaign totals and campaign filter, copy value)
 - `DonorCodeQueryTest`: 8 tests (a search read as a donor code: case, spaces, dashes, `I/L/O`, the check symbol, words that only look like codes)
 - `MemoJournalOutputValuesTest`: 11 tests (how a row's amount falls to the campaigns its memos name)
 - `JournalSourceTest`: 5 tests (the journal waits for the Zcash wallet to start)
