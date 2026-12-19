@@ -109,7 +109,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 546 tests, `:architecture-tests:test` 31 tests; all 1411 pass, in one full run at `5693d9d41`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 546 and 31. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 552 tests, `:architecture-tests:test` 31 tests; all 1417 pass, in one full run at `671bbdd9d`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 31. The fork's own test classes:
 
 `walletkit`:
 
@@ -190,6 +190,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 - `CashierCustomerDisplayTest`: 3 tests (a waiting order shows its amounts, number and QR only; a settled order shows Paid without a QR; nothing without an order, a link, or a waiting or settled state)
 - `CashierFeeHintTest`: 2 tests (the fee hint in every language with no amount; the fee does not change the invoice amount or label)
 - `CashierReceiptTest`: 6 tests (a mined payment gives the buyer a receipt; no address, memo or code in it; none before mining or while underpaid; none for a payment shared with other orders; an overpaid order lists every transaction; a short id kept whole)
+- `CashierReceiptPrivacyTest`: 6 tests (the exact lines of a paid, a paid-after-expiry and an overpaid receipt; fields off the list do not change it; no memo, code, full txid, address or key on it; the classes it reads have no address or key field)
 - `CashierRefundTest`: 2 tests (the extra is what came in above the invoice; no refund amount unless overpaid and mined)
 - `MemoJournalCsvShareTest`: 5 tests (exports left from an earlier run deleted at start, an export is one file in the cache's export folder, replaces the last one, cannot leave the folder; the file provider shares that folder only and is not exported)
 
