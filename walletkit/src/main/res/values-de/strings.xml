@@ -2063,6 +2063,15 @@
     <string name="Zcash_Cashier_Issue">Bestellung #%1$d ausstellen</string>
     <string name="Zcash_Cashier_Order">Bestellung #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Diese Adresse kann kein Memo tragen</string>
+    <string name="Zcash_Cashier_LinkCheckFailed">Der Link dieser Rechnung passt nicht zu dieser Bestellung und der Adresse dieser Wallet und wird daher nicht angezeigt.</string>
+    <string name="Zcash_Cashier_CheckLink_Title">Zahlungslink prüfen</string>
+    <string name="Zcash_Cashier_CheckLink_Hint">zcash:-Link einfügen</string>
+    <string name="Zcash_Cashier_CheckLink_Description">Füge einen Link ein, der angeblich von dieser Kasse stammt, etwa einen an einen Kunden gesendeten, um zu sehen, ob er an diese Wallet zahlt.</string>
+    <string name="Zcash_Cashier_CheckLink_Invalid">Kein Zcash-Zahlungslink, den diese Wallet akzeptiert.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">Diesen Link nicht verwenden: Er zahlt an eine andere Adresse, nicht an diese Kasse. QR-Code oder Link wurden möglicherweise ausgetauscht.</string>
+    <string name="Zcash_Cashier_CheckLink_Changed">Diesen Link nicht verwenden: Er nennt Bestellung #%1$d, aber Betrag oder Memo weichen von der Bestellung ab.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">Dieser Link zahlt an diese Kasse, nennt aber keine Bestellung dieses Telefons. Nicht als bezahlte Bestellung werten.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">Dieser Link ist Bestellung #%1$d wie ausgestellt: Adresse dieser Kasse, Betrag und Memo.</string>
     <string name="Zcash_Cashier_QrDescription">Zahlungs-QR-Code der Bestellung #%1$d</string>
     <string name="Zcash_Cashier_InvoiceCode">Rechnungscode %1$s</string>
     <string name="Zcash_Cashier_Today">Heute, %1$s</string>

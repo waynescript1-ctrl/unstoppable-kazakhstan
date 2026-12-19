@@ -128,6 +128,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
                 }
             },
             onOrderTap = viewModel::onOrderTap,
+            onLinkCheckChange = viewModel::onLinkCheckChange,
         )
     }
 }
@@ -140,13 +141,16 @@ private fun CashierList(
     exportTitle: String,
     onExport: () -> Unit,
     onOrderTap: (Int) -> Unit,
+    onLinkCheckChange: (String) -> Unit,
 ) {
     LazyColumn(state = listState) {
         item { form() }
         uiState.current?.let { current ->
             item { HsDivider() }
-            item { CurrentInvoice(current, uiState.currentUri) }
+            item { CurrentInvoice(current, uiState.currentUri, uiState.currentLinkFailed) }
         }
+        item { HsDivider() }
+        item { LinkCheck(uiState.linkCheckText, uiState.linkCheck, onLinkCheckChange) }
         item { HsDivider() }
         item { DaySummary(uiState, exportTitle, onExport) }
         item { HsDivider() }
@@ -250,15 +254,20 @@ private fun AnnounceSwitch(on: Boolean, voiceState: SpeakerState?, onChange: (Bo
 /** Under the amount: its ZEC at the current rate, or why there is none. */
 @Composable
 private fun amountDescription(uiState: ZcashCashierUiState): String {
-    val rate = uiState.rateKztPerZec ?: return stringResource(R.string.Zcash_Cashier_RateUnavailable)
-    // an invoice counts its time in blocks: without the chain height none is issued
-    if (!uiState.heightKnown) return stringResource(R.string.Zcash_Cashier_NoHeight)
-    val rateText = stringResource(R.string.Zcash_Cashier_Rate, formatKzt(rate))
-    return uiState.previewZec?.let { "≈ ${formatZec(it)} · $rateText" } ?: rateText
+    val rate = uiState.rateKztPerZec
+    return when {
+        rate == null -> stringResource(R.string.Zcash_Cashier_RateUnavailable)
+        // an invoice counts its time in blocks: without the chain height none is issued
+        !uiState.heightKnown -> stringResource(R.string.Zcash_Cashier_NoHeight)
+        else -> {
+            val rateText = stringResource(R.string.Zcash_Cashier_Rate, formatKzt(rate))
+            uiState.previewZec?.let { "≈ ${formatZec(it)} · $rateText" } ?: rateText
+        }
+    }
 }
 
 @Composable
-private fun CurrentInvoice(state: OrderState, uri: String?) {
+private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean) {
     val order = state.order
     val view = LocalView.current
     val context = LocalContext.current
@@ -274,7 +283,10 @@ private fun CurrentInvoice(state: OrderState, uri: String?) {
         subhead2_grey(formatZec(order.amountZec))
         StatusLine(state, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         if (uri == null) {
-            caption_lucian(stringResource(R.string.Zcash_Cashier_NoLink))
+            caption_lucian(
+                text = stringResource(if (linkFailed) R.string.Zcash_Cashier_LinkCheckFailed else R.string.Zcash_Cashier_NoLink),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+            )
             return@Column
         }
         if (state.status == OrderStatus.Waiting) {
@@ -304,6 +316,51 @@ private fun CurrentInvoice(state: OrderState, uri: String?) {
                 },
             )
         }
+    }
+}
+
+/**
+ * A pasted link checked against this wallet's address and the ledger's orders: a link that pays
+ * another address, or changes an order, is shown as a red warning that stays while it is pasted.
+ */
+@Composable
+private fun LinkCheck(text: String, result: CashierLinkCheck.Result?, onChange: (String) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        body_leah(stringResource(R.string.Zcash_Cashier_CheckLink_Title))
+        HSInput(
+            value = text,
+            onValueChange = onChange,
+            hint = stringResource(R.string.Zcash_Cashier_CheckLink_Hint),
+            state = if (result.isWarning()) InputState.Error else InputState.Default,
+            description = stringResource(R.string.Zcash_Cashier_CheckLink_Description),
+            singleLine = true,
+        )
+        result?.let { LinkCheckResult(it) }
+    }
+}
+
+private fun CashierLinkCheck.Result?.isWarning() =
+    this != null && this !is CashierLinkCheck.Result.Matches
+
+@Composable
+private fun LinkCheckResult(result: CashierLinkCheck.Result) {
+    val text = when (result) {
+        CashierLinkCheck.Result.NotALink -> stringResource(R.string.Zcash_Cashier_CheckLink_Invalid)
+        CashierLinkCheck.Result.OtherAddress -> stringResource(R.string.Zcash_Cashier_CheckLink_OtherAddress)
+        CashierLinkCheck.Result.NoOrder -> stringResource(R.string.Zcash_Cashier_CheckLink_NoOrder)
+        is CashierLinkCheck.Result.Changed -> stringResource(R.string.Zcash_Cashier_CheckLink_Changed, result.number)
+        is CashierLinkCheck.Result.Matches -> stringResource(R.string.Zcash_Cashier_CheckLink_Matches, result.number)
+    }
+    val live = Modifier.semantics { liveRegion = LiveRegionMode.Assertive }
+    if (result is CashierLinkCheck.Result.Matches) {
+        subhead2_grey(text = text, modifier = live)
+    } else {
+        caption_lucian(text = text, modifier = live)
     }
 }
 

@@ -2051,6 +2051,15 @@
     <string name="Zcash_Cashier_Issue">주문 #%1$d 발행</string>
     <string name="Zcash_Cashier_Order">주문 #%1$d</string>
     <string name="Zcash_Cashier_NoLink">이 주소에는 메모를 넣을 수 없습니다</string>
+    <string name="Zcash_Cashier_LinkCheckFailed">이 청구서의 링크가 이 주문 및 이 지갑 주소와 일치하지 않아 표시하지 않습니다.</string>
+    <string name="Zcash_Cashier_CheckLink_Title">결제 링크 확인</string>
+    <string name="Zcash_Cashier_CheckLink_Hint">zcash: 링크 붙여넣기</string>
+    <string name="Zcash_Cashier_CheckLink_Description">이 계산대의 것이라는 링크(예: 고객에게 보낸 링크)를 붙여넣어 이 지갑으로 결제되는지 확인하세요.</string>
+    <string name="Zcash_Cashier_CheckLink_Invalid">이 지갑이 받는 Zcash 결제 링크가 아닙니다.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">이 링크를 사용하지 마세요: 이 계산대가 아닌 다른 주소로 결제됩니다. QR 코드나 링크가 바뀌었을 수 있습니다.</string>
+    <string name="Zcash_Cashier_CheckLink_Changed">이 링크를 사용하지 마세요: 주문 #%1$d를 가리키지만 금액이나 메모가 주문과 다릅니다.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">이 링크는 이 계산대로 결제되지만 이 휴대폰의 주문을 가리키지 않습니다. 결제된 주문으로 보지 마세요.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">이 링크는 발행된 그대로의 주문 #%1$d입니다: 이 계산대의 주소, 금액, 메모.</string>
     <string name="Zcash_Cashier_QrDescription">주문 #%1$d 결제 QR 코드</string>
     <string name="Zcash_Cashier_InvoiceCode">청구서 코드 %1$s</string>
     <string name="Zcash_Cashier_Today">오늘, %1$s</string>

@@ -2059,6 +2059,15 @@
     <string name="Zcash_Cashier_Issue">#%1$d siparişini oluştur</string>
     <string name="Zcash_Cashier_Order">Sipariş #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Bu adres not taşıyamaz</string>
+    <string name="Zcash_Cashier_LinkCheckFailed">Bu faturanın bağlantısı bu siparişle ve bu cüzdanın adresiyle eşleşmedi, bu yüzden gösterilmiyor.</string>
+    <string name="Zcash_Cashier_CheckLink_Title">Ödeme bağlantısını kontrol et</string>
+    <string name="Zcash_Cashier_CheckLink_Hint">Bir zcash: bağlantısı yapıştırın</string>
+    <string name="Zcash_Cashier_CheckLink_Description">Bu kasaya ait olduğu söylenen bir bağlantıyı (örneğin bir müşteriye gönderileni) yapıştırın ve bu cüzdana ödeyip ödemediğini görün.</string>
+    <string name="Zcash_Cashier_CheckLink_Invalid">Bu cüzdanın kabul ettiği bir Zcash ödeme bağlantısı değil.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">Bu bağlantıyı kullanmayın: bu kasaya değil, başka bir adrese ödüyor. QR kod ya da bağlantı değiştirilmiş olabilir.</string>
+    <string name="Zcash_Cashier_CheckLink_Changed">Bu bağlantıyı kullanmayın: #%1$d siparişini anıyor ama tutarı ya da notu siparişle uyuşmuyor.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">Bu bağlantı bu kasaya ödüyor ama bu telefonun hiçbir siparişini anmıyor. Ödenmiş sipariş saymayın.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">Bu bağlantı, kesildiği haliyle #%1$d siparişi: bu kasanın adresi, tutarı ve notu.</string>
     <string name="Zcash_Cashier_QrDescription">#%1$d siparişinin ödeme QR kodu</string>
     <string name="Zcash_Cashier_InvoiceCode">Fatura kodu %1$s</string>
     <string name="Zcash_Cashier_Today">Bugün, %1$s</string>

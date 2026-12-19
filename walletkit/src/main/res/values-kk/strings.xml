@@ -1847,6 +1847,15 @@
     <string name="Zcash_Cashier_Issue">№%1$d тапсырысқа шот шығару</string>
     <string name="Zcash_Cashier_Order">№%1$d тапсырыс</string>
     <string name="Zcash_Cashier_NoLink">Бұл мекенжайға мемо қосуға болмайды</string>
+    <string name="Zcash_Cashier_LinkCheckFailed">Бұл шоттың сілтемесі әмиян мекенжайы мен тапсырысқа тексеруден өтпеді, сондықтан көрсетілмейді.</string>
+    <string name="Zcash_Cashier_CheckLink_Title">Төлем сілтемесін тексеру</string>
+    <string name="Zcash_Cashier_CheckLink_Hint">zcash: сілтемесін қойыңыз</string>
+    <string name="Zcash_Cashier_CheckLink_Description">Осы кассанікі делінген сілтемені (мысалы, сатып алушыға жіберілгенін) қойып, оның осы әмиянға төлейтінін тексеріңіз.</string>
+    <string name="Zcash_Cashier_CheckLink_Invalid">Бұл әмиян қабылдайтын Zcash төлем сілтемесі емес.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">Бұл сілтемені қолданбаңыз: ол осы кассаға емес, басқа мекенжайға төлейді. QR-код не сілтеме ауыстырылған болуы мүмкін.</string>
+    <string name="Zcash_Cashier_CheckLink_Changed">Бұл сілтемені қолданбаңыз: онда №%1$d тапсырыс аталған, бірақ сомасы не мемосы тапсырыспен сәйкес емес.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">Сілтеме осы кассаға төлейді, бірақ бұл телефонның бірде-бір тапсырысын атамайды. Оны төленген тапсырыс деп санамаңыз.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">Бұл — шығарылған күйіндегі №%1$d тапсырыс: осы кассаның мекенжайы, сомасы және мемосы.</string>
     <string name="Zcash_Cashier_QrDescription">№%1$d тапсырыстың төлем QR коды</string>
     <string name="Zcash_Cashier_InvoiceCode">Шот коды %1$s</string>
     <string name="Zcash_Cashier_Today">Бүгін, %1$s</string>

@@ -2071,6 +2071,15 @@
     <string name="Zcash_Cashier_Issue">Выставить счёт №%1$d</string>
     <string name="Zcash_Cashier_Order">Заказ №%1$d</string>
     <string name="Zcash_Cashier_NoLink">К этому адресу нельзя приложить мемо</string>
+    <string name="Zcash_Cashier_LinkCheckFailed">Ссылка этого счёта не прошла проверку на адрес кошелька и заказ, поэтому не показана.</string>
+    <string name="Zcash_Cashier_CheckLink_Title">Проверить ссылку на оплату</string>
+    <string name="Zcash_Cashier_CheckLink_Hint">Вставьте ссылку zcash:</string>
+    <string name="Zcash_Cashier_CheckLink_Description">Вставьте ссылку, которая будто бы от этой кассы (например, отправленную покупателю), чтобы узнать, платит ли она этому кошельку.</string>
+    <string name="Zcash_Cashier_CheckLink_Invalid">Это не ссылка на оплату Zcash, которую принимает кошелёк.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">Не используйте эту ссылку: она платит на другой адрес, а не этой кассе. QR-код или ссылку могли подменить.</string>
+    <string name="Zcash_Cashier_CheckLink_Changed">Не используйте эту ссылку: в ней заказ №%1$d, но сумма или мемо не совпадают с заказом.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">Ссылка платит этой кассе, но не называет ни одного заказа этого телефона. Не считайте её оплаченным заказом.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">Это заказ №%1$d в том виде, в каком он выставлен: адрес этой кассы, сумма и мемо.</string>
     <string name="Zcash_Cashier_QrDescription">QR-код оплаты заказа №%1$d</string>
     <string name="Zcash_Cashier_InvoiceCode">Код счёта %1$s</string>
     <string name="Zcash_Cashier_Today">Сегодня, %1$s</string>

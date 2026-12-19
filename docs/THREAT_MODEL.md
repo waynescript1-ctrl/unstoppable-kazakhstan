@@ -137,17 +137,18 @@ with this document.
 | 48 | The speech is made on the phone: only an installed voice that needs no network is used, and the cashier code opens no network connection. | network observer, any server | `CashierVoiceTest.aVoiceThatNeedsTheNetworkOrIsNotInstalledDoesNotCount`, `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection`. That the engine keeps to what `Voice.isNetworkConnectionRequired` says is the engine's: not covered by tests. |
 | 49 | "Payment received" is said only when the open cashier screen sees an order turn *Paid* with every payment mined (a late payment included), never for an unmined payment that may still drop out; orders already paid and mined when the screen opens stay silent. An order is announced once; if its payment drops out it is announced again only once paid and mined again. An announcement that could not be said yet (the engine starting, another screen in front) waits until it is said, but at most 2 minutes, and only while the order stays paid. | cashier (a "paid" said for an unpaid or the wrong order) | `CashierVoiceTest.anUnminedPaymentIsNeverSaidToBePaid` *(new)*, `CashierAnnouncerTest.waitingThenPaidIsAnnouncedOnce`, `CashierAnnouncerTest.anOrderAlreadyPaidWhenTheScreenOpensIsNotAnnounced`, `CashierAnnouncerTest.nothingIsWatchedBeforeTheLedgerAndJournalAreRead`, `CashierAnnouncerTest.aLatePaymentOfAnExpiredOrderIsAnnounced`, `CashierAnnouncerTest.anUnminedPaymentIsAnnouncedOnlyOnceMined` *(new)*, `CashierAnnouncerTest.aPaymentThatDropsOutIsNeverAnnouncedAndTheOrderIsAnnouncedWhenReallyPaid` *(new)*, `CashierAnnouncerTest.anOrderWhoseMinedPaymentIsUndoneIsAnnouncedAgainOnlyOnceMinedAgain` *(new)*, `CashierAnnounceQueueTest.anOrderPaidWhileNothingCouldSpeakIsKeptUntilSaid` *(new)*, `CashierAnnounceQueueTest.anOrderNoLongerSettledIsNotSaid` *(new)*, `CashierAnnounceQueueTest.anAnnouncementNotSaidWithinTwoMinutesIsDropped` *(new)*. That the engine reports an utterance said (`UtteranceProgressListener`) is Android code: not covered by tests. |
 
-### Cashier invoices: expiry
+### Cashier invoices: expiry and swapped links
 
 | # | Claim | About | Check |
 |---|---|---|---|
 | 50 | An invoice expires by block height, 12 blocks after the chain tip known at issue, never by the phone's clock: moving the clock forward does not expire an order and moving it back does not revive one. A payment is *late* when mined after the expiry height (an unmined one once the tip is there), whatever its timestamp; it still pays the order and is flagged. Without a known tip no invoice is issued. | cashier or payer who moves a phone's clock (a stale rate accepted, or a valid invoice refused) | `CashierBlockExpiryTest.waitingUntilTheTipReachesTheExpiryHeight` *(new)*, `CashierBlockExpiryTest.movingThePhoneClockForwardDoesNotExpireAnOrder` *(new)*, `CashierBlockExpiryTest.movingThePhoneClockBackDoesNotReviveAnExpiredOrder` *(new)*, `CashierBlockExpiryTest.aPaymentMinedAfterTheExpiryHeightStillPaysButIsLateWhateverItsTimestamp` *(new)*, `CashierBlockExpiryTest.aPaymentMinedInTimeIsNotLateWhateverItsTimestamp` *(new)*, `CashierBlockExpiryTest.anUnminedPaymentIsLateOnlyOnceTheTipReachedTheExpiryHeight` *(new)*, `CashierBlockExpiryTest.whileTheTipIsUnknownTheOrderStaysWaiting` *(new)*, `CashierLedgerTest.anOrderKeepsTheBlockHeightOfIssueAndExpiresTwelveBlocksLater` *(new)*, `CashierLedgerTest.noOrderWithoutABlockHeight` *(new)*. Orders saved before heights were kept follow the old clock rule (`CashierBlockExpiryTest.anOrderSavedBeforeHeightsWereKeptStillFollowsItsClockTime` *(new)*). That the tip given is the SDK's `latestHeight` is Android code: not covered by tests. |
+| 51 | A cashier invoice's QR and link are shown, copied or shared only after the link reads back, through the wallet's own ZIP-321 parser, as exactly that order paid to this wallet's address (address, amount, memo); otherwise nothing is shown. A pasted link is checked the same way: one paying another address, or naming an order with another amount or memo, or naming no order, or refused by the ZIP-321 rules, is a red warning with no way to accept it. | whoever swaps the cashier's QR code or edits a shared link (payment sent elsewhere or for less) | `CashierLinkCheckTest.theInvoiceLinkReadsBackAsItsOrder` *(new)*, `CashierLinkCheckTest.aLinkToAnotherAddressIsRefusedEvenWithTheOrdersAmountAndMemo` *(new)*, `CashierLinkCheckTest.aLinkWithTheOrdersMemoButAnotherAmountIsChanged` *(new)*, `CashierLinkCheckTest.aLinkWithTheOrdersCodeButAnotherNoteIsChanged` *(new)*, `CashierLinkCheckTest.aLinkToThisCashierNamingNoOrderIsNoOrder` *(new)*, `CashierLinkCheckTest.whatIsNotAnAcceptedZcashLinkIsNotALink` *(new)*, `CashierLinkCheckTest.withoutAnAddressOfItsOwnTheCashierPassesNoLink` *(new)*. That the screen hides the QR when the check fails and shows the warning is Compose code: not covered by tests. A customer's wallet does not run this check (it does not know the shop's address). |
 
-**Count:** 50 claims. 33 are checked by unit tests in full and 15 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48, 49 and 50: the rest of each is listed below); 2 have no unit test
+**Count:** 51 claims. 33 are checked by unit tests in full and 16 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50 and 51: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
-and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49) and the
-expiry claim (50) came with their own tests.
+and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
+expiry claim (50) and the swapped-link claim (51) came with their own tests.
 
 ## Not covered by tests
 
@@ -190,6 +191,9 @@ They were checked by reading the code; a device run or the SDK's own tests would
   server, which the wallet trusts for them as upstream does: a server that lies about heights can
   move *Expired* and *late*, as it can already hide or delay a payment. What the change removes is
   the phone's own clock as a way to do it.
+- **Claim 51**, the screen: `ZcashCashierScreen` draws the QR and the Copy/Share buttons only
+  from `currentUri`, which the ViewModel sets only when `CashierInvoice.verified` passes
+  (Compose and ViewModel code). The check runs on the phone and sends nothing.
 
 ## What the fork does not protect
 

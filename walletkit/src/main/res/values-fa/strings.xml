@@ -2046,6 +2046,15 @@
     <string name="Zcash_Cashier_Issue">صدور سفارش #%1$d</string>
     <string name="Zcash_Cashier_Order">سفارش #%1$d</string>
     <string name="Zcash_Cashier_NoLink">این آدرس نمی‌تواند یادداشت داشته باشد</string>
+    <string name="Zcash_Cashier_LinkCheckFailed">پیوند این صورت‌حساب با این سفارش و نشانی این کیف پول جور نیست، پس نمایش داده نمی‌شود.</string>
+    <string name="Zcash_Cashier_CheckLink_Title">بررسی پیوند پرداخت</string>
+    <string name="Zcash_Cashier_CheckLink_Hint">یک پیوند zcash: بچسبانید</string>
+    <string name="Zcash_Cashier_CheckLink_Description">پیوندی را که گفته می‌شود از این صندوق است، مثلاً پیوندی که برای مشتری فرستاده شده، بچسبانید تا ببینید آیا به این کیف پول پرداخت می‌کند.</string>
+    <string name="Zcash_Cashier_CheckLink_Invalid">این پیوند پرداخت Zcash که این کیف پول بپذیرد نیست.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">از این پیوند استفاده نکنید: به نشانی دیگری پرداخت می‌کند، نه به این صندوق. ممکن است کد QR یا پیوند عوض شده باشد.</string>
+    <string name="Zcash_Cashier_CheckLink_Changed">از این پیوند استفاده نکنید: سفارش #%1$d را نام می‌برد، اما مبلغ یا یادداشت آن با سفارش فرق دارد.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">این پیوند به این صندوق پرداخت می‌کند اما هیچ سفارشی از این گوشی را نام نمی‌برد. آن را سفارش پرداخت‌شده ندانید.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">این پیوند همان سفارش #%1$d است که صادر شد: نشانی این صندوق، مبلغ و یادداشت.</string>
     <string name="Zcash_Cashier_QrDescription">کد QR پرداخت سفارش #%1$d</string>
     <string name="Zcash_Cashier_InvoiceCode">کد صورت‌حساب %1$s</string>
     <string name="Zcash_Cashier_Today">امروز، %1$s</string>

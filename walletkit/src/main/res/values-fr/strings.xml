@@ -2060,6 +2060,15 @@
     <string name="Zcash_Cashier_Issue">Émettre la commande n° %1$d</string>
     <string name="Zcash_Cashier_Order">Commande n° %1$d</string>
     <string name="Zcash_Cashier_NoLink">Cette adresse ne peut pas porter de mémo</string>
+    <string name="Zcash_Cashier_LinkCheckFailed">Le lien de cette facture ne correspond pas à cette commande et à l\'adresse de ce portefeuille ; il n\'est donc pas affiché.</string>
+    <string name="Zcash_Cashier_CheckLink_Title">Vérifier un lien de paiement</string>
+    <string name="Zcash_Cashier_CheckLink_Hint">Collez un lien zcash:</string>
+    <string name="Zcash_Cashier_CheckLink_Description">Collez un lien présenté comme venant de cette caisse, par exemple envoyé à un client, pour voir s\'il paie ce portefeuille.</string>
+    <string name="Zcash_Cashier_CheckLink_Invalid">Ce n\'est pas un lien de paiement Zcash accepté par ce portefeuille.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">N\'utilisez pas ce lien : il paie une autre adresse, pas cette caisse. Le QR code ou le lien a peut-être été remplacé.</string>
+    <string name="Zcash_Cashier_CheckLink_Changed">N\'utilisez pas ce lien : il nomme la commande n° %1$d, mais son montant ou son mémo diffèrent de la commande.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">Ce lien paie cette caisse mais ne nomme aucune commande de ce téléphone. Ne le considérez pas comme une commande payée.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">Ce lien est la commande n° %1$d telle qu\'émise : adresse de cette caisse, montant et mémo.</string>
     <string name="Zcash_Cashier_QrDescription">QR code de paiement de la commande n° %1$d</string>
     <string name="Zcash_Cashier_InvoiceCode">Code de facture %1$s</string>
     <string name="Zcash_Cashier_Today">Aujourd\'hui, %1$s</string>

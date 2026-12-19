@@ -1,0 +1,80 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import io.horizontalsystems.walletkit.core.utils.ZcashRequestUri
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.math.BigDecimal
+
+/**
+ * docs/CASHIER.md#swapped-qr-codes-and-links: a link passes only when it pays this wallet's address
+ * the exact amount and memo of an order; anything else is a warning, and the invoice's own link is
+ * never shown unless it reads back as its order.
+ */
+class CashierLinkCheckTest {
+    private val ours = "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez"
+    private val thief = "ztestsapling1jp3kakz5lq4s6uqnxpqdwlpxfl0n9ydf5wt5x3plgnxpdtz8yqvp9l7jx3a6xq4p0lwrq5nq0d9e"
+    private val order = ShopOrder(42, "dukeni-almaty", "7KQ2M9XD", BigDecimal("5000"), BigDecimal("250000"), BigDecimal("0.02"), 0, 900, 3_000_000)
+    private val orders = listOf(order)
+
+    private fun link(address: String, amount: String = "0.02", memo: String = order.memo) =
+        (ZcashRequestUri.build(address, BigDecimal(amount), memo, CashierInvoice.label(order)) as ZcashRequestUri.Result.Success).uri
+
+    @Test
+    fun theInvoiceLinkReadsBackAsItsOrder() {
+        val uri = CashierInvoice.uri(ours, order)!!
+        assertEquals(CashierLinkCheck.Result.Matches(42), CashierLinkCheck.check(uri, ours, orders))
+        assertTrue(CashierInvoice.verified(uri, ours, order))
+        // pasted with spaces or a line break around it
+        assertEquals(CashierLinkCheck.Result.Matches(42), CashierLinkCheck.check(" $uri\n", ours, orders))
+    }
+
+    @Test
+    fun aLinkToAnotherAddressIsRefusedEvenWithTheOrdersAmountAndMemo() {
+        val swapped = link(thief)
+        assertEquals(CashierLinkCheck.Result.OtherAddress, CashierLinkCheck.check(swapped, ours, orders))
+        assertFalse(CashierInvoice.verified(swapped, ours, order))
+    }
+
+    @Test
+    fun aLinkWithTheOrdersMemoButAnotherAmountIsChanged() {
+        assertEquals(CashierLinkCheck.Result.Changed(42), CashierLinkCheck.check(link(ours, amount = "0.002"), ours, orders))
+        assertFalse(CashierInvoice.verified(link(ours, amount = "0.002"), ours, order))
+    }
+
+    @Test
+    fun aLinkWithTheOrdersCodeButAnotherNoteIsChanged() {
+        val edited = link(ours, memo = "AQ1|dukeni-almaty|7KQ2M9XD|#42 50 KZT")
+        assertEquals(CashierLinkCheck.Result.Changed(42), CashierLinkCheck.check(edited, ours, orders))
+        val lowerCase = link(ours, memo = "AQ1|dukeni-almaty|7kq2-m9xd|#42 5000 KZT")
+        assertEquals(CashierLinkCheck.Result.Changed(42), CashierLinkCheck.check(lowerCase, ours, orders))
+    }
+
+    @Test
+    fun aLinkToThisCashierNamingNoOrderIsNoOrder() {
+        assertEquals(CashierLinkCheck.Result.NoOrder, CashierLinkCheck.check(link(ours, memo = "AQ1|dukeni-almaty|05VA0QHP|#1 5000 KZT"), ours, orders))
+        assertEquals(CashierLinkCheck.Result.NoOrder, CashierLinkCheck.check(link(ours, memo = "AQ1|other-shop|7KQ2M9XD|#42 5000 KZT"), ours, orders))
+        assertEquals(CashierLinkCheck.Result.NoOrder, CashierLinkCheck.check("zcash:$ours?amount=0.02", ours, orders))
+    }
+
+    @Test
+    fun whatIsNotAnAcceptedZcashLinkIsNotALink() {
+        listOf(
+            "",
+            "   ",
+            "hello",
+            ours,
+            "bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=1",
+            // refused by the wallet's ZIP-321 rules: a repeated amount
+            "zcash:$ours?amount=0.02&amount=0.0002",
+        ).forEach { assertEquals(it, CashierLinkCheck.Result.NotALink, CashierLinkCheck.check(it, ours, orders)) }
+    }
+
+    @Test
+    fun withoutAnAddressOfItsOwnTheCashierPassesNoLink() {
+        val uri = CashierInvoice.uri(ours, order)!!
+        assertEquals(CashierLinkCheck.Result.OtherAddress, CashierLinkCheck.check(uri, "", orders))
+        assertFalse(CashierInvoice.verified(uri, "", order))
+    }
+}

@@ -108,6 +108,33 @@ after it appears on both days' reports with all its payments.
   `MemoJournal.entry` without `memoValues`), so on a device the first order always takes it; the
   split is covered by unit tests only.
 
+## Swapped QR codes and links
+
+A QR code taped over the cashier's screen, or an invoice link edited after it was shared in a
+chat, sends the customer's money elsewhere. Two checks (`CashierLinkCheck`, tests:
+`CashierLinkCheckTest`), both on the phone, with no network:
+
+- **The invoice's own link.** Before the QR is drawn, or the link can be copied or shared, the
+  link the cashier built is read back with the wallet's own ZIP-321 parser and must be exactly
+  that order paid to this wallet's address: same address, same amount, same memo. Otherwise no QR
+  and no Copy/Share is shown, only *This invoice's link did not read back as this order paid to
+  this wallet* in red (fail closed; there is no button to show it anyway).
+- **Check a payment link.** Under the current invoice the cashier can paste a link said to be
+  theirs (one a customer shows, or one sent earlier). The answer stays on screen while the link is
+  pasted, and anything but an exact match is red with no way to accept it:
+  - *pays another address, not this cashier: the QR code or link may have been swapped*;
+  - *names order #n, but its amount or memo differ from the order* (the memo is compared whole,
+    so an edited note or tenge amount is caught too);
+  - *pays this cashier but names no order of this phone*;
+  - *not a Zcash payment link this wallet accepts* (also every link the ZIP-321 rules refuse);
+  - only an exact match says *order #n as issued*.
+
+Limits: the cashier's own address is the wallet's receive address, which is the same on every
+invoice, so an older link of this wallet passes; only the orders kept on the phone (35 days) can
+match. A customer's wallet cannot run this check, since it does not know the shop's address; the
+cashier phone can, and the customer can compare the order number and amount the cashier says.
+Scanning a QR into the check is not built: the link is pasted (no camera permission is used).
+
 ## Z-report
 
 The share button of the day's summary writes `z-report-<shop>-<date>.csv` with the memo journal's

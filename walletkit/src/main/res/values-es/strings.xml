@@ -2058,6 +2058,15 @@
     <string name="Zcash_Cashier_Issue">Emitir pedido #%1$d</string>
     <string name="Zcash_Cashier_Order">Pedido #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Esta dirección no admite memo</string>
+    <string name="Zcash_Cashier_LinkCheckFailed">El enlace de esta factura no coincide con este pedido y la dirección de esta billetera, así que no se muestra.</string>
+    <string name="Zcash_Cashier_CheckLink_Title">Comprobar un enlace de pago</string>
+    <string name="Zcash_Cashier_CheckLink_Hint">Pega un enlace zcash:</string>
+    <string name="Zcash_Cashier_CheckLink_Description">Pega un enlace que se dice de esta caja, como uno enviado a un cliente, para ver si paga a esta billetera.</string>
+    <string name="Zcash_Cashier_CheckLink_Invalid">No es un enlace de pago de Zcash que esta billetera acepte.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">No uses este enlace: paga a otra dirección, no a esta caja. El código QR o el enlace pueden haber sido sustituidos.</string>
+    <string name="Zcash_Cashier_CheckLink_Changed">No uses este enlace: nombra el pedido #%1$d, pero su importe o memo no coinciden con el pedido.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">Este enlace paga a esta caja, pero no nombra ningún pedido de este teléfono. No lo tomes como un pedido pagado.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">Este enlace es el pedido #%1$d tal como se emitió: dirección de esta caja, importe y memo.</string>
     <string name="Zcash_Cashier_QrDescription">Código QR de pago del pedido #%1$d</string>
     <string name="Zcash_Cashier_InvoiceCode">Código de factura %1$s</string>
     <string name="Zcash_Cashier_Today">Hoy, %1$s</string>

@@ -36,7 +36,13 @@ data class ZcashCashierUiState(
     val nextNumber: Int,
     val canIssue: Boolean,
     val current: OrderState?,
+    /** The current order's link, only once it read back as exactly that order paid to this wallet. */
     val currentUri: String?,
+    /** The link was built but did not pass that check, so it is not shown. */
+    val currentLinkFailed: Boolean,
+    /** What the cashier pasted to check, and what the check says; null while nothing is pasted. */
+    val linkCheckText: String,
+    val linkCheck: CashierLinkCheck.Result?,
     val orders: List<OrderState>,
     val unmatched: List<UnmatchedPayment>,
     val summary: CashierSummary,
@@ -69,6 +75,7 @@ class ZcashCashierViewModel(
     private var ledger = CashierLedger()
     private var shopInput = ""
     private var amountText = ""
+    private var linkCheckText = ""
     private var price: CoinPrice? = null
     private var entries = emptyList<MemoJournalEntry>()
     private var tipHeight: Long? = null
@@ -178,6 +185,11 @@ class ZcashCashierViewModel(
         emitState()
     }
 
+    fun onLinkCheckChange(value: String) {
+        linkCheckText = value
+        emitState()
+    }
+
     fun onOrderTap(number: Int) {
         currentNumber = number
         emitState()
@@ -216,6 +228,10 @@ class ZcashCashierViewModel(
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
         val announce = voiceSettings.isOn(ledger.shop)
+        val address = adapter.receiveAddress
+        val builtUri = current?.let { CashierInvoice.uri(address, it.order) }
+        // fail closed: a link that does not read back as this order paid to this wallet is not shown
+        val verifiedUri = if (current != null && builtUri != null && CashierInvoice.verified(builtUri, address, current.order)) builtUri else null
         // createState runs on the main thread with every new state, so each change is seen once;
         // what settled stays queued until the screen reports it said, even if no screen listens now
         val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
@@ -231,7 +247,10 @@ class ZcashCashierViewModel(
             nextNumber = ledger.nextNumber,
             canIssue = shopValid && preview != null && tipHeight != null,
             current = current,
-            currentUri = current?.let { CashierInvoice.uri(adapter.receiveAddress, it.order) },
+            currentUri = verifiedUri,
+            currentLinkFailed = builtUri != null && verifiedUri == null,
+            linkCheckText = linkCheckText,
+            linkCheck = linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders) },
             orders = book.orders,
             unmatched = book.unmatched,
             summary = CashierZReport.summary(book),

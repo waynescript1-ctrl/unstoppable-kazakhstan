@@ -2410,6 +2410,15 @@
     <string name="Zcash_Cashier_Issue">Issue order #%1$d</string>
     <string name="Zcash_Cashier_Order">Order #%1$d</string>
     <string name="Zcash_Cashier_NoLink">This address cannot carry a memo</string>
+    <string name="Zcash_Cashier_LinkCheckFailed">This invoice\'s link did not read back as this order paid to this wallet, so it is not shown.</string>
+    <string name="Zcash_Cashier_CheckLink_Title">Check a payment link</string>
+    <string name="Zcash_Cashier_CheckLink_Hint">Paste a zcash: link</string>
+    <string name="Zcash_Cashier_CheckLink_Description">Paste a link said to be this cashier\'s, such as one sent to a customer, to see whether it pays this wallet.</string>
+    <string name="Zcash_Cashier_CheckLink_Invalid">Not a Zcash payment link this wallet accepts.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">Do not use this link: it pays another address, not this cashier. The QR code or link may have been swapped.</string>
+    <string name="Zcash_Cashier_CheckLink_Changed">Do not use this link: it names order #%1$d, but its amount or memo differ from the order.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">This link pays this cashier but names no order of this phone. Do not take it as a paid order.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">This link is order #%1$d as issued: this cashier\'s address, amount and memo.</string>
     <string name="Zcash_Cashier_QrDescription">Payment QR code of order #%1$d</string>
     <string name="Zcash_Cashier_InvoiceCode">Invoice code %1$s</string>
     <string name="Zcash_Cashier_Today">Today, %1$s</string>

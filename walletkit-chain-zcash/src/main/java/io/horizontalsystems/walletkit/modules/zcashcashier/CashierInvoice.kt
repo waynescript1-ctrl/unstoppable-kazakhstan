@@ -9,4 +9,12 @@ object CashierInvoice {
     /** The link, or null when the address cannot carry a memo (a transparent one). */
     fun uri(address: String, order: ShopOrder): String? =
         (ZcashRequestUri.build(address, order.amountZec, order.memo, label(order)) as? ZcashRequestUri.Result.Success)?.uri
+
+    /**
+     * Whether [uri], the link about to be shown, copied or shared for [order], reads back as
+     * exactly that order paid to [address]: the last check before a QR is drawn. A link that does
+     * not is never shown (fail closed).
+     */
+    fun verified(uri: String, address: String, order: ShopOrder): Boolean =
+        CashierLinkCheck.check(uri, address, listOf(order)) == CashierLinkCheck.Result.Matches(order.number)
 }
