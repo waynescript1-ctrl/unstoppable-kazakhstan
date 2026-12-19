@@ -176,7 +176,8 @@ not ask for. Tests: `CashierTipTest`.
   current invoice shows no QR, link, Copy or Share until the height is known (it says it waits
   for the block height). Once the tip is known, blocks decide again. A payment is still judged by
   its block once mined, and never called late while the tip is unknown. Orders saved before heights were
-  kept (no `issuedHeight` in the file) keep the old 15-minute clock rule. The clock still decides
+  kept (no `issuedHeight` in the file) keep the old 15-minute clock rule, lateness included: a
+  payment mined with a block time after `expiresAt` is late (`CashierLegacyOrderLateTest`). The clock still decides
   which day's book an order is on (the day runs from local midnight on the phone), and an unpaid
   order still open by blocks stays on today's book whatever the clock says.
 - **Blocks on the order row** (`CashierBlocks`): a waiting order says *blocks left: about 7
