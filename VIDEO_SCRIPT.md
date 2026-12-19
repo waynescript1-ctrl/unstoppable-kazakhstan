@@ -45,9 +45,9 @@ Plain words, one scenario, real screens only. Each scene has the English line fo
 | 1:55 | S8 | The end of the day: a Z-report with its SHA-256. | Конец дня: Z-отчёт и его SHA-256. |
 | 2:05 | README test section | 1286 unit tests pass, 136 of them for the cashier: expiry by block, swapped links, paying twice, a stale rate. | Проходят 1286 модульных тестов, из них 136 для кассы: истечение по блокам, подменённые ссылки, двойная оплата, устаревший курс. |
 | 2:15 | GitHub PR pages #10080 and #10081 | Two changes were offered back to Unstoppable Wallet. | Два изменения предложены в сам Unstoppable Wallet. |
-| 2:22 | S9 | Try it: the testnet APK from release rc2, SHA-256 6ef77e1a…c8bf. | Попробуйте: testnet APK из релиза rc2, SHA-256 6ef77e1a…c8bf. |
+| 2:22 | S9 | Try it: the testnet APK from release rc3, SHA-256 50255348…5164. | Попробуйте: testnet APK из релиза rc3, SHA-256 50255348…5164. |
 
-Full hash for the screen: `6ef77e1abfb12350280250f6fd29d384942a90baa860157c06e039390076c8bf`.
+Full hash for the screen: `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164`.
 
 ## 2:30–2:40 The path of money
 

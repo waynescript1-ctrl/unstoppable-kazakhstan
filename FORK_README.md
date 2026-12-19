@@ -267,9 +267,9 @@ The code, tests and documentation of this fork were written with Claude Code (An
 
 ## Try it
 
-Debug build (pre-release): [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc2)
+Debug build (pre-release): [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc3)
 
-- `unstoppable-kazakhstan-debug-testnet.apk`: built on 19 Dec 2026 from `1f56cd2f9` with `-PzcashTestnet=true`. Zcash on testnet with a ZCASH TESTNET label; holds the cashier and the memo journal; no real funds. SHA-256 `6ef77e1abfb12350280250f6fd29d384942a90baa860157c06e039390076c8bf`
+- `unstoppable-kazakhstan-debug-testnet.apk`: built on 19 Dec 2026 from `883b4f692` with `-PzcashTestnet=true`. Zcash on testnet with a ZCASH TESTNET label; holds the cashier and the memo journal; no real funds. SHA-256 `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164`
 
 For the cashier, add a watch wallet from a viewing key (Manage Wallets > Watch Wallet), then open Balance > ZEC > Cashier.
 
