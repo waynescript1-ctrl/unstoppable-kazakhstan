@@ -3,6 +3,7 @@ package io.horizontalsystems.walletkit.modules.zcashcashier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import io.horizontalsystems.marketkit.models.CoinPrice
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
@@ -60,7 +61,7 @@ class ZcashCashierViewModel(
     private var ledger = CashierLedger()
     private var shopInput = ""
     private var amountText = ""
-    private var rate: BigDecimal? = null
+    private var price: CoinPrice? = null
     private var entries = emptyList<MemoJournalEntry>()
     private var currentNumber: Int? = null
     private var exportSha256: String? = null
@@ -100,11 +101,13 @@ class ZcashCashierViewModel(
         }
     }
 
-    private fun onRate(price: io.horizontalsystems.marketkit.models.CoinPrice?) {
-        // an expired price is not good enough to fix the amount of an invoice
-        rate = price?.takeIf { !it.expired }?.value?.takeIf { it.signum() > 0 }
+    private fun onRate(price: CoinPrice?) {
+        if (price != null) this.price = price
         emitState()
     }
+
+    // an expired price is not good enough to fix the amount of an invoice; checked at every use
+    private fun rate(now: Long): BigDecimal? = price?.let { CashierRate.usable(it.value, it.timestamp, now) }
 
     fun onShopChange(value: String) {
         if (!loaded) return
@@ -126,7 +129,7 @@ class ZcashCashierViewModel(
     suspend fun issue(): Boolean = mutex.withLock {
         if (!loaded) return false
         val amount = CashierAmount.parseKzt(amountText) ?: return false
-        val currentRate = rate ?: return false
+        val currentRate = rate(now()) ?: return false
         var issued: Pair<CashierLedger, ShopOrder>? = null
         // a new random code; retried in the unlikely case it is already taken
         repeat(CODE_ATTEMPTS) {
@@ -170,11 +173,11 @@ class ZcashCashierViewModel(
     }
 
     override fun createState(): ZcashCashierUiState {
+        val now = now()
         val amount = CashierAmount.parseKzt(amountText)
-        val currentRate = rate
+        val currentRate = rate(now)
         val preview = if (amount != null && currentRate != null) CashierAmount.zecFor(amount, currentRate) else null
         val shopValid = Aq1DonationMemo.isCampaign(ledger.shop) && Aq1DonationMemo.normalizeCampaign(shopInput) == ledger.shop
-        val now = now()
         val date = CashierDay.of(now, zone)
         val book = CashierDay.book(ledger, entries, now, zone)
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
