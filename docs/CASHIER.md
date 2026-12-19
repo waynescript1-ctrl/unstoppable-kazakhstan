@@ -259,8 +259,11 @@ after it appears on both days' reports with all its payments.
   only after it reads back as that remainder: the link check accepts it as *the remainder of order
   #n* only while that order is short by exactly that amount, and calls any other amount a changed
   invoice. A remainder paid after the invoice's blocks ran out still adds up and is marked late.
-  No remainder is offered for an order paid together with others (the split is a guess) (tests:
-  `CashierRemainderTest`).
+  The remainder is always the order's own shortfall, never more: for every amount received from
+  one zatoshi up, an order already expired or paid late, and an order paid in one transaction
+  with another whose share of each output is known (another order's extra does not shorten it).
+  No remainder is offered for an order paid together with others when the split is not known
+  (it is a guess) (tests: `CashierRemainderTest`, `CashierRemainderEdgeTest`).
 - **Overpaid counts as paid** once the mined payments reach the invoice: the customer paid at least the
   invoice, so the order shows *Overpaid ✓* (still red, with what came in), counts in the day's
   *paid* orders and is announced (`OrderState.settled`, tests:
