@@ -100,7 +100,6 @@ Manual steps (what you should see):
 
 **Incomplete features**
 
-- Upstream pull requests opened from this work, both open (not merged) on 19 Dec: [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) (read ZIP-321 memo, label and message from `zcash:` links) and [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) (remove the unused Zcash memo decoder).
 - The release APK (`build-weekend-2026-rc1`, from `0745f2dac`) predates the campaign filter, the export hash, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, donor-code search as the receipt writes it and the TalkBack labels; build from source to try them.
 - Android only. The iOS Unstoppable Wallet is not covered.
 - The cashier (added during the event, 19 Dec) is checked by JVM tests (51 tests: memo vectors, amounts, the rate's age, matching, the day around midnight, Z-report, TalkBack labels). It was run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order issued with its QR, the list of payments without an order); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
