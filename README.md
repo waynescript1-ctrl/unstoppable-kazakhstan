@@ -117,9 +117,11 @@ So all features listed above existed before the event; the event work is in the 
 
 - Submitted to the **Unstoppable Open-Source Challenge** only (no category). The author's main project, Ashyq Qor, is a separate submission.
 
-## Use of AI
+## Existing work and AI assistance
 
-The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
+- **Upstream (not ours):** Unstoppable Wallet (Horizontal Systems) — the whole wallet, its Zcash support included; see License and credits.
+- **Ours:** every commit on this branch after the upstream base named in *Before and during the event*.
+- **AI:** The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
 
 ## License and credits
 
