@@ -10,11 +10,12 @@ An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/uns
 
 A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a shop or a charity fund match a shielded payment to an order or a campaign without publishing who paid. This fork adds that to Unstoppable Wallet for shoppers, shops, donors and the auditors of a public fund (the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund). It works on top of the wallet's existing Zcash support: the payee issues a ZIP-321 request with a memo, the payer's wallet carries the memo inside the shielded transaction, and a watch-only wallet that holds the payee's viewing key reads the memos back into a journal.
 
-- **Kazakh and tenge.** The whole interface in Kazakh (1846 of 1846 strings); tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as the source of the conversion.
+- **Kazakh and tenge.** The whole interface in Kazakh (1849 of 1849 strings); tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as the source of the conversion.
 - **ZIP-321 request with memo.** Receive > Set Amount on a shielded Zcash address takes an amount (capped at 21 000 000 ZEC), a memo (512-byte counter) and a label and builds a `zcash:` link and QR.
 - **AQ1 fund memos.** A "Fund campaign" field builds the memo `AQ1|<campaign>|<donor code>|<note>` with a fresh random donor code (format: [docs/AQ1.md](docs/AQ1.md)). A watch-only Zcash wallet can issue the same requests.
 - **Memo journal** of a watch-only Zcash wallet: every memo of every shielded transaction, AQ1 badges (Donation, Vote, Spend, Anchor), search by memo text, txid or the donor code as the receipt writes it, kind filter, totals per campaign with a campaign filter, CSV export with its SHA-256.
 - **Cashier with a viewing key** ([docs/CASHIER.md](docs/CASHIER.md)): a shop's cashier phone holds only the shop's viewing key, so it cannot spend. The cashier types an amount in tenge; the phone fixes the ZEC amount at the current rate, numbers the order and shows a ZIP-321 QR whose memo is `AQ1|<shop>|<invoice code>|#<order> <amount> KZT`. Today's orders turn *Paid ✓* (within half a tenge at the rate of issue), *Underpaid*, *Overpaid* or *Expired*; a second payment, an unconfirmed or late one is marked, and payments that match no order are listed with the reason. The end-of-day Z-report is a CSV (orders, ZEC and tenge at the rate of issue, txids) with its SHA-256.
+- **Talking cashier** ([docs/CASHIER.md](docs/CASHIER.md#talking-cashier)): like the payment speakers next to a bank QR in Kazakh shops, the cashier phone says aloud "Төлем қабылданды. Бір мың бес жүз теңге." when an order turns *Paid* (in Russian or English when the app is in that language or no Kazakh voice is installed). It says only that and the tenge amount, never the address, memo, code or txid; it uses Android's offline text-to-speech while the cashier screen is open, never repeats an order and stays silent for orders paid before the screen opened. A switch on the cashier screen turns it off per shop.
 
 ## 3. Zcash Integration
 
@@ -85,9 +86,9 @@ python3 .github/scripts/check_translations.py
 Expected results (last run 19 Dec 2026, JDK 21):
 
 - `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`.
-- Unit tests: `:walletkit:testDebugUnitTest` 805, `:walletkit-chain-zcash:testDebugUnitTest` 367, `:architecture-tests:test` 30; 1202 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
+- Unit tests: `:walletkit:testDebugUnitTest` 805, `:walletkit-chain-zcash:testDebugUnitTest` 389, `:architecture-tests:test` 30; 1224 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
-- `check_translations.py`: `1846 strings checked against 10 locales` and `All strings are translated.`
+- `check_translations.py`: `1849 strings checked against 10 locales` and `All strings are translated.`
 
 Manual steps (what you should see):
 
@@ -106,7 +107,7 @@ Manual steps (what you should see):
 
 - The release APK (`build-weekend-2026-rc1`, from `0745f2dac`) predates the campaign filter, the export hash, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, donor-code search as the receipt writes it and the TalkBack labels; build from source to try them.
 - Android only. The iOS Unstoppable Wallet is not covered.
-- The cashier (added during the event, 19 Dec) is checked by JVM tests (59 tests: memo vectors, amounts, the rate's age, matching, the day around midnight, Z-report, TalkBack labels, the viewing-key gate, the ledger file). It was run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order issued with its QR, the list of payments without an order); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
+- The cashier (added during the event, 19 Dec) is checked by JVM tests (81 tests: memo vectors, amounts, the rate's age, matching, the day around midnight, Z-report, TalkBack labels, the viewing-key gate, the ledger file, and the talking cashier's words, language and when it speaks). It was run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order issued with its QR, the list of payments without an order); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. The talking cashier has not been heard on a device: its words, language choice and timing are unit-tested, the Android text-to-speech calls are not. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
 
 **Known issues**
 

@@ -29,6 +29,7 @@ Where the tests run: `walletkit` and `walletkit-chain-zcash` tests with
 | nationalbank.kz | the National Bank of Kazakhstan's web server | the tenge rate request |
 | Price server | upstream's market data server | the price requests |
 | Other apps | apps on the same phone | what Android lets them read |
+| Bystander | anyone within earshot of the cashier phone | what the talking cashier says aloud |
 
 ## Who sees what, per feature
 
@@ -42,6 +43,7 @@ Where the tests run: `walletkit` and `walletkit-chain-zcash` tests with
 | Tenge rate | today's date | nationalbank.kz (also the phone's IP address and the time); a network observer sees a connection to nationalbank.kz |
 | Cashier | shop name, order numbers, tenge amounts, invoice codes, rate of issue | the cashier; the customer (the QR); the holders of the shop's viewing key, once paid (the memo) |
 | Z-report | the day's orders, amounts, rates, txids | the app picked in the share sheet |
+| Talking cashier | "payment received" and the tenge amount of an order that turned Paid | everyone within earshot; the phone's text-to-speech engine, which runs on the phone |
 | Watch-only requests | requests built from addresses the viewing key derives | as for any request |
 | Supply-cap check | the amount typed | the phone only |
 | Refused payment links | a `zcash:` link that breaks ZIP 321 | the phone only: nothing is prefilled |
@@ -127,10 +129,19 @@ with this document.
 | 45 | Other links (`bitcoin:` and the rest) keep upstream's behaviour. | — | `ZcashUriDuplicateParamsTest.otherSchemes_keepTheirRules`, `ZcashUriAmountTest.otherSchemes_keepTheirRules`, `ZcashPaymentUriTest.otherSchemes_doNotReadMemo`. |
 | 46 | A release build always runs Zcash on mainnet: the testnet switch works in debug builds only. | anyone handing out a build | `ZcashNetworkSelectorTest.releaseBuildIgnoresSwitch`, `ZcashNetworkSelectorTest.debugBuildWithoutSwitchUsesMainnet`; also the build task `./gradlew :app:checkReleaseHasNoTestnetSwitch` (not a unit test). |
 
-**Count:** 46 claims. 34 are checked by unit tests in full and 10 in part (claims 1, 8, 14, 19,
-20, 21, 28, 32, 34 and 40: the rest of each is listed below); 2 have no unit test (claims 9 and
-39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash` and 5
-in `architecture-tests` (`PrivacyRulesTest`).
+### Talking cashier
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 47 | The voice says "payment received" and the tenge amount in words, nothing else: never the address, the memo, the invoice code, the shop, the order number or a txid. | bystander | `CashierVoiceTest.theVoiceSaysNothingButPaymentReceivedAndTheTengeAmount`, `CashierVoiceTest.theSentencesOfTheExamples`. |
+| 48 | The speech is made on the phone: only an installed voice that needs no network is used, and the cashier code opens no network connection. | network observer, any server | `CashierVoiceTest.aVoiceThatNeedsTheNetworkOrIsNotInstalledDoesNotCount`, `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection`. That the engine keeps to what `Voice.isNetworkConnectionRequired` says is the engine's: not covered by tests. |
+| 49 | An order is announced once, and only when the open cashier screen sees it turn *Paid* (a late payment included); orders already paid when the screen opens stay silent. | cashier (a "paid" said for the wrong order) | `CashierAnnouncerTest.waitingThenPaidIsAnnouncedOnce`, `CashierAnnouncerTest.anOrderAlreadyPaidWhenTheScreenOpensIsNotAnnounced`, `CashierAnnouncerTest.nothingIsWatchedBeforeTheLedgerAndJournalAreRead`, `CashierAnnouncerTest.aLatePaymentOfAnExpiredOrderIsAnnounced`. |
+
+**Count:** 49 claims. 36 are checked by unit tests in full and 11 in part (claims 1, 8, 14, 19,
+20, 21, 28, 32, 34, 40 and 48: the rest of each is listed below); 2 have no unit test (claims 9
+and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
+and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49) came
+with its own tests.
 
 ## Not covered by tests
 
@@ -156,6 +167,9 @@ They were checked by reading the code; a device run or the SDK's own tests would
   typed in Send *is* converted at this rate; the ZEC amount it gives is what the transaction
   carries.
 - **Claim 40**, no other new network request in the whole fork: checked by reading the diff.
+- **Claim 48**, the engine: the voice is picked among those whose `isNetworkConnectionRequired`
+  is false and that are installed; that the engine then synthesises on the phone is the
+  engine's own behaviour. Nothing was heard on a device yet.
 
 ## What the fork does not protect
 
@@ -191,6 +205,10 @@ They were checked by reading the code; a device run or the SDK's own tests would
   in the app's private files, protected by Android's file encryption and the app's PIN (upstream),
   not encrypted by the fork. The last export stays in the cache until the next export replaces it.
   The thief cannot spend (claim 19).
+- **Bystanders hear the amount.** With *Announce payments aloud* on, everyone near the till hears
+  that a payment came in and its tenge amount, as with the payment speakers of Kazakh shops. They
+  do not hear who paid, the code or the address (claim 47). The switch is on by default; turn it
+  off where the amount should stay private.
 - **An export, once shared, is out of the app's hands.** The journal CSV holds every memo text,
   including what payers wrote; the Z-report holds the day's sales. Whoever receives them keeps them.
 - **The payer's own wallet.** What the payer's wallet stores or sends about the payment (the memo,

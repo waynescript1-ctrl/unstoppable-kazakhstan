@@ -110,6 +110,43 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
 formula. The day runs from local midnight on the phone.
 
+## Talking cashier
+
+Like the payment speakers Kazakh shops keep next to the bank QR, the phone says aloud that a
+payment came in and how much, so the cashier does not have to look at the screen:
+
+| Voice | What it says for 1 500 ₸ |
+|-------|--------------------------|
+| Kazakh | Төлем қабылданды. Бір мың бес жүз теңге. |
+| Russian | Оплата получена. Тысяча пятьсот тенге. |
+| English | Payment received. One thousand five hundred tenge. |
+
+- **When.** An order is announced when the open cashier screen sees it turn *Paid*, also when the
+  payment came after the invoice expired (*Paid after expiry*). It is said at the moment the badge
+  turns *Paid*, before the payment is mined; the screen still shows *Unconfirmed*. Orders already
+  paid when the screen opens are not announced, and no order is announced twice
+  (`CashierAnnouncer`, tests: `CashierAnnouncerTest`). *Underpaid* and *Overpaid* are not
+  announced: the cashier has to look.
+- **What.** "Payment received" and what came in, in tenge at the rate of issue, rounded to the
+  whole tenge and said in words. Nothing else: no address, memo, invoice code, shop name, order
+  number or txid (`CashierVoice`, tests: `CashierVoiceTest`).
+- **Numbers in words.** `CashierNumberWords` says 0 to 999 999 999 in Kazakh, Russian and English
+  (Russian: *тысяча / тысячи / тысяч*, feminine *одна, две тысячи*; *тенге* does not change),
+  tests: `CashierNumberWordsTest`.
+- **Language.** The app's language when it is Kazakh, Russian or English and the phone has a
+  voice for it; otherwise Kazakh, then Russian, then English, the first the phone has. Only
+  installed voices that work without the network are used. Without one, the switch shows *No
+  Kazakh, Russian or English voice is installed for offline speech* and nothing is said.
+- **The switch.** *Announce payments aloud* under the Issue button, on by default, kept per shop
+  name in the app's private preferences (`cashier_voice`).
+- **Lifetime.** Android's `TextToSpeech` is created when the cashier screen opens with the switch
+  on, and shut down when the screen closes or the switch is turned off. Nothing is announced
+  while another screen is in front.
+
+Known limit: a payment that arrived while the screen was closed but that the wallet only finds
+while it catches up after the screen opened is announced then, since the screen sees it turn
+*Paid*. The speech has been checked by unit tests only; it has not been heard on a device yet.
+
 ## Storage
 
 Orders live in the app's private files, `cashier/<account id>.json`, written atomically (a
@@ -153,6 +190,8 @@ customer; anyone who photographs the screen sees the same.
 
 ## Not covered
 
+- The talking cashier has not been heard on a device: the words, the language choice and when
+  an order is announced are unit-tested, the `TextToSpeech` calls are not.
 - No emulator or device run of the cashier screen has been recorded yet; the logic is covered by
   JVM tests and the screen compiles in `:app:assembleBaseDebug`.
 - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers.
