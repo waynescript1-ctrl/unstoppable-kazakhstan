@@ -113,7 +113,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 565 tests, `:architecture-tests:test` 34 tests; all 1433 pass, in one full run at `42fd2c8a2`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 577 tests, `:architecture-tests:test` 34 tests; all 1445 pass, in one full run at `57b3135c3`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
 
 `walletkit`:
 
@@ -161,6 +161,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 - `SharedVectorFilesPinTest`: 2 tests (count and SHA-256 of both shared vector files, pinned to the same values as in the Zingo fork)
 - `Aq1DonationMemoRoundTripTest`: 3 tests (memos built on Receive read back by the journal parser)
 - `ZcashTransactionMemosTest`: 5 tests (transaction details show every memo, also when an empty one comes first; all memos kept for the journal)
+- `ZcashMemoJournalMonthEntriesTest`: 2 tests (what the monthly report reads from the wallet: mined transactions from local midnight to local midnight, an unmined one left out; a month of 1001 transactions read whole while the journal's list stops at 1000)
 - `ZcashBlockDateTest`: 5 tests (Block Date of a birthday height past the newest SDK checkpoint, and a height beyond the tip dated in the future)
 - `ZcashNetworkSelectorTest`: 3 tests (testnet only in a debug build with the switch on; mainnet otherwise, and release builds ignore the switch)
 - `CashierVectorsTest`: 7 tests (every case of `cashierVectors.json`: invoice memos built and parsed, read by the memo journal as a donation of the shop, tenge to ZEC and the tolerance, 12 matching scenarios)
