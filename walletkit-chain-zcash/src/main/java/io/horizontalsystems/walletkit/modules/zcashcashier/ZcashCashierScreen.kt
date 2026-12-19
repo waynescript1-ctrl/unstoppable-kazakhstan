@@ -199,7 +199,7 @@ private fun CashierList(
         item { form() }
         uiState.current?.let { current ->
             item { HsDivider() }
-            item { CurrentInvoice(current, uiState.currentUri, uiState.currentLinkFailed, uiState.heightKnown, onCustomerView) }
+            item { CurrentInvoice(current, uiState, onCustomerView) }
         }
         item { HsDivider() }
         item { LinkCheck(uiState.linkCheckText, uiState.linkCheck, onLinkCheckChange) }
@@ -358,8 +358,9 @@ private fun amountDescription(uiState: ZcashCashierUiState): String {
 }
 
 @Composable
-private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean, heightKnown: Boolean, onCustomerView: (() -> Unit)?) {
+private fun CurrentInvoice(state: OrderState, uiState: ZcashCashierUiState, onCustomerView: (() -> Unit)?) {
     val order = state.order
+    val uri = uiState.currentUri
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -376,6 +377,7 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean,
         // paid and mined: the buyer's receipt (no address, no memo), before the link of the invoice
         ReceiptCard(state)
         RefundNote(state)
+        RemainderNote(state, uiState.currentRemainderUri)
         onCustomerView?.let {
             HSButton(title = stringResource(R.string.Zcash_Cashier_CustomerView), size = ButtonSize.Small, onClick = it)
         }
@@ -383,8 +385,8 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean,
             caption_lucian(
                 text = stringResource(
                     when {
-                        linkFailed -> R.string.Zcash_Cashier_LinkCheckFailed
-                        !heightKnown -> R.string.Zcash_Cashier_NoHeight
+                        uiState.currentLinkFailed -> R.string.Zcash_Cashier_LinkCheckFailed
+                        !uiState.heightKnown -> R.string.Zcash_Cashier_NoHeight
                         else -> R.string.Zcash_Cashier_NoLink
                     }
                 ),
@@ -393,6 +395,7 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean,
             return@Column
         }
         if (state.status == OrderStatus.Waiting) {
+            KeepScreenOn()
             InvoiceQr(uri, stringResource(R.string.Zcash_Cashier_QrDescription, order.number))
             caption_grey(stringResource(R.string.Zcash_Cashier_FeeHint))
         }

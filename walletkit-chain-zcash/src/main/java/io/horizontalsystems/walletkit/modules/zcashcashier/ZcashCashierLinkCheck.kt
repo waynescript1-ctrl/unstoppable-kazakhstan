@@ -44,7 +44,7 @@ internal fun LinkCheck(text: String, result: CashierLinkCheck.Result?, onChange:
 }
 
 private fun CashierLinkCheck.Result?.isWarning() =
-    this != null && this !is CashierLinkCheck.Result.Matches
+    this != null && this !is CashierLinkCheck.Result.Matches && this !is CashierLinkCheck.Result.Remainder
 
 @Composable
 private fun LinkCheckResult(result: CashierLinkCheck.Result) {
@@ -54,9 +54,10 @@ private fun LinkCheckResult(result: CashierLinkCheck.Result) {
         CashierLinkCheck.Result.NoOrder -> stringResource(R.string.Zcash_Cashier_CheckLink_NoOrder)
         is CashierLinkCheck.Result.Changed -> stringResource(R.string.Zcash_Cashier_CheckLink_Changed, result.number)
         is CashierLinkCheck.Result.Matches -> stringResource(R.string.Zcash_Cashier_CheckLink_Matches, result.number)
+        is CashierLinkCheck.Result.Remainder -> stringResource(R.string.Zcash_Cashier_CheckLink_Remainder, result.number)
     }
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Assertive }
-    if (result is CashierLinkCheck.Result.Matches) {
+    if (result is CashierLinkCheck.Result.Matches || result is CashierLinkCheck.Result.Remainder) {
         subhead2_grey(text = text, modifier = live)
     } else {
         caption_lucian(text = text, modifier = live)

@@ -2150,6 +2150,11 @@
     <string name="Zcash_Cashier_TipPercent">+%%%1$d</string>
     <string name="Zcash_Cashier_TipTotal">Bahşiş %1$s · toplam %2$s</string>
     <string name="Zcash_Cashier_TipLine">Bahşiş: %1$s</string>
+    <string name="Zcash_Cashier_ShortBy">%1$s eksik (≈ %2$s). Ürünü henüz teslim etmeyin.</string>
+    <string name="Zcash_Cashier_RemainderQr">Kalan için QR</string>
+    <string name="Zcash_Cashier_RemainderQrDescription">#%1$d siparişinin kalanı için QR kodu</string>
+    <string name="Zcash_Cashier_CheckLink_Remainder">Bu bağlantı #%1$d siparişinin kalanıdır: bu kasanın adresi, eksik tutar ve siparişin notu.</string>
+    <string name="Zcash_Cashier_PaidInParts">Parça parça ödendi</string>
     <string name="Zcash_Cashier_NoScreenshots">“Ödendi” burada yalnızca para bu cüzdana ulaştığında görünür. Bir transferin ekran görüntüsünü kabul etmeyin.</string>
     <string name="Zcash_Cashier_ClockOff">Telefonun saati son bloktan 10 dakikadan fazla sapıyor: faturaların süre bitişi ve günlük rapor yanlış olabilir. Tarih ve saati telefonun ayarlarından düzeltin.</string>
     <string name="Zcash_Cashier_Minimum">En düşük fatura (isteğe bağlı)</string>

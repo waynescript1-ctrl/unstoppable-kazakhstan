@@ -52,6 +52,8 @@ data class ZcashCashierUiState(
     val current: OrderState?,
     /** The current order's link, only once it read back as exactly that order paid to this wallet. */
     val currentUri: String?,
+    /** The link for what the current order still misses, only once it read back as exactly that. */
+    val currentRemainderUri: String?,
     /** The link was built but did not pass that check, so it is not shown. */
     val currentLinkFailed: Boolean,
     /** What the cashier pasted to check, and what the check says; null while nothing is pasted. */
@@ -401,8 +403,9 @@ class ZcashCashierViewModel(
             current = current,
             currentUri = link?.uri,
             currentLinkFailed = link?.failed == true,
+            currentRemainderUri = link?.remainder,
             linkCheckText = linkCheckText,
-            linkCheck = linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders) },
+            linkCheck = linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders, CashierRemainder.of(book.orders)) },
             orders = book.orders,
             unmatched = book.unmatched,
             summary = CashierZReport.summary(book),
@@ -424,7 +427,11 @@ class ZcashCashierViewModel(
      * memo and show everything) and a known tip (whether it still holds its rate is told in blocks).
      */
     private fun linkOf(current: OrderState, address: String): CashierInvoice.Shown? =
-        if (addressShielded == true && tipHeight != null) CashierInvoice.shown(address, current.order) else null
+        if (addressShielded == true && tipHeight != null) {
+            CashierInvoice.shown(address, current.order).copy(remainder = CashierRemainder.uri(address, current))
+        } else {
+            null
+        }
 
     class Factory(
         private val adapter: ZcashAdapter,

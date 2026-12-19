@@ -150,6 +150,7 @@ internal fun StatusLine(state: OrderState, modifier: Modifier = Modifier) {
             stringResource(R.string.Zcash_Cashier_Unconfirmed).takeIf { state.payments.isNotEmpty() && !state.confirmed && !state.awaitingConfirmation },
             stringResource(R.string.Zcash_Cashier_Late).takeIf { state.late },
             stringResource(R.string.Zcash_Cashier_PaidTwice).takeIf { state.paidTwice },
+            stringResource(R.string.Zcash_Cashier_PaidInParts).takeIf { state.paidInParts },
             stringResource(R.string.Zcash_Cashier_PaidTogether).takeIf { state.paidTogether },
         )
         if (notes.isNotEmpty()) caption_grey(notes.joinToString(" · "))
@@ -235,6 +236,7 @@ private fun a11yWords(): CashierA11y.Words {
         late = resources.getString(R.string.Zcash_Cashier_Late),
         paidTwice = resources.getString(R.string.Zcash_Cashier_PaidTwice),
         paidTogether = resources.getString(R.string.Zcash_Cashier_PaidTogether),
+        paidInParts = resources.getString(R.string.Zcash_Cashier_PaidInParts),
         received = { resources.getString(R.string.Zcash_Cashier_Received, it) },
     )
 }

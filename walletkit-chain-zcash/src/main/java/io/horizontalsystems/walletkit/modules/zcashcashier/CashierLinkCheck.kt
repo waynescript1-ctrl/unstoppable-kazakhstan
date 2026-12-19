@@ -3,12 +3,14 @@ package io.horizontalsystems.walletkit.modules.zcashcashier
 import io.horizontalsystems.walletkit.core.utils.AddressUriParser
 import io.horizontalsystems.walletkit.core.utils.AddressUriResult
 import io.horizontalsystems.walletkit.entities.AddressUri
+import java.math.BigDecimal
 import java.util.Locale
 
 /**
  * Whether a payment link really is one of this cashier's invoices: the guard against a swapped QR
  * or link (a sticker over the screen, a link edited in a chat). Fails closed: only a link that
- * pays exactly this wallet's address the exact amount and memo of an order passes.
+ * pays exactly this wallet's address the exact amount and memo of an order passes, or the exact
+ * amount an Underpaid order still misses with that order's memo.
  */
 object CashierLinkCheck {
     sealed interface Result {
@@ -26,10 +28,16 @@ object CashierLinkCheck {
 
         /** Exactly the invoice of order [number]: this address, its amount, its memo. */
         data class Matches(val number: Int) : Result
+
+        /** Exactly what Underpaid order [number] still misses: this address, that amount, its memo. */
+        data class Remainder(val number: Int) : Result
     }
 
-    /** [text] checked against [ownAddress], this wallet's cashier address, and the ledger's [orders]. */
-    fun check(text: String, ownAddress: String, orders: List<ShopOrder>): Result {
+    /**
+     * [text] checked against [ownAddress], this wallet's cashier address, and the ledger's [orders];
+     * [remainders] is what each Underpaid order still misses, by number ([CashierRemainder.of]).
+     */
+    fun check(text: String, ownAddress: String, orders: List<ShopOrder>, remainders: Map<Int, BigDecimal> = emptyMap()): Result {
         val uri = parse(text.trim())
         val memo = uri?.memo
         val parts = memo?.let { OrderMemo.parse(it) }
@@ -39,7 +47,9 @@ object CashierLinkCheck {
             uri == null -> Result.NotALink
             ownAddress.isEmpty() || !sameAddress(uri.address, ownAddress) -> Result.OtherAddress
             order == null -> Result.NoOrder
-            memo == order.memo && amount != null && amount.compareTo(order.amountZec) == 0 -> Result.Matches(order.number)
+            memo != order.memo || amount == null -> Result.Changed(order.number)
+            amount.compareTo(order.amountZec) == 0 -> Result.Matches(order.number)
+            remainders[order.number]?.let { amount.compareTo(it) == 0 } == true -> Result.Remainder(order.number)
             else -> Result.Changed(order.number)
         }
     }

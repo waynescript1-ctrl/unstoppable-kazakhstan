@@ -2137,6 +2137,11 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">انعام %1$s · جمع %2$s</string>
     <string name="Zcash_Cashier_TipLine">انعام: %1$s</string>
+    <string name="Zcash_Cashier_ShortBy">%1$s کم است (≈ %2$s). هنوز کالا را تحویل ندهید.</string>
+    <string name="Zcash_Cashier_RemainderQr">QR برای باقی‌مانده</string>
+    <string name="Zcash_Cashier_RemainderQrDescription">کد QR باقی‌ماندهٔ سفارش #%1$d</string>
+    <string name="Zcash_Cashier_CheckLink_Remainder">این پیوند باقی‌ماندهٔ سفارش #%1$d است: نشانی این صندوق، مبلغ کسری و یادداشت سفارش.</string>
+    <string name="Zcash_Cashier_PaidInParts">چندمرحله‌ای پرداخت شد</string>
     <string name="Zcash_Cashier_NoScreenshots">«پرداخت‌شده» فقط وقتی اینجا نمایش داده می‌شود که پول به این کیف پول برسد. اسکرین‌شات انتقال را نپذیرید.</string>
     <string name="Zcash_Cashier_ClockOff">ساعت گوشی بیش از ۱۰ دقیقه با آخرین بلاک اختلاف دارد: زمان انقضای صورت‌حساب‌ها و گزارش روز ممکن است نادرست باشد. تاریخ و ساعت را در تنظیمات گوشی اصلاح کنید.</string>
     <string name="Zcash_Cashier_Minimum">حداقل صورت‌حساب (اختیاری)</string>

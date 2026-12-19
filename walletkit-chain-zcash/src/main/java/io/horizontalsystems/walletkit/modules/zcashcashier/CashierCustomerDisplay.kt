@@ -9,6 +9,12 @@ import java.math.BigDecimal
  * Decided apart from Compose so what it carries is tested on the JVM.
  */
 object CashierCustomerDisplay {
+    /** The display's words come in Kazakh, then Russian, whatever the app's language: the buyer may read either. */
+    val LANGUAGES = listOf("kk", "ru")
+
+    /** A line as [say] puts it in each of [LANGUAGES], in that order; said once when both read the same. */
+    fun lines(say: (String) -> String): List<String> = LANGUAGES.map(say).distinct()
+
     data class Display(
         val number: Int,
         val item: String?,
