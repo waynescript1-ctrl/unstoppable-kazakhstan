@@ -121,8 +121,10 @@ class ZcashCashierViewModel(
         emitState()
     }
 
-    // an expired price is not good enough to fix the amount of an invoice; checked at every use
-    private fun rate(now: Long): BigDecimal? = price?.let { CashierRate.usable(it.value, it.timestamp, now) }
+    // an expired price, or one converted with a tenge rate older than 3 days, is not good enough
+    // to fix the amount of an invoice; checked at every use
+    private fun rate(now: Long): BigDecimal? =
+        price?.let { CashierRate.usable(it.value, it.timestamp, now, App.marketKit.fiatRateUsable(KZT)) }
 
     fun onShopChange(value: String) {
         if (!loaded) return

@@ -33,9 +33,13 @@ class FallbackFiatRates(
     /** The code to send to the rate server. */
     fun apiCode(currencyCode: String) = if (isFallback(currencyCode)) USD else currencyCode
 
-    /** Cached rate, or null if it has never been loaded. */
+    /**
+     * Cached rate, or null if it has never been loaded or was loaded more than [MAX_RATE_AGE_MS]
+     * ago (or at a time ahead of the clock, so its age is unknown): a rate that old is no rate,
+     * and prices in tenge are then missing instead of wrong.
+     */
     fun rate(currencyCode: String): BigDecimal? =
-        if (currencyCode == KZT) store.rate?.takeIf { it.signum() > 0 } else null
+        if (currencyCode == KZT && (now() - store.updatedAt) in 0..MAX_RATE_AGE_MS) store.rate?.takeIf { it.signum() > 0 } else null
 
     /** Loads a new rate when the cached one is older than 12 hours; keeps the old one on failure. */
     fun refreshIfStale(currencyCode: String): Boolean {
@@ -98,6 +102,9 @@ class FallbackFiatRates(
         const val USD = "USD"
         const val KZT = "KZT"
         const val REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000L
+
+        /** A rate loaded more than 3 days ago (reloads every 12 hours all failed) is not used. */
+        const val MAX_RATE_AGE_MS = 3 * 24 * 60 * 60 * 1000L
         val supportedCodes = setOf(KZT)
 
         /**

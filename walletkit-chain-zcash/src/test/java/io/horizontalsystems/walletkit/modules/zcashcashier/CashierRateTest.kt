@@ -10,23 +10,30 @@ class CashierRateTest {
 
     @Test
     fun aFreshPriceIsUsable() {
-        assertEquals(rate, CashierRate.usable(rate, priceTime = NOW - 10, now = NOW))
-        assertEquals(rate, CashierRate.usable(rate, priceTime = NOW - CashierRate.MAX_AGE_SECONDS, now = NOW))
+        assertEquals(rate, CashierRate.usable(rate, priceTime = NOW - 10, now = NOW, tengeRateUsable = true))
+        assertEquals(rate, CashierRate.usable(rate, priceTime = NOW - CashierRate.MAX_AGE_SECONDS, now = NOW, tengeRateUsable = true))
     }
 
     @Test
     fun aPriceThatAgedWhileTheScreenWasOpenIsNotUsable() {
         // fresh when it arrived; no newer price came (the phone went offline): the age is
         // measured when the invoice is issued, not when the price arrived
-        assertNull(CashierRate.usable(rate, priceTime = NOW - CashierRate.MAX_AGE_SECONDS - 1, now = NOW))
-        assertNull(CashierRate.usable(rate, priceTime = NOW - 3600, now = NOW))
+        assertNull(CashierRate.usable(rate, priceTime = NOW - CashierRate.MAX_AGE_SECONDS - 1, now = NOW, tengeRateUsable = true))
+        assertNull(CashierRate.usable(rate, priceTime = NOW - 3600, now = NOW, tengeRateUsable = true))
     }
 
     @Test
     fun noPriceOrNoPositivePriceIsNotUsable() {
-        assertNull(CashierRate.usable(null, priceTime = NOW, now = NOW))
-        assertNull(CashierRate.usable(BigDecimal.ZERO, priceTime = NOW, now = NOW))
-        assertNull(CashierRate.usable(BigDecimal("-1"), priceTime = NOW, now = NOW))
+        assertNull(CashierRate.usable(null, priceTime = NOW, now = NOW, tengeRateUsable = true))
+        assertNull(CashierRate.usable(BigDecimal.ZERO, priceTime = NOW, now = NOW, tengeRateUsable = true))
+        assertNull(CashierRate.usable(BigDecimal("-1"), priceTime = NOW, now = NOW, tengeRateUsable = true))
+    }
+
+    @Test
+    fun aFreshPriceWithAStaleTengeRateIsNotUsable() {
+        // the National Bank rate was loaded more than 3 days ago: no ₸ invoice, however fresh the price
+        assertNull(CashierRate.usable(rate, priceTime = NOW, now = NOW, tengeRateUsable = false))
+        assertNull(CashierRate.usable(rate, priceTime = NOW - 10, now = NOW, tengeRateUsable = false))
     }
 
     private companion object {

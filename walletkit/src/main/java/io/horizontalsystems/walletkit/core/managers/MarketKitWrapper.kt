@@ -201,6 +201,13 @@ class MarketKitWrapper(
         return fallbackRates.rate(currencyCode) != null
     }
 
+    /**
+     * False while a price in [currencyCode] would need a fallback rate that is missing or older
+     * than [FallbackFiatRates.MAX_RATE_AGE_MS]; true for a currency the rate server serves.
+     */
+    fun fiatRateUsable(currencyCode: String): Boolean =
+        !fallbackRates.isFallback(currencyCode) || fallbackRates.rate(currencyCode) != null
+
     fun refreshCoinPrices(currencyCode: String) {
         ensureFallbackRate(currencyCode)
         marketKit.refreshCoinPrices(fallbackRates.apiCode(currencyCode))

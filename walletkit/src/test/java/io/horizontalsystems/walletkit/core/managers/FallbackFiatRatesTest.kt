@@ -173,4 +173,38 @@ class FallbackFiatRatesTest {
             assertNull(r.convert(BigDecimal.ONE, "KZT"))
         }
     }
+
+    @Test
+    fun aRateOlderThanThreeDaysIsNoRate() {
+        // the phone stayed offline: every reload failed, and the last rate aged past 3 days
+        val store = MemoryStore(BigDecimal("464.16"), time)
+        val r = rates(store)
+        time += FallbackFiatRates.MAX_RATE_AGE_MS
+        assertEquals(BigDecimal("464.16"), r.rate("KZT"))
+        time += 1
+        failing = true
+        assertFalse(r.refreshIfStale("KZT"))
+        assertNull(r.rate("KZT"))
+        assertNull(r.convert(price, "KZT"))
+        assertNull(r.convert(BigDecimal.ONE, "KZT"))
+        assertNull(r.convertHistorical(BigDecimal.ONE, "KZT", time / 1000))
+        // the saved rate is kept: a reload that succeeds replaces it and tenge prices come back
+        assertEquals(BigDecimal("464.16"), store.rate)
+        failing = false
+        assertTrue(r.refreshIfStale("KZT"))
+        assertEquals(0, BigDecimal("464.16").compareTo(r.rate("KZT")))
+    }
+
+    @Test
+    fun aRateSavedAheadOfTheClockIsNoRate() {
+        // the clock was set back: the rate's age is unknown, so it prices nothing until reloaded
+        val r = rates(MemoryStore(BigDecimal("464.16"), time + 1))
+        assertNull(r.rate("KZT"))
+        assertNull(r.convert(price, "KZT"))
+    }
+
+    @Test
+    fun threeDaysIsTheMaximumAge() {
+        assertEquals(3L * 24 * 60 * 60 * 1000, FallbackFiatRates.MAX_RATE_AGE_MS)
+    }
 }
