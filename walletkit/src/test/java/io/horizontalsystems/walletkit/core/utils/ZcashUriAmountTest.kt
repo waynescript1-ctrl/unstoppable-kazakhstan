@@ -72,4 +72,11 @@ class ZcashUriAmountTest {
         val result = parser.parse("bitcoin:bc1qndm0dw0clq4ucr3gnrvpjdculf9xqje3g53gc7?amount=0.123456789")
         assertTrue(result is AddressUriResult.Uri)
     }
+
+    @Test
+    fun zeroAmount_isKept() {
+        // ZIP 321 allows a zero amount: the grammar is 1*DIGIT [ "." 1*8DIGIT ], not negative
+        assertEquals(AddressUri.Amount.Decimals(BigDecimal("0")), amount("$zcash?amount=0"))
+        assertTrue(ZcashRequestUri.isValidAmount(BigDecimal.ZERO))
+    }
 }

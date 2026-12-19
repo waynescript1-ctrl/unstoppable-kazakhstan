@@ -94,4 +94,11 @@ class ZcashRequestUriTest {
         assertEquals("zcash:$transparent?amount=1", uri(build(amount = "1", address = transparent)))
         assertNull(parse("zcash:$transparent?amount=1").memo)
     }
+
+    @Test
+    fun unreservedCharactersOfTheLabelStayAsTheyAre() {
+        // RFC 3986 unreserved: ALPHA / DIGIT / "-" / "." / "_" / "~"
+        assertEquals("aZ09-._~", ZcashRequestUri.percentEncode("aZ09-._~"))
+        assertEquals("zcash:$sapling?label=fund~1", uri(build(label = "fund~1")))
+    }
 }

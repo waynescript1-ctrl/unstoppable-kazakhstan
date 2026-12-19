@@ -143,4 +143,34 @@ class FallbackFiatRatesTest {
         assertFalse(r.refreshIfStale("KZT"))
         assertEquals(BigDecimal("400"), store.rate)
     }
+
+    @Test
+    fun cachedRateIsFreshForTwelveHoursOfTheClock() {
+        val store = MemoryStore(BigDecimal("464.16"), time)
+        val r = rates(store, "470")
+        time += 12L * 60 * 60 * 1000 - 1
+        assertFalse(r.refreshIfStale("KZT"))
+        assertEquals(0, calls)
+        time += 1
+        assertTrue(r.refreshIfStale("KZT"))
+    }
+
+    @Test
+    fun historicalValueExactlyADayOld_isStillConverted() {
+        val r = rates(MemoryStore(BigDecimal("400"), time))
+        val ts = time / 1000 - 24 * 60 * 60
+        assertEquals(0, BigDecimal("4000").compareTo(r.convertHistorical(BigDecimal("10"), "KZT", ts)))
+        assertNull(r.convertHistorical(BigDecimal("10"), "KZT", ts - 1))
+    }
+
+    @Test
+    fun savedRateOfZeroOrBelowIsNoRate() {
+        // a stored rate that is not positive (an old or damaged store) must not price anything
+        listOf("0", "-464.16").forEach {
+            val r = rates(MemoryStore(BigDecimal(it), time))
+            assertNull(r.rate("KZT"))
+            assertNull(r.convert(price, "KZT"))
+            assertNull(r.convert(BigDecimal.ONE, "KZT"))
+        }
+    }
 }
