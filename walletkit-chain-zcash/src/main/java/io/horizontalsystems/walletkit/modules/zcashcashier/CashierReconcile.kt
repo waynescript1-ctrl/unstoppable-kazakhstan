@@ -8,7 +8,8 @@ import java.time.ZoneId
 /**
  * The shift reconciliation of one day: counts and ZEC amounts only, never an address, a memo or
  * a txid. [orders] paid orders of the day's book whose every payment the wallet sees, with
- * [ordersZec] received for them that day; [other] payments received that day that pay no order,
+ * [ordersZec] received for them that day (each order's own share of a transaction that paid
+ * several); [other] payments received that day that pay no order,
  * with [otherZec]; [missing] paid orders with a payment the wallet no longer sees (none expected).
  */
 data class CashierReconciliation(
@@ -34,11 +35,14 @@ object CashierReconcile {
         val paid = book.orders.filter { it.settled }
         // an extra note still unmined next to the mined payments that paid an order is not counted yet
         val (complete, missing) = paid.partition { state -> state.payments.filter { it.confirmed }.all { it.txId in seen } }
-        val paidTx = complete.flatMap { state -> state.payments.filter { it.confirmed }.map { it.txId } }.toSet()
+        val todayTx = today.map { it.txId }.toSet()
         val orderTx = book.orders.flatMap { state -> state.payments.map { it.txId } }.toSet()
-        val forOrders = today.filter { it.txId in paidTx }
+        // each paid order's own share of the day's transactions: a transaction that also pays an
+        // order still short counts only with what it brought the paid ones
+        val forOrders = complete.flatMap { state -> state.payments.filter { it.confirmed && it.txId in todayTx } }
         val other = today.filter { it.txId !in orderTx }
-        return CashierReconciliation(complete.size, sum(forOrders), other.size, sum(other), missing.size)
+        val ordersZec = forOrders.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
+        return CashierReconciliation(complete.size, ordersZec, other.size, sum(other), missing.size)
     }
 
     // each incoming transaction once, by txid, only once mined: one listed unmined in any copy is
