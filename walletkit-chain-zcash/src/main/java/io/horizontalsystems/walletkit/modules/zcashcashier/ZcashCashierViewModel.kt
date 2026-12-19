@@ -70,6 +70,8 @@ data class ZcashCashierUiState(
     val toAnnounce: List<OrderState>,
     /** The quiet signal (vibration and a flash) is on, and the orders it has not signalled yet. */
     val signal: Boolean,
+    /** "Hide totals": the day's totals and the shift QR are masked ([CashierTotals]). */
+    val totalsHidden: Boolean = false,
     val toSignal: List<OrderState>,
     /** The shop's minimum invoice as typed, the minimum kept (null: none), and whether the typed one is no valid amount. */
     val minimumText: String,
@@ -302,6 +304,12 @@ class ZcashCashierViewModel(
         emitState()
     }
 
+    /** "Hide totals" on the cashier screen, kept per shop. */
+    fun onTotalsHiddenChange(hidden: Boolean) {
+        voiceSettings.setTotalsHidden(ledger.shop, hidden)
+        emitState()
+    }
+
     fun onSignalChange(on: Boolean) {
         voiceSettings.setSignal(ledger.shop, on)
         emitState()
@@ -415,6 +423,7 @@ class ZcashCashierViewModel(
             announce = announce,
             toAnnounce = alerts.toSay(book.orders, now, announce),
             signal = signal,
+            totalsHidden = voiceSettings.isTotalsHidden(ledger.shop),
             toSignal = alerts.toSignal(book.orders, now, signal),
             addressPublic = addressShielded == false,
             ledgerDamaged = ledgerDamaged,

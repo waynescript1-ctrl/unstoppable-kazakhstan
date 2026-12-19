@@ -138,6 +138,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
             onLinkCheckChange = viewModel::onLinkCheckChange,
             onCustomerView = { customerView = true }.takeIf { display != null },
             onShiftQr = viewModel::shiftReport,
+            onTotalsHiddenChange = viewModel::onTotalsHiddenChange,
         )
     } }
 }
@@ -194,6 +195,7 @@ private fun CashierList(
     onLinkCheckChange: (String) -> Unit,
     onCustomerView: (() -> Unit)?,
     onShiftQr: suspend () -> String,
+    onTotalsHiddenChange: (Boolean) -> Unit,
 ) {
     LazyColumn(state = listState) {
         item { form() }
@@ -210,9 +212,10 @@ private fun CashierList(
         item { HsDivider() }
         item {
             val exportTitle = stringResource(R.string.Zcash_Cashier_ZReport)
-            DaySummary(uiState, exportTitle) { onExport(exportTitle) }
+            DaySummary(uiState, exportTitle, onTotalsHiddenChange) { onExport(exportTitle) }
         }
-        item { ShiftQrCard(uiState.summary, onShiftQr) }
+        // the shift QR carries the day's totals: not offered while they are hidden
+        if (!uiState.totalsHidden) item { ShiftQrCard(uiState.summary, onShiftQr) }
         item { HsDivider() }
         if (uiState.orders.isEmpty()) {
             item {

@@ -2150,6 +2150,9 @@
     <string name="Zcash_Cashier_TipPercent">+%%%1$d</string>
     <string name="Zcash_Cashier_TipTotal">Bahşiş %1$s · toplam %2$s</string>
     <string name="Zcash_Cashier_TipLine">Bahşiş: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">Toplamları gizle</string>
+    <string name="Zcash_Cashier_ShowTotals">Toplamları göster</string>
+    <string name="Zcash_Cashier_TotalsHidden">Toplamlar gizli</string>
     <string name="Zcash_Cashier_ShortBy">%1$s eksik (≈ %2$s). Ürünü henüz teslim etmeyin.</string>
     <string name="Zcash_Cashier_RemainderQr">Kalan için QR</string>
     <string name="Zcash_Cashier_RemainderQrDescription">#%1$d siparişinin kalanı için QR kodu</string>

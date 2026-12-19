@@ -2154,6 +2154,9 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Trinkgeld %1$s · gesamt %2$s</string>
     <string name="Zcash_Cashier_TipLine">Trinkgeld: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">Summen ausblenden</string>
+    <string name="Zcash_Cashier_ShowTotals">Summen anzeigen</string>
+    <string name="Zcash_Cashier_TotalsHidden">Summen ausgeblendet</string>
     <string name="Zcash_Cashier_ShortBy">Es fehlen %1$s (≈ %2$s). Die Ware noch nicht aushändigen.</string>
     <string name="Zcash_Cashier_RemainderQr">QR für den Rest</string>
     <string name="Zcash_Cashier_RemainderQrDescription">QR-Code für den Rest von Bestellung #%1$d</string>

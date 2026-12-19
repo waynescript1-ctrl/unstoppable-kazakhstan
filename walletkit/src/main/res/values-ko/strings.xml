@@ -2142,6 +2142,9 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">팁 %1$s · 합계 %2$s</string>
     <string name="Zcash_Cashier_TipLine">팁: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">합계 숨기기</string>
+    <string name="Zcash_Cashier_ShowTotals">합계 보기</string>
+    <string name="Zcash_Cashier_TotalsHidden">합계 숨김</string>
     <string name="Zcash_Cashier_ShortBy">%1$s 부족합니다 (≈ %2$s). 아직 상품을 건네지 마세요.</string>
     <string name="Zcash_Cashier_RemainderQr">잔액 QR</string>
     <string name="Zcash_Cashier_RemainderQrDescription">주문 #%1$d 잔액의 QR 코드</string>

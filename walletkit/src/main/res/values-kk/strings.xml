@@ -1938,6 +1938,9 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">Шайпұл %1$s · барлығы %2$s</string>
     <string name="Zcash_Cashier_TipLine">Шайпұл: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">Жиынды жасыру</string>
+    <string name="Zcash_Cashier_ShowTotals">Жиынды көрсету</string>
+    <string name="Zcash_Cashier_TotalsHidden">Жиын жасырылған</string>
     <string name="Zcash_Cashier_ShortBy">%1$s жетпейді (≈ %2$s). Тауарды әзірге бермеңіз.</string>
     <string name="Zcash_Cashier_RemainderQr">Қалған сомаға QR</string>
     <string name="Zcash_Cashier_RemainderQrDescription">№%1$d тапсырыстың қалған сомасына QR-код</string>

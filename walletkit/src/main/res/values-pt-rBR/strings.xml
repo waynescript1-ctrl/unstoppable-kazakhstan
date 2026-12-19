@@ -2154,6 +2154,9 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">Gorjeta %1$s · total %2$s</string>
     <string name="Zcash_Cashier_TipLine">Gorjeta: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">Ocultar totais</string>
+    <string name="Zcash_Cashier_ShowTotals">Mostrar totais</string>
+    <string name="Zcash_Cashier_TotalsHidden">Totais ocultos</string>
     <string name="Zcash_Cashier_ShortBy">Faltam %1$s (≈ %2$s). Não entregue a mercadoria ainda.</string>
     <string name="Zcash_Cashier_RemainderQr">QR do restante</string>
     <string name="Zcash_Cashier_RemainderQrDescription">Código QR do restante do pedido #%1$d</string>

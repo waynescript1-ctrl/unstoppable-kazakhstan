@@ -2151,6 +2151,9 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Pourboire %1$s · total %2$s</string>
     <string name="Zcash_Cashier_TipLine">Pourboire : %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">Masquer les totaux</string>
+    <string name="Zcash_Cashier_ShowTotals">Afficher les totaux</string>
+    <string name="Zcash_Cashier_TotalsHidden">Totaux masqués</string>
     <string name="Zcash_Cashier_ShortBy">Il manque %1$s (≈ %2$s). Ne remettez pas encore la marchandise.</string>
     <string name="Zcash_Cashier_RemainderQr">QR du reste</string>
     <string name="Zcash_Cashier_RemainderQrDescription">Code QR du reste de la commande n° %1$d</string>

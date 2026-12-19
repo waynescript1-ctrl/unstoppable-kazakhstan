@@ -2162,6 +2162,9 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Чаевые %1$s · итого %2$s</string>
     <string name="Zcash_Cashier_TipLine">Чаевые: %1$s</string>
+    <string name="Zcash_Cashier_HideTotals">Скрыть итоги</string>
+    <string name="Zcash_Cashier_ShowTotals">Показать итоги</string>
+    <string name="Zcash_Cashier_TotalsHidden">Итоги скрыты</string>
     <string name="Zcash_Cashier_ShortBy">Не хватает %1$s (≈ %2$s). Пока не отдавайте товар.</string>
     <string name="Zcash_Cashier_RemainderQr">QR на остаток</string>
     <string name="Zcash_Cashier_RemainderQrDescription">QR-код на остаток заказа №%1$d</string>
