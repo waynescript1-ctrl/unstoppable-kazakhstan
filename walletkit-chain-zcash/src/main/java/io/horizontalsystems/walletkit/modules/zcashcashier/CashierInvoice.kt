@@ -17,4 +17,14 @@ object CashierInvoice {
      */
     fun verified(uri: String, address: String, order: ShopOrder): Boolean =
         CashierLinkCheck.check(uri, address, listOf(order)) == CashierLinkCheck.Result.Matches(order.number)
+
+    /** The link to show for an order: [uri] only when it passed [verified]; [failed] when it was built but did not. */
+    data class Shown(val uri: String?, val failed: Boolean)
+
+    /** The link of [order] to [address], fail closed: one that does not read back as the order is not shown. */
+    fun shown(address: String, order: ShopOrder): Shown {
+        val built = uri(address, order)
+        val ok = built != null && verified(built, address, order)
+        return Shown(if (ok) built else null, failed = built != null && !ok)
+    }
 }

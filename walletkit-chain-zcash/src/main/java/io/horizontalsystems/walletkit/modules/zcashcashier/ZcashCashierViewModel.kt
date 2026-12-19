@@ -107,7 +107,17 @@ class ZcashCashierViewModel(
             currentNumber = ledger.orders.lastOrNull()?.takeIf { CashierDay.of(it.issuedAt, zone) == CashierDay.of(now(), zone) }?.number
             emitState()
             // the journal is read once the ledger is: which payments to read depends on its orders
-            readJournal()
+            adapter.memoJournal.changedFlow
+                .onStart { emit(Unit) }
+                .debounce(300)
+                .collect {
+                    // every incoming payment since the oldest order kept, not the journal's newest rows
+                    val since = CashierJournal.since(ledger.orders, now())
+                    entries = withContext(Dispatchers.Default) { adapter.memoJournal.cashierEntries(since) }
+                    tipHeight = adapter.memoJournal.tipHeight
+                    entriesLoaded = true
+                    emitState()
+                }
         }
         viewModelScope.launch {
             // the price known now, then every new one; a missing price keeps the last
@@ -126,25 +136,6 @@ class ZcashCashierViewModel(
             }
         }
     }
-
-    private suspend fun readJournal() {
-        adapter.memoJournal.changedFlow
-            .onStart { emit(Unit) }
-            .debounce(300)
-            .collect {
-                // every incoming payment since the oldest order kept, not the journal's newest rows
-                val since = CashierJournal.since(ledger.orders, now())
-                entries = withContext(Dispatchers.Default) { adapter.memoJournal.cashierEntries(since) }
-                tipHeight = adapter.memoJournal.tipHeight
-                entriesLoaded = true
-                emitState()
-            }
-    }
-
-    // an expired price, or one converted with a tenge rate older than 3 days, is not good enough
-    // to fix the amount of an invoice; checked at every use
-    private fun rate(now: Long): BigDecimal? =
-        price?.let { CashierRate.usable(it.value, it.timestamp, now, App.marketKit.fiatRateUsable(KZT)) }
 
     fun onShopChange(value: String) {
         if (!loaded) return
@@ -166,7 +157,7 @@ class ZcashCashierViewModel(
     suspend fun issue(): Boolean = mutex.withLock {
         if (!loaded) return false
         val amount = CashierAmount.parseKzt(amountText) ?: return false
-        val currentRate = rate(now()) ?: return false
+        val currentRate = usableRate(price, now()) ?: return false
         // the invoice's time is counted in blocks from the tip known now; without one, no invoice
         val height = adapter.memoJournal.tipHeight ?: return false
         var issued: Pair<CashierLedger, ShopOrder>? = null
@@ -230,7 +221,7 @@ class ZcashCashierViewModel(
     override fun createState(): ZcashCashierUiState {
         val now = now()
         val amount = CashierAmount.parseKzt(amountText)
-        val currentRate = rate(now)
+        val currentRate = usableRate(price, now)
         val preview = if (amount != null && currentRate != null) CashierAmount.zecFor(amount, currentRate) else null
         val shopValid = Aq1DonationMemo.isCampaign(ledger.shop) && Aq1DonationMemo.normalizeCampaign(shopInput) == ledger.shop
         val date = CashierDay.of(now, zone)
@@ -238,9 +229,7 @@ class ZcashCashierViewModel(
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
         val announce = voiceSettings.isOn(ledger.shop)
         val address = adapter.receiveAddress
-        val builtUri = current?.let { CashierInvoice.uri(address, it.order) }
-        // fail closed: a link that does not read back as this order paid to this wallet is not shown
-        val verifiedUri = if (current != null && builtUri != null && CashierInvoice.verified(builtUri, address, current.order)) builtUri else null
+        val link = current?.let { CashierInvoice.shown(address, it.order) }
         // createState runs on the main thread with every new state, so each change is seen once;
         // what settled stays queued until the screen reports it said, even if no screen listens now
         val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
@@ -256,8 +245,8 @@ class ZcashCashierViewModel(
             nextNumber = ledger.nextNumber,
             canIssue = shopValid && preview != null && tipHeight != null,
             current = current,
-            currentUri = verifiedUri,
-            currentLinkFailed = builtUri != null && verifiedUri == null,
+            currentUri = link?.uri,
+            currentLinkFailed = link?.failed == true,
             linkCheckText = linkCheckText,
             linkCheck = linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders) },
             orders = book.orders,
@@ -294,3 +283,8 @@ class ZcashCashierViewModel(
 }
 
 private fun now(): Long = System.currentTimeMillis() / 1000
+
+// an expired price, or one converted with a tenge rate older than 3 days, is not good enough
+// to fix the amount of an invoice; checked at every use
+private fun usableRate(price: CoinPrice?, now: Long): BigDecimal? =
+    price?.let { CashierRate.usable(it.value, it.timestamp, now, App.marketKit.fiatRateUsable("KZT")) }
