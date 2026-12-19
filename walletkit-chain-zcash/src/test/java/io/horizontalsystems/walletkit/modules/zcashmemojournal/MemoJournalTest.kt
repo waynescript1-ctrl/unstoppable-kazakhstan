@@ -36,6 +36,25 @@ class MemoJournalTest {
     }
 
     @Test
+    fun searchFindsDonationByCodeAsTheReceiptWritesIt() {
+        assertEquals(listOf("aa11"), MemoJournal.filter(entries, "7KQ2-M9XD-F").map { it.txId })
+        assertEquals(listOf("aa11"), MemoJournal.filter(entries, " 7kq2 m9xd ").map { it.txId })
+        assertEquals(listOf("bb22"), MemoJournal.filter(entries, "o5va-oqhp-z").map { it.txId })
+        assertEquals(listOf("aa11"), MemoJournal.filter(entries, "7KQ2-M9").map { it.txId })
+    }
+
+    @Test
+    fun searchByCodeWithWrongCheckSymbolFindsNothing() {
+        assertTrue(MemoJournal.filter(entries, "7KQ2-M9XD-Z").isEmpty())
+    }
+
+    @Test
+    fun searchByCodeFindsVotesOfTheDonor() {
+        val withVote = entries + entry("vv55", "0.0001", "AQ1|asar|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA")
+        assertEquals(listOf("bb22", "vv55"), MemoJournal.filter(withVote, "05VA-0QHP-Z").map { it.txId })
+    }
+
+    @Test
     fun totalsCoverVisibleRowsOnly() {
         val all = MemoJournal.totals(entries)
         assertEquals(4, all.count)
