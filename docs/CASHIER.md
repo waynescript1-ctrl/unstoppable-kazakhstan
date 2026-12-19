@@ -379,7 +379,7 @@ improperly formatted line, exit status 0 (run by hand with macOS `shasum` and `s
 | paid_kzt_at_issue_rate | `paid_zec × rate_kzt_per_zec`, to the tiyn |
 | confirmed | `yes` when every payment is mined |
 | txids | its payments, separated by `;` |
-| product | the product it was issued for, empty for a typed amount or an unmatched row; added after `txids` so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so a spreadsheet does not read it as a formula |
+| product | the product it was issued for, empty for a typed amount or an unmatched row; added after `txids` so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front, so a spreadsheet does not read it as a formula; one starting with `'` gets one too, so removing the one leading `'` always gives the name back (`CashierZReportFuzzTest`: 3000 random names with quotes, commas, line breaks and those characters parse back as RFC 4180, one record per order, no cell starting a formula) |
 | tip_kzt | the tip included in `amount_kzt`, empty without one and for unmatched rows; the last column |
 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
