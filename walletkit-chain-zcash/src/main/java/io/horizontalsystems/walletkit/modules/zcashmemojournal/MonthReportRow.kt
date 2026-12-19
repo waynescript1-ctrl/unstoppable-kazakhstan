@@ -33,7 +33,7 @@ internal fun MonthReportRow(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     monthCsv: suspend () -> Pair<String, String>,
-    onExported: (String) -> Unit,
+    onExport: (sha256: String) -> Unit,
 ) {
     val exportTitle = stringResource(R.string.Zcash_MemoJournal_Export)
     val context = LocalContext.current
@@ -71,7 +71,7 @@ internal fun MonthReportRow(
                 onClick = {
                     scope.launch {
                         val (csv, name) = monthCsv()
-                        exportCsv(context, view, csv, exportTitle, name)?.let(onExported)
+                        exportCsv(context, view, csv, exportTitle, name)?.let(onExport)
                     }
                 },
             )
