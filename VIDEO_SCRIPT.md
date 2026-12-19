@@ -1,62 +1,82 @@
-# Video script: the tenge cashier (about 2 min 40 s)
+# Video storyboard: the tenge cashier (2:55)
 
-Plain words, one scenario, real screens only. Each scene has the English line for subtitles and the Russian voice-over line. Anything marked TODO must be filled from a recorded run before the video is published. If a shot was not recorded, cut it; do not replace it with a mock-up.
+A motion-design presentation built around real screen recordings. Nothing in the phone frame is a
+mock-up: every clip and still below is a recording or screenshot of the rc4 testnet build on an
+Android emulator (ARM64 system image), made on 19 Dec 2026. Every sentence of the voice-over is
+stated in the README; where a picture does not show what the voice says, the shot notes say so.
 
-## Shots to record in advance
+## Look
 
-| # | Shot | Device | Notes |
-|---|---|---|---|
-| S1 | A shop counter or a market stall in Kazakhstan, a QR stand beside the till | camera or stock footage with a free licence | no faces needed |
-| S2 | Cashier screen: shop name `dukeni-almaty`, the *Products* list with `Шұбат 1 л · 1500 ₸` | Android emulator or phone, testnet build rc3 | watch wallet from a viewing key |
-| S3 | Tap on the product: `≈ … ZEC · 1 ZEC = … ₸` under the amount, *Issue order #n* | same | rate must be loaded (internet) |
-| S4 | The order's QR, the invoice code, Copy / Share | same | |
-| S5 | A second wallet (testnet, with TAZ) scans the QR and shows the amount and memo before sending | second phone or emulator | TODO: needs a testnet wallet with funds |
-| S6 | The cashier order turns *Waiting for confirmation* | cashier device | screen recording, keep the clock visible |
-| S7 | The order turns *Paid ✓* and the phone says "Төлем қабылданды. Бір мың бес жүз теңге." | cashier device, sound on | TODO: the voice has not been heard on a device yet |
-| S8 | Z-report export: `z-report-dukeni-almaty-<date>.csv` and its SHA-256 | cashier device | was recorded on 19 Dec without a paid order |
-| S9 | Terminal: `shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk` | laptop | must print the SHA-256 below |
-| S10 | Browser: the testnet explorer page of the payment's txid | laptop | TODO: txid of S5 |
-| S11 | The path-of-money scheme (the seven steps of README, *Part of a pipeline*) | slide | |
+- Dark background (near black), gold accents for chapter numbers, labels and thin rules.
+- Numbered chapters: a gold number and a short gold label (for example `03 · ONE LINK, ONE QR`).
+- Text on the left, a phone frame on the right with the real recording inside it.
+- Caption in small grey type under the phone on every app shot: **Android emulator, testnet**.
+- Voice: English, at most 2.3 words a second; all lines together are under 1,400 characters.
+- Sources of the clips: `docs/video/` and `docs/img/` in this repository, and the raw screen
+  recordings in `~/Desktop/видео-кадры/живые-оплаты/` (not in the repository). Seconds below are
+  positions in those files. Cut only; do not speed up a recording without a "sped up" mark.
 
-## 0:00–0:30 The problem
+## Part 1: the problem (0:00–0:15)
 
-| Time | Picture | English line | Russian voice-over |
-|---|---|---|---|
-| 0:00 | S1 | In Kazakhstan a shop cannot simply take ZEC. | В Казахстане магазин не может просто так принимать ZEC. |
-| 0:08 | S1, three words on screen: rate, confirmation, fraud | The price is in tenge, the coin moves every minute, a payment can still drop out, and a swapped QR sends money elsewhere. | Цена в тенге, курс меняется каждую минуту, платёж может ещё не попасть в блок, а подменённый QR уведёт деньги. |
-| 0:20 | S2 | This fork of Unstoppable Wallet turns a phone into a cashier that cannot spend. | Этот форк Unstoppable Wallet превращает телефон в кассу, которая не может тратить деньги. |
+| Time | On-screen title | Picture | Caption | Voice-over |
+|---|---|---|---|---|
+| 0:00–0:07 | A shop prices in tenge | Text card, no phone. Gold words appear one by one: *tenge*, *ZEC*, *every minute* | none | A shop in Almaty prices everything in tenge. Zcash moves every minute. |
+| 0:07–0:15 | A screenshot is not money | Text card. Gold words: *screenshot*, *swapped QR* | none | And a screenshot of a transfer, or a swapped QR code, is not money. |
 
-## 0:30–1:45 Live demo: one order
+## Part 2: the solution (0:15–0:30)
 
-| Time | Picture | English line | Russian voice-over |
-|---|---|---|---|
-| 0:30 | S2 | The cashier phone holds only the shop's viewing key. | В телефоне кассы только ключ просмотра магазина. |
-| 0:40 | S3 | The cashier taps a product. The price in tenge becomes ZEC at today's National Bank rate, fixed in the order. | Кассир нажимает на товар. Цена в тенге переводится в ZEC по курсу Нацбанка и фиксируется в заказе. |
-| 0:55 | S4 | The phone shows a standard ZIP-321 QR with the order number in an encrypted memo. | Телефон показывает обычный QR по ZIP-321, номер заказа в зашифрованной заметке. |
-| 1:05 | S5 | The customer pays from any Zcash wallet. | Покупатель платит из любого кошелька Zcash. |
-| 1:15 | S6 | The cashier sees the payment, but it says "waiting", not "paid": it is not in a block yet. | Касса видит платёж, но пишет «ожидание», а не «оплачено»: он ещё не в блоке. |
-| 1:30 | S7 | Once it is mined, the order turns paid, and the phone says it aloud in Kazakh. | Как только платёж в блоке, заказ становится оплаченным, и телефон говорит это вслух по-казахски. |
+| Time | On-screen title | Picture | Caption | Voice-over |
+|---|---|---|---|---|
+| 0:15–0:23 | A cashier that cannot spend | Still `docs/img/live-u-cashier-invoice-qr.png` (order #7, 1 000 ₸, its QR, *Waiting*) | Android emulator, testnet | This Unstoppable Wallet fork turns a phone into a cashier holding only the shop's viewing key. |
+| 0:23–0:30 | It sees, never spends | `~/Desktop/видео-кадры/живые-оплаты/s1.mp4` 0.0–7.0 (the shift check, five green lines, shop name) | Android emulator, testnet | It sees the shop's payments. It cannot move money. |
 
-## 1:45–2:30 Proof
+## Part 3: how it works (0:30–1:50)
 
-| Time | Picture | English line | Russian voice-over |
-|---|---|---|---|
-| 1:45 | S10 | The payment on the testnet explorer: txid TODO. | Этот платёж в обозревателе testnet: txid TODO. |
-| 1:55 | S8 | The end of the day: a Z-report with its SHA-256. | Конец дня: Z-отчёт и его SHA-256. |
-| 2:05 | README test section | 1420 unit tests pass, 243 of them for the cashier: expiry by block, swapped links, paying twice, a stale rate. | Проходят 1420 модульных тестов, из них 243 для кассы: истечение по блокам, подменённые ссылки, двойная оплата, устаревший курс. |
-| 2:15 | GitHub PR pages #10080 and #10081 | Two changes were offered back to Unstoppable Wallet. | Два изменения предложены в сам Unstoppable Wallet. |
-| 2:22 | S9 | Try it: the testnet APK from release rc3, SHA-256 50255348…5164. | Попробуйте: testnet APK из релиза rc3, SHA-256 50255348…5164. |
+| Time | On-screen title | Picture | Caption | Voice-over |
+|---|---|---|---|---|
+| 0:30–0:43 | `01` Prices in tenge | `s1.mp4` 0.0–11.0 (150 typed, `≈ 0.00048715 ZEC`, `1 ZEC = 307,914 ₸`, the price source line, *Issue order #10*) | Android emulator, testnet | Type a price in tenge. It becomes ZEC at the current price and the National Bank rate. |
+| 0:43–0:56 | `02` One link, one QR | `s1.mp4` 11.0–21.9 (order #10, its QR, *Waiting*, *Copy* and *Share*, the share sheet with the `zcash:` link) | Android emulator, testnet | One standard payment link and QR carry the amount and the order's memo. The order shows Waiting. |
+| 0:56–1:10 | `03` Paste fills amount and memo | `~/Desktop/видео-кадры/живые-оплаты/s2.mp4` 6.0–20.0 (the link pasted into *Enter Address*, then *Send ZEC* with 0.00048715 and the memo `AQ1\|dukeni-almaty\|VHCV4E44\|#10 150 KZT`) | Android emulator, testnet | The customer pastes the link into Send. Before our fix, only the address came through; now amount and memo fill in. |
+| 1:10–1:25 | `04` Paid only when money arrives | `docs/video/cashier-e2e.mp4` 21.0–30.0 (*Confirm Send*, then the cashier: order #10 *Paid ✓* and the receipt with txid `370056eb…4464b370`), then still `docs/img/live-p5-paid10.png` for 6 s | Android emulator, testnet | Paid appears only once the payment is mined. Until then, it says waiting. The receipt names the transaction. |
+| 1:25–1:38 | `05` The same cashier in Kazakh | `docs/video/cashier-e2e-kk.mp4` 4.0–12.0 (500 ₸, *№11 тапсырысқа шот шығару*, the QR, *Күтуде*), then 17.0–21.0 (the link pasted, then *Жіберуді растау* with the memo `#11 500 KZT`) | Android emulator, testnet | The same cashier in Kazakh: order eleven, five hundred tenge, paid end to end on testnet. |
+| 1:38–1:50 | `06` End of day | `docs/video/cashier-e2e-kk.mp4` 21.5–25.6 (the day's orders #3 to #11, *Төленді ✓* with blocks, #8 *Мерзімнен кейін төленді*, the *Ауысым есебінің QR-коды* header), then hold its last frame | Android emulator, testnet | At closing: every order with its block, a Z-report CSV with its SHA-256, and a shift QR for the accountant. |
 
-Full hash for the screen: `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164`.
+Notes on part 3:
+- Shot `06` shows the order list and the shift QR header, not the Z-report CSV being exported: no
+  recording of that export exists. If one is recorded before the edit, put it here; otherwise keep
+  this shot and its line as written (the line is stated in the README, the picture shows the list).
+- The talking cashier is not in the video: its voice was not recorded on a device.
 
-## 2:30–2:40 The path of money
+## Part 4: proof (1:50–2:20)
 
-| Time | Picture | English line | Russian voice-over |
-|---|---|---|---|
-| 2:30 | S11, step 2 lit | This is step two of one path: a checked link, a cashier in tenge, a checked name, an open fund, sealed reports, and an AI check paid in ZEC. | Это второй шаг одного пути: проверенная ссылка, касса в тенге, проверенное имя, открытый фонд, запечатанные отчёты и ИИ-проверка за ZEC. |
-| 2:36 | S11, the five names | zip321-kit, Unstoppable Kazakhstan, Zingo × ZNS, Ashyq Qor, Mor. | zip321-kit, Unstoppable Kazakhstan, Zingo × ZNS, Ashyq Qor, Mor. |
+| Time | On-screen title | Picture | Caption | Voice-over |
+|---|---|---|---|---|
+| 1:50–2:02 | Five live testnet payments | Card with five rows in gold mono type: `#7 1 000 ₸ 29e605fd… block 4763011`, `#8 300 ₸ 7001c619… paid after expiry`, `#9 200 ₸ 9ae84df8… block 4763123`, `#10 150 ₸ 370056eb…`, `#11 500 ₸ 7e40ad37… block 4763232`; small line: *#7 from Unstoppable, #8 from Zingo, #9 to #11 by pasted link* | Android emulator, testnet | Five orders paid live on testnet, each with its transaction ID in the README. |
+| 2:02–2:12 | 1420 tests, all pass | Card: `834 + 552 + 34 = 1420`, *one full run at 11a4643b7*, *243 cashier tests* | none | 1420 unit tests pass, 243 of them for the cashier, in one full run at a named commit. |
+| 2:12–2:20 | Check it in 5 minutes | Screenshot of the README block *Check it in 5 minutes* (the three commands and their expected output) | none | Check it yourself in five minutes: hash the APK, decode a memo, run the tests. |
 
-## Before publishing
+Full txids for the card's small print (from the README): `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`,
+`7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`,
+`9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`,
+`370056eb6f69982de8c9bcd8a1bc68fa9a04a678ace6eabbf1c423064464b370`,
+`7e40ad375106d1f64288eda489c223b5837c988e41b24256fe937d9da06e979f`.
 
-- Fill the three TODOs (S5, S7, S10) from a real testnet payment, or cut those shots and say in the video that the end-to-end payment is not recorded yet.
-- Check the test numbers against the README on the day of recording.
+## Part 5: privacy (2:20–2:40)
+
+| Time | On-screen title | Picture | Caption | Voice-over |
+|---|---|---|---|---|
+| 2:20–2:30 | Viewing key only | Still `docs/img/live-k1-invoice-kk.png` (order #11 in Kazakh) | Android emulator, testnet | The cashier holds only a viewing key. The memo is encrypted on chain, but the QR shows it in clear. |
+| 2:30–2:40 | Who learns what | Screenshot of the table in `docs/WHO_LEARNS_WHAT.md`, then a gold list of the eleven hosts from its *Which hosts* paragraph | none | A source test lists the eleven hosts the cashier relies on, plus any server you add. |
+
+## Part 6: ending (2:40–2:55)
+
+| Time | On-screen title | Picture | Caption | Voice-over |
+|---|---|---|---|---|
+| 2:40–2:55 | Unstoppable Kazakhstan | End card: name, repository link, small lines *Testnet build. Not tested on mainnet or on a phone.* and *Voice: ElevenLabs via vidIQ. Code: with Claude.* | none | Unstoppable Kazakhstan. Take Zcash in tenge. Hand over the goods only when the money is there. |
+
+## Checks before export
+
+- Voice-over: 16 lines, 1,399 characters (counted from the tables above).
+- Every app shot carries *Android emulator, testnet*.
+- No frame shows a recovery phrase or a mainnet address; all addresses in the clips start with `utest`.
+- Recount the tests against the README on the day of the edit; if the README number changed, change part 4.
