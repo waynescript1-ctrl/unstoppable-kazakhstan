@@ -1,39 +1,127 @@
-> **Kazakhstan edition of Unstoppable Wallet (Zcash Build Weekend entry).** This is a fork: the long history below is upstream's. Our work is everything on top of upstream `develop`: **[see only our changes](../../compare/develop...kazakhstan-edition)**.
->
-> What it adds: Kazakh language, tenge with the sign after the number and a National Bank rate fallback, a Zcash payment request with memo, label and AQ1 donation memo on Receive (ZIP-321), a memo journal for watch-only Zcash wallets, and a debug-only testnet switch. Details, screenshots, tests and build steps: **[FORK_README.md](FORK_README.md)**.
+# Unstoppable Wallet — Unstoppable Kazakhstan edition
 
-# Unstoppable Wallet
+An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/unstoppable-wallet-android) for the Zcash Build Weekend ([buildz.cash](https://buildz.cash)). Branch: `kazakhstan-edition`. Only our changes: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). Full feature notes, screenshots and video: [FORK_README.md](FORK_README.md). The upstream README is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
 
-We dream of a world… A world where private property is untouchable and market access is unconditional.
+## 1. Team
 
-That obsession led us to engineer a crypto wallet that is equally open to all, lives online forever and unconditionally protects your assets. Only the user is in control of the money.
+- Begzat Amangeldi (Wayne), solo — role: developer.
 
-Unstoppable is a powerful non-custodial multi-wallet for Bitcoin, Ethereum, Binance Smart Chain, Avalanche, Solana, Zcash, The Open Network several and other blockchains. It provides non-custodial crypto storage, on-chain decentralized swaps, institutional grade analytics for cryptocurrency markets, extensive privacy controls and human oriented design. 
+## 2. Project Description
 
-It is built with care and adheres to best programming practices and implementation standards in cryptocurrency world. Fully implemented on Kotlin.
+A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a shop or a charity fund match a shielded payment to an order or a campaign without publishing who paid. This fork adds that to Unstoppable Wallet for shoppers, shops, donors and the auditors of a public fund (the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund). It works on top of the wallet's existing Zcash support: the payee issues a ZIP-321 request with a memo, the payer's wallet carries the memo inside the shielded transaction, and a watch-only wallet that holds the payee's viewing key reads the memos back into a journal.
 
-More at [https://unstoppable.money](https://unstoppable.money)
+- **Kazakh and tenge.** The whole interface in Kazakh (1812 of 1812 strings); tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as the source of the conversion.
+- **ZIP-321 request with memo.** Receive > Set Amount on a shielded Zcash address takes an amount (capped at 21 000 000 ZEC), a memo (512-byte counter) and a label and builds a `zcash:` link and QR.
+- **AQ1 fund memos.** A "Fund campaign" field builds the memo `AQ1|<campaign>|<donor code>|<note>` with a fresh random donor code (format: [docs/AQ1.md](docs/AQ1.md)). A watch-only Zcash wallet can issue the same requests.
+- **Memo journal** of a watch-only Zcash wallet: every memo of every shielded transaction, AQ1 badges (Donation, Vote, Spend, Anchor), search by memo text, txid or the donor code as the receipt writes it, kind filter, totals per campaign with a campaign filter, CSV export with its SHA-256.
 
-## Supported Android Versions
+## 3. Zcash Integration
 
-Devices with Android versions 8.1 and above
+- **SDK.** The app's Zcash support is upstream's: `zcash-android-sdk` from `horizontalsystems/zodl-android-wallet-sdk`, commit `c611f90700` (`zcashSdk` in [gradle/libs.versions.toml](gradle/libs.versions.toml); branch `hs/nu8-on-8.3.0`, built by JitPack). The fork did not change the SDK version.
+- **ZIP-321.** Request links are built and read as ZIP 321 defines them: `amount`, `memo` (unpadded base64url), `label`, `message`, duplicate parameters refused, `req-` parameters, the amount grammar and the supply cap (`ZcashRequestUri`, `AddressUriParser` in `walletkit/.../core/utils/`).
+- **Shielded memos.** The memo journal reads all memos of a transaction from the SDK (upstream kept only the first) and parses AQ1 memos (`walletkit-chain-zcash/.../modules/zcashmemojournal/`). Receive addresses of Zcash wallets are unified addresses with the Orchard receiver; a memo is only offered for shielded addresses.
+- **AQ1.** `AQ1|campaign|DONORCODE|note` plus the vote, spend and anchor variants of the Ashyq Qor draft, summed up in [docs/AQ1.md](docs/AQ1.md). The parser is checked against the 72 reference vectors and 46 donor-search vectors shared with the fund and the Zingo fork.
+- **Testnet.** Debug builds started with `-PzcashTestnet=true` run Zcash on testnet (lightwalletd `testnet.zec.rocks:443`) and show a ZCASH TESTNET label; release builds ignore the switch (`ZcashNetworkSelector`, `./gradlew :app:checkReleaseHasNoTestnetSwitch`).
 
-## Download
+**What stays private and who can see it**
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-     alt="Get it on F-Droid"
-     height="80">](https://f-droid.org/packages/io.horizontalsystems.bankwallet/)
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png"
-     alt="Get it on Google Play"
-     height="80">](https://play.google.com/store/apps/details?id=io.horizontalsystems.bankwallet)
-[<img src="docs/images/badge_obtainium.png"
-     alt="Get it on Obtainium"
-     height="80">](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/horizontalsystems/unstoppable-wallet-android)
+- A memo travels encrypted inside the shielded transaction. Only the sender and holders of the recipient's viewing key (or spending key) can read it. The Ashyq Qor fund publishes its viewing key on purpose so that anyone can audit it; a shop that keeps its key private keeps its memos private.
+- The donor code is 40 random bits from `SecureRandom`, new for every request; it says nothing about the donor. Only the donor (from the receipt) and the key holders can tie a code to a payment.
+- The memo journal is computed on the phone from the wallet's own data. Nothing is uploaded. The CSV is written to the app cache only when the user taps Export, and leaves the phone only through the Android share sheet the user picks.
+- A ZIP-321 link or QR carries the address, amount, memo and label in clear text: whoever sees the QR sees them.
+- Tenge rate: when KZT is the base currency and the saved rate is older than 12 hours, the app sends one HTTPS GET to `https://nationalbank.kz/rss/get_rates.cfm?fdate=<today>` (only the date as a parameter) and reads the USD rate. Prices themselves still come from upstream's price server, requested in USD. The rate is used for display only; sending and swapping never depend on it.
+- No new servers: the fork adds no backend of its own.
 
-## Source Code
+## 4. Installation
 
-[https://github.com/horizontalsystems/unstoppable-wallet-android](https://github.com/horizontalsystems/unstoppable-wallet-android)
+**Option A: APK from the release.** [build-weekend-2026-rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (pre-release, debug-signed, Android 9+). It has `unstoppable-kazakhstan-debug.apk` (mainnet) and `unstoppable-kazakhstan-debug-testnet.apk` (Zcash testnet); their SHA-256 values are published in the release notes. Install with `adb install -r <file>.apk`. This build was made on 18 Dec 2026 from `0745f2dac`; features added after it (see section 7) need a build from source.
 
-## License
+**Option B: build from source.**
 
-This wallet is open source and available under the terms of the MIT License.
+Prerequisites:
+
+- JDK 21 (the last test run used JDK 21; the modules target Java 17).
+- Android SDK with platform 37 (`compileSdk = 37`, `minSdk = 28` in [gradle/libs.versions.toml](gradle/libs.versions.toml)); set `ANDROID_HOME` or `sdk.dir` in `local.properties`.
+- Gradle comes with the wrapper (9.6.0); dependencies, the Zcash SDK included, are downloaded by Gradle (Maven Central, Google, JitPack).
+- An ARM device or ARM emulator (arm64-v8a or armeabi-v7a): the JitPack build of the Zcash SDK ships only ARM ABIs.
+- A checkout path without non-ASCII characters.
+
+```
+git clone https://github.com/waynescript1-ctrl/unstoppable-kazakhstan.git
+cd unstoppable-kazakhstan            # default branch: kazakhstan-edition
+./gradlew :app:assembleBaseDebug     # APK in app/build/outputs/apk/base/debug/
+adb install -r app/build/outputs/apk/base/debug/<apk file>
+```
+
+## 5. Running the Project
+
+- **Mainnet (default).** `./gradlew :app:assembleBaseDebug`. Zcash runs on mainnet; no configuration needed.
+- **Testnet (debug builds only).** `./gradlew :app:assembleBaseDebug -PzcashTestnet=true`. Zcash runs on testnet and shows a ZCASH TESTNET label. This is the build for the memo journal demo with the Ashyq Qor fund's public testnet key.
+- Release builds are always mainnet. No API keys or `.env` files are needed.
+
+## 6. Testing
+
+```
+./gradlew detekt :architecture-tests:test
+./gradlew :walletkit:testDebugUnitTest :walletkit-chain-zcash:testDebugUnitTest
+./gradlew :app:assembleBaseDebug
+python3 .github/scripts/check_translations.py
+```
+
+Expected results (last run 19 Dec 2026, JDK 21):
+
+- `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`.
+- Unit tests: `:walletkit:testDebugUnitTest` 794, `:walletkit-chain-zcash:testDebugUnitTest` 290, `:architecture-tests:test` 25; 1109 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
+- `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
+- `check_translations.py`: `1812 strings checked against 10 locales` and `All strings are translated.`
+
+Manual steps (what you should see):
+
+1. **Kazakh:** Settings > Appearance > Language > Қазақша. Every screen switches to Kazakh.
+2. **Tenge:** Settings > Appearance > Base Currency > KZT. After the first rate download (needs internet) prices read like `12 461 ₸`, the sign after the number.
+3. **Payment request:** Balance > ZEC > Receive > Shielded > Set Amount; enter amount, memo, label > Confirm. The QR and Copy/Share give `zcash:<address>?amount=...&memo=...&label=...`. At 21 000 001 ZEC Confirm is grey.
+4. **Donation request:** in the same dialog type a campaign, e.g. `baspana-almaty`. The dialog shows a donor code like `E90Q-WA2D-Q`; the memo becomes `AQ1|baspana-almaty|E90QWA2D|<note>` and the byte counter counts all of it.
+5. **Memo journal:** testnet build (`-PzcashTestnet=true`). Manage Wallets > Watch Wallet with the fund's viewing key (`infra/fund.ufvk.txt` in the [Ashyq Qor repository](https://github.com/waynescript1-ctrl/ashyq-qor), birthday 4752783). After sync, Balance > ZEC > Memo journal lists the fund's testnet transactions with badges; on 18 Dec this was 4 incoming (0.0902 ZEC) and 2 outgoing (0.0502 ZEC).
+6. **Journal tools:** type a donor code or one group of four in the search; tap the kind button to cycle All, Donations, Votes, Spends; tap a campaign row to narrow the list (a chip clears it); tap a row to copy its donor code; tap Share to export CSV: the share text is `<sha256>  memo-journal-<date>.csv` and the header shows the same hash.
+7. **Request from a watch-only wallet:** in the watch wallet, ZEC > Receive > Set Amount with a Fund campaign gives the same AQ1 request.
+
+## 7. Project Limitations
+
+**Incomplete features**
+
+- The upstream pull requests are prepared as `pr2/*` branches (see [FORK_README.md](FORK_README.md#branches-for-upstream-pull-requests)) but not opened yet.
+- The release APK (`build-weekend-2026-rc1`, from `0745f2dac`) predates the campaign filter, the export hash, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, donor-code search as the receipt writes it and the TalkBack labels; build from source to try them.
+- Android only. The iOS Unstoppable Wallet is not covered.
+
+**Known issues**
+
+- Verified on the Android emulator (debug build; screenshots and recordings in [FORK_README.md](FORK_README.md#screenshots-android-emulator-debug-build-empty-wallet)): Kazakh interface, tenge, payment and donation requests, a request from a watch-only wallet, the supply cap, and the memo journal (list, search, kind filter, campaign filter, CSV export and its hash, tap to copy) on the fund's testnet transactions. Covered by unit tests only, not by a recorded emulator run: TalkBack reading, leaving out expired transactions, the check-symbol hint of donor search.
+- The memo journal reads the newest 1000 transactions (`MemoJournal.MAX_ENTRIES`).
+- Tenge prices depend on the National Bank of Kazakhstan rate; if it cannot be loaded, prices in ₸ are missing and a note under the balance says so.
+- The testnet switch exists only in debug builds; the published APKs are debug-signed.
+- The Zcash SDK build used by upstream ships only ARM ABIs, so x86_64 emulators cannot run the Zcash parts.
+
+## Before and during the event
+
+The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates below are commit dates in UTC, from `git log`.
+
+- **Before:** the fork's work began on 17 Dec 2026 (first commit 16:18 UTC) on top of upstream `develop` at `7427c0698`. The last commit before the boundary is `cb3fe950bcbdbf17b5e863d15390ac0ccd81a39e` (19 Dec 04:34 UTC, "Pin count and SHA-256 of shared vector files"). `7427c0698..cb3fe950b` holds 182 commits (176 plus 6 merges): 28 by "Wayne" and 154 by "Wayne (laptop)", the same author on a second computer.
+  - 17 Dec: ZIP-321 reading and building with memo and label, tenge with the National Bank rate, the Set Amount memo and label fields, Kazakh in the language list and the first Kazakh strings.
+  - 18 Dec: all memos of a transaction, the AQ1 parser and the memo journal, the debug testnet switch, stricter ZIP-321 rules, the kind filter, direction rule, CSV export and its SHA-256, the campaign filter, AQ1 donation memos, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, the full Kazakh translation, emulator screenshots and recordings.
+  - 19 Dec before 06:00 UTC: TalkBack labels, leaving out expired transactions, donor-code search as the receipt writes it, shared vector checks, test counts.
+- **During:** every commit after `cb3fe950b` (`git log cb3fe950b..kazakhstan-edition`). The first one is this README, rewritten to the buildz.cash template.
+
+So all features listed above existed before the event; the event work is in the commits after `cb3fe950b`.
+
+## Category and challenge
+
+- Category: Payments, Finance & Commerce.
+- Challenge: Unstoppable Open-Source Challenge.
+
+## Use of AI
+
+The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
+
+## License and credits
+
+Unstoppable Wallet is by [Horizontal Systems](https://github.com/horizontalsystems/unstoppable-wallet-android), under the MIT License ([LICENSE](LICENSE)). Our changes are under the same MIT License. Our changes only: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). The upstream README: [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
