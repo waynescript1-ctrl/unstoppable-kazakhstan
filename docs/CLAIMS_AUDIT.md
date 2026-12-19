@@ -21,7 +21,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | docs/COMPARISON.md | 26 | 4 | 1 | 8 | 1 | 40 |
 | All | 288 | 90 | 44 | 35 | 18 | 475 |
 
-## Changed in this audit (43)
+## Changed in this audit (44)
 
 - README: the memo is encrypted on chain by the Zcash SDK (not tested by this fork), and the payment link or QR shows it in clear text; links WHO_LEARNS_WHAT.md.
 - README: *cannot spend* now cites `CashierCannotSpendTest`.
@@ -66,6 +66,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 - README, FORK_README, HOW_WE_TESTED, VIDEO_SCRIPT, UPSTREAM_PR_DRAFT: last full run now at `189bd6ca9`: 834 + 558 + 34 = 1426 tests, 249 of them for the cashier in 37 classes (`CashierLinkCommandTest`, 4 tests, added; FORK_README lists it).
 - CASHIER: new section *Shift reconciliation* (`CashierReconcileTest`); its screen line is marked not seen on a device.
 - README, FORK_README, HOW_WE_TESTED, VIDEO_SCRIPT, UPSTREAM_PR_DRAFT: last full run now at `42fd2c8a2`: 834 + 565 + 34 = 1433 tests, 256 of them for the cashier in 38 classes (`CashierReconcileTest`, 7 tests, added; FORK_README lists it).
+- README: the cashier line links the new docs/CASHIER_SCREEN.md (every line, badge, warning and button of the cashier screen, with its exact English text, its tests and, where one exists, the screenshot that shows it).
 
 ## [README.md](../README.md)
 
