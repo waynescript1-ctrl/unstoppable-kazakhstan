@@ -484,8 +484,9 @@ and the engine's callbacks that report an utterance said are Android code, not u
 
 ## Storage
 
-Orders live in the app's private files, `cashier/<account id>.json`, written atomically (a
-temporary file, then a rename). Orders older than 35 days are dropped; the order counter keeps
+Orders live in the app's private files, `cashier/<account id>.json`, written through a
+temporary file and a rename; if a save stops after the old file was removed, the next start
+reads the orders back from the temporary file (`CashierLedgerStoreTest`). Orders older than 35 days are dropped; the order counter keeps
 counting. If the phone's date is more than 35 days after the newest order, pruning by it would
 drop even the newest order, so every order; its clock may have jumped ahead: then nothing is dropped and the cashier
 screen says to check the date (`CashierLedgerTest.aClockThatJumpedFarAheadDropsNoOrder`). A file that cannot be read is renamed `.damaged` (`.damaged-2`, `-3`… when one is

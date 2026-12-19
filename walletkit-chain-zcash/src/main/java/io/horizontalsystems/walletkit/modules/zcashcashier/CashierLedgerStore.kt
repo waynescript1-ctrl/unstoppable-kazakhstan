@@ -29,7 +29,7 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
     private var writable = true
 
     fun load(): CashierLedger {
-        if (!file.exists()) return CashierLedger()
+        if (!file.exists()) return fromTemporary() ?: CashierLedger()
         val ledger = try {
             CashierLedgerJson.decode(file.readText())
         } catch (_: IOException) {
@@ -54,6 +54,24 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
             file.delete()
             throw IOException(DELETED)
         }
+    }
+
+    /**
+     * The ledger a save left only in its temporary file ([write] stopped after removing the old
+     * file), made the ledger file again; null when there is none or it is not a whole ledger.
+     */
+    private fun fromTemporary(): CashierLedger? {
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        // a deleted wallet's ledger is never brought back
+        if (deleted() || !tmp.exists()) return null
+        val ledger = try {
+            CashierLedgerJson.decode(tmp.readText())
+        } catch (_: IOException) {
+            null
+        }
+        // if the rename fails, the next save writes it anyway
+        if (ledger != null) tmp.renameTo(file)
+        return ledger
     }
 
     /** [save], telling instead of throwing: false (and [saveFailed]) when the ledger could not be written. */
