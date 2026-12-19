@@ -156,12 +156,20 @@ with this document.
 |---|---|---|---|
 | 53 | A product's name goes only into the payment request's label and the order kept on the phone, never into the memo; the memo and the matching are those of a typed amount. A name is at most 40 characters with no control character and none that hides or reorders text; a product read from a tampered ledger file with an invalid name or price is dropped, alone (a damaged product never makes the whole ledger unreadable), and an order's product name edited in the file to hide characters is dropped from the order. | customer (a misleading label), whoever edits the ledger file | `CashierProductTest.aTappedProductIssuesAnOrderAtItsPriceWithItsNameInTheLabelNotTheMemo` *(new)*, `CashierProductTest.aProductNameIsTrimmedAndKeptShortAndPlain` *(new)*, `CashierProductTest.anOrderWithAnItemThatIsNoValidProductNameIsNotIssued` *(new)*, `CashierProductTest.aProductTamperedInTheFileIsDropped` *(new)*, `CashierProductTest.productsAreAddedWithAValidPriceAndADistinctName` *(new)*, `CashierProductTest.aDamagedProductInTheFileIsDroppedAloneAndTheOrdersAreKept` *(new)*, `CashierProductTest.anOrdersItemEditedInTheFileToHideCharactersIsDropped` *(new)*. The label is clear text in the QR and link, like the rest of the request (see *What the fork does not protect*). |
 
-**Count:** 53 claims. 34 are checked by unit tests in full and 17 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51 and 52: the rest of each is listed below); 2 have no unit test
+### Cashier receipt, address and customer display
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 54 | The buyer's receipt carries the shop name, order number and product, the amounts, what was paid, shortened txids and the block time, never the shop's address, the payment link, the memo or the invoice code; it exists only for an order paid in full and mined, not shared with other orders. | buyer, anyone the receipt is shared with | `CashierReceiptTest.theReceiptCarriesNoAddressNoMemoAndNoCode` *(new)*, `CashierReceiptTest.noReceiptBeforeThePaymentIsMinedOrWhileUnderpaid` *(new)*, `CashierReceiptTest.noReceiptForAPaymentSharedWithOtherOrders` *(new)*, `CashierReceiptTest.aMinedPaymentGivesTheBuyerAReceipt` *(new)*. |
+| 55 | No invoice is issued, and no invoice link or QR shown, for a receive address without a shielded receiver (transparent, or a Unified Address whose only receiver is transparent); an address that cannot be told shielded counts as public. | payer (a public payment), cashier (a payment without a memo) | `CashierReceiverTest.aTransparentAddressIsPublic` *(new)*, `CashierReceiverTest.aUnifiedAddressIsShieldedOnlyWithAnOrchardOrSaplingReceiver` *(new)*, `CashierReceiverTest.whatCannotBeToldShieldedCountsAsPublic` *(new)*. Reading a Unified Address's receivers (`ZcashNu8.hasShieldedReceiver`, the SDK's native code) and the disabled buttons are not covered by tests. |
+| 56 | The customer display shows only the current order (number, product, tenge, ZEC, the verified QR, or *Paid*): no balance, history, other order or day's total; it is offered only while the order waits with a verified link or has settled. | anyone looking at the screen turned to the customer | `CashierCustomerDisplayTest.aWaitingOrderShowsItsAmountsNumberAndQrOnly` *(new)*, `CashierCustomerDisplayTest.aSettledOrderShowsPaidWithoutAQr` *(new)*, `CashierCustomerDisplayTest.nothingIsShownWithoutAnOrderALinkOrAWaitingOrSettledState` *(new)*. That the Compose screen draws only these fields is not covered by tests. |
+
+**Count:** 56 claims. 35 are checked by unit tests in full and 19 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55 and 56: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
-expiry claim (50), the swapped-link claim (51), the leftovers claim (52) and the products claim (53) came
-with their own tests.
+expiry claim (50), the swapped-link claim (51), the leftovers claim (52), the products claim (53) and the receipt, address and customer
+display claims (54 to 56) came with their own tests.
 
 ## Not covered by tests
 
@@ -209,6 +217,11 @@ They were checked by reading the code; a device run or the SDK's own tests would
   (Compose and ViewModel code). The check runs on the phone and sends nothing.
 - **Claim 52**, the calls: `AccountManager` passes deleted account ids to `AccountCleaner`, which
   calls each chain's `clearAccountData`; the Zcash plugin's `onAppStart` runs at app start.
+- **Claim 55**, the receivers: `ZcashNu8.hasShieldedReceiver` asks the SDK's native code whether
+  a Unified Address has an Orchard or Sapling receiver; the ViewModel runs the check before its
+  first state and disables Issue and the products while it fails (ViewModel and Compose code).
+- **Claim 56**, the screen: `CustomerDisplayScreen` draws only the fields of
+  `CashierCustomerDisplay.Display` (Compose code).
 
 ## What the fork does not protect
 
