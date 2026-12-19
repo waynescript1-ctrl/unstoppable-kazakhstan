@@ -532,15 +532,15 @@ anyone who has the link; it is encrypted only inside the transaction on chain. P
 - On 19 Dec 2026 the cashier ran on an Android emulator with the testnet build and a fund's
   viewing key: sync, the rate, orders issued with their QR, an order turning *Expired*, payments
   without an order, and the Z-report export with its SHA-256. Later that day, with the build on
-  the emulator (installed 19 Dec 14:50), two invoices were paid on testnet: order #7 from
+  the emulator (installed 19 Dec 14:50), five invoices were paid on testnet (#7 to #11), each with its txid: order #7 from
   Unstoppable (txid `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`, *Paid ✓*, block 4763011) and order #8 from Zingo (txid
   `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`, mined after the order had expired by blocks: *Paid ✓ · Paid after expiry*, with a
   receipt citing the txid). A donation to the fund whose address belongs to the same testnet
   wallet (txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`) was listed under *Payments without an order* as *Memo names another
   shop*, not counted as an order. With the rc4 APK, order #10 (150 ₸ = 0.00048715 ZEC) was paid
   by pasting its link into Send, txid `370056eb6f69982de8c9bcd8a1bc68fa9a04a678ace6eabbf1c423064464b370`, *Paid ✓* with the receipt
-  ([recording](video/cashier-e2e.mp4)); before it, order #9 (200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`) was paid with the rc4 APK by pasting its link into Send, which filled the amount and the memo: txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`, *Paid ✓* in block 4763123. Order #11 (500 ₸) was paid the same way with the app in Kazakh: txid `7e40ad37…`, *Төленді ✓* in block 4763232 ([clip](video/cashier-e2e-kk.mp4)). The Z-report rows of these orders were not recorded. No run on
-  a physical device is recorded.
+  ([recording](video/cashier-e2e.mp4)); before it, order #9 (200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`) was paid with the rc4 APK by pasting its link into Send, which filled the amount and the memo: txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`, *Paid ✓* in block 4763123. Order #11 (500 ₸) was paid the same way with the app in Kazakh: txid `7e40ad37…`, *Төленді ✓* in block 4763232 ([clip](video/cashier-e2e-kk.mp4)). The Z-report rows of these orders were not recorded. The payments were
+  checked on an Android emulator (ARM64 system image, testnet); not on a phone.
 - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a scanned one does; on the emulator it had kept only the address (upstream behaviour). With the rc4 APK, pasting order #9's link filled both and the order turned *Paid ✓* (txid `9ae84df8…`, block 4763123). A link the strict parser refuses still fills nothing (`PastedPaymentLinkTest`). Changing the recipient from the send screen itself still takes only the address of a link.
 - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers.
   A code shared by both is unlikely (40 random bits) but not excluded, and each Z-report covers only its own
