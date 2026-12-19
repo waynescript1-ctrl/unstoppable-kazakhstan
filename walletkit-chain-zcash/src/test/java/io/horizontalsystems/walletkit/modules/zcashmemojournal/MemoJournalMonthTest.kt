@@ -103,6 +103,14 @@ class MemoJournalMonthTest {
     }
 
     @Test
+    fun everyDateCarriesItsSecondsSoAllRowsShareOneFormat() {
+        // a block mined on the minute is written with ":00", like every other row
+        val report = report(tx("a", "2026-12-02T10:00:00Z", "1"), tx("b", "2026-12-02T10:00:01Z", "1"))
+        val dates = MemoJournalMonth.csv(report, almaty).split("\r\n").drop(1).take(2).map { it.split(",")[1] }
+        assertEquals(listOf("2026-12-02T15:00:00+05:00", "2026-12-02T15:00:01+05:00"), dates)
+    }
+
+    @Test
     fun theFileIsNamedForItsMonth() {
         assertEquals("memo-journal-month-2026-12.csv", MemoJournalMonth.fileName(december))
     }
