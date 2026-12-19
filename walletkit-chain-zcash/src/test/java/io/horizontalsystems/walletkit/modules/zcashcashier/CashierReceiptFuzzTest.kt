@@ -47,23 +47,23 @@ class CashierReceiptFuzzTest {
         return CashierReceipt.text(state, words, { "${it.toPlainString()} ₸" }, { "${it.toPlainString()} ZEC" }, ZoneId.of("UTC"))
     }
 
+    // a character that hides or moves text, by its kind; a line break is how the receipt is laid out
+    private fun kind(cp: Int): String? {
+        val type = Character.getType(cp)
+        return when {
+            cp == '\n'.code -> null
+            type == Character.FORMAT.toInt() && cp !in ALLOWED_FORMATS -> "format character"
+            else -> BAD_TYPES[type]
+        }
+    }
+
     private fun problem(text: String): String? {
         var marks = 0
         var i = 0
         while (i < text.length) {
             val cp = text.codePointAt(i)
-            val type = Character.getType(cp)
-            val mark = type == Character.NON_SPACING_MARK.toInt() || type == Character.ENCLOSING_MARK.toInt()
-            marks = if (mark) marks + 1 else 0
-            val bad = when {
-                cp == '\n'.code -> null
-                type == Character.CONTROL.toInt() -> "control"
-                type == Character.SURROGATE.toInt() -> "lone surrogate"
-                type == Character.FORMAT.toInt() && cp !in ALLOWED_FORMATS -> "format character"
-                type == Character.LINE_SEPARATOR.toInt() || type == Character.PARAGRAPH_SEPARATOR.toInt() -> "separator"
-                marks > CashierProducts.MAX_MARKS -> "more than ${CashierProducts.MAX_MARKS} marks on one letter"
-                else -> null
-            }
+            marks = if (Character.getType(cp) in MARK_TYPES) marks + 1 else 0
+            val bad = kind(cp) ?: "more than ${CashierProducts.MAX_MARKS} marks on one letter".takeIf { marks > CashierProducts.MAX_MARKS }
             if (bad != null) return "$bad U+%04X".format(cp)
             i += Character.charCount(cp)
         }
@@ -112,5 +112,12 @@ class CashierReceiptFuzzTest {
         const val RUNS = 3000
         const val HOSTILE_ONE_IN = 20
         val ALLOWED_FORMATS = setOf(0x200C, 0x200D, 0x200E, 0x200F, 0x061C)
+        val MARK_TYPES = setOf(Character.NON_SPACING_MARK.toInt(), Character.ENCLOSING_MARK.toInt())
+        val BAD_TYPES = mapOf(
+            Character.CONTROL.toInt() to "control",
+            Character.SURROGATE.toInt() to "lone surrogate",
+            Character.LINE_SEPARATOR.toInt() to "separator",
+            Character.PARAGRAPH_SEPARATOR.toInt() to "separator",
+        )
     }
 }
