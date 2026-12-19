@@ -2154,6 +2154,8 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">Gorjeta %1$s · total %2$s</string>
     <string name="Zcash_Cashier_TipLine">Gorjeta: %1$s</string>
+    <string name="Zcash_Cashier_NoScreenshots">“Pago” só aparece aqui quando o dinheiro chega a esta carteira. Não aceite captura de tela de uma transferência.</string>
+    <string name="Zcash_Cashier_ClockOff">O relógio do telefone está mais de 10 minutos fora do último bloco: o vencimento das cobranças e o relatório do dia podem estar errados. Corrija a data e a hora nas configurações do telefone.</string>
     <string name="Zcash_Cashier_Minimum">Cobrança mínima (opcional)</string>
     <string name="Zcash_Cashier_MinimumDescription">Nenhuma cobrança abaixo disso é emitida. Deixe vazio para não ter mínimo.</string>
     <string name="Zcash_Cashier_BelowMinimum">Abaixo do mínimo da loja de %1$s.</string>

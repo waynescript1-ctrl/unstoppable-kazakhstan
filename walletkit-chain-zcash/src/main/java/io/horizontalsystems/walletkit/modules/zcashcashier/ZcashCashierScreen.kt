@@ -371,6 +371,8 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean,
         subhead2_grey(listOfNotNull(order.item, formatZec(order.amountZec)).joinToString(" · "))
         order.tipKzt?.let { caption_grey(stringResource(R.string.Zcash_Cashier_TipLine, formatKzt(it))) }
         StatusLine(state, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        // always shown: Paid comes only from the wallet's own received notes (CashierMatch.state)
+        caption_grey(stringResource(R.string.Zcash_Cashier_NoScreenshots))
         // paid and mined: the buyer's receipt (no address, no memo), before the link of the invoice
         ReceiptCard(state)
         RefundNote(state)

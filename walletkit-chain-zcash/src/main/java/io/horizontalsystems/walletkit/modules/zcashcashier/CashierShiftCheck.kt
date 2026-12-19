@@ -29,6 +29,12 @@ object CashierShiftCheck {
     /** The extra share of the time since [Block] the estimate of the tip's time may miss by. */
     const val CLOCK_SLACK_SHARE = 10L
 
+    /** How far the phone's clock may be off against a recent block before the cashier is warned: 10 minutes. */
+    const val CLOCK_OFF_SECONDS = 10 * 60L
+
+    /** A block at most this many blocks below the tip (about 15 minutes) is recent enough for [clockOff]. */
+    const val RECENT_BLOCKS = 12L
+
     class Input(
         val now: Long,
         /** The newest mined block the wallet holds a transaction of; null when it holds none. */
@@ -63,6 +69,22 @@ object CashierShiftCheck {
         }
     }
 
+    /**
+     * The precise check: the phone's clock is off by more than [CLOCK_OFF_SECONDS] (and a tenth of
+     * the time since the block) against a recent block. Judged only while the wallet is synced and
+     * its newest block with a time is at most [RECENT_BLOCKS] blocks below the tip, so the tip's
+     * time is estimated closely; a clock before that block's time is off whatever its age. Shown as
+     * a warning on the cashier screen and as the clock's red mark.
+     */
+    fun clockOff(now: Long, newestBlock: Block?, tipHeight: Long?, synced: Boolean): Boolean {
+        val block = newestBlock?.takeIf { it.time > 0 } ?: return false
+        val blocks = tipHeight?.let { (it - block.height).coerceAtLeast(0) }
+        val since = blocks?.times(BLOCK_SECONDS)
+        val recent = synced && blocks != null && blocks <= RECENT_BLOCKS
+        val ahead = recent && since != null && now > block.time + since + CLOCK_OFF_SECONDS + since / CLOCK_SLACK_SHARE
+        return now < block.time - CLOCK_OFF_SECONDS || ahead
+    }
+
     /** Fresh as an invoice needs it: priced at most 4 minutes ago and not dated ahead ([CashierRate]). */
     fun priceFresh(priceTime: Long?, now: Long): Boolean =
         priceTime != null && now - priceTime in -CashierRate.MAX_CLOCK_SKEW_SECONDS..CashierRate.MAX_AGE_SECONDS
@@ -73,7 +95,14 @@ object CashierShiftCheck {
     }
 
     fun rows(input: Input): List<Row> = listOf(
-        Row(Item.Clock, clock(input.now, input.newestBlock, input.tipHeight, input.clockAhead)),
+        Row(
+            Item.Clock,
+            if (clockOff(input.now, input.newestBlock, input.tipHeight, input.synced)) {
+                Mark.Bad
+            } else {
+                clock(input.now, input.newestBlock, input.tipHeight, input.clockAhead)
+            },
+        ),
         Row(Item.TengeRate, if (input.tengeRateUsable) Mark.Ok else Mark.Bad),
         Row(Item.Price, if (priceFresh(input.priceTime, input.now)) Mark.Ok else Mark.Bad),
         Row(Item.Voice, voice(input.voice)),

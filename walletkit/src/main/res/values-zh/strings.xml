@@ -2146,6 +2146,8 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">小费 %1$s · 合计 %2$s</string>
     <string name="Zcash_Cashier_TipLine">小费：%1$s</string>
+    <string name="Zcash_Cashier_NoScreenshots">只有钱到达本钱包时，这里才会显示“已付款”。请勿接受转账截图。</string>
+    <string name="Zcash_Cashier_ClockOff">手机时钟与最新区块相差超过 10 分钟：账单到期时间和当日报告可能不准确。请在手机设置中更正日期和时间。</string>
     <string name="Zcash_Cashier_Minimum">最低账单（可选）</string>
     <string name="Zcash_Cashier_MinimumDescription">低于此金额不开账单。不设最低金额请留空。</string>
     <string name="Zcash_Cashier_BelowMinimum">低于商店的最低金额 %1$s。</string>

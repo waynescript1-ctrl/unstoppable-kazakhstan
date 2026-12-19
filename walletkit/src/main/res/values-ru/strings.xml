@@ -2162,6 +2162,8 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Чаевые %1$s · итого %2$s</string>
     <string name="Zcash_Cashier_TipLine">Чаевые: %1$s</string>
+    <string name="Zcash_Cashier_NoScreenshots">«Оплачено» появится здесь, только когда деньги придут на этот кошелёк. Не принимайте скриншот перевода.</string>
+    <string name="Zcash_Cashier_ClockOff">Часы телефона расходятся с последним блоком больше чем на 10 минут: время истечения счетов и отчёт за день могут быть неверными. Исправьте дату и время в настройках телефона.</string>
     <string name="Zcash_Cashier_Minimum">Минимальный счёт (необязательно)</string>
     <string name="Zcash_Cashier_MinimumDescription">Счета меньше этой суммы не выставляются. Оставьте пустым, если минимума нет.</string>
     <string name="Zcash_Cashier_BelowMinimum">Меньше минимума магазина: %1$s.</string>

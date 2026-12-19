@@ -12,7 +12,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.designkit.components.ButtonSize
@@ -57,9 +59,11 @@ internal fun RateSourceLine(priceTime: Long?, rateLoadedAtMs: Long?, canRefresh:
 /** The shift checklist: one line per check, green, red or grey, each with its own words and a sign. */
 @Composable
 internal fun ShiftCheck(uiState: ZcashCashierUiState, voiceState: SpeakerState?) {
+    val now = System.currentTimeMillis() / 1000
+    val clockOff = CashierShiftCheck.clockOff(now, uiState.newestBlock, uiState.tipHeight, uiState.synced)
     val rows = CashierShiftCheck.rows(
         CashierShiftCheck.Input(
-            now = System.currentTimeMillis() / 1000,
+            now = now,
             newestBlock = uiState.newestBlock,
             tipHeight = uiState.tipHeight,
             clockAhead = uiState.clockAhead,
@@ -83,6 +87,12 @@ internal fun ShiftCheck(uiState: ZcashCashierUiState, voiceState: SpeakerState?)
                 Mark.Bad -> caption_lucian("✕ $text")
                 Mark.Unknown -> caption_grey("• $text")
             }
+        }
+        if (clockOff) {
+            caption_lucian(
+                text = stringResource(R.string.Zcash_Cashier_ClockOff),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
         }
     }
 }

@@ -2150,6 +2150,8 @@
     <string name="Zcash_Cashier_TipPercent">+%%%1$d</string>
     <string name="Zcash_Cashier_TipTotal">Bahşiş %1$s · toplam %2$s</string>
     <string name="Zcash_Cashier_TipLine">Bahşiş: %1$s</string>
+    <string name="Zcash_Cashier_NoScreenshots">“Ödendi” burada yalnızca para bu cüzdana ulaştığında görünür. Bir transferin ekran görüntüsünü kabul etmeyin.</string>
+    <string name="Zcash_Cashier_ClockOff">Telefonun saati son bloktan 10 dakikadan fazla sapıyor: faturaların süre bitişi ve günlük rapor yanlış olabilir. Tarih ve saati telefonun ayarlarından düzeltin.</string>
     <string name="Zcash_Cashier_Minimum">En düşük fatura (isteğe bağlı)</string>
     <string name="Zcash_Cashier_MinimumDescription">Bunun altında fatura kesilmez. En düşük tutar yoksa boş bırakın.</string>
     <string name="Zcash_Cashier_BelowMinimum">Mağazanın en düşük tutarı olan %1$s altında.</string>
