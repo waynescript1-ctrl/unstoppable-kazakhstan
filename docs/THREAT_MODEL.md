@@ -181,14 +181,20 @@ with this document.
 | 62 | The remainder link of an Underpaid order pays only this wallet's address, exactly the missing ZEC, with the order's own memo, and is shown only after it reads back as that; the link check accepts it only while the order is short by that amount. | a swapped or edited remainder link | `CashierRemainderTest.theRemainderLinkAsksExactlyTheMissingAmountWithTheOrdersMemo` *(new)*, `CashierRemainderTest.aRemainderLinkWithAnotherAmountMemoOrAddressIsRefused` *(new)*, `CashierRemainderTest.twoPartialPaymentsAddUpToPaid` *(new)* |
 | 63 | An order read from the ledger file is used only if the app could have issued it: an edited ZEC amount (zero, negative, or not worth its tenge) is dropped rather than settled by a dust payment, and no order number is handed out twice. An order issued while the clock was ahead stays on the book while open by blocks. | someone who edits the app's files (root, a backup tool); a phone clock set back | `CashierAdversarialTest.anOrderWithAZeroOrNegativeAmountInTheFileIsDroppedNotPaidByDust` *(new)*, `CashierAdversarialTest.aCounterEditedBelowTheOrdersNeverReusesAnOrderNumber` *(new)*, `CashierAdversarialTest.anOrderIssuedWhileTheClockWasAheadStaysOnTodaysBookAndItsPaymentIsSeen` *(new)* |
 
-**Count:** 63 claims. 37 are checked by unit tests in full and 24 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60 and 61: the rest of each is listed below); 2 have no unit test
+### A payment link pasted into Send
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 64 | A `zcash:` link pasted (or scanned) into the recipient field on the first step of Send fills the same address, amount and memo as the same link scanned from the balance screen, read by the same strict parser; a link that parser refuses fills nothing, and a plain address or another chain's link brings no amount or memo. | a payer who pastes an invoice (a dropped memo leaves the order unmatched) | `PastedPaymentLinkTest.aPastedLinkFillsTheSameAddressAmountAndMemoAsAScannedOne` *(new)*, `PastedPaymentLinkTest.aRefusedLinkFillsNothing` *(new)*, `PastedPaymentLinkTest.aPlainAddressOrAnotherChainsLinkBringsNoAmountOrMemo` *(new)*. That the send form then shows them is Compose code: not covered by tests; seen on the emulator with order #9. |
+
+**Count:** 64 claims. 37 are checked by unit tests in full and 25 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60, 61 and 64: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
 expiry claim (50), the swapped-link claim (51), the leftovers claim (52), the products claim (53), the receipt, address and customer
 display claims (54 to 56), the strict ZIP-321 claim (57) and the tips and quiet signal claims
 (58 and 59), the shop link, shift QR and minimum claim (60) and the screenshot and clock claim
-(61), the remainder claim (62) and the ledger file claim (63) came with their own tests.
+(61), the remainder claim (62), the ledger file claim (63) and the pasted-link claim (64) came with their own tests.
 
 ## Not covered by tests
 
@@ -252,6 +258,10 @@ They were checked by reading the code; a device run or the SDK's own tests would
   (`ZcashCashierViewModel`).
 - **Claim 59**, the device: `SignalFlash` vibrates and flashes the screen (Android and Compose
   code); not seen on a device yet.
+- **Claim 64**, the form: `EnterAddressScreen` hands the link's amount and memo to
+  `SendRecipientPage`, which opens the send form with them (Compose code). Seen on the emulator
+  with the rc4 APK (order #9). Changing the recipient from the send screen itself takes only the
+  address.
 
 ## What the fork does not protect
 

@@ -36,7 +36,7 @@ Build: `./gradlew :app:assembleBaseDebug` (see [Build](#build)).
 6. **Donation request from a watch-only wallet:** add a Watch Wallet from a Unified Full Viewing Key (Manage Wallets, then Watch Wallet), open ZEC > Receive Address > Set Amount. Enter a Fund campaign (for example `baspana-almaty`): the memo becomes `AQ1|baspana-almaty|<donor code>|<note>` and the donor code is shown under the field. Other watch wallets show the plain address as before.
 7. **Campaign filter:** in the Memo journal, tap a row under "By campaign". The list, the totals and the CSV export keep only that campaign, incoming and outgoing; tap the row again or the chip above the list to clear it. With the Spends filter a campaign row counts the spends shown and reads only "Spent …", with no "0 ZEC" received beside it.
 8. **Export hash:** in the Memo journal, tap the share icon. The share text is `<sha256>  memo-journal-<date>.csv`, and the journal header shows "SHA-256 of the last export" with the first and last 8 digits; tap it to copy all 64. `sha256sum -c` on a computer checks the received file against that line.
-9. **Cashier:** in a wallet watched from a viewing key, Balance > ZEC > Cashier. Type the shop name once and an amount in tenge, then Issue order #N: the QR, Copy/Share and the invoice code appear, and the order is listed as Waiting. Its payment shows Waiting for confirmation until mined, then Paid ✓; the share icon of the day's line exports the Z-report and shows its SHA-256. Rules and the security statement: [docs/CASHIER.md](docs/CASHIER.md). Run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order with its QR, payments without an order); later, with the build on the emulator, two invoices were paid on testnet and turned *Paid ✓* (orders #7 and #8, txids in [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)).
+9. **Cashier:** in a wallet watched from a viewing key, Balance > ZEC > Cashier. Type the shop name once and an amount in tenge, then Issue order #N: the QR, Copy/Share and the invoice code appear, and the order is listed as Waiting. Its payment shows Waiting for confirmation until mined, then Paid ✓; the share icon of the day's line exports the Z-report and shows its SHA-256. Rules and the security statement: [docs/CASHIER.md](docs/CASHIER.md). Run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order with its QR, payments without an order); later, with the build on the emulator, three invoices were paid on testnet and turned *Paid ✓* (orders #7, #8 and #9, the last with the rc4 APK by pasting its link; txids in [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)).
 
 ## Screenshots (Android emulator, debug build, empty wallet)
 
@@ -109,7 +109,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `:walletkit-chain-zcash:testDebugUnitTest` 534 tests, `:architecture-tests:test` 31 tests; all 1394 pass. The totals are from the latest run of each module (`walletkit` at `bea56c548`, the others with Hide totals and the adversarial tests); the per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 829, 534 and 31. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 546 tests, `:architecture-tests:test` 31 tests; all 1411 pass, in one full run at `5693d9d41`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 546 and 31. The fork's own test classes:
 
 `walletkit`:
 
@@ -278,9 +278,9 @@ The code, tests and documentation of this fork were written with Claude Code (An
 
 ## Try it
 
-Debug build (pre-release): [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc3)
+Debug build (pre-release): [build-weekend-2026-rc4](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc4)
 
-- `unstoppable-kazakhstan-debug-testnet.apk`: built on 19 Dec 2026 from `883b4f692` with `-PzcashTestnet=true`. Zcash on testnet with a ZCASH TESTNET label; holds the cashier and the memo journal; no real funds. SHA-256 `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164`
+- `unstoppable-kazakhstan-debug-testnet.apk`: built on 19 Dec 2026 from `5693d9d41` with `-PzcashTestnet=true`. Zcash on testnet with a ZCASH TESTNET label; holds the cashier and the memo journal; no real funds. SHA-256 `ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1`
 
 For the cashier, add a watch wallet from a viewing key (Manage Wallets > Watch Wallet), then open Balance > ZEC > Cashier.
 

@@ -7,13 +7,12 @@ names its test; this page says how far those tests reach.
 
 | Module | Command | Last full run |
 |--------|---------|---------------|
-| `walletkit` | `./gradlew :walletkit:testDebugUnitTest` | 829 tests, all pass |
-| `walletkit-chain-zcash` | `./gradlew :walletkit-chain-zcash:testDebugUnitTest` | 534 tests, all pass |
+| `walletkit` | `./gradlew :walletkit:testDebugUnitTest` | 834 tests, all pass |
+| `walletkit-chain-zcash` | `./gradlew :walletkit-chain-zcash:testDebugUnitTest` | 546 tests, all pass |
 | `architecture-tests` | `./gradlew :architecture-tests:test` | 31 tests, all pass |
 
-The last full run of each module (19 Dec 2026, JDK 21) gave 1394 tests, none failing, with
-`detekt` clean and every string translated: `walletkit` at commit `bea56c548` (strict ZIP-321
-links), `walletkit-chain-zcash` and `architecture-tests` with the tips and the quiet signal.
+The last full run (19 Dec 2026, JDK 21), of all three modules at commit `5693d9d41`, gave 1411
+tests, none failing, with `detekt` clean and every string translated.
 
 What the unit tests reach: everything the cashier decides (memo, amounts, rate age, matching,
 expiry by blocks, the Z-report bytes, the receipt text, what the customer display carries, the
@@ -49,15 +48,16 @@ cashier watched a testnet viewing key.
   and it sent txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`. In this test setup the fund's address belongs to the same testnet
   wallet the cashier watches, so the cashier listed the payment under *Payments without an order*
   as *Memo names another shop*; it was not counted as an order.
-- **Found live, then fixed**: pasting a `zcash:` link into the recipient field of Send kept only the address, the amount and the memo were dropped (upstream behaviour), while scanning kept them. The fix came after this run and was not run on the emulator: a pasted link now fills the amount and memo as a scanned one does, and a refused link fills nothing (`PastedPaymentLinkTest`).
+- **Found live, then fixed**: pasting a `zcash:` link into the recipient field of Send kept only the address, the amount and the memo were dropped (upstream behaviour), while scanning kept them. The fix came after this run: a pasted link now fills the amount and memo as a scanned one does, and a refused link fills nothing (`PastedPaymentLinkTest`). It was then checked on the emulator, see order #9.
+- **Order #9**, with the rc4 APK (`build-weekend-2026-rc4`, built from `5693d9d41`): 200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`. Its link was pasted into Send, which filled the amount and the memo; sent as txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`. The cashier showed *Paid ✓*, block 4763123.
 
 Screens and clips of these runs are kept on the laptop, not in the repository.
 
 ## What never ran
 
-- The Z-report rows of the two paid orders above were not recorded; the refund note (an
+- The Z-report rows of the paid orders above were not recorded; the refund note (an
   overpaid order) was not seen on a device. No payment between two physical phones.
-- Of the features added on 19 Dec, only the receipt and the *Paid after expiry* mark were seen
+- Of the features added on 19 Dec, only the receipt, the *Paid after expiry* mark and the pasted-link fill were seen
   in the live run; the rate source line, shift check, public address notice, customer display,
   fee hint and block line were not checked on the emulator.
 - The talking cashier has not been heard on a device; TalkBack reading was not run on a device.

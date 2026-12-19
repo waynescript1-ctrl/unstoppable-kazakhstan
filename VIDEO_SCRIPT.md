@@ -43,7 +43,7 @@ Plain words, one scenario, real screens only. Each scene has the English line fo
 |---|---|---|---|
 | 1:45 | S10 | The payment on the testnet explorer: txid TODO. | Этот платёж в обозревателе testnet: txid TODO. |
 | 1:55 | S8 | The end of the day: a Z-report with its SHA-256. | Конец дня: Z-отчёт и его SHA-256. |
-| 2:05 | README test section | 1394 unit tests pass, 225 of them for the cashier: expiry by block, swapped links, paying twice, a stale rate. | Проходят 1394 модульных теста, из них 225 для кассы: истечение по блокам, подменённые ссылки, двойная оплата, устаревший курс. |
+| 2:05 | README test section | 1411 unit tests pass, 237 of them for the cashier: expiry by block, swapped links, paying twice, a stale rate. | Проходят 1411 модульных тестов, из них 237 для кассы: истечение по блокам, подменённые ссылки, двойная оплата, устаревший курс. |
 | 2:15 | GitHub PR pages #10080 and #10081 | Two changes were offered back to Unstoppable Wallet. | Два изменения предложены в сам Unstoppable Wallet. |
 | 2:22 | S9 | Try it: the testnet APK from release rc3, SHA-256 50255348…5164. | Попробуйте: testnet APK из релиза rc3, SHA-256 50255348…5164. |
 
