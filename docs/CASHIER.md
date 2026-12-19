@@ -476,7 +476,11 @@ payment came in and how much, so the cashier does not have to look at the screen
 - **What.** "Payment received" and the invoice's amount in tenge, as the cashier typed it, rounded
   to the whole tenge and said in words: *Paid* means what came in is within half a tenge of it.
   An amount that rounds to zero tenge is not said at all. Nothing else: no address, memo, invoice
-  code, shop name, order number or txid (`CashierVoice`, tests: `CashierVoiceTest`).
+  code, shop name, order number or txid (`CashierVoice`, tests: `CashierVoiceTest`). In each of
+  Kazakh, Russian and English the sentence is the same for an order paid on time, paid late,
+  overpaid, paid in two parts or paid in one transaction with another order: that order's own
+  invoice, never the last part or the transaction's whole amount; a waiting, expired, underpaid
+  or unmined order says nothing (`CashierVoiceStatesTest`).
 - **Numbers in words.** `CashierNumberWords` says 0 to 999 999 999 in Kazakh, Russian and English
   (Russian: *тысяча / тысячи / тысяч*, feminine *одна, две тысячи*; *тенге* does not change),
   tests: `CashierNumberWordsTest`.
