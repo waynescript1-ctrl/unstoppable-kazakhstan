@@ -109,7 +109,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 805 tests, `:walletkit-chain-zcash:testDebugUnitTest` 389 tests, `:architecture-tests:test` 30 tests; all 1224 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 808 tests, `:walletkit-chain-zcash:testDebugUnitTest` 406 tests, `:architecture-tests:test` 30 tests; all 1244 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -117,7 +117,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 805 tests, `
 - `ZcashPaymentUriTest`: 16 tests
 - `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (10), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
 - `UriEncodedSeparatorTest`: 2 tests (a percent-encoded `&`/`=` inside a value does not replace the amount, `zcash:` and `bitcoin:`); `AddressUriParserAmountTest` (9) is upstream's
-- `FallbackFiatRatesTest`: 17 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, the 24-hour history boundary, a stored rate that is not positive, keeping the last good rate on failure, a saved time ahead of the clock)
+- `FallbackFiatRatesTest`: 20 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, the 24-hour history boundary, a stored rate that is not positive, keeping the last good rate on failure, a saved time ahead of the clock, a rate older than 3 days or saved ahead of the clock is no rate)
 - `FallbackRateStatusTest`: 5 tests (the "rate unavailable" note belongs to the currency in use)
 - `FiatRateNoteTest`: 4 tests (the note under the balance total shows while the rate is missing and the balance is not hidden)
 - `ReceiveRequestGateTest`: 4 tests (Set Amount for a Zcash viewing key, for wallets with keys, and not for other watch accounts)
@@ -160,15 +160,16 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 805 tests, `
 - `CashierMatchTest`: 13 tests (expiry, late and unconfirmed payments, paid twice, a duplicate listing, underpaid, the rate of issue, code normalization, a renamed shop, wrong shop, unmatched payments of the day, several orders in one transaction, order)
 - `CashierLedgerTest`: 7 tests (order numbers, no order without shop, rate or amount, unique codes, pruning, JSON round trip, a damaged file)
 - `CashierAmountTest`: 3 tests (tenge as typed: spaces, comma, two decimals, the limit)
-- `CashierZReportTest`: 6 tests (the Z-report CSV row by row, no payer text in it, no cell that starts a formula, same bytes and hash, the day's summary, local midnight)
+- `CashierZReportTest`: 7 tests (the Z-report CSV row by row, no payer text in it, no cell that starts a formula, same bytes and hash, the day's summary, an unmined payment not counted as paid, local midnight)
 - `CashierDayTest`: 8 tests (an order issued before midnight and paid after it, an invoice open at midnight, a late payment for yesterday's order, an unmined payment for an older order, yesterday's settled orders, an unknown code, no shop name set, another shop)
-- `CashierRateTest`: 3 tests (the price's age checked at use, not at arrival; no or no positive price)
+- `CashierRateTest`: 4 tests (the price's age checked at use, not at arrival; no or no positive price; a tenge rate older than 3 days)
 - `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address)
 - `CashierCannotSpendTest`: 4 tests (the cashier only on a viewing-key wallet; that account holds the key and its birthday only, is a watch account, and does not print the key)
-- `CashierLedgerStoreTest`: 3 tests (the orders are one file in `cashier/`, an account id cannot lead elsewhere, a damaged file is kept aside)
+- `CashierLedgerStoreTest`: 6 tests (the orders are one file in `cashier/`, an account id cannot lead elsewhere, a damaged file is kept aside and reported, never replaces an earlier one, is never saved over; a good file is not damaged)
 - `CashierNumberWordsTest`: 6 tests (0 to 999 999 999 in Kazakh, Russian and English words: 0, 1, 2, 5, 11, 21, 100, 101, 1000, 1500, 2000, 4200, 21 000, a million, the largest; Russian тысяча/тысячи/тысяч and одна/две; words only, the range)
-- `CashierVoiceTest`: 7 tests (the talking cashier's sentences, rounding to the whole tenge, only Paid is spoken, nothing but "payment received" and the amount, the voice's language, offline voices only)
-- `CashierAnnouncerTest`: 9 tests (an order is announced once and only on a change to Paid seen live: not on screen open, not before the journal is read, a late payment, a top-up, overpaid, two at once, an order that comes back)
+- `CashierVoiceTest`: 10 tests (the talking cashier's sentences, rounding to the whole tenge, only Paid and mined is spoken, the invoice's amount, never zero tenge, nothing but "payment received" and the amount, the voice's language, offline voices only)
+- `CashierAnnouncerTest`: 13 tests (an order is announced once and only on a change to Paid and mined seen live: not on screen open, not before the journal is read, not while unmined, a payment that drops out, a block undone, a late payment, a top-up, overpaid, two at once, an order that comes back)
+- `CashierAnnounceQueueTest`: 5 tests (an announcement waits until it is said, in order, only while the order stays paid, at most 2 minutes, and is forgotten when the voice is turned off)
 - `MemoJournalCsvShareTest`: 4 tests (an export is one file in the cache's export folder, replaces the last one, cannot leave the folder; the file provider shares that folder only and is not exported)
 
 `architecture-tests`:
