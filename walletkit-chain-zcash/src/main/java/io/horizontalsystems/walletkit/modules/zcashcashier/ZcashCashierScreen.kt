@@ -185,7 +185,7 @@ private fun CashierList(
         item { form() }
         uiState.current?.let { current ->
             item { HsDivider() }
-            item { CurrentInvoice(current, uiState.currentUri, uiState.currentLinkFailed) }
+            item { CurrentInvoice(current, uiState.currentUri, uiState.currentLinkFailed, uiState.heightKnown) }
         }
         item { HsDivider() }
         item { LinkCheck(uiState.linkCheckText, uiState.linkCheck, onLinkCheckChange) }
@@ -320,7 +320,7 @@ private fun amountDescription(uiState: ZcashCashierUiState): String {
 }
 
 @Composable
-private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean) {
+private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean, heightKnown: Boolean) {
     val order = state.order
     val view = LocalView.current
     val context = LocalContext.current
@@ -339,7 +339,13 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean)
         ReceiptCard(state)
         if (uri == null) {
             caption_lucian(
-                text = stringResource(if (linkFailed) R.string.Zcash_Cashier_LinkCheckFailed else R.string.Zcash_Cashier_NoLink),
+                text = stringResource(
+                    when {
+                        linkFailed -> R.string.Zcash_Cashier_LinkCheckFailed
+                        !heightKnown -> R.string.Zcash_Cashier_NoHeight
+                        else -> R.string.Zcash_Cashier_NoLink
+                    }
+                ),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
             )
             return@Column

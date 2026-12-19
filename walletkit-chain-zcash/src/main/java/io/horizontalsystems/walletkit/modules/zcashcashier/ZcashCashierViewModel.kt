@@ -305,7 +305,8 @@ class ZcashCashierViewModel(
         val address = adapter.receiveAddress
         val shielded = addressShielded == true
         // a public address gets no invoice link: its payment would carry no memo and show everything
-        val link = current?.takeIf { shielded }?.let { CashierInvoice.shown(address, it.order) }
+        // nor while the tip is unknown: whether the invoice still holds its rate is told in blocks
+        val link = current?.takeIf { shielded && tipHeight != null }?.let { CashierInvoice.shown(address, it.order) }
         // createState runs on the main thread with every new state, so each change is seen once;
         // what settled stays queued until the screen reports it said, even if no screen listens now
         val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)

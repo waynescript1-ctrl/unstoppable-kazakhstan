@@ -179,8 +179,9 @@ object CashierMatch {
     /**
      * The status of [order] given its [payments], with [tipHeight] the chain tip the wallet knows.
      * An order with an issue height expires by blocks alone: once the tip reaches its
-     * [ShopOrder.expiryHeight]. While the tip is unknown it stays Waiting. [now], the phone's
-     * clock, decides only for an order saved before heights were kept.
+     * [ShopOrder.expiryHeight]. While the tip is unknown (after a restart offline, before the
+     * wallet has the height) the phone's clock [now] decides, as for an order saved before heights
+     * were kept: an hours-old order must not come back as Waiting with its stale rate.
      */
     fun state(order: ShopOrder, payments: List<OrderPayment>, now: Long, tipHeight: Long? = null): OrderState {
         val paid = payments.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
@@ -197,10 +198,13 @@ object CashierMatch {
         return OrderState(order, status, paid, payments, late = payments.any { isLate(order, it, tipHeight) })
     }
 
-    /** Whether no payment can still be mined in time for [order]. */
+    /**
+     * Whether no payment can still be mined in time for [order]: by blocks once the tip is known,
+     * by the clock ([ShopOrder.expiresAt]) while it is not or for an order without a height.
+     */
     fun isExpired(order: ShopOrder, now: Long, tipHeight: Long?): Boolean {
-        val expiry = order.expiryHeight ?: return now >= order.expiresAt
-        return tipHeight != null && tipHeight >= expiry
+        val expiry = order.expiryHeight
+        return if (expiry == null || tipHeight == null) now >= order.expiresAt else tipHeight >= expiry
     }
 
     /**

@@ -105,8 +105,12 @@ The Z-report does not list the product (its columns are unchanged).
   decides. *Late* is judged by the block the payment was mined in (after `issuedHeight + 12`),
   never by its timestamp; an unmined payment is late once the tip has reached the expiry height,
   since it can only be mined after it (`CashierMatch.isLate`).
-- While the wallet does not know the tip (offline from the start), a waiting order stays
-  *Waiting*; a payment is still judged by its block once mined. Orders saved before heights were
+- While the wallet does not know the tip (after a restart offline, before the SDK has the
+  height), the phone's clock decides instead: an unpaid order is *Expired* 15 minutes after issue
+  (`expiresAt`), so an hours-old order never comes back as *Waiting* with its stale rate, and the
+  current invoice shows no QR, link, Copy or Share until the height is known (it says it waits
+  for the block height). Once the tip is known, blocks decide again. A payment is still judged by
+  its block once mined, and never called late while the tip is unknown. Orders saved before heights were
   kept (no `issuedHeight` in the file) keep the old 15-minute clock rule. The clock still decides
   which day's book an order is on (the day runs from local midnight on the phone), and an unpaid
   order still open by blocks stays on today's book whatever the clock says.
@@ -300,8 +304,8 @@ and the engine's callbacks that report an utterance said are Android code, not u
 
 Orders live in the app's private files, `cashier/<account id>.json`, written atomically (a
 temporary file, then a rename). Orders older than 35 days are dropped; the order counter keeps
-counting. If the phone's date is more than 60 days after the newest order, its clock may have
-jumped ahead and pruning by it would drop every order: then nothing is dropped and the cashier
+counting. If the phone's date is more than 35 days after the newest order, pruning by it would
+drop even the newest order, so every order; its clock may have jumped ahead: then nothing is dropped and the cashier
 screen says to check the date (`CashierLedgerTest.aClockThatJumpedFarAheadDropsNoOrder`). A file that cannot be read is renamed `.damaged` (`.damaged-2`, `-3`… when one is
 already there, so an earlier one is never replaced) and a new ledger starts; the cashier screen
 then says in red that the saved orders could not be read, that their file was kept, and that
