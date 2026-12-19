@@ -4,6 +4,21 @@
 > **What can be checked:** whoever holds the payee's viewing key sees every payment with its memo and the order or campaign it pays: the shop owner for the shop, and anyone for the Ashyq Qor fund, which publishes its key. A cashier phone with that key cannot spend (`CashierCannotSpendTest`).\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
+### Check it in 5 minutes (no phone needed)
+
+1. Watch the [30 s recorded payment](docs/video/cashier-e2e.mp4): invoice, link pasted into Send, *Paid ✓* with the receipt (testnet, Android emulator).
+2. Run these and compare with the expected output (`#` lines):
+
+```
+curl -sLO https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/download/build-weekend-2026-rc4/unstoppable-kazakhstan-debug-testnet.apk && shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk
+# ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1  unstoppable-kazakhstan-debug-testnet.apk
+python3 -c "import base64,sys;m=sys.argv[1];print(base64.urlsafe_b64decode(m+'='*(-len(m)%4)).decode())" QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ
+# AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT   (order #10's memo, readable in its link; encrypted only on chain)
+./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests 'io.horizontalsystems.walletkit.modules.zcashcashier.*'
+# BUILD SUCCESSFUL; 243 cashier tests in walletkit-chain-zcash/build/test-results/testDebugUnitTest/ (needs JDK 21 and the Android SDK)
+```
+3. Read: [What is proven / what is not](#what-is-proven--what-is-not) · [Who learns what](docs/WHO_LEARNS_WHAT.md) · [Claims audit](docs/CLAIMS_AUDIT.md) (every factual sentence with its test, txid or limit).
+
 **Step 2 of the path of one donation** ([docs/path-of-money.svg](docs/path-of-money.svg)): the wallet that pays in tenge terms. The other steps are separate submissions: 1 [zip321-kit](https://github.com/waynescript1-ctrl/zip321-kit), 3 [zingo-zns-profile](https://github.com/waynescript1-ctrl/zingo-zns-profile), 4 [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor), 5 [Mör](https://github.com/waynescript1-ctrl/mor). The path donation was paid from this app: Wallet 1 scanned the fund's ZIP-321 QR from the gallery and sent 0.002 TAZ with the memo `AQ1|auyl-mektep|115X5DVS|path live: one donation`, txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019` ([HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)). The fund's own link (0.01 TAZ to `auyl-mektep`) is read by this wallet's strict ZIP-321 parser with its address, amount and memo (`CashierFundLinkTest`).
 
 ### Found in Zcash, and fixed
@@ -28,9 +43,7 @@ Proven, each by the test or recorded run named:
 - Live testnet payments of orders #7 to #9 on the Android emulator (ARM64 system image). With the build installed 19 Dec 14:50 (debug, testnet): order #7 (1 000 ₸ = 0.00323821 ZEC) paid from Unstoppable, txid `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`, turned *Paid ✓* in block 4763011; order #8 (300 ₸ = 0.00097291 ZEC) paid from Zingo, txid `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`, turned *Paid ✓ · Paid after expiry* with a receipt citing the txid. With the rc4 APK, order #9 (200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`) was paid with the rc4 APK by pasting its link into Send, which filled the amount and the memo: txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`, *Paid ✓* in block 4763123 ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)).
 - On an ARM emulator with the testnet build and the fund's viewing key: sync, the rate, an order issued with its QR, the order turning *Expired*, and the Z-report export with its SHA-256 ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#emulator-runs-arm-emulator-debug-build)).
 
-<p><img src="docs/img/live-u-cashier-invoice-qr.png" width="230" alt="Cashier: order #7, 1,000 ₸ = 0.00323821 ZEC, its QR and invoice code, Waiting"> <img src="docs/img/live-p2-paste-filled.png" width="230" alt="Send ZEC: the pasted link of order #9 filled 0.0006524 ZEC, a testnet address and the memo AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT"> <img src="docs/img/live-p4-paid9.png" width="230" alt="Cashier: orders #9, #8 and #7 Paid ✓ with their blocks; #8 Paid after expiry"></p>
-
-QR of order #7 → order #9's link pasted into Send, amount and memo filled → orders #7 to #9 *Paid ✓* (testnet, emulator).
+<p><img src="docs/img/live-u-cashier-invoice-qr.png" width="230" alt="Cashier: order #7, 1,000 ₸ = 0.00323821 ZEC, its QR and invoice code, Waiting"> <img src="docs/img/live-p2-paste-filled.png" width="230" alt="Send ZEC: the pasted link of order #9 filled 0.0006524 ZEC, a testnet address and the memo AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT"> <img src="docs/img/live-p4-paid9.png" width="230" alt="Cashier: orders #9, #8 and #7 Paid ✓ with their blocks; #8 Paid after expiry"><br>QR of order #7 → order #9's link pasted into Send, amount and memo filled → orders #7 to #9 <i>Paid ✓</i> (testnet, emulator).</p>
 
 Not proven:
 
@@ -40,26 +53,17 @@ Not proven:
 - Of the features added on 19 Dec, these were seen on the emulator with a record in the repository: the receipt, *Paid after expiry*, the pasted-link fill, and in the Kazakh run of order #11 the shift check, the rate source line, the fee hint and the block line ([clip](docs/video/cashier-e2e-kk.mp4)). Tips and the customer display were seen on the rc3 build, but that clip is not in the repository. The public address notice and the remainder QR were not seen there.
 - Addresses inside a link are checked by the Zcash SDK on the Send screen, which the JVM tests do not run (11 zip321-kit vectors whose address is written correctly but is not a valid address of the right network pass the URI parser).
 
-### How to verify our claims
-
-From a clone of `kazakhstan-edition`, with JDK 21 and the Android SDK (section 6):
+### How to verify our claims (from a clone of `kazakhstan-edition`, JDK 21, Android SDK; section 6)
 
 ```
 ./gradlew :walletkit:testDebugUnitTest :walletkit-chain-zcash:testDebugUnitTest   # ZIP-321, cashier, memo journal
 ./gradlew detekt :architecture-tests:test                                          # privacy rules, Paid only from notes
 ./gradlew :app:checkReleaseHasNoTestnetSwitch                                      # release builds cannot run testnet
 python3 .github/scripts/check_translations.py                                      # every string in all 11 languages
-shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk                             # rc4: ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1
 ```
 
 `scripts/verify-from-clone.sh` does the first two and the translation check from a fresh clone, builds the testnet APK and prints the tests per module and the APK's SHA-256 (a local build's hash differs from rc4's).
 
-Inside a cashier link (not on chain, where it is encrypted) the memo is plain base64url, readable by whoever sees the link (claim 2 of the threat model). Order #10's memo, decoded (the second line is the output):
-
-```
-python3 -c "import base64,sys;m=sys.argv[1];print(base64.urlsafe_b64decode(m+'='*(-len(m)%4)).decode())" QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ
-AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT
-```
 
 ## Try the cashier (2 minutes after sync)
 
@@ -144,7 +148,6 @@ What ran: the JVM tests above; on the emulator with the testnet build and the As
 This fork is one of five separate projects by the same author, each submitted on its own, that follow one gift (Aigerim from Pavlodar helps an animal shelter) in the order of the first lines above: the link is checked (1), she pays in tenge and the shop or fund sees *Paid* only once the payment is mined (2, this fork), the shelter's name leads to its address (3), her gift stays hidden while the fund's books stay open (4), and reports are sealed in Zcash (5). Only step 2 is in this repository; what the other projects do is not checked here.
 
 What this fork does today, step by step:
-
 - **Step 2.** The cashier with a viewing key turns a tenge amount into a ZIP-321 invoice at a fixed rate, and an order shows *Paid ✓* only once every payment for it is mined. Checked by JVM tests (see *Category I* above). It ran on an Android emulator with the testnet build: five invoices were paid on testnet and turned *Paid ✓* (orders #7 to #11). As step 2 of the path, Unstoppable scanned the fund's ZIP-321 QR from the gallery (0.002 TAZ, memo `AQ1|auyl-mektep|115X5DVS|path live: one donation`, both filled in) and sent it, txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`.
 - **Step 1.** The wallet refuses `zcash:` links that break ZIP 321 (see *Security* above), and the cashier shows a QR only when its link reads back as the order (`CashierLinkCheckTest`). The same links can be checked with zip321-kit.
 - **Step 4.** Set Amount builds AQ1 donation memos with a donor code, and the memo journal of a watch-only wallet reads the fund's payments by its public viewing key. This ran on the emulator with the fund's testnet transactions.
@@ -229,9 +232,8 @@ The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates belo
   - 17 Dec: ZIP-321 reading and building with memo and label, tenge with the National Bank rate, the Set Amount memo and label fields, Kazakh in the language list and the first Kazakh strings.
   - 18 Dec: all memos of a transaction, the AQ1 parser and the memo journal, the debug testnet switch, stricter ZIP-321 rules, the kind filter, direction rule, CSV export and its SHA-256, the campaign filter, AQ1 donation memos, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, the full Kazakh translation, emulator screenshots and recordings.
   - 19 Dec before 06:00 UTC: TalkBack labels, leaving out expired transactions, donor-code search as the receipt writes it, shared vector checks, test counts.
-- **During:** every commit after `cb3fe950b` (`git log cb3fe950b..kazakhstan-edition`). The first one is this README, rewritten to the buildz.cash template.
+- **During:** every commit after `cb3fe950b` (`git log cb3fe950b..kazakhstan-edition`). The first one is this README, rewritten to the buildz.cash template. So all features listed above existed before the event except the cashier with a viewing key, built during the event on 19 Dec; the event work is in the commits after `cb3fe950b`.
 
-So all features listed above existed before the event except the cashier with a viewing key, built during the event on 19 Dec; the event work is in the commits after `cb3fe950b`.
 
 ## Upstream contributions
 
