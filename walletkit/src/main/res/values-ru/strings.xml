@@ -2067,6 +2067,13 @@
     <string name="Zcash_Cashier_AmountHint">Сумма в тенге</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Курс тенге недоступен. Для счёта нужен текущий курс.</string>
+    <string name="Zcash_Cashier_RateSource">Цена ZEC: сервер цен, %1$s; курс ₸: Национальный банк Казахстана, %2$s</string>
+    <string name="Zcash_Cashier_PriceAgeNow">только что</string>
+    <string name="Zcash_Cashier_PriceAgeMinutes">%1$d мин назад</string>
+    <string name="Zcash_Cashier_PriceAgeHours">%1$d ч назад</string>
+    <string name="Zcash_Cashier_PriceAgeAhead">время цены опережает часы телефона</string>
+    <string name="Zcash_Cashier_PriceNone">цены ещё нет</string>
+    <string name="Zcash_Cashier_TengeRateNone">не загружен</string>
     <string name="Zcash_Cashier_NoHeight">Ждём высоту блока. Срок счёта считается в блоках.</string>
     <string name="Zcash_Cashier_Issue">Выставить счёт №%1$d</string>
     <string name="Zcash_Cashier_Products">Товары</string>

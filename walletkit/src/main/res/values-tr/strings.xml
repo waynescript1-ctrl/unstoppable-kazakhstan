@@ -2055,6 +2055,13 @@
     <string name="Zcash_Cashier_AmountHint">Tenge tutarı</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge kuru alınamadı. Fatura için güncel kur gerekir.</string>
+    <string name="Zcash_Cashier_RateSource">ZEC fiyatı: fiyat sunucusu, %1$s; ₸ kuru: Kazakistan Ulusal Bankası, %2$s</string>
+    <string name="Zcash_Cashier_PriceAgeNow">az önce</string>
+    <string name="Zcash_Cashier_PriceAgeMinutes">%1$d dk önce</string>
+    <string name="Zcash_Cashier_PriceAgeHours">%1$d sa önce</string>
+    <string name="Zcash_Cashier_PriceAgeAhead">bu telefonun saatinden ileri tarihli</string>
+    <string name="Zcash_Cashier_PriceNone">henüz fiyat yok</string>
+    <string name="Zcash_Cashier_TengeRateNone">yüklenmedi</string>
     <string name="Zcash_Cashier_NoHeight">Blok yüksekliği bekleniyor. Faturanın süresi blok olarak sayılır.</string>
     <string name="Zcash_Cashier_Issue">#%1$d siparişini oluştur</string>
     <string name="Zcash_Cashier_Products">Ürünler</string>

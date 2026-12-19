@@ -2059,6 +2059,13 @@
     <string name="Zcash_Cashier_AmountHint">Valor em tenge</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Cotação do tenge indisponível. Uma fatura precisa de uma cotação atual.</string>
+    <string name="Zcash_Cashier_RateSource">Preço do ZEC: servidor de preços, %1$s; taxa do ₸: Banco Nacional do Cazaquistão, %2$s</string>
+    <string name="Zcash_Cashier_PriceAgeNow">agora mesmo</string>
+    <string name="Zcash_Cashier_PriceAgeMinutes">há %1$d min</string>
+    <string name="Zcash_Cashier_PriceAgeHours">há %1$d h</string>
+    <string name="Zcash_Cashier_PriceAgeAhead">com horário à frente do relógio deste telefone</string>
+    <string name="Zcash_Cashier_PriceNone">ainda sem preço</string>
+    <string name="Zcash_Cashier_TengeRateNone">não carregada</string>
     <string name="Zcash_Cashier_NoHeight">Aguardando a altura do bloco. O prazo da fatura é contado em blocos.</string>
     <string name="Zcash_Cashier_Issue">Emitir pedido #%1$d</string>
     <string name="Zcash_Cashier_Products">Produtos</string>

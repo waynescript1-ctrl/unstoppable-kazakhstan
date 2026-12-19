@@ -2042,6 +2042,13 @@
     <string name="Zcash_Cashier_AmountHint">مبلغ به تنگه</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">نرخ تنگه در دسترس نیست. صورت‌حساب به نرخ کنونی نیاز دارد.</string>
+    <string name="Zcash_Cashier_RateSource">قیمت ZEC: سرور قیمت، %1$s؛ نرخ ₸: بانک ملی قزاقستان، %2$s</string>
+    <string name="Zcash_Cashier_PriceAgeNow">همین حالا</string>
+    <string name="Zcash_Cashier_PriceAgeMinutes">%1$d دقیقه پیش</string>
+    <string name="Zcash_Cashier_PriceAgeHours">%1$d ساعت پیش</string>
+    <string name="Zcash_Cashier_PriceAgeAhead">زمانش از ساعت این گوشی جلوتر است</string>
+    <string name="Zcash_Cashier_PriceNone">هنوز قیمتی نیامده</string>
+    <string name="Zcash_Cashier_TengeRateNone">بارگیری نشده</string>
     <string name="Zcash_Cashier_NoHeight">در انتظار ارتفاع بلاک. مهلت صورت‌حساب با بلاک شمرده می‌شود.</string>
     <string name="Zcash_Cashier_Issue">صدور سفارش #%1$d</string>
     <string name="Zcash_Cashier_Products">کالاها</string>

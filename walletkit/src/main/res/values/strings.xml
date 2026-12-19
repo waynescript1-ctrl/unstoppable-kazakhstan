@@ -2406,6 +2406,13 @@
     <string name="Zcash_Cashier_AmountHint">Amount in tenge</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge rate not available. An invoice needs a current rate.</string>
+    <string name="Zcash_Cashier_RateSource">ZEC price: price server, %1$s; ₸ rate: National Bank of Kazakhstan, %2$s</string>
+    <string name="Zcash_Cashier_PriceAgeNow">just now</string>
+    <string name="Zcash_Cashier_PriceAgeMinutes">%1$d min ago</string>
+    <string name="Zcash_Cashier_PriceAgeHours">%1$d h ago</string>
+    <string name="Zcash_Cashier_PriceAgeAhead">dated ahead of this phone\'s clock</string>
+    <string name="Zcash_Cashier_PriceNone">no price yet</string>
+    <string name="Zcash_Cashier_TengeRateNone">not loaded</string>
     <string name="Zcash_Cashier_NoHeight">Waiting for the block height. An invoice\'s time is counted in blocks.</string>
     <string name="Zcash_Cashier_Issue">Issue order #%1$d</string>
     <string name="Zcash_Cashier_Products">Products</string>

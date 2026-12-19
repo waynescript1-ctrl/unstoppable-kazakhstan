@@ -30,6 +30,11 @@ data class ZcashCashierUiState(
     val amountText: String,
     val amountKzt: BigDecimal?,
     val rateKztPerZec: BigDecimal?,
+    /** When the last price was priced (epoch seconds) and the tenge rate loaded (epoch ms): what the rate line tells. */
+    val priceTime: Long?,
+    val rateLoadedAtMs: Long?,
+    /** A refresh of the price may be asked now: at most one every [ZcashCashierViewModel.REFRESH_SECONDS]. */
+    val canRefresh: Boolean,
     /** The wallet knows the chain tip: an invoice counts its time in blocks from it. */
     val heightKnown: Boolean,
     val previewZec: BigDecimal?,
@@ -95,6 +100,7 @@ class ZcashCashierViewModel(
     private var tipHeight: Long? = null
     private var currentNumber: Int? = null
     private var exportSha256: String? = null
+    private var refreshedAt = 0L
 
     // nothing is written before the saved ledger is read: an early save would overwrite it
     private var loaded = false
@@ -218,6 +224,19 @@ class ZcashCashierViewModel(
         emitState()
     }
 
+    /**
+     * Asks for a new price through the wallet's usual path (`MarketKitWrapper.refreshCoinPrices`:
+     * the price server, and the National Bank only when its saved rate is older than 12 hours).
+     * No other server is asked; a tap within [REFRESH_SECONDS] of the last one does nothing.
+     */
+    fun onRefreshRates() {
+        val now = now()
+        if (now - refreshedAt in 0 until REFRESH_SECONDS) return
+        refreshedAt = now
+        viewModelScope.launch(Dispatchers.IO) { App.marketKit.refreshCoinPrices(KZT) }
+        emitState()
+    }
+
     fun onLinkCheckChange(value: String) {
         linkCheckText = value
         emitState()
@@ -273,6 +292,9 @@ class ZcashCashierViewModel(
             amountText = amountText,
             amountKzt = amount,
             rateKztPerZec = currentRate,
+            priceTime = price?.timestamp,
+            rateLoadedAtMs = App.marketKit.fallbackRateLoadedAt(KZT),
+            canRefresh = now - refreshedAt !in 0 until REFRESH_SECONDS,
             heightKnown = tipHeight != null,
             previewZec = preview,
             nextNumber = ledger.nextNumber,
@@ -309,11 +331,13 @@ class ZcashCashierViewModel(
             ZcashCashierViewModel(adapter, coinUid, CashierLedgerStore(filesDir, accountId), voiceSettings) as T
     }
 
-    private companion object {
-        const val KZT = "KZT"
-        const val TAG = "zcash-cashier"
-        const val TICK_MS = 15_000L
-        const val CODE_ATTEMPTS = 3
+    companion object {
+        /** The shortest time between two refreshes the cashier asks for. */
+        const val REFRESH_SECONDS = 30L
+        private const val KZT = "KZT"
+        private const val TAG = "zcash-cashier"
+        private const val TICK_MS = 15_000L
+        private const val CODE_ATTEMPTS = 3
     }
 }
 

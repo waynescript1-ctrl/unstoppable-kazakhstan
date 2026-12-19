@@ -2059,6 +2059,13 @@
     <string name="Zcash_Cashier_AmountHint">Betrag in Tenge</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge-Kurs nicht verfügbar. Eine Rechnung braucht einen aktuellen Kurs.</string>
+    <string name="Zcash_Cashier_RateSource">ZEC-Preis: Preisserver, %1$s; ₸-Kurs: Nationalbank Kasachstans, %2$s</string>
+    <string name="Zcash_Cashier_PriceAgeNow">gerade eben</string>
+    <string name="Zcash_Cashier_PriceAgeMinutes">vor %1$d Min.</string>
+    <string name="Zcash_Cashier_PriceAgeHours">vor %1$d Std.</string>
+    <string name="Zcash_Cashier_PriceAgeAhead">Zeitstempel liegt vor der Uhr dieses Telefons</string>
+    <string name="Zcash_Cashier_PriceNone">noch kein Preis</string>
+    <string name="Zcash_Cashier_TengeRateNone">nicht geladen</string>
     <string name="Zcash_Cashier_NoHeight">Warte auf die Blockhöhe. Die Frist einer Rechnung zählt in Blöcken.</string>
     <string name="Zcash_Cashier_Issue">Bestellung #%1$d ausstellen</string>
     <string name="Zcash_Cashier_Products">Produkte</string>

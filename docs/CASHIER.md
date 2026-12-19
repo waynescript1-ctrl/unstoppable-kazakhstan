@@ -66,6 +66,15 @@ The Z-report does not list the product (its columns are unchanged).
   The National Bank rate the price was converted with must be usable too: one loaded more than
   3 days ago (every reload since failed) counts as no rate (`FallbackFiatRates.MAX_RATE_AGE_MS`),
   so the screen shows *rate unavailable* and no tenge invoice is issued.
+- **Where the rate comes from.** Under the amount a grey line names both sources and their age:
+  *ZEC price: price server, 2 min ago; ₸ rate: National Bank of Kazakhstan, 19.12.2026*
+  (`CashierRateSource`). The age is the price's own time against the phone's clock, in minutes,
+  then hours; a price dated more than a minute ahead says so instead of an age. The date is the
+  Almaty day the saved National Bank rate was loaded, shown even when that rate is too old to
+  use, so the cashier sees why there is no invoice. **Refresh** asks for a new price through the
+  wallet's usual path (`MarketKitWrapper.refreshCoinPrices`: the price server, and the National
+  Bank only when its saved rate is older than 12 hours); no other server is asked, and it can be
+  tapped once every 30 seconds.
 - The rate is **fixed in the order at the moment of issue**. Matching, the tolerance and the tenge
   value of what came in all use that rate, whatever the rate does later.
 - An invoice holds its rate for **12 blocks**, about 15 minutes at Zcash's 75-second block

@@ -121,6 +121,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
                     onAmountChange = viewModel::onAmountChange,
                     onAnnounceChange = viewModel::onAnnounceChange,
                     onProduct = viewModel::onProduct,
+                    onRefresh = viewModel::onRefreshRates,
                 )
             },
             exportTitle = exportTitle,
@@ -147,6 +148,7 @@ private fun Forms(
     onAmountChange: (String) -> Unit,
     onAnnounceChange: (Boolean) -> Unit,
     onProduct: (ProductAction) -> Boolean,
+    onRefresh: () -> Unit,
 ) {
     Column {
         IssueForm(
@@ -157,6 +159,7 @@ private fun Forms(
             onAnnounceChange = onAnnounceChange,
             issueEnabled = issueEnabled && uiState.canIssue,
             onIssue = { onIssue(null) },
+            onRefresh = onRefresh,
         )
         ProductList(
             products = uiState.products,
@@ -219,6 +222,7 @@ private fun IssueForm(
     onAnnounceChange: (Boolean) -> Unit,
     issueEnabled: Boolean,
     onIssue: () -> Unit,
+    onRefresh: () -> Unit,
 ) {
     val shopError = uiState.shopInput.isNotBlank() && !Aq1DonationMemo.isCampaign(Aq1DonationMemo.normalizeCampaign(uiState.shopInput))
     Column(
@@ -258,6 +262,7 @@ private fun IssueForm(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             trailing = { subhead1_leah(TENGE) },
         )
+        RateSourceLine(uiState.priceTime, uiState.rateLoadedAtMs, uiState.canRefresh, onRefresh)
         HSButton(
             modifier = Modifier.fillMaxWidth(),
             title = stringResource(R.string.Zcash_Cashier_Issue, uiState.nextNumber),

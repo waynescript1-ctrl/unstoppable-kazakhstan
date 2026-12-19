@@ -41,6 +41,13 @@ class FallbackFiatRates(
     fun rate(currencyCode: String): BigDecimal? =
         if (currencyCode == KZT && (now() - store.updatedAt) in 0..MAX_RATE_AGE_MS) store.rate?.takeIf { it.signum() > 0 } else null
 
+    /**
+     * When the saved rate was loaded (epoch milliseconds), stale or not, so a screen can say how old
+     * the rate it shows is; null when no positive rate was ever saved. Reads only the saved values.
+     */
+    fun loadedAt(currencyCode: String): Long? =
+        store.updatedAt.takeIf { currencyCode == KZT && it > 0 && store.rate?.signum() == 1 }
+
     /** Loads a new rate when the cached one is older than 12 hours; keeps the old one on failure. */
     fun refreshIfStale(currencyCode: String): Boolean {
         if (currencyCode != KZT || isFresh()) return false
