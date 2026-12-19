@@ -2091,6 +2091,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">결제됨: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">거래: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">블록 시각: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">블록: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">구매자용: 결제 내역만 있고 가게 주소와 메모는 없습니다.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">QR 보기</string>
     <string name="Zcash_Cashier_Receipt_HideQr">QR 숨기기</string>

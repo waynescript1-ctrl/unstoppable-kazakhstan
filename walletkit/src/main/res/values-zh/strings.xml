@@ -2095,6 +2095,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">已付：%1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">交易：%1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">上链时间：%1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">区块：%1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">给买家：只写已付金额，不含店铺地址和备注。</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">显示二维码</string>
     <string name="Zcash_Cashier_Receipt_HideQr">隐藏二维码</string>

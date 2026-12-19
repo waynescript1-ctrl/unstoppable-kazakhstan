@@ -2103,6 +2103,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">Bezahlt: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">Transaktion: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">Im Block: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">Block: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">Für den Käufer: was bezahlt wurde, ohne Adresse des Ladens und ohne Memo.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">QR zeigen</string>
     <string name="Zcash_Cashier_Receipt_HideQr">QR ausblenden</string>

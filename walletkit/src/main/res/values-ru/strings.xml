@@ -2111,6 +2111,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">Оплачено: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">Транзакция: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">В блоке: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">Номер блока: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">Для покупателя: что оплачено, без адреса магазина и мемо.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">Показать QR</string>
     <string name="Zcash_Cashier_Receipt_HideQr">Скрыть QR</string>

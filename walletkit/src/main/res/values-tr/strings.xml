@@ -2099,6 +2099,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">Ödenen: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">İşlem: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">Blokta: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">Blok: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">Alıcı için: ödenen tutar, mağaza adresi ve not olmadan.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">QR göster</string>
     <string name="Zcash_Cashier_Receipt_HideQr">QR gizle</string>

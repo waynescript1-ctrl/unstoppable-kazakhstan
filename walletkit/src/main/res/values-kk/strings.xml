@@ -1887,6 +1887,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">Төленді: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">Транзакция: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">Блокта: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">Блок нөмірі: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">Сатып алушыға: не төленгені, дүкен мекенжайы мен мемосыз.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">QR көрсету</string>
     <string name="Zcash_Cashier_Receipt_HideQr">QR жасыру</string>
