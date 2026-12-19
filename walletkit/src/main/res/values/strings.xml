@@ -2456,6 +2456,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">Paste a link said to be this cashier\'s, such as one sent to a customer, to see whether it pays this wallet.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Not a Zcash payment link this wallet accepts.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">Do not use this link: it pays another address, not this cashier. The QR code or link may have been swapped.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">This wallet\'s address is not ready yet, so the link cannot be checked. Try again in a moment.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">Do not use this link: it names order #%1$d, but its amount or memo differ from the order.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">This link pays this cashier but names no order of this phone. Do not take it as a paid order.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">This link is order #%1$d as issued: this cashier\'s address, amount and memo.</string>

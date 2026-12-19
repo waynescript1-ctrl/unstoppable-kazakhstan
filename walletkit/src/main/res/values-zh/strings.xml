@@ -2101,6 +2101,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">粘贴一个据称来自本收银台的链接（例如发给顾客的链接），查看它是否付款到本钱包。</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">这不是本钱包接受的 Zcash 付款链接。</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">请勿使用此链接：它付款到其他地址，而不是本收银台。二维码或链接可能已被调换。</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">此钱包的地址尚未就绪，因此无法检查链接。请稍后再试。</string>
     <string name="Zcash_Cashier_CheckLink_Changed">请勿使用此链接：它指向订单 #%1$d，但金额或备注与订单不符。</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">此链接付款到本收银台，但未指向本手机的任何订单。不要将其视为已付订单。</string>
     <string name="Zcash_Cashier_CheckLink_Matches">此链接就是开出的订单 #%1$d：本收银台的地址、金额和备注。</string>

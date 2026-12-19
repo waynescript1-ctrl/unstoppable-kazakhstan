@@ -335,6 +335,9 @@ chat, sends the customer's money elsewhere. Two checks (`CashierLinkCheck`, test
     so an edited note or tenge amount is caught too);
   - *pays this cashier but names no order of this phone*;
   - *not a Zcash payment link this wallet accepts* (also every link the ZIP-321 rules refuse);
+  - *this wallet's address is not ready yet, so the link cannot be checked* while the wallet has
+    not given its address yet: still refused, only not called another address
+    (`CashierLinkCheckTest.withoutAnAddressOfItsOwnTheCashierPassesNoLink`);
   - only an exact match says *order #n as issued*.
 
 Limits: the cashier's own address is the wallet's receive address, which is the same on every

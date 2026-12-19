@@ -2106,6 +2106,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">Collez un lien présenté comme venant de cette caisse, par exemple envoyé à un client, pour voir s\'il paie ce portefeuille.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Ce n\'est pas un lien de paiement Zcash accepté par ce portefeuille.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">N\'utilisez pas ce lien : il paie une autre adresse, pas cette caisse. Le QR code ou le lien a peut-être été remplacé.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">L\'adresse de ce portefeuille n\'est pas encore prête, le lien ne peut donc pas être vérifié. Réessayez dans un instant.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">N\'utilisez pas ce lien : il nomme la commande n° %1$d, mais son montant ou son mémo diffèrent de la commande.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Ce lien paie cette caisse mais ne nomme aucune commande de ce téléphone. Ne le considérez pas comme une commande payée.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Ce lien est la commande n° %1$d telle qu\'émise : adresse de cette caisse, montant et mémo.</string>

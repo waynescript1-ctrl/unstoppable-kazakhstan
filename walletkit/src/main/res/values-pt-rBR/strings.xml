@@ -2109,6 +2109,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">Cole um link que seria deste caixa, como um enviado a um cliente, para ver se ele paga esta carteira.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Não é um link de pagamento Zcash aceito por esta carteira.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">Não use este link: ele paga outro endereço, não este caixa. O QR code ou o link pode ter sido trocado.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">O endereço desta carteira ainda não está pronto, então o link não pode ser verificado. Tente de novo em instantes.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">Não use este link: ele cita o pedido #%1$d, mas o valor ou o memo diferem do pedido.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Este link paga este caixa, mas não cita nenhum pedido deste telefone. Não o considere um pedido pago.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Este link é o pedido #%1$d como emitido: endereço deste caixa, valor e memo.</string>

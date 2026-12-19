@@ -1893,6 +1893,7 @@
     <string name="Zcash_Cashier_CheckLink_Description">Осы кассанікі деп берілген сілтемені (мысалы, сатып алушыға жіберілгенін) қойып, ол бойынша төлем осы әмиянға түсетінін тексеріңіз.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Бұл әмиян қабылдайтын Zcash төлем сілтемесі емес.</string>
     <string name="Zcash_Cashier_CheckLink_OtherAddress">Бұл сілтемені қолданбаңыз: ол бойынша төлем осы кассаға емес, басқа мекенжайға түседі. QR-код не сілтеме ауыстырылған болуы мүмкін.</string>
+    <string name="Zcash_Cashier_CheckLink_AddressNotReady">Бұл әмиянның мекенжайы әлі дайын емес, сондықтан сілтемені тексеру мүмкін емес. Сәлден соң қайталап көріңіз.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">Бұл сілтемені қолданбаңыз: онда №%1$d тапсырыс аталған, бірақ сомасы не мемосы тапсырыспен сәйкес емес.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Бұл сілтеме бойынша төлем осы кассаға түседі, бірақ онда бұл телефонның бірде-бір тапсырысы аталмаған. Оны төленген тапсырыс деп санамаңыз.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Бұл сілтеме №%1$d тапсырыстың шығарылған күйіндегі шоты: осы кассаның мекенжайы, сомасы және мемосы.</string>

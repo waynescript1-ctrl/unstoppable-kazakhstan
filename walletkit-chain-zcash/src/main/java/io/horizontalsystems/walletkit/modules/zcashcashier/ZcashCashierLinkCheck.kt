@@ -51,6 +51,7 @@ private fun LinkCheckResult(result: CashierLinkCheck.Result) {
     val text = when (result) {
         CashierLinkCheck.Result.NotALink -> stringResource(R.string.Zcash_Cashier_CheckLink_Invalid)
         CashierLinkCheck.Result.OtherAddress -> stringResource(R.string.Zcash_Cashier_CheckLink_OtherAddress)
+        CashierLinkCheck.Result.AddressNotReady -> stringResource(R.string.Zcash_Cashier_CheckLink_AddressNotReady)
         CashierLinkCheck.Result.NoOrder -> stringResource(R.string.Zcash_Cashier_CheckLink_NoOrder)
         is CashierLinkCheck.Result.Changed -> stringResource(R.string.Zcash_Cashier_CheckLink_Changed, result.number)
         is CashierLinkCheck.Result.Matches -> stringResource(R.string.Zcash_Cashier_CheckLink_Matches, result.number)
