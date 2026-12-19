@@ -2049,6 +2049,9 @@
     <string name="Zcash_Cashier_ShopDescription">拉丁字母、数字和连字符，例如 dukeni-almaty。会写入每张账单的备注。</string>
     <string name="Zcash_Cashier_ShopInvalid">1 到 48 个字符：a-z、0-9 和连字符，不能在开头或结尾</string>
     <string name="Zcash_Cashier_AmountHint">坚戈金额</string>
+    <string name="Zcash_Cashier_AmountInvalid">请输入 0.01 至 100 000 000 ₸ 的金额，最多两位小数。</string>
+    <string name="Zcash_Cashier_AmountTooSmall">金额太小：按此汇率不足 1 zatoshi（0.00000001 ZEC）。</string>
+    <string name="Zcash_Cashier_RoundedUp">已向上取整到 zatoshi</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">坚戈汇率不可用。开具账单需要当前汇率。</string>
     <string name="Zcash_Cashier_RateSource">ZEC 价格：价格服务器，%1$s；₸ 汇率：哈萨克斯坦国家银行，%2$s</string>
@@ -2143,6 +2146,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">小费 %1$s · 合计 %2$s</string>
     <string name="Zcash_Cashier_TipLine">小费：%1$s</string>
+    <string name="Zcash_Cashier_Minimum">最低账单（可选）</string>
+    <string name="Zcash_Cashier_MinimumDescription">低于此金额不开账单。不设最低金额请留空。</string>
+    <string name="Zcash_Cashier_BelowMinimum">低于商店的最低金额 %1$s。</string>
+    <string name="Zcash_Cashier_ShopLink">商店链接</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">只有商店的地址和名称，不含金额和备注：用于社交媒体或招牌。金额由付款人填写；这样的付款没有订单，列在无订单付款中。</string>
+    <string name="Zcash_Cashier_ShopLinkQr">%1$s 链接的二维码</string>
+    <string name="Zcash_Cashier_ShiftQr">班次报告二维码</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">给会计：日期、订单数、已付订单、合计以及今日 Z 报告的 SHA-256。不含地址、备注或账单代码。</string>
     <string name="Zcash_Cashier_Signal">静音提示</string>
     <string name="Zcash_Cashier_SignalDescription">订单付款后，手机振动，屏幕闪一下绿色，可与语音同时使用或代替语音。</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">未安装可离线使用的哈萨克语、俄语或英语语音</string>

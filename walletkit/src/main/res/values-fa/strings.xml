@@ -2040,6 +2040,9 @@
     <string name="Zcash_Cashier_ShopDescription">حروف لاتین، رقم و خط تیره، مثلاً dukeni-almaty. در یادداشت هر صورت‌حساب می‌آید.</string>
     <string name="Zcash_Cashier_ShopInvalid">۱ تا ۴۸ نویسه: a-z، 0-9 و خط تیره، نه در ابتدا یا انتها</string>
     <string name="Zcash_Cashier_AmountHint">مبلغ به تنگه</string>
+    <string name="Zcash_Cashier_AmountInvalid">مبلغی از ۰٫۰۱ تا ۱۰۰٬۰۰۰٬۰۰۰ ₸ با حداکثر دو رقم اعشار وارد کنید.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">خیلی کم است: با این نرخ کمتر از ۱ زاتوشی (۰٫۰۰۰۰۰۰۰۱ ZEC) می‌ارزد.</string>
+    <string name="Zcash_Cashier_RoundedUp">به بالا تا زاتوشی گرد شد</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">نرخ تنگه در دسترس نیست. صورت‌حساب به نرخ کنونی نیاز دارد.</string>
     <string name="Zcash_Cashier_RateSource">قیمت ZEC: سرور قیمت، %1$s؛ نرخ ₸: بانک ملی قزاقستان، %2$s</string>
@@ -2134,6 +2137,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">انعام %1$s · جمع %2$s</string>
     <string name="Zcash_Cashier_TipLine">انعام: %1$s</string>
+    <string name="Zcash_Cashier_Minimum">حداقل صورت‌حساب (اختیاری)</string>
+    <string name="Zcash_Cashier_MinimumDescription">صورت‌حسابی کمتر از این صادر نمی‌شود. اگر حداقلی ندارید خالی بگذارید.</string>
+    <string name="Zcash_Cashier_BelowMinimum">کمتر از حداقل فروشگاه: %1$s.</string>
+    <string name="Zcash_Cashier_ShopLink">پیوند فروشگاه</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">فقط نشانی و نام فروشگاه، بدون مبلغ و بدون یادداشت: برای شبکه‌های اجتماعی یا تابلو. مبلغ را پرداخت‌کننده وارد می‌کند؛ چنین پرداختی سفارش ندارد و در پرداخت‌های بدون سفارش می‌آید.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">کد QR پیوند %1$s</string>
+    <string name="Zcash_Cashier_ShiftQr">QR گزارش شیفت</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">برای حسابدار: تاریخ، سفارش‌ها، سفارش‌های پرداخت‌شده، جمع‌ها و SHA-256 گزارش Z امروز. بدون نشانی، یادداشت یا کد صورت‌حساب.</string>
     <string name="Zcash_Cashier_Signal">علامت بی‌صدا</string>
     <string name="Zcash_Cashier_SignalDescription">وقتی سفارشی پرداخت شود، گوشی می‌لرزد و صفحه سبز چشمک می‌زند؛ همراه با صدا یا به جای آن.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">هیچ صدای آفلاینی به زبان قزاقی، روسی یا انگلیسی نصب نشده است</string>

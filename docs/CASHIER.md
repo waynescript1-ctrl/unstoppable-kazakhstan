@@ -70,6 +70,26 @@ and its matching are unchanged. The list is kept in the ledger file (`products`)
 with the *Remove* button next to each product (`CashierProducts`, tests: `CashierProductTest`).
 The Z-report lists the product in its `product` column.
 
+## Minimum invoice
+
+Under the shop name the cashier may set the shop's minimum invoice in tenge (empty: none, the
+default). An invoice below it, tip included, is not issued: the amount field turns red with
+*Below the shop's minimum of 100 ₸*, and products whose price (with the chosen tip) is below it
+cannot be tapped. The minimum is kept in the ledger file (`minKzt`), so it is removed with the
+wallet; one edited in the file to something that is no amount is dropped (no minimum), never the
+ledger (`CashierLedger.withMinimum`, `meetsMinimum`, `CashierAmount.sellable`; tests:
+`CashierShareTest`).
+
+## Shop link
+
+Below the link check, the shop's own link: a ZIP-321 request with the shop's shielded address and
+its name as the label, and nothing else (`zcash:<address>?label=<shop>`), for social media or a
+sign, with a QR code on request, Copy and Share. The payer types the amount; such a payment has no
+order and is listed under payments without an order (`no_order_memo` in the Z-report). Like an
+invoice, it is shown only after it reads back, through the wallet's own parser, as exactly that
+address and name with no amount, memo or message, and only for a shielded address and a valid
+shop name (`CashierShopLink`; tests: `CashierShareTest`).
+
 ## Tips
 
 Before the invoice is issued the cashier can add a tip: *No tip*, *+5%* or *+10%* above the Issue
@@ -86,8 +106,14 @@ not ask for. Tests: `CashierTipTest`.
 
 ## Amounts and the rate
 
-- The cashier types tenge (up to 100 000 000 ₸, two decimals, `,` or `.`).
-- The ZEC amount is `tenge / rate`, rounded half up to the zatoshi, where *rate* is the price of
+- The cashier types tenge (up to 100 000 000 ₸, two decimals, `,` or `.`). Zero, a sign, a third
+  decimal or more than the limit (also once a tip is added) turns the field red with *Enter an
+  amount from 0.01 to 100 000 000 ₸ with at most two decimals*; an amount worth less than one
+  zatoshi at the rate with *Too small: worth less than 1 zatoshi*. Neither can be issued
+  (`CashierAmount.check`, `CashierAmount.preview`; tests: `CashierAmountTest`).
+- The ZEC amount is `tenge / rate`, rounded **up** to the next zatoshi, so rounding never pays the
+  shop less than it asked; the line under the amount then says *rounded up to the zatoshi*. An
+  amount worth less than one zatoshi is refused, not rounded up to one. *Rate* is the price of
   one ZEC in tenge that the wallet shows at that moment (the app's price server, converted with the
   National Bank of Kazakhstan rate when needed). An expired price does not count: without a
   current rate no invoice can be issued. The price's age is checked whenever the screen updates
@@ -285,6 +311,23 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
 formula. The day runs from local midnight on the phone.
+
+**Shift report QR.** Under the day's summary, *Show QR* builds one QR code for the accountant
+(`CashierShiftQr`), as text:
+
+    Z-report
+    shop: dukeni-almaty
+    date: 2026-12-19
+    orders: 12
+    paid: 10
+    total_kzt: 25000
+    total_zec: 0.1
+    csv_sha256: <64 hex digits>
+
+The figures are those of the day's summary (*paid*: orders paid and mined; the totals: what came
+in for the day's orders, at each order's rate of issue), and the hash is the SHA-256 of the
+Z-report file the export writes at that moment, so the CSV sent later can be checked against it.
+It carries no address, memo, invoice code or txid (tests: `CashierShareTest`).
 
 ## Talking cashier
 

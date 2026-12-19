@@ -2057,6 +2057,9 @@
     <string name="Zcash_Cashier_ShopDescription">Lateinische Buchstaben, Ziffern und Bindestriche, z. B. dukeni-almaty. Steht im Memo jeder Rechnung.</string>
     <string name="Zcash_Cashier_ShopInvalid">1 bis 48 Zeichen: a-z, 0-9 und Bindestriche, nicht am Anfang oder Ende</string>
     <string name="Zcash_Cashier_AmountHint">Betrag in Tenge</string>
+    <string name="Zcash_Cashier_AmountInvalid">Gib einen Betrag von 0,01 bis 100 000 000 ₸ mit höchstens zwei Nachkommastellen ein.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Zu klein: zu diesem Kurs weniger als 1 Zatoshi (0,00000001 ZEC) wert.</string>
+    <string name="Zcash_Cashier_RoundedUp">auf den Zatoshi aufgerundet</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge-Kurs nicht verfügbar. Eine Rechnung braucht einen aktuellen Kurs.</string>
     <string name="Zcash_Cashier_RateSource">ZEC-Preis: Preisserver, %1$s; ₸-Kurs: Nationalbank Kasachstans, %2$s</string>
@@ -2151,6 +2154,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Trinkgeld %1$s · gesamt %2$s</string>
     <string name="Zcash_Cashier_TipLine">Trinkgeld: %1$s</string>
+    <string name="Zcash_Cashier_Minimum">Mindestbetrag (optional)</string>
+    <string name="Zcash_Cashier_MinimumDescription">Darunter wird keine Rechnung ausgestellt. Leer lassen für keinen Mindestbetrag.</string>
+    <string name="Zcash_Cashier_BelowMinimum">Unter dem Mindestbetrag des Ladens von %1$s.</string>
+    <string name="Zcash_Cashier_ShopLink">Shop-Link</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">Nur Adresse und Name des Ladens, ohne Betrag und ohne Memo: für soziale Medien oder ein Schild. Den Betrag gibt der Zahler ein; eine solche Zahlung hat keine Bestellung und steht bei den Zahlungen ohne Bestellung.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">QR-Code des Links von %1$s</string>
+    <string name="Zcash_Cashier_ShiftQr">Schichtbericht als QR</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">Für die Buchhaltung: Datum, Bestellungen, bezahlte Bestellungen, Summen und der SHA-256 des heutigen Z-Berichts. Keine Adressen, Memos oder Rechnungscodes.</string>
     <string name="Zcash_Cashier_Signal">Stilles Signal</string>
     <string name="Zcash_Cashier_SignalDescription">Wenn eine Bestellung bezahlt ist, vibriert das Telefon und der Bildschirm blinkt grün, zusammen mit der Stimme oder statt ihrer.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Keine kasachische, russische oder englische Offline-Stimme installiert</string>

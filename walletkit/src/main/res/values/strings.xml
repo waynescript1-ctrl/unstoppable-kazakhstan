@@ -2404,6 +2404,9 @@
     <string name="Zcash_Cashier_ShopDescription">Latin letters, digits and dashes, e.g. dukeni-almaty. It goes into every invoice memo.</string>
     <string name="Zcash_Cashier_ShopInvalid">1 to 48 characters: a-z, 0-9 and dashes, not first or last</string>
     <string name="Zcash_Cashier_AmountHint">Amount in tenge</string>
+    <string name="Zcash_Cashier_AmountInvalid">Enter an amount from 0.01 to 100 000 000 ₸ with at most two decimals.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Too small: worth less than 1 zatoshi (0.00000001 ZEC) at this rate.</string>
+    <string name="Zcash_Cashier_RoundedUp">rounded up to the zatoshi</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge rate not available. An invoice needs a current rate.</string>
     <string name="Zcash_Cashier_RateSource">ZEC price: price server, %1$s; ₸ rate: National Bank of Kazakhstan, %2$s</string>
@@ -2498,6 +2501,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">Tip %1$s · total %2$s</string>
     <string name="Zcash_Cashier_TipLine">Tip: %1$s</string>
+    <string name="Zcash_Cashier_Minimum">Minimum invoice (optional)</string>
+    <string name="Zcash_Cashier_MinimumDescription">No invoice below it is issued. Leave empty for no minimum.</string>
+    <string name="Zcash_Cashier_BelowMinimum">Below the shop\'s minimum of %1$s.</string>
+    <string name="Zcash_Cashier_ShopLink">Shop link</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">Your shop\'s address and name only, with no amount and no memo: for social media or a sign. The payer types the amount; such a payment has no order and is listed under payments without an order.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">QR code of the link of %1$s</string>
+    <string name="Zcash_Cashier_ShiftQr">Shift report QR</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">For the accountant: date, orders, paid orders, totals and the SHA-256 of today\'s Z-report. No addresses, memos or invoice codes.</string>
     <string name="Zcash_Cashier_Signal">Quiet signal</string>
     <string name="Zcash_Cashier_SignalDescription">When an order is paid, the phone vibrates and the screen flashes green, with the voice or instead of it.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">No Kazakh, Russian or English voice is installed for offline speech</string>

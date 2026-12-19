@@ -2065,6 +2065,9 @@
     <string name="Zcash_Cashier_ShopDescription">Латинские буквы, цифры и дефисы, например dukeni-almaty. Попадает в мемо каждого счёта.</string>
     <string name="Zcash_Cashier_ShopInvalid">От 1 до 48 символов: a-z, 0-9 и дефисы, не первым и не последним</string>
     <string name="Zcash_Cashier_AmountHint">Сумма в тенге</string>
+    <string name="Zcash_Cashier_AmountInvalid">Введите сумму от 0,01 до 100 000 000 ₸, не больше двух знаков после запятой.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Слишком мало: по этому курсу меньше 1 затоши (0,00000001 ZEC).</string>
+    <string name="Zcash_Cashier_RoundedUp">округлено вверх до затоши</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Курс тенге недоступен. Для счёта нужен текущий курс.</string>
     <string name="Zcash_Cashier_RateSource">Цена ZEC: сервер цен, %1$s; курс ₸: Национальный банк Казахстана, %2$s</string>
@@ -2159,6 +2162,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Чаевые %1$s · итого %2$s</string>
     <string name="Zcash_Cashier_TipLine">Чаевые: %1$s</string>
+    <string name="Zcash_Cashier_Minimum">Минимальный счёт (необязательно)</string>
+    <string name="Zcash_Cashier_MinimumDescription">Счета меньше этой суммы не выставляются. Оставьте пустым, если минимума нет.</string>
+    <string name="Zcash_Cashier_BelowMinimum">Меньше минимума магазина: %1$s.</string>
+    <string name="Zcash_Cashier_ShopLink">Ссылка магазина</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">Только адрес и название магазина, без суммы и мемо: для соцсетей или вывески. Сумму вводит плательщик; такой платёж не привязан к заказу и попадает в платежи без заказа.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">QR-код ссылки %1$s</string>
+    <string name="Zcash_Cashier_ShiftQr">QR-отчёт за смену</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">Для бухгалтера: дата, заказы, оплаченные заказы, итоги и SHA-256 сегодняшнего Z-отчёта. Без адресов, мемо и кодов счетов.</string>
     <string name="Zcash_Cashier_Signal">Тихий сигнал</string>
     <string name="Zcash_Cashier_SignalDescription">Когда заказ оплачен, телефон вибрирует и экран вспыхивает зелёным — вместе с голосом или вместо него.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Не установлен ни казахский, ни русский, ни английский голос для офлайн-озвучки</string>

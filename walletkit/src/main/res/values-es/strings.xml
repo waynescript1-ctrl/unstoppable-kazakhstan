@@ -2052,6 +2052,9 @@
     <string name="Zcash_Cashier_ShopDescription">Letras latinas, dígitos y guiones, p. ej. dukeni-almaty. Va en el memo de cada factura.</string>
     <string name="Zcash_Cashier_ShopInvalid">De 1 a 48 caracteres: a-z, 0-9 y guiones, no al inicio ni al final</string>
     <string name="Zcash_Cashier_AmountHint">Importe en tenge</string>
+    <string name="Zcash_Cashier_AmountInvalid">Introduce un importe de 0,01 a 100 000 000 ₸ con dos decimales como máximo.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Demasiado pequeño: vale menos de 1 zatoshi (0,00000001 ZEC) a este tipo.</string>
+    <string name="Zcash_Cashier_RoundedUp">redondeado al alza al zatoshi</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tipo de cambio del tenge no disponible. Una factura necesita un tipo actual.</string>
     <string name="Zcash_Cashier_RateSource">Precio de ZEC: servidor de precios, %1$s; tipo del ₸: Banco Nacional de Kazajistán, %2$s</string>
@@ -2146,6 +2149,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Propina %1$s · total %2$s</string>
     <string name="Zcash_Cashier_TipLine">Propina: %1$s</string>
+    <string name="Zcash_Cashier_Minimum">Factura mínima (opcional)</string>
+    <string name="Zcash_Cashier_MinimumDescription">No se emite ninguna factura por debajo. Déjalo vacío si no hay mínimo.</string>
+    <string name="Zcash_Cashier_BelowMinimum">Por debajo del mínimo de la tienda de %1$s.</string>
+    <string name="Zcash_Cashier_ShopLink">Enlace de la tienda</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">Solo la dirección y el nombre de la tienda, sin importe ni memo: para redes sociales o un cartel. El pagador escribe el importe; ese pago no tiene pedido y aparece en los pagos sin pedido.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">Código QR del enlace de %1$s</string>
+    <string name="Zcash_Cashier_ShiftQr">Informe del turno en QR</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">Para el contable: fecha, pedidos, pedidos pagados, totales y el SHA-256 del informe Z de hoy. Sin direcciones, memos ni códigos de factura.</string>
     <string name="Zcash_Cashier_Signal">Señal silenciosa</string>
     <string name="Zcash_Cashier_SignalDescription">Cuando se paga un pedido, el teléfono vibra y la pantalla parpadea en verde, junto con la voz o en su lugar.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">No hay ninguna voz sin conexión en kazajo, ruso o inglés instalada</string>
