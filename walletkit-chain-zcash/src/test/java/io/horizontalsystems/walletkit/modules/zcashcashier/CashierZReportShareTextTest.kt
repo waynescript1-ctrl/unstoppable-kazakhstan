@@ -45,7 +45,8 @@ class CashierZReportShareTextTest {
     @Test
     fun theCountIsOfRecordsAsTheFileHoldsThemNotOfLines() {
         val csv = CashierZReport.build(book)
-        assertTrue(csv.split("\r\n").size - 2 > records(csv))
+        // header and records as lines: the product name's line break makes one more
+        assertTrue(csv.lines().count { it.isNotEmpty() } - 1 > records(csv))
         assertEquals("records: ${records(csv)} (orders: 2, unmatched: 1)", CashierZReport.recordsLine(book))
     }
 

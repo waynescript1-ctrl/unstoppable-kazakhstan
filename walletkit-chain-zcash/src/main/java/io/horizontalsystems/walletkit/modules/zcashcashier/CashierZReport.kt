@@ -89,6 +89,10 @@ object CashierZReport {
 
     fun fileName(shop: String, date: LocalDate) = "z-report-$shop-$date.csv"
 
+    /** How many records [build] writes for [book] after the header, orders and unmatched payments apart. */
+    fun recordsLine(book: CashierBook): String =
+        "records: ${book.orders.size + book.unmatched.size} (orders: ${book.orders.size}, unmatched: ${book.unmatched.size})"
+
     fun build(book: CashierBook): String = buildString {
         appendRecord(HEADER)
         book.orders.sortedBy { it.order.number }.forEach { appendRecord(orderRecord(it)) }
