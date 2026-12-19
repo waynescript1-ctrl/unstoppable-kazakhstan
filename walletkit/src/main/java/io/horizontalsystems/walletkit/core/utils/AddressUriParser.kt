@@ -194,6 +194,8 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
             }
             ?.toString()
             ?.trimEnd('\u0000')
+            // text that reads differently from what it holds is refused, not shown on Send
+            ?.takeIf { !hasHiddenControl(it) }
 
     private fun decodeQueryComponent(value: String): String = try {
         URLDecoder.decode(value.replace("+", "%2B"), "UTF-8")
@@ -252,6 +254,18 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
         private val base64UrlRegex = Regex("^[A-Za-z0-9_-]*$")
         private val zip321IndexRegex = Regex("\\.[0-9]+$")
         private const val ZCASH_MEMO_MAX_BYTES = 512
+
+        // Bidi embeddings, overrides and isolates (U+202A–U+202E, U+2066–U+2069) can show a memo's
+        // text in another order than it is sent; zero-width space, word joiner and BOM (U+200B,
+        // U+2060, U+FEFF) hide characters. A payment link's memo with one of them is refused. The
+        // joiners U+200C/U+200D and the marks U+200E/U+200F stay: Persian words and emoji need them.
+        private val hiddenControls = setOf(
+            '\u202A', '\u202B', '\u202C', '\u202D', '\u202E',
+            '\u2066', '\u2067', '\u2068', '\u2069',
+            '\u200B', '\u2060', '\uFEFF',
+        )
+
+        fun hasHiddenControl(text: String): Boolean = text.any { it in hiddenControls }
 
         fun hasUriPrefix(text: String): Boolean {
             return text.split(":").size > 1

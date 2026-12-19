@@ -65,6 +65,21 @@ class ZcashPaymentUriTest {
     }
 
     @Test
+    fun memoWithBidiOverrideOrHiddenCharacters_isRejected() {
+        listOf("\u202E", "\u202A", "\u202D", "\u2066", "\u2067", "\u2068", "\u2069", "\u200B", "\u2060", "\uFEFF").forEach { control ->
+            // "pay 1" that would show as "1 yap", or a code with a hidden character in it
+            assertRejected("zcash:$sapling?amount=1&memo=${encode("AQ1|baspana-almaty|QMG4${control}K8YH|pay 1".toByteArray(Charsets.UTF_8))}")
+        }
+    }
+
+    @Test
+    fun memoWithPersianJoinersOrEmojiSequences_isKept() {
+        // U+200C in a Persian word, U+200D in an emoji family, U+200F in right-to-left text
+        val memo = "صورت\u200Cحساب 👨\u200D👩\u200D👧 \u200Fسلام"
+        assertEquals(memo, parse("zcash:$sapling?memo=${encode(memo.toByteArray(Charsets.UTF_8))}").memo)
+    }
+
+    @Test
     fun addressInQuery_isUsed() {
         val uri = parse("zcash:?address=$sapling&amount=0.5")
 
