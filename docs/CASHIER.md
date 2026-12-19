@@ -386,6 +386,30 @@ in for the day's orders, at each order's rate of issue), and the hash is the SHA
 Z-report file the export writes at that moment, so the CSV sent later can be checked against it.
 It carries no address, memo, invoice code or txid (tests: `CashierShareTest`).
 
+### Shift reconciliation
+
+Under the day's figures, one line compares the day's paid orders with the incoming payments the
+viewing key sees (`CashierReconcile`):
+
+    Paid orders: 2 (0.03 ZEC) · Payments without an order: 1 (0.5 ZEC)
+
+- *Paid orders*: orders of the day's book that are paid and mined, each counted once however many
+  payments it took (an Underpaid order paid up by its remainder is one), with the ZEC their
+  payments brought that day.
+- *Payments without an order*: incoming payments of the day that pay no order of the book, as a
+  count and a ZEC total; no address, memo or txid (the Z-report rows list them).
+- A payment is the day's when it was mined between local midnight and the next; an unmined one is
+  left out until mined, and a transaction listed twice counts once.
+- A paid order with a payment the wallet no longer sees is a red line, *Paid orders whose payment
+  the wallet no longer sees*. An order turns paid only from a payment the wallet sees, so this is
+  not expected; it is there so that such a day is never closed in silence.
+- The amounts are masked by *Hide totals*; the red line is not, as it carries only a count.
+
+Tests: `CashierReconcileTest` (all match, a payment without an order, a duplicate listing,
+underpaid then its remainder, another day's and an unmined payment, an underpaid order alone, a
+paid order whose payment is gone). The line on screen is Compose code (`CashierReconcileLine`);
+it was not seen on a device yet.
+
 ## Talking cashier
 
 Like the payment speakers Kazakh shops keep next to the bank QR, the phone says aloud that a
