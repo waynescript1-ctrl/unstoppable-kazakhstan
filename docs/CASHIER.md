@@ -69,6 +69,12 @@ Why this shape and not a new `ORDER|…` prefix:
   kept (no `issuedHeight` in the file) keep the old 15-minute clock rule. The clock still decides
   which day's book an order is on (the day runs from local midnight on the phone), and an unpaid
   order still open by blocks stays on today's book whatever the clock says.
+- An unmined transaction has no block time; the wallet dates it with the phone's clock at every
+  reading, a time that moves. The cashier takes no time for it at all: an unmined payment is on
+  the day's book because it is unmined, judged late only by heights, and its Z-report row (as a
+  payment without an order) has an empty time until it is mined
+  (`CashierMatchTest.anUnminedPaymentCarriesNoTimeSoTwoReadingsGiveTheSameBook`). No first-seen
+  time is stored: with expiry in blocks nothing needs it, and the phone keeps less.
 
 ## Matching
 

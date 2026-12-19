@@ -7,7 +7,8 @@ import java.math.BigDecimal
 /**
  * One payment of an incoming transaction that names an invoice: the shop and code of its memo
  * and what it brought. [confirmed] once the transaction is mined, in block [minedHeight] (null
- * while unmined). [timestamp] is 0 when unknown.
+ * while unmined). [timestamp] is the block time, 0 when unknown and always 0 while unmined: the
+ * wallet dates an unmined transaction with the phone's clock at every reading, a time that moves.
  */
 data class OrderPayment(
     val txId: String,
@@ -120,7 +121,7 @@ object CashierMatch {
                     index == 0 -> entry.amount
                     else -> BigDecimal.ZERO
                 }
-                OrderPayment(entry.txId, shop, code, amount, entry.minedHeight != null, entry.timestamp, entry.minedHeight)
+                OrderPayment(entry.txId, shop, code, amount, entry.minedHeight != null, blockTime(entry), entry.minedHeight)
             }
         }
 
@@ -162,7 +163,7 @@ object CashierMatch {
         val withOrderMemo = payments.map { it.txId }.toSet()
         val noMemo = distinctIncoming(entries)
             .filter { it.txId !in withOrderMemo }
-            .map { UnmatchedPayment(it.txId, it.amount, UnmatchedReason.NoOrderMemo, null, null, it.minedHeight != null, it.timestamp) }
+            .map { UnmatchedPayment(it.txId, it.amount, UnmatchedReason.NoOrderMemo, null, null, it.minedHeight != null, blockTime(it)) }
         val unmatched = (unmatchedOrders + noMemo).filter { !it.confirmed || it.timestamp >= since }
         return CashierBook(states, unmatched)
     }
@@ -202,6 +203,10 @@ object CashierMatch {
         val mined = payment.minedHeight
         return if (mined != null) mined > expiry else tipHeight != null && tipHeight >= expiry
     }
+
+    // the SDK gives an unmined transaction no time; the wallet then puts the phone's clock at each
+    // reading, so it would move from one reading to the next: the cashier takes no time instead
+    private fun blockTime(entry: MemoJournalEntry): Long = if (entry.minedHeight == null) 0 else entry.timestamp
 
     private fun distinctIncoming(entries: List<MemoJournalEntry>): List<MemoJournalEntry> =
         entries.filter { it.incoming }.distinctBy { it.txId }

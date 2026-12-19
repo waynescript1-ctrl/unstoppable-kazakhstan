@@ -32,6 +32,17 @@ class CashierMatchTest {
     }
 
     @Test
+    fun anUnminedPaymentCarriesNoTimeSoTwoReadingsGiveTheSameBook() {
+        // the wallet dates an unmined transaction with the phone's clock at each reading
+        val first = CashierMatch.book(listOf(order), listOf(tx("a", "0.02", mined = null, time = ISSUED + 30), tx("b", "0.5", memo = "hi", mined = null, time = ISSUED + 30)), SHOP, ISSUED + 60, ISSUED)
+        val later = CashierMatch.book(listOf(order), listOf(tx("a", "0.02", mined = null, time = ISSUED + 86_400), tx("b", "0.5", memo = "hi", mined = null, time = ISSUED + 86_400)), SHOP, ISSUED + 60, ISSUED)
+        assertEquals(first, later)
+        assertEquals(0L, first.orders.single().payments.single().timestamp)
+        // the Z-report row of an unmined payment without an order has no time rather than a moving one
+        assertEquals("", CashierZReport.unmatchedRecord(first.unmatched.single())[4])
+    }
+
+    @Test
     fun anUnminedPaymentIsPaidButNotConfirmed() {
         val s = state(tx("a", "0.02", mined = null))
         assertEquals(OrderStatus.Paid, s.status)
