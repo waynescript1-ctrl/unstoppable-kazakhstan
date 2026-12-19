@@ -186,6 +186,8 @@ State as `gh pr view` showed it on 19 Dec 2026. No maintainer review is recorded
 | [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) | Read ZIP-321 memo, label and message from `zcash:` payment links | open; the automated reviewer (CodeRabbit) asked for changes, a commit answering them was pushed on 19 Dec 09:21 UTC, waiting for a new review |
 | [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) | Remove the unused Zcash memo decoder | open; approved by the automated reviewer (CodeRabbit), not merged |
 
+The same pull request carries the fix for a link like `zcash:<addr>?amount=1%30`, which the upstream parser read as 10 ZEC because it decoded `%` before reading the amount. In this fork the fix goes further: `zcash:` links are read by `Zip321Parser` on the raw text (commit 2bb5b902d), and 123 of the 147 zip321-kit vectors agree (section 6).
+
 ## Challenge
 
 - Submitted to the **Unstoppable Open-Source Challenge**, category **I Payments**. It is one of five separate projects by the same author (see Part of a pipeline), each submitted on its own.
