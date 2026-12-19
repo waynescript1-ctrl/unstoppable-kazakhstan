@@ -140,6 +140,8 @@ class FallbackFiatRates(
             fun tag(name: String) = Regex("<$name>\\s*([^<]+?)\\s*</$name>").find(item)?.groupValues?.get(1)
             val rate = BigDecimal(tag("description") ?: throw IllegalArgumentException("No rate value"))
             val quant = BigDecimal(tag("quant") ?: "1")
+            // a quant of 0 or below is no rate list: refused as malformed, not divided by
+            require(quant.signum() > 0) { "Quant is not positive" }
             return rate.divide(quant, MathContext.DECIMAL64)
         }
     }
