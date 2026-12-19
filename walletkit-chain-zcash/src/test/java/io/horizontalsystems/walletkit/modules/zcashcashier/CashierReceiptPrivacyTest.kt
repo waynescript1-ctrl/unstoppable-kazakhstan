@@ -13,9 +13,10 @@ import java.time.ZoneId
  * What the buyer's receipt may say, field by field. The receipt is shown on the order card, shared
  * as text and shown as a QR code of that same text, so this one builder decides all three. Allowed:
  * the shop's name and the product the shop typed, the order number, the invoice in tenge and ZEC,
- * the tip, what was paid, each transaction id as its first and last 8 characters, and the block
- * time. Nothing else of the order or its payments reaches it: no memo, invoice code, rate, heights,
- * the payment's own shop and code, or the rest of a transaction id. The builder is given no
+ * the tip, what was paid, each transaction id as its first and last 8 characters, with the screen's
+ * words the height of the block that mined it, and the block time. Nothing else of the order or its
+ * payments reaches it: no memo, invoice code, rate, the order's own heights (issue, expiry), the
+ * payment's own shop and code, or the rest of a transaction id. The builder is given no
  * address or key at all, and the classes it reads have none.
  */
 class CashierReceiptPrivacyTest {
@@ -100,6 +101,39 @@ class CashierReceiptPrivacyTest {
         // the middle of the transaction id and the payment's height
         val middleChanged = txA.take(8) + "0".repeat(txA.length - 16) + txA.takeLast(8)
         assertEquals(base, receipt(other, listOf(payment(other, txId = middleChanged, height = 4_763_196L))))
+    }
+
+    @Test
+    fun withTheBlockLineTheOnlyHeightsAreThoseOfThePaymentsBlocks() {
+        // the words the cashier screen passes: a block line after each transaction
+        val screenWords = CashierReceipt.Words(
+            title = "Receipt",
+            order = { "Order #$it" },
+            paid = { "Paid: $it" },
+            transaction = { "Transaction: $it" },
+            mined = { "Mined: $it" },
+            tip = { "Tip: $it" },
+            block = { "Block: $it" },
+        )
+        val payments = listOf(payment(order), payment(order, txId = txB, height = 4_763_207L))
+        val state = CashierMatch.state(order, payments, order.issuedAt, tipHeight = tip)
+        val text = CashierReceipt.text(state, screenWords, { "${it.toPlainString()} ₸" }, { "${it.toPlainString()} ZEC" }, utc)!!
+        assertEquals(
+            listOf(
+                "Receipt · dukeni-almaty",
+                "Order #10",
+                "150 ₸ · 0.00048715 ZEC",
+                "Paid: 0.00097430 ZEC",
+                "Transaction: 370056eb…4464b370",
+                "Block: 4763205",
+                "Transaction: ffeeddcc…33221100",
+                "Block: 4763207",
+                "Mined: 19.12.2026 19:58",
+            ),
+            text.lines(),
+        )
+        // not the order's issue or expiry height, nor the chain tip
+        listOf(order.issuedHeight!!, order.expiryHeight!!, tip).forEach { assertFalse("$it on:\n$text", text.contains(it.toString())) }
     }
 
     @Test
