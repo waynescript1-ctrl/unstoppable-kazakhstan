@@ -1,4 +1,4 @@
-# Unstoppable Wallet — Unstoppable Kazakhstan edition
+# Unstoppable Wallet: Unstoppable Kazakhstan edition
 
 > **What stays hidden:** who paid the shop or the fund. The payment is shielded Zcash, and its memo (order or campaign, donor code) travels encrypted inside it.\
 > **What can be checked:** whoever holds the payee's viewing key sees every payment with its memo and the order or campaign it pays: the shop owner for the shop, and anyone for the Ashyq Qor fund, which publishes its key. A cashier phone with that key cannot spend.\
@@ -8,7 +8,7 @@ An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/uns
 
 ## 1. Team
 
-- Begzat Amangeldi (Wayne), solo — role: developer.
+- Begzat Amangeldi (Wayne), solo; role: developer.
 
 ## 2. Project Description
 
@@ -195,7 +195,7 @@ The same pull request carries the fix for a link like `zcash:<addr>?amount=1%30`
 
 ## Existing work and AI assistance
 
-- **Upstream (not ours):** Unstoppable Wallet (Horizontal Systems) — the whole wallet, its Zcash support included; see License and credits.
+- **Upstream (not ours):** Unstoppable Wallet (Horizontal Systems): the whole wallet, its Zcash support included; see License and credits.
 - **Ours:** every commit on this branch after the upstream base named in *Before and during the event*.
 - **AI:** The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
 

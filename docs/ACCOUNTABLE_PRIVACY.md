@@ -1,7 +1,7 @@
 # Accountable privacy
 
 *«Оң қолың бергенді сол қолың білмесін.»* Let not your left hand know what your right hand gives.
-*«Адамшылықтың алды — махаббат, ғадаләт, сезім.»* The foremost of humanity is love, justice, feeling.
+*«Адамшылықтың алды – махаббат, ғадаләт, сезім.»* The foremost of humanity is love, justice, feeling.
 (Kazakh proverb; Abai, Qara sözder, Word 45; translations ours.)
 
 ## The problem we start from
@@ -36,7 +36,7 @@ The same principles run through all four:
 2. **Proof, not trust.** Every public claim comes with something anyone can recompute: a txid, a viewing key, a hash, a test vector.
 3. **Open formats over our code.** Memo formats and test vectors are written so any wallet or organization can adopt them without our software.
 4. **Plain words.** The people who need this most do not know what a blockchain is. Every screen and report says what happened in their language (kk / ru / en).
-5. **Honest limits.** What is not done, or only ran on testnet, is said so.
+5. **Known limits.** What is not done, or only ran on testnet, is said so.
 
 ## Why it matters for Zcash
 

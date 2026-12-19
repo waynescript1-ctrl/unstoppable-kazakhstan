@@ -289,4 +289,4 @@ Install: `adb install -r <file>.apk`, or copy it to the phone and open it (allow
 
 ---
 
-<sub><i>«Адамшылықтың алды — махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>
+<sub><i>«Адамшылықтың алды – махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>
