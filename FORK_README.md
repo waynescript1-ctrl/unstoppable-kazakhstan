@@ -20,6 +20,7 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 | SHA-256 of every journal CSV export, in the journal header and as the share text (`sha256sum` line) | Two auditors who export the same rows compare one hash instead of two spreadsheets. |
 | AQ1 parser checked against the 72 shared vectors of the fund's reference parser and the 46 shared donor-search vectors, also checked by the Zingo fork | The fund, this wallet and the Zingo fork read every memo and every donor code the same way. |
 | TalkBack support in the memo journal and Set Amount: each row read as one sentence, errors announced, 48 dp touch targets | Donors and auditors who use a screen reader check the same journal. |
+| Cashier with a viewing key ([docs/CASHIER.md](docs/CASHIER.md)): on a wallet watched from a UFVK, tenge invoices as ZIP-321 QR with the memo `AQ1\|<shop>\|<invoice code>\|#<order> <amount> KZT`, auto-numbered orders, today's orders as Waiting / Paid ✓ / Underpaid / Overpaid / Expired, payments without an order, and an end-of-day Z-report CSV with SHA-256 | A shop takes Zcash at the till in tenge, and the cashier's phone can never spend the takings. |
 
 The memo is the point for the Ashyq Qor fund: donations carry `AQ1|<campaign>|<donor_code>` (format in the Ashyq Qor `CONTRACT.md`), and the fund's page produces the same ZIP-321 link. A donor can scan it with this wallet or paste the link, and the memo reaches the fund unchanged. Any shop can use the same flow with its own order number.
 
@@ -35,6 +36,7 @@ Build: `./gradlew :app:assembleBaseDebug` (see [Build](#build)).
 6. **Donation request from a watch-only wallet:** add a Watch Wallet from a Unified Full Viewing Key (Manage Wallets, then Watch Wallet), open ZEC > Receive Address > Set Amount. Enter a Fund campaign (for example `baspana-almaty`): the memo becomes `AQ1|baspana-almaty|<donor code>|<note>` and the donor code is shown under the field. Other watch wallets show the plain address as before.
 7. **Campaign filter:** in the Memo journal, tap a row under "By campaign". The list, the totals and the CSV export keep only that campaign, incoming and outgoing; tap the row again or the chip above the list to clear it. With the Spends filter a campaign row counts the spends shown and reads only "Spent …", with no "0 ZEC" received beside it.
 8. **Export hash:** in the Memo journal, tap the share icon. The share text is `<sha256>  memo-journal-<date>.csv`, and the journal header shows "SHA-256 of the last export" with the first and last 8 digits; tap it to copy all 64. `sha256sum -c` on a computer checks the received file against that line.
+9. **Cashier:** in a wallet watched from a viewing key, Balance > ZEC > Cashier. Type the shop name once and an amount in tenge, then Issue order #N: the QR, Copy/Share and the invoice code appear, and the order is listed as Waiting. Its payment turns it Paid ✓ (green once mined); the share icon of the day's line exports the Z-report and shows its SHA-256. Rules and the security statement: [docs/CASHIER.md](docs/CASHIER.md). Not yet run on the emulator.
 
 ## Screenshots (Android emulator, debug build, empty wallet)
 
