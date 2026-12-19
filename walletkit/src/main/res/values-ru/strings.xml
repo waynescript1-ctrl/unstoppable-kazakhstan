@@ -2086,6 +2086,7 @@
     <string name="Zcash_Cashier_Waiting">Ожидает</string>
     <string name="Zcash_Cashier_Expired">Истёк</string>
     <string name="Zcash_Cashier_Paid">Оплачен</string>
+    <string name="Zcash_Cashier_AwaitingConfirmation">Ожидает подтверждения</string>
     <string name="Zcash_Cashier_Underpaid">Недоплата</string>
     <string name="Zcash_Cashier_Overpaid">Переплата</string>
     <string name="Zcash_Cashier_UnknownOrder">Нет заказа с этим кодом</string>

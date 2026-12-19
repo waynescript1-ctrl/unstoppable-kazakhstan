@@ -68,6 +68,13 @@ class CashierZReportTest {
     }
 
     @Test
+    fun anOrderPaidByAnUnminedPaymentIsNotCountedAsPaid() {
+        val unmined = listOf(MemoJournal.entry("tx1", null, ISSUED + 30, BigDecimal("0.02"), listOf(paid.memo)))
+        val s = CashierZReport.summary(CashierMatch.book(listOf(paid, waiting), unmined, SHOP, ISSUED + 60, ISSUED))
+        assertEquals(0, s.paidOrders)
+    }
+
+    @Test
     fun theDayRunsFromLocalMidnight() {
         val almaty = ZoneId.of("Asia/Almaty")
         val day = LocalDate.of(2025, 12, 18)

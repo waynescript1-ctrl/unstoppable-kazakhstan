@@ -2078,6 +2078,7 @@
     <string name="Zcash_Cashier_Waiting">Aguardando</string>
     <string name="Zcash_Cashier_Expired">Vencido</string>
     <string name="Zcash_Cashier_Paid">Pago</string>
+    <string name="Zcash_Cashier_AwaitingConfirmation">Aguardando confirmação</string>
     <string name="Zcash_Cashier_Underpaid">Pago a menos</string>
     <string name="Zcash_Cashier_Overpaid">Pago a mais</string>
     <string name="Zcash_Cashier_UnknownOrder">Nenhum pedido com este código</string>

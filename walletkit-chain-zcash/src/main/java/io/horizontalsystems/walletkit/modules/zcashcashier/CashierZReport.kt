@@ -119,7 +119,8 @@ object CashierZReport {
         val paid = book.orders.filter { it.payments.isNotEmpty() }
         return CashierSummary(
             orders = book.orders.size,
-            paidOrders = book.orders.count { it.status == OrderStatus.Paid },
+            // an order paid by a payment not mined yet is not counted as paid
+            paidOrders = book.orders.count { it.settled },
             waitingOrders = book.orders.count { it.status == OrderStatus.Waiting },
             paidZec = paid.fold(BigDecimal.ZERO) { acc, s -> acc + s.paid },
             paidKzt = paid.fold(BigDecimal.ZERO) { acc, s -> acc + s.paidKzt },

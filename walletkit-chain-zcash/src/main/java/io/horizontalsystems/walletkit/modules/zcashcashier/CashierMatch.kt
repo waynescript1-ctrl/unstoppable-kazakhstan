@@ -49,6 +49,12 @@ data class OrderState(
     val late: Boolean get() = payments.any { it.timestamp > order.expiresAt }
     val paidTwice: Boolean get() = payments.size > 1
 
+    /** Paid and every payment mined: only now may the goods be handed over and "paid" be said. */
+    val settled: Boolean get() = status == OrderStatus.Paid && confirmed
+
+    /** Paid in full by a payment not mined yet: it may still drop out, so it is not called paid. */
+    val awaitingConfirmation: Boolean get() = status == OrderStatus.Paid && !confirmed
+
     /** What was received, in tenge at the rate of issue. */
     val paidKzt: BigDecimal get() = CashierAmount.kztFor(paid, order.rateKztPerZec)
 

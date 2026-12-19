@@ -12,6 +12,7 @@ class CashierA11yTest {
     private val words = CashierA11y.Words(
         order = { "Order $it" },
         status = { it.name },
+        awaitingConfirmation = "waiting for confirmation",
         unconfirmed = "unconfirmed",
         late = "late",
         paidTwice = "paid twice",
@@ -30,7 +31,9 @@ class CashierA11yTest {
 
     @Test
     fun paidButUnconfirmed() {
-        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Paid, unconfirmed", label(CashierMatch.state(order, listOf(payment("a", confirmed = false)), 0)))
+        // paid in full by a payment not mined yet: never read as "Paid"
+        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, waiting for confirmation", label(CashierMatch.state(order, listOf(payment("a", confirmed = false)), 0)))
+        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Paid", label(CashierMatch.state(order, listOf(payment("a")), 0)))
     }
 
     @Test

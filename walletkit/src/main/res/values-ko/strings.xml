@@ -2066,6 +2066,7 @@
     <string name="Zcash_Cashier_Waiting">대기 중</string>
     <string name="Zcash_Cashier_Expired">만료됨</string>
     <string name="Zcash_Cashier_Paid">결제됨</string>
+    <string name="Zcash_Cashier_AwaitingConfirmation">확인 대기 중</string>
     <string name="Zcash_Cashier_Underpaid">부족 결제</string>
     <string name="Zcash_Cashier_Overpaid">초과 결제</string>
     <string name="Zcash_Cashier_UnknownOrder">이 코드의 주문 없음</string>

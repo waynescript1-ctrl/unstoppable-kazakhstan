@@ -14,8 +14,8 @@ class CashierAnnouncerTest {
 
     private fun waiting(o: ShopOrder, now: Long = 0) = CashierMatch.state(o, emptyList(), now)
 
-    private fun paid(o: ShopOrder, vararg zec: String = arrayOf("0.006"), time: Long = 10) =
-        CashierMatch.state(o, zec.mapIndexed { i, z -> OrderPayment("tx$i", o.shop, o.code, BigDecimal(z), false, time) }, 100)
+    private fun paid(o: ShopOrder, vararg zec: String = arrayOf("0.006"), time: Long = 10, mined: Boolean = true) =
+        CashierMatch.state(o, zec.mapIndexed { i, z -> OrderPayment("tx$i", o.shop, o.code, BigDecimal(z), mined, time) }, 100)
 
     private fun numbers(states: List<OrderState>) = states.map { it.order.number }
 
@@ -24,7 +24,7 @@ class CashierAnnouncerTest {
         val announcer = CashierAnnouncer()
         assertTrue(announcer.onOrders(listOf(waiting(a))).isEmpty())
         assertEquals(listOf(1), numbers(announcer.onOrders(listOf(paid(a)))))
-        // the same state again, the payment mined, the 15-second tick: nothing more
+        // the same state again, the 15-second tick: nothing more
         assertTrue(announcer.onOrders(listOf(paid(a))).isEmpty())
         assertTrue(announcer.onOrders(listOf(paid(a))).isEmpty())
     }
@@ -98,6 +98,46 @@ class CashierAnnouncerTest {
         val announcer = CashierAnnouncer()
         announcer.onOrders(emptyList())
         announcer.onOrders(listOf(waiting(a)))
+        assertEquals(listOf(1), numbers(announcer.onOrders(listOf(paid(a)))))
+    }
+
+    @Test
+    fun anUnminedPaymentIsAnnouncedOnlyOnceMined() {
+        val announcer = CashierAnnouncer()
+        announcer.onOrders(listOf(waiting(a)))
+        // paid in full, but the transaction is not mined: it may still drop out
+        assertTrue(announcer.onOrders(listOf(paid(a, mined = false))).isEmpty())
+        assertTrue(announcer.onOrders(listOf(paid(a, mined = false))).isEmpty())
+        assertEquals(listOf(1), numbers(announcer.onOrders(listOf(paid(a)))))
+        assertTrue(announcer.onOrders(listOf(paid(a))).isEmpty())
+    }
+
+    @Test
+    fun aPaymentThatDropsOutIsNeverAnnouncedAndTheOrderIsAnnouncedWhenReallyPaid() {
+        val announcer = CashierAnnouncer()
+        announcer.onOrders(listOf(waiting(a)))
+        assertTrue(announcer.onOrders(listOf(paid(a, mined = false))).isEmpty())
+        // the unmined transaction expired: the order is waiting again
+        assertTrue(announcer.onOrders(listOf(waiting(a))).isEmpty())
+        // the customer pays again and it is mined
+        assertEquals(listOf(1), numbers(announcer.onOrders(listOf(paid(a)))))
+    }
+
+    @Test
+    fun anOrderWhoseMinedPaymentIsUndoneIsAnnouncedAgainOnlyOnceMinedAgain() {
+        val announcer = CashierAnnouncer()
+        announcer.onOrders(listOf(waiting(a)))
+        assertEquals(listOf(1), numbers(announcer.onOrders(listOf(paid(a)))))
+        // a block was undone: the payment is unmined again, then gone
+        assertTrue(announcer.onOrders(listOf(paid(a, mined = false))).isEmpty())
+        assertTrue(announcer.onOrders(listOf(waiting(a))).isEmpty())
+        assertEquals(listOf(1), numbers(announcer.onOrders(listOf(paid(a)))))
+    }
+
+    @Test
+    fun anOrderUnminedWhenTheScreenOpensIsAnnouncedWhenMined() {
+        val announcer = CashierAnnouncer()
+        assertTrue(announcer.onOrders(listOf(paid(a, mined = false))).isEmpty())
         assertEquals(listOf(1), numbers(announcer.onOrders(listOf(paid(a)))))
     }
 }

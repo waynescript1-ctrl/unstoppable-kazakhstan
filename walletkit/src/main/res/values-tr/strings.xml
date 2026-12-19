@@ -2074,6 +2074,7 @@
     <string name="Zcash_Cashier_Waiting">Bekliyor</string>
     <string name="Zcash_Cashier_Expired">Süresi doldu</string>
     <string name="Zcash_Cashier_Paid">Ödendi</string>
+    <string name="Zcash_Cashier_AwaitingConfirmation">Onay bekleniyor</string>
     <string name="Zcash_Cashier_Underpaid">Eksik ödeme</string>
     <string name="Zcash_Cashier_Overpaid">Fazla ödeme</string>
     <string name="Zcash_Cashier_UnknownOrder">Bu kodla sipariş yok</string>

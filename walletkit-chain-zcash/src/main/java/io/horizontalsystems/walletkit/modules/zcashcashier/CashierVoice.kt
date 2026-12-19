@@ -21,8 +21,9 @@ data class VoiceOption(val language: String, val needsNetwork: Boolean, val inst
 
 /**
  * What the cashier's voice says when an order is paid, decided apart from Android so it is
- * tested on the JVM. It says "payment received" and the tenge amount, nothing else: never the
- * address, the memo, the invoice code, the order number or a txid.
+ * tested on the JVM. It says "payment received" and the tenge amount of the invoice, nothing
+ * else: never the address, the memo, the invoice code, the order number or a txid. It says it
+ * only once the payment is mined: an unmined payment may still drop out.
  */
 object CashierVoice {
 
@@ -38,49 +39,66 @@ object CashierVoice {
         return preferred?.takeIf { it.tag in usable } ?: VoiceLanguage.entries.firstOrNull { it.tag in usable }
     }
 
-    /** The sentence for [state], or null when the order is not paid or its amount cannot be said. */
+    /**
+     * The sentence for [state], or null when the order is not paid with every payment mined, or its
+     * amount cannot be said. The amount is the invoice's, in tenge as the cashier typed it: *Paid*
+     * means what came in is within half a tenge of it, so the ZEC received is not turned back into
+     * a slightly different number.
+     */
     fun forOrder(state: OrderState, language: VoiceLanguage): String? {
-        if (state.status != OrderStatus.Paid) return null
-        return sentence(state.paidKzt, language)
+        if (!state.settled) return null
+        return sentence(state.order.amountKzt, language)
     }
 
-    /** [kzt] rounded to the whole tenge, in words; null outside what the words cover. */
+    /** [kzt] rounded to the whole tenge, in words; null below one tenge or above what the words cover. */
     fun sentence(kzt: BigDecimal, language: VoiceLanguage): String? {
         val tenge = kzt.setScale(0, RoundingMode.HALF_UP)
-        if (tenge.signum() < 0 || tenge > BigDecimal.valueOf(CashierNumberWords.MAX)) return null
+        // "payment received, zero tenge" would be read as nothing paid: rather say nothing
+        if (tenge.signum() <= 0 || tenge > BigDecimal.valueOf(CashierNumberWords.MAX)) return null
         return language.sentence(tenge.toLong())
     }
 }
 
 /**
  * Decides which orders to announce. It speaks only of a change it saw itself: an order it first
- * saw waiting (or expired, underpaid, overpaid) and now sees *Paid*, a late payment included.
- * An order that is already paid the first time it is seen, as when the screen opens, is never
- * announced, and no order is announced twice. Orders are told apart by their invoice code.
+ * saw not settled (waiting, expired, underpaid, overpaid, or paid by a payment not mined yet) and
+ * now sees *Paid* with every payment mined ([OrderState.settled]), a late payment included. An
+ * order already settled the first time it is seen, as when the screen opens, is never announced.
+ * Orders are told apart by their invoice code.
+ *
+ * An order is announced once while it stays settled. If it stops being settled other than by
+ * turning *Overpaid* (its payment dropped out: an unmined transaction expired, or a block was
+ * undone), it is watched again and announced again once it is settled again.
  *
  * Nothing is watched until the ledger and the wallet's journal have both been read
  * ([dataRead]): before that an order paid long ago shows as waiting for a moment, and would
  * seem to turn Paid when the journal arrives.
  */
 class CashierAnnouncer {
-    private val seenUnpaid = mutableSetOf<String>()
+    private val seenUnsettled = mutableSetOf<String>()
     private val done = mutableSetOf<String>()
 
-    /** The orders of [orders] that just turned Paid. */
+    /** The orders of [orders] that just became settled. */
     fun onOrders(orders: List<OrderState>, dataRead: Boolean = true): List<OrderState> {
         if (!dataRead) return emptyList()
         val newlyPaid = mutableListOf<OrderState>()
         orders.forEach { state ->
             val code = state.order.code
             when {
-                code in done -> Unit
-                state.status != OrderStatus.Paid -> seenUnpaid += code
-                code in seenUnpaid -> newlyPaid += state
-                // paid the first time it was seen: settled before this screen watched it
-                else -> Unit
+                state.settled -> {
+                    // settled the first time it was seen: settled before this screen watched it
+                    if (code !in done && code in seenUnsettled) newlyPaid += state
+                    done += code
+                }
+                // a second payment on top: what was said stays true
+                state.status == OrderStatus.Overpaid -> seenUnsettled += code
+                else -> {
+                    done -= code
+                    seenUnsettled += code
+                }
             }
-            if (state.status == OrderStatus.Paid) done += code
         }
         return newlyPaid
     }
 }
+

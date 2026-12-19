@@ -2075,6 +2075,7 @@
     <string name="Zcash_Cashier_Waiting">En attente</string>
     <string name="Zcash_Cashier_Expired">Expirée</string>
     <string name="Zcash_Cashier_Paid">Payée</string>
+    <string name="Zcash_Cashier_AwaitingConfirmation">En attente de confirmation</string>
     <string name="Zcash_Cashier_Underpaid">Paiement insuffisant</string>
     <string name="Zcash_Cashier_Overpaid">Paiement excédentaire</string>
     <string name="Zcash_Cashier_UnknownOrder">Aucune commande avec ce code</string>

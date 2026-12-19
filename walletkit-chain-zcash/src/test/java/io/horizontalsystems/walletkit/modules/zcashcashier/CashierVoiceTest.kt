@@ -31,6 +31,35 @@ class CashierVoiceTest {
     }
 
     @Test
+    fun anUnminedPaymentIsNeverSaidToBePaid() {
+        val unmined = paid(confirmed = false)
+        assertEquals(OrderStatus.Paid, unmined.status)
+        assertTrue(unmined.awaitingConfirmation)
+        VoiceLanguage.entries.forEach { assertNull(CashierVoice.forOrder(unmined, it)) }
+    }
+
+    @Test
+    fun theInvoiceAmountIsSaidNotTheZecReceivedTurnedBackIntoTenge() {
+        // 1 500.40 ₸ invoiced; 1 500.60 ₸ worth came in, within half a tenge: Paid
+        val invoice = ShopOrder(7, "dukeni-almaty", "8ABCDEFG", BigDecimal("1500.40"), BigDecimal("250000"), BigDecimal("0.0060016"), 0, 900)
+        val state = CashierMatch.state(invoice, listOf(OrderPayment("tx", invoice.shop, invoice.code, BigDecimal("0.0060024"), true, 10)), 100)
+        assertEquals(OrderStatus.Paid, state.status)
+        assertEquals(0, BigDecimal("1501").compareTo(state.paidKzt.setScale(0, java.math.RoundingMode.HALF_UP)))
+        assertEquals("Payment received. One thousand five hundred tenge.", CashierVoice.forOrder(state, VoiceLanguage.En))
+    }
+
+    @Test
+    fun zeroTengeIsNeverSaid() {
+        assertNull(CashierVoice.sentence(BigDecimal.ZERO, VoiceLanguage.Kk))
+        assertNull(CashierVoice.sentence(BigDecimal("0.49"), VoiceLanguage.Ru))
+        assertEquals("Payment received. One tenge.", CashierVoice.sentence(BigDecimal("0.5"), VoiceLanguage.En))
+        val tiny = ShopOrder(8, "dukeni-almaty", "9ABCDEFG", BigDecimal("0.40"), BigDecimal("250000"), BigDecimal("0.0000016"), 0, 900)
+        val state = CashierMatch.state(tiny, listOf(OrderPayment("tx", tiny.shop, tiny.code, BigDecimal("0.0000016"), true, 10)), 100)
+        assertEquals(OrderStatus.Paid, state.status)
+        VoiceLanguage.entries.forEach { assertNull(CashierVoice.forOrder(state, it)) }
+    }
+
+    @Test
     fun onlyAPaidOrderIsSpoken() {
         assertNull(CashierVoice.forOrder(CashierMatch.state(order, emptyList(), 0), VoiceLanguage.En))
         assertNull(CashierVoice.forOrder(paid(zec = "0.003"), VoiceLanguage.En))

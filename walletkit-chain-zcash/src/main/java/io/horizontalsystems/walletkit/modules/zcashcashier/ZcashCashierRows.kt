@@ -140,11 +140,12 @@ internal fun StatusLine(state: OrderState, modifier: Modifier = Modifier) {
                 .background(color)
                 .padding(horizontal = 6.dp, vertical = 2.dp)
         ) {
-            // the check mark is for the eye only: TalkBack reads the row label, which says "Paid"
-            captionSB_leah(statusTitle(state.status) + if (state.status == OrderStatus.Paid) " ✓" else "")
+            // the check mark is for the eye only: TalkBack reads the row label, which says "Paid";
+            // a payment not mined yet is "waiting for confirmation", with no check mark
+            captionSB_leah(statusTitle(state) + if (state.settled) " ✓" else "")
         }
         val notes = listOfNotNull(
-            stringResource(R.string.Zcash_Cashier_Unconfirmed).takeIf { state.payments.isNotEmpty() && !state.confirmed },
+            stringResource(R.string.Zcash_Cashier_Unconfirmed).takeIf { state.payments.isNotEmpty() && !state.confirmed && !state.awaitingConfirmation },
             stringResource(R.string.Zcash_Cashier_Late).takeIf { state.late },
             stringResource(R.string.Zcash_Cashier_PaidTwice).takeIf { state.paidTwice },
         )
@@ -195,13 +196,17 @@ internal fun SectionHeader(title: String) {
 }
 
 @Composable
-private fun statusTitle(status: OrderStatus): String = stringResource(
-    when (status) {
-        OrderStatus.Waiting -> R.string.Zcash_Cashier_Waiting
-        OrderStatus.Expired -> R.string.Zcash_Cashier_Expired
-        OrderStatus.Paid -> R.string.Zcash_Cashier_Paid
-        OrderStatus.Underpaid -> R.string.Zcash_Cashier_Underpaid
-        OrderStatus.Overpaid -> R.string.Zcash_Cashier_Overpaid
+private fun statusTitle(state: OrderState): String = stringResource(
+    if (state.awaitingConfirmation) {
+        R.string.Zcash_Cashier_AwaitingConfirmation
+    } else {
+        when (state.status) {
+            OrderStatus.Waiting -> R.string.Zcash_Cashier_Waiting
+            OrderStatus.Expired -> R.string.Zcash_Cashier_Expired
+            OrderStatus.Paid -> R.string.Zcash_Cashier_Paid
+            OrderStatus.Underpaid -> R.string.Zcash_Cashier_Underpaid
+            OrderStatus.Overpaid -> R.string.Zcash_Cashier_Overpaid
+        }
     }
 )
 
@@ -222,6 +227,7 @@ private fun a11yWords(): CashierA11y.Words {
                 }
             )
         },
+        awaitingConfirmation = resources.getString(R.string.Zcash_Cashier_AwaitingConfirmation),
         unconfirmed = resources.getString(R.string.Zcash_Cashier_Unconfirmed),
         late = resources.getString(R.string.Zcash_Cashier_Late),
         paidTwice = resources.getString(R.string.Zcash_Cashier_PaidTwice),

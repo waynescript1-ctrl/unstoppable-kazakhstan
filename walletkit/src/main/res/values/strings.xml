@@ -2425,6 +2425,7 @@
     <string name="Zcash_Cashier_Waiting">Waiting</string>
     <string name="Zcash_Cashier_Expired">Expired</string>
     <string name="Zcash_Cashier_Paid">Paid</string>
+    <string name="Zcash_Cashier_AwaitingConfirmation">Waiting for confirmation</string>
     <string name="Zcash_Cashier_Underpaid">Underpaid</string>
     <string name="Zcash_Cashier_Overpaid">Overpaid</string>
     <string name="Zcash_Cashier_UnknownOrder">No order with this code</string>
