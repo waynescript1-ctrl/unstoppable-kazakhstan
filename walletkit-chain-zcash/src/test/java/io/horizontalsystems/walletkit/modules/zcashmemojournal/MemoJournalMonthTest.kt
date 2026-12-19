@@ -116,6 +116,9 @@ class MemoJournalMonthTest {
         // TalkBack reads "2026-12" as numbers; the line shows and says the month's own name
         assertEquals("December 2026", MemoJournalMonth.label(december, Locale.ENGLISH))
         assertEquals("декабрь 2026", MemoJournalMonth.label(december, Locale.forLanguageTag("ru")))
+        // the phone's own pattern, and the plain one when java.time cannot read it
+        assertEquals("2026 December", MemoJournalMonth.label(december, Locale.ENGLISH, "yyyy MMMM"))
+        assertEquals("December 2026", MemoJournalMonth.label(december, Locale.ENGLISH, "U"))
     }
 
     @Test

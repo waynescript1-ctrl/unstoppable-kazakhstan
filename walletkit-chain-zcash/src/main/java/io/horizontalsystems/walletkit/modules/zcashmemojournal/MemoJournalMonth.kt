@@ -6,6 +6,7 @@ import java.time.OffsetDateTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * One month of the journal: its mined transactions, oldest first, each once, and what came in,
@@ -62,6 +63,22 @@ object MemoJournalMonth {
 
     // always with seconds: toString() drops ":00", which would give one column two formats
     private val DATE: DateTimeFormatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME
+
+    /**
+     * The month as shown and read aloud: its name and year in [locale], by [pattern] (the phone's
+     * best year-month pattern for that language; "LLLL yyyy" when none is given, or when the
+     * phone's pattern has a letter java.time does not know).
+     */
+    fun label(month: YearMonth, locale: Locale, pattern: String = LABEL_PATTERN): String {
+        val formatter = try {
+            DateTimeFormatter.ofPattern(pattern, locale)
+        } catch (_: IllegalArgumentException) {
+            DateTimeFormatter.ofPattern(LABEL_PATTERN, locale)
+        }
+        return month.format(formatter)
+    }
+
+    private const val LABEL_PATTERN = "LLLL yyyy"
 
     fun fileName(month: YearMonth) = "memo-journal-month-$month.csv"
 
