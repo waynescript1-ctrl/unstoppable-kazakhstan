@@ -53,8 +53,8 @@ class MemoJournalMonthTest {
         assertEquals(0, BigDecimal("-0.2").compareTo(report.change))
         assertEquals(
             "month,date,txid,direction,amount_zec\r\n" +
-                "2026-12,2026-12-02T15:00+05:00,a,in,0.5\r\n" +
-                "2026-12,2026-12-05T15:00+05:00,b,out,0.7\r\n" +
+                "2026-12,2026-12-02T15:00:00+05:00,a,in,0.5\r\n" +
+                "2026-12,2026-12-05T15:00:00+05:00,b,out,0.7\r\n" +
                 "2026-12,,,total_in,0.5\r\n" +
                 "2026-12,,,total_out,0.7\r\n" +
                 "2026-12,,,change,-0.2\r\n",

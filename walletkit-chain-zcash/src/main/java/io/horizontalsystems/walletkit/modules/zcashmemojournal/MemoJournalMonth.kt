@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /**
  * One month of the journal: its mined transactions, oldest first, each once, and what came in,
@@ -51,13 +52,16 @@ object MemoJournalMonth {
         val month = report.month.toString()
         appendRecord(HEADER)
         report.rows.forEach { entry ->
-            val date = OffsetDateTime.ofInstant(Instant.ofEpochSecond(entry.timestamp), zone).toString()
+            val date = OffsetDateTime.ofInstant(Instant.ofEpochSecond(entry.timestamp), zone).format(DATE)
             appendRecord(listOf(month, date, entry.txId, if (entry.incoming) "in" else "out", zec(entry.amount)))
         }
         appendRecord(listOf(month, "", "", "total_in", zec(report.incoming)))
         appendRecord(listOf(month, "", "", "total_out", zec(report.outgoing)))
         appendRecord(listOf(month, "", "", "change", zec(report.change)))
     }
+
+    // always with seconds: toString() drops ":00", which would give one column two formats
+    private val DATE: DateTimeFormatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME
 
     fun fileName(month: YearMonth) = "memo-journal-month-$month.csv"
 
