@@ -54,6 +54,8 @@ data class ZcashCashierUiState(
     val toAnnounce: List<OrderState>,
     /** The saved ledger could not be read: it was kept aside and numbering started again. */
     val ledgerDamaged: Boolean,
+    /** The phone's date is far past the newest order: no old order was dropped; the date may be wrong. */
+    val clockAhead: Boolean,
 )
 
 /**
@@ -85,6 +87,7 @@ class ZcashCashierViewModel(
     // nothing is written before the saved ledger is read: an early save would overwrite it
     private var loaded = false
     private var ledgerDamaged = false
+    private var clockAhead = false
 
     // the voice listens only once the ledger and the journal were both read: before that, an
     // order paid long ago would look as if it had just turned Paid
@@ -94,9 +97,10 @@ class ZcashCashierViewModel(
 
     init {
         viewModelScope.launch {
-            ledger = withContext(Dispatchers.IO) {
-                store.load().prune(now() - CashierLedger.KEEP_SECONDS)
-            }
+            val saved = withContext(Dispatchers.IO) { store.load() }
+            // a clock that jumped far ahead would drop every order: then nothing is dropped
+            clockAhead = saved.clockLooksAhead(now())
+            ledger = saved.pruneAt(now())
             shopInput = ledger.shop
             ledgerDamaged = store.damaged
             loaded = true
@@ -260,6 +264,7 @@ class ZcashCashierViewModel(
             announce = announce,
             toAnnounce = if (announce) announceQueue.pending(book.orders, now) else emptyList(),
             ledgerDamaged = ledgerDamaged,
+            clockAhead = clockAhead,
         )
     }
 

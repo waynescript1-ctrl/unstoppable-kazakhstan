@@ -2078,6 +2078,7 @@
     <string name="Zcash_Cashier_Paid">결제됨</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">확인 대기 중</string>
     <string name="Zcash_Cashier_LedgerDamaged">저장된 주문을 읽을 수 없습니다. 파일은 삭제되지 않고 보관되었으며, 주문 번호는 1부터 다시 시작합니다.</string>
+    <string name="Zcash_Cashier_CheckDate">휴대폰 날짜가 마지막 주문보다 60일 넘게 늦어 이전 주문을 지우지 않았습니다. 날짜가 틀렸다면 휴대폰 설정에서 고치세요.</string>
     <string name="Zcash_Cashier_Underpaid">부족 결제</string>
     <string name="Zcash_Cashier_Overpaid">초과 결제</string>
     <string name="Zcash_Cashier_UnknownOrder">이 코드의 주문 없음</string>

@@ -1,6 +1,8 @@
 package io.horizontalsystems.walletkit.modules.zcashcashier
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -66,6 +68,27 @@ class CashierLedgerTest {
     }
 
     @Test
+    fun ordersOlderThan35DaysAreDroppedAsBefore() {
+        val (one, _) = ledger.issue(BigDecimal("100"), rate, "7KQ2M9XD", NOW, HEIGHT)!!
+        val (two, _) = one.issue(BigDecimal("100"), rate, "05VA0QHP", NOW + 40 * DAY, HEIGHT)!!
+        assertEquals(listOf(2), two.pruneAt(NOW + 40 * DAY).orders.map { it.number })
+        assertEquals(listOf(1, 2), two.pruneAt(NOW + 30 * DAY).orders.map { it.number })
+        assertFalse(two.clockLooksAhead(NOW + 40 * DAY))
+    }
+
+    @Test
+    fun aClockThatJumpedFarAheadDropsNoOrder() {
+        val (one, _) = ledger.issue(BigDecimal("100"), rate, "7KQ2M9XD", NOW, HEIGHT)!!
+        val (two, _) = one.issue(BigDecimal("100"), rate, "05VA0QHP", NOW + DAY, HEIGHT)!!
+        // a year ahead: pruning by this clock would drop every order
+        assertTrue(two.clockLooksAhead(NOW + 365 * DAY))
+        assertEquals(two, two.pruneAt(NOW + 365 * DAY))
+        // 60 days after the newest order is still trusted
+        assertFalse(two.clockLooksAhead(NOW + DAY + CashierLedger.CLOCK_JUMP_SECONDS))
+        assertFalse(CashierLedger().clockLooksAhead(NOW + 365 * DAY))
+    }
+
+    @Test
     fun jsonRoundTripKeepsEveryDigit() {
         val (one, _) = ledger.issue(BigDecimal("99999999.99"), rate, "7KQ2M9XD", NOW, HEIGHT)!!
         val decoded = CashierLedgerJson.decode(CashierLedgerJson.encode(one))
@@ -94,5 +117,6 @@ class CashierLedgerTest {
     private companion object {
         const val NOW = 1_766_000_000L
         const val HEIGHT = 3_000_000L
+        const val DAY = 86_400L
     }
 }

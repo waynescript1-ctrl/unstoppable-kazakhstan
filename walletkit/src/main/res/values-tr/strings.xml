@@ -2086,6 +2086,7 @@
     <string name="Zcash_Cashier_Paid">Ödendi</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Onay bekleniyor</string>
     <string name="Zcash_Cashier_LedgerDamaged">Kayıtlı siparişler okunamadı. Dosyaları silinmedi, saklandı; sipariş numaraları yeniden 1\'den başlar.</string>
+    <string name="Zcash_Cashier_CheckDate">Telefonun tarihi son siparişten 60 günden fazla sonra, bu yüzden eski siparişler silinmedi. Tarih yanlışsa telefonun ayarlarından düzeltin.</string>
     <string name="Zcash_Cashier_Underpaid">Eksik ödeme</string>
     <string name="Zcash_Cashier_Overpaid">Fazla ödeme</string>
     <string name="Zcash_Cashier_UnknownOrder">Bu kodla sipariş yok</string>

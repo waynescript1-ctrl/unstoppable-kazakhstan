@@ -65,6 +65,15 @@ data class CashierLedger(
     /** The ledger without orders issued before [cutoff]; the order counter keeps counting. */
     fun prune(cutoff: Long): CashierLedger = copy(orders = orders.filter { it.issuedAt >= cutoff })
 
+    /**
+     * Whether [now] is more than [CLOCK_JUMP_SECONDS] after the newest order: the phone's clock may
+     * have jumped ahead, and pruning by it would drop every order. Then nothing is pruned.
+     */
+    fun clockLooksAhead(now: Long): Boolean = orders.isNotEmpty() && now - orders.maxOf { it.issuedAt } > CLOCK_JUMP_SECONDS
+
+    /** The ledger as it is kept at [now]: orders older than [KEEP_SECONDS] dropped, unless [clockLooksAhead]. */
+    fun pruneAt(now: Long): CashierLedger = if (clockLooksAhead(now)) this else prune(now - KEEP_SECONDS)
+
     /** The shop as typed, in the form the memo needs. */
     fun withShop(input: String): CashierLedger = copy(shop = Aq1DonationMemo.normalizeCampaign(input))
 
@@ -77,6 +86,9 @@ data class CashierLedger(
 
         /** How long orders are kept on the phone: 35 days, enough for a monthly Z-report. */
         const val KEEP_SECONDS = 35 * 24 * 60 * 60L
+
+        /** A clock this far past the newest order is suspect: 60 days. */
+        const val CLOCK_JUMP_SECONDS = 60 * 24 * 60 * 60L
     }
 }
 

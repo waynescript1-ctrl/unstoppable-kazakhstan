@@ -2073,6 +2073,7 @@
     <string name="Zcash_Cashier_Paid">پرداخت شده</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">در انتظار تأیید</string>
     <string name="Zcash_Cashier_LedgerDamaged">سفارش‌های ذخیره‌شده خوانده نشدند. فایل آن‌ها حذف نشد و نگه داشته شد؛ شماره‌گذاری سفارش‌ها دوباره از ۱ شروع می‌شود.</string>
+    <string name="Zcash_Cashier_CheckDate">تاریخ گوشی بیش از ۶۰ روز پس از آخرین سفارش است، پس هیچ سفارش قدیمی حذف نشد. اگر تاریخ نادرست است، آن را در تنظیمات گوشی درست کنید.</string>
     <string name="Zcash_Cashier_Underpaid">کم‌پرداخت</string>
     <string name="Zcash_Cashier_Overpaid">بیش‌پرداخت</string>
     <string name="Zcash_Cashier_UnknownOrder">سفارشی با این کد نیست</string>

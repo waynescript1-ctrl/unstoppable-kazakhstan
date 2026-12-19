@@ -201,6 +201,12 @@ private fun IssueForm(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
+        if (uiState.clockAhead) {
+            caption_lucian(
+                text = stringResource(R.string.Zcash_Cashier_CheckDate),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         HSInput(
             value = uiState.shopInput,
             onValueChange = onShopChange,

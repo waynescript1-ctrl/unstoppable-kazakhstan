@@ -2085,6 +2085,7 @@
     <string name="Zcash_Cashier_Paid">Pagado</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Esperando confirmación</string>
     <string name="Zcash_Cashier_LedgerDamaged">No se pudieron leer los pedidos guardados. Su archivo se conservó, no se borró; la numeración de pedidos vuelve a empezar en 1.</string>
+    <string name="Zcash_Cashier_CheckDate">La fecha del teléfono es más de 60 días posterior al último pedido, así que no se eliminaron pedidos antiguos. Si la fecha es incorrecta, corrígela en los ajustes del teléfono.</string>
     <string name="Zcash_Cashier_Underpaid">Pago insuficiente</string>
     <string name="Zcash_Cashier_Overpaid">Pago excesivo</string>
     <string name="Zcash_Cashier_UnknownOrder">Ningún pedido con este código</string>
