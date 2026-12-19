@@ -374,16 +374,12 @@ class ZcashCashierViewModel(
         val date = CashierDay.of(now, zone)
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
-        val announce = voiceSettings.isOn(ledger.shop)
-        val signal = voiceSettings.isSignalOn(ledger.shop)
+        val (announce, signal) = voiceSettings.isOn(ledger.shop) to voiceSettings.isSignalOn(ledger.shop)
         val address = adapter.receiveAddress
         // a public address gets no invoice, nor does an unknown tip (an invoice's time is in blocks)
         val issuable = addressShielded == true && tipHeight != null
         val link = current?.let { linkOf(it, address) }
-        // createState runs on the main thread with every new state, so each change is seen once;
-        // what settled stays queued until the screen reports it said, even if no screen listens now
-        val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
-        alerts.add(settledNow, now, voiceOn = announce, signalOn = signal)
+        queueSettled(book.orders, now, announce, signal)
         return ZcashCashierUiState(
             shopInput = shopInput,
             shopValid = shopValid,
@@ -412,7 +408,7 @@ class ZcashCashierViewModel(
             currentLinkFailed = link?.failed == true,
             currentRemainderUri = link?.remainder,
             linkCheckText = linkCheckText,
-            linkCheck = linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders, CashierRemainder.of(book.orders)) },
+            linkCheck = checkPasted(address, book.orders),
             orders = book.orders,
             unmatched = book.unmatched,
             summary = CashierZReport.summary(book),
@@ -429,6 +425,17 @@ class ZcashCashierViewModel(
             clockAhead = clockAhead,
             saveFailed = store.saveFailed,
         )
+    }
+
+    /** What [CashierLinkCheck] says of the pasted link; null while nothing is pasted. */
+    private fun checkPasted(address: String, orders: List<OrderState>): CashierLinkCheck.Result? =
+        linkCheckText.takeIf { it.isNotBlank() }?.let { CashierLinkCheck.check(it, address, ledger.orders, CashierRemainder.of(orders)) }
+
+    // createState runs on the main thread with every new state, so each change is seen once;
+    // what settled stays queued until the screen reports it said, even if no screen listens now
+    private fun queueSettled(orders: List<OrderState>, now: Long, announce: Boolean, signal: Boolean) {
+        val settledNow = announcer.onOrders(orders, dataRead = loaded && entriesLoaded)
+        alerts.add(settledNow, now, voiceOn = announce, signalOn = signal)
     }
 
     /**
