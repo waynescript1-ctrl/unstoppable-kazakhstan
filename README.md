@@ -47,6 +47,35 @@ A `zcash:` link or QR that does not follow ZIP 321 is refused (`AddressUriResult
 
 **Upstream bugs fixed by the fork.** [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md) lists 7 bugs in upstream's Zcash code paths. For each one there is a test that fails on upstream code (`214feb1d0`) and passes here, and the link or steps that show it in the app. They are: only the first memo of a transaction kept; amounts outside ZIP 321 and repeated parameters accepted; an encoded `&amount=` inside a value replacing the amount; the link's memo ignored; multi-payment and `req-` links paid in part; and Block Date frozen past the newest checkpoint.
 
+## Category I: what is asked → where it is
+
+Code paths are under `walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/modules/zcashcashier/` (tests under the same path in `src/test`). Screen: Balance > ZEC of a wallet watched from a viewing key > **Cashier**.
+
+| Step | Screen | Source | Tests |
+|---|---|---|---|
+| Pick a product | Cashier: the amount field (tenge) | `ZcashCashierScreen.kt` (`IssueForm`), `CashierAmount.kt` | `CashierAmountTest` |
+| Price in ZEC from tenge | Cashier: `≈ … ZEC · 1 ZEC = … ₸` under the amount; the rate is fixed in the order | `CashierAmount.kt` (`zecFor`), `CashierRate.kt` (price age), `CashierLedger.kt` (`issue`) | `CashierAmountTest`, `CashierRateTest`, `CashierLedgerTest`, `FallbackFiatRatesTest` |
+| Payment request: ZIP-321 link and QR with memo | Cashier: *Issue order #n* → QR, Copy, Share, invoice code | `CashierInvoice.kt`, `OrderMemo.kt` (`AQ1\|<shop>\|<code>\|#<n> <amount> KZT`), `ZcashRequestUri.kt` (walletkit) | `CashierVectorsTest`, `CashierLinkCheckTest`, `ZcashPaymentUriTest` |
+| Invoice expiry | Cashier: *Waiting* → *Expired* after 12 blocks (by block height, not the phone's clock) | `CashierMatch.kt` (`isExpired`, `isLate`), `CashierLedger.kt` (`EXPIRY_BLOCKS`) | `CashierBlockExpiryTest` |
+| Swapped QR or link | Cashier: QR shown only when its link reads back as the order; *Check a payment link* | `CashierLinkCheck.kt`, `CashierInvoice.kt` (`verified`) | `CashierLinkCheckTest` |
+| See the payment | Cashier: order turns *Waiting for confirmation*, then *Paid ✓* once mined (also *Underpaid*, *Overpaid*, *Paid after expiry*, payments without an order); the memo journal of the same wallet lists it; optional voice "Төлем қабылданды" | `CashierMatch.kt`, `CashierZReport.kt` (`CashierDay`), `ZcashCashierRows.kt`, `CashierVoice.kt` (`CashierAnnouncer`); journal: `modules/zcashmemojournal/` | `CashierMatchTest`, `CashierDayTest`, `CashierVectorsTest`, `CashierA11yTest`, `CashierAnnouncerTest`, `CashierVoiceTest` |
+| Z-report | Cashier: share icon of the day's summary → `z-report-<shop>-<date>.csv` and its SHA-256 | `CashierZReport.kt`, `modules/zcashmemojournal/MemoJournalCsvShare.kt` | `CashierZReportTest`, `MemoJournalCsvShareTest` |
+| The cashier cannot spend | only a wallet made from a viewing key has the Cashier entry | `CashierGate.kt` | `CashierCannotSpendTest` |
+
+What ran: the JVM tests above; on the emulator with the testnet build and the Ashyq Qor fund's viewing key, sync, the rate, an order issued with its QR, and the list of payments without an order. **Not run yet:** a live testnet payment of a cashier invoice, end to end (pay the QR → *Paid ✓* → Z-report row). No txid of such a payment is recorded here. Block-height expiry and the link check are covered by unit tests only.
+
+## Part of a pipeline
+
+Five projects by the same author, each usable alone (repository links will be added on Sunday; names only for now):
+
+1. **ashyq-qor** — an open fund: donations and votes in Zcash memos (`AQ1|…`), a public viewing key, an AI brief of the fund paid in ZEC.
+2. **unstoppable-kazakhstan** (this) — the wallet: Kazakh, tenge, AQ1 requests, the memo journal and the cashier.
+3. **zingo-zns-profile** — a ZNS name with its Zcash.me check.
+4. **mor** — a file's stamp written into Zcash.
+5. **zip321-kit** — a ZIP-321 link generator and checker.
+
+Links between them: the cashier's payment links can be checked with zip321-kit. The fund's AI brief can be paid from this wallet by a ZIP-321 link whose memo starts with `AQ1 BRF`: the wallet passes the memo through unchanged (`ZcashPaymentUriTest.fundBriefPaymentLink_keepsItsMemoWhole`) and does not read it as a donation. Shared code: none. The projects share formats, not code: the AQ1 memo shape and its 72 reference vectors (`aq1MemoVectors.json`, generated from the fund's parser and checked here by `Aq1ReferenceVectorsTest`), and ZIP-321.
+
 ## 4. Installation
 
 **Option A: APK from the release.** [build-weekend-2026-rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (pre-release, debug-signed, Android 9+). It has `unstoppable-kazakhstan-debug.apk` (mainnet) and `unstoppable-kazakhstan-debug-testnet.apk` (Zcash testnet); their SHA-256 values are published in the release notes. Install with `adb install -r <file>.apk`. This build was made on 18 Dec 2026 from `0745f2dac`; features added after it (see section 7) need a build from source.

@@ -51,6 +51,19 @@ class ZcashPaymentUriTest {
         assertEquals("Ashyq Qor", uri.label)
     }
 
+    // README "Part of a pipeline": the Ashyq Qor fund's AI brief is paid by a ZIP-321 link whose
+    // memo starts with `AQ1 BRF`; the wallet passes that memo through byte for byte
+    @Test
+    fun fundBriefPaymentLink_keepsItsMemoWhole() {
+        val memo = "AQ1 BRF baspana-almaty Q7M4K2PD | brief 2026-12-19, ₸ ок"
+        val uri = parse("zcash:$sapling?amount=0.001&memo=${encode(memo.toByteArray(Charsets.UTF_8))}&label=Ashyq%20Qor%20brief")
+
+        assertEquals(sapling, uri.address)
+        assertEquals(AddressUri.Amount.Decimals(BigDecimal("0.001")), uri.amount)
+        assertEquals(memo, uri.memo)
+        assertEquals("Ashyq Qor brief", uri.label)
+    }
+
     @Test
     fun addressInQuery_isUsed() {
         val uri = parse("zcash:?address=$sapling&amount=0.5")
