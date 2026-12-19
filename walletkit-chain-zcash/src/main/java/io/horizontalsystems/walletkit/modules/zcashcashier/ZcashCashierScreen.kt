@@ -241,38 +241,6 @@ private fun CashierList(
     }
 }
 
-/** The red lines above the form: each says why invoices are blocked or orders may be lost. */
-@Composable
-private fun FormWarnings(uiState: ZcashCashierUiState) {
-    if (uiState.addressPublic) {
-        // blocking: no invoice is issued to an address whose payments are public
-        caption_lucian(
-            text = stringResource(R.string.Zcash_Cashier_PublicAddress),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-        )
-    }
-    if (uiState.ledgerDamaged) {
-        // never silent: the numbers start again at 1 and the earlier orders are not listed
-        caption_lucian(
-            text = stringResource(R.string.Zcash_Cashier_LedgerDamaged),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-    }
-    if (uiState.saveFailed) {
-        // never silent: an order that was not saved is gone after a restart
-        caption_lucian(
-            text = stringResource(R.string.Zcash_Cashier_NotSaved),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-        )
-    }
-    if (uiState.clockAhead) {
-        caption_lucian(
-            text = stringResource(R.string.Zcash_Cashier_CheckDate),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-    }
-}
-
 @Composable
 private fun IssueForm(
     uiState: ZcashCashierUiState,
@@ -295,7 +263,7 @@ private fun IssueForm(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FormWarnings(uiState)
+        CashierFormWarnings(uiState)
         HSInput(
             value = uiState.shopInput,
             onValueChange = onShopChange,
