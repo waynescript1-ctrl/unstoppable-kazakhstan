@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -71,6 +75,9 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
     val exportTitle = stringResource(R.string.Zcash_Cashier_ZReport)
     // local state, not the ViewModel's: a second tap in the same frame cannot issue a second order
     var issueEnabled by remember { mutableStateOf(true) }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val listState = rememberLazyListState()
 
     HSScaffold(
         title = DebugZcashTestnetBadge.titled(stringResource(R.string.Zcash_Cashier_Title)),
@@ -78,6 +85,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
     ) {
         CashierList(
             uiState = uiState,
+            listState = listState,
             form = {
                 IssueForm(
                     uiState = uiState,
@@ -88,7 +96,12 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
                         issueEnabled = false
                         scope.launch {
                             try {
-                                viewModel.issue()
+                                if (viewModel.issue()) {
+                                    // the keyboard would cover the new invoice's QR code
+                                    focusManager.clearFocus()
+                                    keyboard?.hide()
+                                    listState.animateScrollToItem(CURRENT_INVOICE_ITEM)
+                                }
                             } finally {
                                 issueEnabled = true
                             }
@@ -111,12 +124,13 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
 @Composable
 private fun CashierList(
     uiState: ZcashCashierUiState,
+    listState: LazyListState,
     form: @Composable () -> Unit,
     exportTitle: String,
     onExport: () -> Unit,
     onOrderTap: (Int) -> Unit,
 ) {
-    LazyColumn {
+    LazyColumn(state = listState) {
         item { form() }
         uiState.current?.let { current ->
             item { HsDivider() }
@@ -267,6 +281,9 @@ private fun InvoiceQr(uri: String, description: String) {
         )
     }
 }
+
+// the form, the divider, then the invoice just issued
+private const val CURRENT_INVOICE_ITEM = 2
 
 /** Writes and shares the Z-report; returns the SHA-256 of the file, or null when it could not be written. */
 private suspend fun exportZReport(context: Context, view: View, csv: String, fileName: String, title: String): String? =
