@@ -2,7 +2,6 @@ package io.horizontalsystems.walletkit.modules.receive.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -86,7 +85,9 @@ internal fun RequestTextField(value: String, hint: String, onValueChange: (Strin
         modifier = Modifier
             .padding(horizontal = 24.dp)
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            // no min height: it would make the dialog taller.
+            // Compose still extends its touch target to 48 dp without changing
+            // its layout (ViewConfiguration.minimumTouchTargetSize)
             .padding(vertical = 12.dp)
             // the hint disappears once text is typed; TalkBack keeps naming the field by it
             .semantics { contentDescription = hint },

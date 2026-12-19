@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,7 +63,9 @@ private fun ExportHashLine(sha256: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            // no min height: it would grow the header.
+            // Compose still extends its touch target to 48 dp without changing
+            // its layout (ViewConfiguration.minimumTouchTargetSize)
             .clickable(onClickLabel = stringResource(R.string.Button_Copy), role = Role.Button) {
                 TextHelper.copyText(sha256)
                 HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
@@ -125,14 +125,15 @@ internal fun CampaignRow(campaign: CampaignTotals, selected: Boolean, onClick: (
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            // no min height: it would make every campaign row taller.
+            // Compose still extends its touch target to 48 dp without changing
+            // its layout (ViewConfiguration.minimumTouchTargetSize)
             .background(if (selected) ComposeAppTheme.colors.blade else ComposeAppTheme.colors.lawrence)
             // one TalkBack stop: slug, count and sums, "selected" while the journal is narrowed to it
             .clickable(onClickLabel = action, role = Role.Button, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             subhead2_leah(campaign.slug, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -160,12 +161,13 @@ internal fun CampaignChip(slug: String, onClear: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Row(
             modifier = Modifier
-                // the chip keeps its look; its touch target grows to 48 dp, the height the 8 dp margins gave it
-                .minimumInteractiveComponentSize()
+                // no minimumInteractiveComponentSize: it would make the chip's row taller.
+                // Compose still extends its touch target to 48 dp without changing
+                // its layout (ViewConfiguration.minimumTouchTargetSize)
                 .clip(RoundedCornerShape(16.dp))
                 .background(ComposeAppTheme.colors.blade)
                 .clickable(

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -183,10 +182,10 @@ private fun FilterBar(
                 variant = ButtonVariant.Secondary,
                 size = ButtonSize.Small,
                 icon = painterResource(R.drawable.share_24),
+                // no minimumInteractiveComponentSize: it would move the 32 dp button 8 dp in from the edge.
+                // Compose extends its touch target to 48 dp without changing its layout
                 contentDescription = exportTitle,
                 enabled = uiState.rows.isNotEmpty(),
-                // the small button keeps its look; its touch target grows to 48 dp
-                modifier = Modifier.minimumInteractiveComponentSize(),
                 onClick = onExport
             )
         }
