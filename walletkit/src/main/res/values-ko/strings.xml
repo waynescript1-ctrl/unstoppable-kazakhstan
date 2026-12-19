@@ -2045,6 +2045,9 @@
     <string name="Zcash_Cashier_ShopDescription">라틴 문자, 숫자, 하이픈. 예: dukeni-almaty. 모든 청구서 메모에 들어갑니다.</string>
     <string name="Zcash_Cashier_ShopInvalid">1~48자: a-z, 0-9, 하이픈(처음이나 끝 제외)</string>
     <string name="Zcash_Cashier_AmountHint">텡게 금액</string>
+    <string name="Zcash_Cashier_AmountInvalid">0.01 ~ 100 000 000 ₸ 사이의 금액을 소수점 둘째 자리까지 입력하세요.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">너무 적습니다: 이 환율로 1 zatoshi(0.00000001 ZEC) 미만입니다.</string>
+    <string name="Zcash_Cashier_RoundedUp">zatoshi 단위로 올림</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">텡게 환율을 사용할 수 없습니다. 청구서에는 현재 환율이 필요합니다.</string>
     <string name="Zcash_Cashier_RateSource">ZEC 가격: 가격 서버, %1$s; ₸ 환율: 카자흐스탄 국립은행, %2$s</string>

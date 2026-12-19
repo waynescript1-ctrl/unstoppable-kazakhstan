@@ -2065,6 +2065,9 @@
     <string name="Zcash_Cashier_ShopDescription">Латинские буквы, цифры и дефисы, например dukeni-almaty. Попадает в мемо каждого счёта.</string>
     <string name="Zcash_Cashier_ShopInvalid">От 1 до 48 символов: a-z, 0-9 и дефисы, не первым и не последним</string>
     <string name="Zcash_Cashier_AmountHint">Сумма в тенге</string>
+    <string name="Zcash_Cashier_AmountInvalid">Введите сумму от 0,01 до 100 000 000 ₸, не больше двух знаков после запятой.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Слишком мало: по этому курсу меньше 1 затоши (0,00000001 ZEC).</string>
+    <string name="Zcash_Cashier_RoundedUp">округлено вверх до затоши</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Курс тенге недоступен. Для счёта нужен текущий курс.</string>
     <string name="Zcash_Cashier_RateSource">Цена ZEC: сервер цен, %1$s; курс ₸: Национальный банк Казахстана, %2$s</string>

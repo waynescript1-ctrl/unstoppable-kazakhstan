@@ -2404,6 +2404,9 @@
     <string name="Zcash_Cashier_ShopDescription">Latin letters, digits and dashes, e.g. dukeni-almaty. It goes into every invoice memo.</string>
     <string name="Zcash_Cashier_ShopInvalid">1 to 48 characters: a-z, 0-9 and dashes, not first or last</string>
     <string name="Zcash_Cashier_AmountHint">Amount in tenge</string>
+    <string name="Zcash_Cashier_AmountInvalid">Enter an amount from 0.01 to 100 000 000 ₸ with at most two decimals.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Too small: worth less than 1 zatoshi (0.00000001 ZEC) at this rate.</string>
+    <string name="Zcash_Cashier_RoundedUp">rounded up to the zatoshi</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge rate not available. An invoice needs a current rate.</string>
     <string name="Zcash_Cashier_RateSource">ZEC price: price server, %1$s; ₸ rate: National Bank of Kazakhstan, %2$s</string>

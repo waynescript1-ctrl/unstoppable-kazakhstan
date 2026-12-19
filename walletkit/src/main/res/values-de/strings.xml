@@ -2057,6 +2057,9 @@
     <string name="Zcash_Cashier_ShopDescription">Lateinische Buchstaben, Ziffern und Bindestriche, z. B. dukeni-almaty. Steht im Memo jeder Rechnung.</string>
     <string name="Zcash_Cashier_ShopInvalid">1 bis 48 Zeichen: a-z, 0-9 und Bindestriche, nicht am Anfang oder Ende</string>
     <string name="Zcash_Cashier_AmountHint">Betrag in Tenge</string>
+    <string name="Zcash_Cashier_AmountInvalid">Gib einen Betrag von 0,01 bis 100 000 000 ₸ mit höchstens zwei Nachkommastellen ein.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Zu klein: zu diesem Kurs weniger als 1 Zatoshi (0,00000001 ZEC) wert.</string>
+    <string name="Zcash_Cashier_RoundedUp">auf den Zatoshi aufgerundet</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge-Kurs nicht verfügbar. Eine Rechnung braucht einen aktuellen Kurs.</string>
     <string name="Zcash_Cashier_RateSource">ZEC-Preis: Preisserver, %1$s; ₸-Kurs: Nationalbank Kasachstans, %2$s</string>

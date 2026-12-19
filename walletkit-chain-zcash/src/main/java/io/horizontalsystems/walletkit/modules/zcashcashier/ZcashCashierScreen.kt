@@ -280,6 +280,7 @@ private fun IssueForm(
             onValueChange = onAmountChange,
             hint = stringResource(R.string.Zcash_Cashier_AmountHint),
             description = amountDescription(uiState),
+            state = if (uiState.amountCheck in AMOUNT_ERRORS) InputState.Error else InputState.Default,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             trailing = { subhead1_leah(TENGE) },
@@ -326,12 +327,16 @@ private fun AnnounceSwitch(on: Boolean, voiceState: SpeakerState?, onChange: (Bo
 private fun amountDescription(uiState: ZcashCashierUiState): String {
     val rate = uiState.rateKztPerZec
     return when {
+        // a typed amount that cannot be an invoice says why, whatever else is missing
+        uiState.amountCheck == CashierAmount.Check.Invalid -> stringResource(R.string.Zcash_Cashier_AmountInvalid)
+        uiState.amountCheck == CashierAmount.Check.TooSmall -> stringResource(R.string.Zcash_Cashier_AmountTooSmall)
         rate == null -> stringResource(R.string.Zcash_Cashier_RateUnavailable)
         // an invoice counts its time in blocks: without the chain height none is issued
         !uiState.heightKnown -> stringResource(R.string.Zcash_Cashier_NoHeight)
         else -> {
             val rateText = stringResource(R.string.Zcash_Cashier_Rate, formatKzt(rate))
-            uiState.previewZec?.let { "≈ ${formatZec(it)} · $rateText" } ?: rateText
+            val rounded = if (uiState.previewRoundedUp) ", " + stringResource(R.string.Zcash_Cashier_RoundedUp) else ""
+            uiState.previewZec?.let { "≈ ${formatZec(it)}$rounded · $rateText" } ?: rateText
         }
     }
 }
@@ -421,6 +426,8 @@ private suspend fun showNewInvoice(focusManager: FocusManager, keyboard: Softwar
     keyboard?.hide()
     listState.animateScrollToItem(CURRENT_INVOICE_ITEM)
 }
+
+private val AMOUNT_ERRORS = setOf(CashierAmount.Check.Invalid, CashierAmount.Check.TooSmall)
 
 // the form, the divider, then the invoice just issued
 private const val CURRENT_INVOICE_ITEM = 2

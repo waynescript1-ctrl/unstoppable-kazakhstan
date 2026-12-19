@@ -2057,6 +2057,9 @@
     <string name="Zcash_Cashier_ShopDescription">Letras latinas, dígitos e hífens, ex.: dukeni-almaty. Vai no memo de cada fatura.</string>
     <string name="Zcash_Cashier_ShopInvalid">De 1 a 48 caracteres: a-z, 0-9 e hífens, não no início nem no fim</string>
     <string name="Zcash_Cashier_AmountHint">Valor em tenge</string>
+    <string name="Zcash_Cashier_AmountInvalid">Digite um valor de 0,01 a 100 000 000 ₸ com no máximo duas casas decimais.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Pequeno demais: vale menos de 1 zatoshi (0,00000001 ZEC) nesta cotação.</string>
+    <string name="Zcash_Cashier_RoundedUp">arredondado para cima até o zatoshi</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Cotação do tenge indisponível. Uma fatura precisa de uma cotação atual.</string>
     <string name="Zcash_Cashier_RateSource">Preço do ZEC: servidor de preços, %1$s; taxa do ₸: Banco Nacional do Cazaquistão, %2$s</string>

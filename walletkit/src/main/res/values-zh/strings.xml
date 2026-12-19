@@ -2049,6 +2049,9 @@
     <string name="Zcash_Cashier_ShopDescription">拉丁字母、数字和连字符，例如 dukeni-almaty。会写入每张账单的备注。</string>
     <string name="Zcash_Cashier_ShopInvalid">1 到 48 个字符：a-z、0-9 和连字符，不能在开头或结尾</string>
     <string name="Zcash_Cashier_AmountHint">坚戈金额</string>
+    <string name="Zcash_Cashier_AmountInvalid">请输入 0.01 至 100 000 000 ₸ 的金额，最多两位小数。</string>
+    <string name="Zcash_Cashier_AmountTooSmall">金额太小：按此汇率不足 1 zatoshi（0.00000001 ZEC）。</string>
+    <string name="Zcash_Cashier_RoundedUp">已向上取整到 zatoshi</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">坚戈汇率不可用。开具账单需要当前汇率。</string>
     <string name="Zcash_Cashier_RateSource">ZEC 价格：价格服务器，%1$s；₸ 汇率：哈萨克斯坦国家银行，%2$s</string>

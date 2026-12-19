@@ -49,6 +49,10 @@ data class ZcashCashierUiState(
     /** The wallet knows the chain tip: an invoice counts its time in blocks from it. */
     val heightKnown: Boolean,
     val previewZec: BigDecimal?,
+    /** [previewZec] was rounded up to the next zatoshi: worth a little more than the tenge typed. */
+    val previewRoundedUp: Boolean,
+    /** What the typed amount allows at the current rate: the line under the amount tells why there is no invoice. */
+    val amountCheck: CashierAmount.Check,
     val nextNumber: Int,
     val canIssue: Boolean,
     val current: OrderState?,
@@ -324,10 +328,8 @@ class ZcashCashierViewModel(
 
     override fun createState(): ZcashCashierUiState {
         val now = now()
-        val amount = CashierAmount.parseKzt(amountText)
-        val total = amount?.let { CashierTip.total(it, tipPercent) }
         val currentRate = usableRate(price, now)
-        val preview = if (total != null && currentRate != null) CashierAmount.zecFor(total, currentRate) else null
+        val typed = CashierAmount.preview(amountText, tipPercent, currentRate)
         val shopValid = Aq1DonationMemo.isCampaign(ledger.shop) && Aq1DonationMemo.normalizeCampaign(shopInput) == ledger.shop
         val date = CashierDay.of(now, zone)
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
@@ -346,10 +348,10 @@ class ZcashCashierViewModel(
             shopInput = shopInput,
             shopValid = shopValid,
             amountText = amountText,
-            amountKzt = amount,
+            amountKzt = typed.amountKzt,
             tipPercent = tipPercent,
-            tipKzt = amount?.let { CashierTip.of(it, tipPercent) },
-            totalKzt = total,
+            tipKzt = typed.tipKzt,
+            totalKzt = typed.totalKzt,
             rateKztPerZec = currentRate,
             priceTime = price?.timestamp,
             rateLoadedAtMs = App.marketKit.fallbackRateLoadedAt(KZT),
@@ -359,9 +361,11 @@ class ZcashCashierViewModel(
             tengeRateUsable = App.marketKit.fiatRateUsable(KZT),
             synced = adapter.balanceState == AdapterState.Synced,
             heightKnown = tipHeight != null,
-            previewZec = preview,
+            previewZec = typed.zec,
+            previewRoundedUp = typed.roundedUp,
+            amountCheck = typed.check,
             nextNumber = ledger.nextNumber,
-            canIssue = issuable && shopValid && preview != null,
+            canIssue = issuable && shopValid && typed.zec != null,
             products = ledger.products,
             canIssueProduct = issuable && shopValid && currentRate != null,
             current = current,

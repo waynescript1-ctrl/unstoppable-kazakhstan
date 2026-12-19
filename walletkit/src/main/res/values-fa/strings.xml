@@ -2040,6 +2040,9 @@
     <string name="Zcash_Cashier_ShopDescription">حروف لاتین، رقم و خط تیره، مثلاً dukeni-almaty. در یادداشت هر صورت‌حساب می‌آید.</string>
     <string name="Zcash_Cashier_ShopInvalid">۱ تا ۴۸ نویسه: a-z، 0-9 و خط تیره، نه در ابتدا یا انتها</string>
     <string name="Zcash_Cashier_AmountHint">مبلغ به تنگه</string>
+    <string name="Zcash_Cashier_AmountInvalid">مبلغی از ۰٫۰۱ تا ۱۰۰٬۰۰۰٬۰۰۰ ₸ با حداکثر دو رقم اعشار وارد کنید.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">خیلی کم است: با این نرخ کمتر از ۱ زاتوشی (۰٫۰۰۰۰۰۰۰۱ ZEC) می‌ارزد.</string>
+    <string name="Zcash_Cashier_RoundedUp">به بالا تا زاتوشی گرد شد</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">نرخ تنگه در دسترس نیست. صورت‌حساب به نرخ کنونی نیاز دارد.</string>
     <string name="Zcash_Cashier_RateSource">قیمت ZEC: سرور قیمت، %1$s؛ نرخ ₸: بانک ملی قزاقستان، %2$s</string>

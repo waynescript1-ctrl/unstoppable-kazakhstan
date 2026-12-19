@@ -2053,6 +2053,9 @@
     <string name="Zcash_Cashier_ShopDescription">Latin harfleri, rakamlar ve tireler, ör. dukeni-almaty. Her faturanın notuna yazılır.</string>
     <string name="Zcash_Cashier_ShopInvalid">1 ile 48 karakter: a-z, 0-9 ve tire, başta veya sonda olamaz</string>
     <string name="Zcash_Cashier_AmountHint">Tenge tutarı</string>
+    <string name="Zcash_Cashier_AmountInvalid">0,01 ile 100 000 000 ₸ arasında, en fazla iki ondalıklı bir tutar girin.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Çok küçük: bu kurla 1 zatoshi\'den (0,00000001 ZEC) az eder.</string>
+    <string name="Zcash_Cashier_RoundedUp">zatoshi\'ye yukarı yuvarlandı</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge kuru alınamadı. Fatura için güncel kur gerekir.</string>
     <string name="Zcash_Cashier_RateSource">ZEC fiyatı: fiyat sunucusu, %1$s; ₸ kuru: Kazakistan Ulusal Bankası, %2$s</string>

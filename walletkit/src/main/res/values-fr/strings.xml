@@ -2054,6 +2054,9 @@
     <string name="Zcash_Cashier_ShopDescription">Lettres latines, chiffres et tirets, p. ex. dukeni-almaty. Figure dans le mémo de chaque facture.</string>
     <string name="Zcash_Cashier_ShopInvalid">De 1 à 48 caractères : a-z, 0-9 et tirets, ni au début ni à la fin</string>
     <string name="Zcash_Cashier_AmountHint">Montant en tenge</string>
+    <string name="Zcash_Cashier_AmountInvalid">Saisissez un montant de 0,01 à 100 000 000 ₸, avec au plus deux décimales.</string>
+    <string name="Zcash_Cashier_AmountTooSmall">Trop petit : vaut moins de 1 zatoshi (0,00000001 ZEC) à ce taux.</string>
+    <string name="Zcash_Cashier_RoundedUp">arrondi au zatoshi supérieur</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Taux du tenge indisponible. Une facture exige un taux actuel.</string>
     <string name="Zcash_Cashier_RateSource">Prix du ZEC : serveur de prix, %1$s ; taux du ₸ : Banque nationale du Kazakhstan, %2$s</string>
