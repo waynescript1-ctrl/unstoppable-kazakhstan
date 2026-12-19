@@ -1784,4 +1784,45 @@
     <string name="ManageCoins_title">Монеталар менеджері</string>
     <string name="NotAvailable">жоқ</string>
     <string name="Wallet_Title">Әмиян</string>
+    <string name="Balance_Receive_Label">Белгі</string>
+    <string name="Balance_Receive_LabelHint">Белгі (міндетті емес)</string>
+    <string name="Balance_Receive_MemoBytes">%1$d / %2$d байт</string>
+    <string name="Balance_Receive_MemoTooLong">Мемо %1$d байттан ұзын</string>
+    <string name="Balance_Receive_CampaignHint">Қор науқаны (міндетті емес)</string>
+    <string name="Balance_Receive_CampaignInvalid">Науқан: кіші латын әріптері, цифрлар және сызықша</string>
+    <string name="Balance_Receive_NoteHint">Қорға жазба</string>
+    <string name="Balance_Receive_DonorCode">Донор коды %1$s: донор бұл төлемді қордың memo журналынан осы код арқылы табады</string>
+    <string name="Balance_FiatRateUnavailable">Теңге бағамы қолжетімсіз: ₸ бағалары ол жүктелгенде шығады</string>
+    <string name="Zcash_MemoJournal_Title">Memo журналы</string>
+    <string name="Zcash_MemoJournal_Subtitle">Барлық memo</string>
+    <string name="Zcash_MemoJournal_Transactions">Кіріс транзакциялар</string>
+    <string name="Zcash_MemoJournal_Total">Барлығы алынды</string>
+    <string name="Zcash_MemoJournal_Empty">Кіріс транзакциялар әзірге жоқ. Журнал синхрондау барысында толады.</string>
+    <string name="Zcash_MemoJournal_NoMemo">Memo жоқ</string>
+    <string name="Zcash_MemoJournal_Pending">Күтілуде</string>
+    <plurals name="Zcash_MemoJournal_Confirmations">
+        <item quantity="other">Растаулар: %1$d</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_Donation">Қайырымдылық</string>
+    <string name="Zcash_MemoJournal_Spend">Шығыс</string>
+    <string name="Zcash_MemoJournal_Vote">Дауыс</string>
+    <string name="Zcash_MemoJournal_Anchor">Зәкір</string>
+    <string name="Zcash_MemoJournal_VoteYes">Дауыс: иә</string>
+    <string name="Zcash_MemoJournal_VoteNo">Дауыс: қарсы</string>
+    <string name="Zcash_MemoJournal_FilterAll">Барлығы</string>
+    <string name="Zcash_MemoJournal_FilterDonations">Қайырымдылықтар</string>
+    <string name="Zcash_MemoJournal_FilterVotes">Дауыстар</string>
+    <string name="Zcash_MemoJournal_ByCampaign">Науқандар бойынша</string>
+    <string name="Zcash_MemoJournal_Export">CSV экспорттау</string>
+    <string name="Zcash_MemoJournal_ExportFailed">CSV файлын жазу мүмкін болмады</string>
+    <string name="Zcash_MemoJournal_FilterSpends">Шығыстар</string>
+    <string name="Zcash_MemoJournal_OutgoingTransactions">Шығыс транзакциялар</string>
+    <string name="Zcash_MemoJournal_TotalSent">Барлығы жіберілді</string>
+    <string name="Zcash_MemoJournal_NotCounted">Есепке алынбайды: бағыты сәйкес емес</string>
+    <string name="Zcash_MemoJournal_CampaignSpent">Жұмсалды: %1$s</string>
+    <plurals name="Zcash_MemoJournal_CampaignCount">
+        <item quantity="other">Транзакциялар: %1$d</item>
+    </plurals>
+    <string name="Zcash_MemoJournal_ExportHash">Соңғы экспорттың SHA-256 хэші</string>
+    <string name="Zcash_MemoJournal_CampaignFilter">Науқан: %1$s</string>
 </resources>
