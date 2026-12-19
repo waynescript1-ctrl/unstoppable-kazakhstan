@@ -73,4 +73,10 @@ class JournalA11yTest {
         assertEquals(JournalA11y.CampaignAction.ShowOnly, JournalA11y.campaignAction(selected = false))
         assertEquals(JournalA11y.CampaignAction.ShowAll, JournalA11y.campaignAction(selected = true))
     }
+
+    @Test
+    fun rowWithoutTimestampLeavesTheDateOut() {
+        val undated = MemoJournal.entry("u", 100, 0, BigDecimal("0.05"), listOf("thanks"))
+        assertEquals("thanks, Received 0.05 ZEC, 3 confirmations", label(undated))
+    }
 }

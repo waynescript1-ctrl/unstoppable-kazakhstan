@@ -309,4 +309,14 @@ class MemoJournalTest {
         assertFalse(JournalExpiry.expired(minedHeight = null, expiryHeight = null, tipHeight = 500))
         assertFalse(JournalExpiry.expired(minedHeight = null, expiryHeight = 120, tipHeight = null))
     }
+
+    @Test
+    fun limit_isTheNewestThousand() {
+        val entries = (1..1001).map {
+            MemoJournal.entry("tx$it", it.toLong(), it.toLong(), java.math.BigDecimal.ONE, listOf("m$it"))
+        }
+        val limited = MemoJournal.limit(entries)
+        assertEquals(1000, limited.size)
+        assertEquals("tx1000", limited.last().txId)
+    }
 }

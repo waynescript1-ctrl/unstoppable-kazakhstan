@@ -72,4 +72,10 @@ class MemoJournalExportTest {
             )
         )
     }
+
+    @Test
+    fun shortHashLeavesSixteenDigitsWholeAndShortensSeventeen() {
+        assertEquals("0123456789abcdef", MemoJournalExport.shortHash("0123456789abcdef"))
+        assertEquals("01234567…9abcdef0", MemoJournalExport.shortHash("0123456789abcdef0"))
+    }
 }

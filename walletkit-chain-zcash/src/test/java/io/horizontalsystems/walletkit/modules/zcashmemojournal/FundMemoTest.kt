@@ -150,4 +150,15 @@ class FundMemoTest {
         assertTrue(FundMemo.parse(head + note) is FundMemo.Donation)
         assertTrue(FundMemo.parse(head + note + "x") is FundMemo.Plain)
     }
+
+    @Test
+    fun voteAndAnchorPaddedWithNulsToTheWholeMemoFieldStillParse() {
+        // the memo field is 512 bytes, zero-padded after the text; the last field must not keep the padding
+        fun padded(text: String) = text + "\u0000".repeat(FundMemo.MAX_MEMO_BYTES - text.length)
+        assertEquals(
+            FundMemo.Vote("baspana-almaty", 1, "05VA0QHP", true, 0, "7NS9NANXQWWV3HWA"),
+            FundMemo.parse(padded("AQ1|baspana-almaty|VOTE|P1|05VA0QHP|yes|0.7NS9NANXQWWV3HWA")),
+        )
+        assertEquals(FundMemo.Anchor("a", 1, digest), FundMemo.parse(padded("AQ1|a|PROP|P1|$digest")))
+    }
 }
