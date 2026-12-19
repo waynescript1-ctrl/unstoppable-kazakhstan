@@ -24,7 +24,7 @@ Spaces and tabs around a field are ignored. The first three fields are ASCII.
 | Type     | Form |
 |----------|------|
 | donation | `AQ1\|slug\|DONORCODE\|note` |
-| spend    | `AQ1\|slug\|OUT\|receipt` or `AQ1\|slug\|OUT\|P<id>\|receipt` |
+| spend    | `AQ1\|slug\|OUT\|receipt`, `AQ1\|slug\|OUT\|P<id>\|receipt` or `AQ1\|slug\|OUT\|P<id>\|M<n>\|receipt` |
 | vote     | `AQ1\|slug\|VOTE\|P<id>\|DONORCODE\|yes or no\|<level>.<key>` |
 | anchor   | `AQ1\|slug\|PROP\|P<id>\|<sha256 hex>` |
 
@@ -44,6 +44,17 @@ letters `I`, `L` and `O` are read as `1`, `1` and `0`. The journal shows the eig
 
 `OUT` marks money leaving the fund. When the field after it is `P<id>` followed by another field,
 it names the proposal the spend pays for; the rest is the receipt text.
+
+A spend under a proposal may name one of its milestones (tranches): `AQ1|slug|OUT|P<id>|M<n>|receipt`,
+`n` from 1 to 99, no leading zero (`M`/`m`, spaces and tabs around the `|` allowed). As the fund's
+`core/memo.py` does, the parser leaves the `M<n>|` label in the receipt text, so the shared vectors
+read the same; the milestone is read from that text as the fund's `core/governance.py` reads it.
+The memo journal shows it as *Milestone n* beside the proposal and the receipt without the label.
+`M<n>|` without a proposal (`AQ1|slug|OUT|M2|x`), `M0`, `M05` or `M100` is no milestone: the
+text stays the receipt. These cases, with the fund's results, are in
+`walletkit-chain-zcash/src/test/resources/aq1MilestoneVectors.json` (`Aq1MilestoneVectorsTest`),
+apart from the 72 shared vectors, which are unchanged. The journal's CSV has no proposal column, so
+the milestone is in its `memo` column only, as part of the memo text.
 
 ### Vote
 
@@ -95,6 +106,7 @@ The same 72 reference vectors (`aq1MemoVectors.json`, written by `scripts/aq1-ve
 | `AQ1\|baspana-almaty\|7KQ2M9XDF\|x` | donation | baspana-almaty | | 7KQ2M9XD | | x |
 | `AQ1\|auyl-mektep\|OUT\|invoice 118, 40 books` | spend | auyl-mektep | | | | invoice 118, 40 books |
 | `AQ1\|baspana-almaty\|OUT\|P1\|receipt 12, dog food 10 kg` | spend | baspana-almaty | 1 | | | receipt 12, dog food 10 kg |
+| `AQ1\|baspana-almaty\|OUT\|P3\|M2\|roof sheets` | spend | baspana-almaty | 3 | | | M2\|roof sheets |
 | `AQ1\|baspana-almaty\|OUT\|P1` | spend | baspana-almaty | | | | P1 |
 | `AQ1\|baspana-almaty\|VOTE\|P1\|05VA0QHP\|yes\|0.7NS9NANXQWWV3HWA` | vote | baspana-almaty | 1 | 05VA0QHP | yes | |
 | `AQ1\|baspana-almaty\|VOTE\|1\|05VA0QHP\|NO\|1.n287tzhaerkn66k9` | vote | baspana-almaty | 1 | 05VA0QHP | no | |

@@ -595,6 +595,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Қайырымдылық</string>
     <string name="Zcash_MemoJournal_Spend">Шығыс</string>
+    <string name="Zcash_MemoJournal_Milestone">%1$d-кезең</string>
     <string name="Zcash_MemoJournal_Vote">Дауыс</string>
     <string name="Zcash_MemoJournal_Anchor">Зәкір</string>
     <string name="Zcash_MemoJournal_VoteYes">Дауыс: иә</string>
@@ -1866,4 +1867,5 @@
     <string name="Zcash_Cashier_UnknownOrder">Бұл кодпен тапсырыс жоқ</string>
     <string name="Zcash_Cashier_WrongShop">Мемода басқа дүкен көрсетілген</string>
     <string name="Zcash_Cashier_NoOrderMemo">Тапсырыс мемосы жоқ</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1 мемосы, дүкен атауы әлі берілмеген</string>
 </resources>

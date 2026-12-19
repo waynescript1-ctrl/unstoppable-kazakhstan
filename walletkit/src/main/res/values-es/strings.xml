@@ -2015,6 +2015,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Donación</string>
     <string name="Zcash_MemoJournal_Spend">Gasto</string>
+    <string name="Zcash_MemoJournal_Milestone">Hito %1$d</string>
     <string name="Zcash_MemoJournal_Vote">Voto</string>
     <string name="Zcash_MemoJournal_Anchor">Ancla</string>
     <string name="Zcash_MemoJournal_VoteYes">Voto: sí</string>
@@ -2077,4 +2078,5 @@
     <string name="Zcash_Cashier_UnknownOrder">Ningún pedido con este código</string>
     <string name="Zcash_Cashier_WrongShop">El memo nombra otra tienda</string>
     <string name="Zcash_Cashier_NoOrderMemo">Sin memo de pedido</string>
+    <string name="Zcash_Cashier_ShopNotSet">Memo AQ1, aún sin nombre de tienda</string>
 </resources>

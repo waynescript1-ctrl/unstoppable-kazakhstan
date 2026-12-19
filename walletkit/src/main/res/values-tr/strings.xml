@@ -2016,6 +2016,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Bağış</string>
     <string name="Zcash_MemoJournal_Spend">Harcama</string>
+    <string name="Zcash_MemoJournal_Milestone">Aşama %1$d</string>
     <string name="Zcash_MemoJournal_Vote">Oy</string>
     <string name="Zcash_MemoJournal_Anchor">Çapa</string>
     <string name="Zcash_MemoJournal_VoteYes">Oy: evet</string>
@@ -2078,4 +2079,5 @@
     <string name="Zcash_Cashier_UnknownOrder">Bu kodla sipariş yok</string>
     <string name="Zcash_Cashier_WrongShop">Not başka bir mağazayı gösteriyor</string>
     <string name="Zcash_Cashier_NoOrderMemo">Sipariş notu yok</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1 notu, mağaza adı henüz girilmedi</string>
 </resources>

@@ -159,6 +159,7 @@ internal fun UnmatchedRow(payment: UnmatchedPayment) {
             UnmatchedReason.UnknownOrder -> R.string.Zcash_Cashier_UnknownOrder
             UnmatchedReason.WrongShop -> R.string.Zcash_Cashier_WrongShop
             UnmatchedReason.NoOrderMemo -> R.string.Zcash_Cashier_NoOrderMemo
+            UnmatchedReason.ShopNotSet -> R.string.Zcash_Cashier_ShopNotSet
         }
     )
     val amount = formatZec(payment.amount)

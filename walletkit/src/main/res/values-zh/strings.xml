@@ -2013,6 +2013,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">捐赠</string>
     <string name="Zcash_MemoJournal_Spend">支出</string>
+    <string name="Zcash_MemoJournal_Milestone">第 %1$d 阶段</string>
     <string name="Zcash_MemoJournal_Vote">投票</string>
     <string name="Zcash_MemoJournal_Anchor">锚定</string>
     <string name="Zcash_MemoJournal_VoteYes">投票：赞成</string>
@@ -2074,4 +2075,5 @@
     <string name="Zcash_Cashier_UnknownOrder">没有此代码的订单</string>
     <string name="Zcash_Cashier_WrongShop">备注指向其他商店</string>
     <string name="Zcash_Cashier_NoOrderMemo">没有订单备注</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1 备注，尚未设置商店名称</string>
 </resources>

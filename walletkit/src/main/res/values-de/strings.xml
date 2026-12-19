@@ -2020,6 +2020,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Spende</string>
     <string name="Zcash_MemoJournal_Spend">Ausgabe</string>
+    <string name="Zcash_MemoJournal_Milestone">Meilenstein %1$d</string>
     <string name="Zcash_MemoJournal_Vote">Abstimmung</string>
     <string name="Zcash_MemoJournal_Anchor">Anker</string>
     <string name="Zcash_MemoJournal_VoteYes">Stimme: ja</string>
@@ -2082,4 +2083,5 @@
     <string name="Zcash_Cashier_UnknownOrder">Keine Bestellung mit diesem Code</string>
     <string name="Zcash_Cashier_WrongShop">Memo nennt ein anderes Geschäft</string>
     <string name="Zcash_Cashier_NoOrderMemo">Kein Bestell-Memo</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1-Memo, noch kein Geschäftsname festgelegt</string>
 </resources>

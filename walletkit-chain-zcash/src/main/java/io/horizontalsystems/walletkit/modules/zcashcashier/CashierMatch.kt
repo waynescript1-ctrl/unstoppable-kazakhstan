@@ -66,6 +66,12 @@ enum class UnmatchedReason {
 
     /** No invoice memo at all: a plain memo or none. */
     NoOrderMemo,
+
+    /**
+     * An AQ1 memo while no shop name is set: no order can be matched yet, and the memo is not
+     * called another shop's, since this cashier has none.
+     */
+    ShopNotSet,
 }
 
 data class UnmatchedPayment(
@@ -109,9 +115,17 @@ object CashierMatch {
     /**
      * [orders] matched with the payments of [entries] at time [now]. A payment pays the order
      * with its shop and code. Incoming transactions from [since] on (unmined ones always) that pay
-     * no order are listed as unmatched, with the reason.
+     * no order are listed as unmatched, with the reason. A payment for one of [known], the
+     * ledger's orders that are not in [orders], belongs to another day and is not listed.
      */
-    fun book(orders: List<ShopOrder>, entries: List<MemoJournalEntry>, shop: String, now: Long, since: Long): CashierBook {
+    fun book(
+        orders: List<ShopOrder>,
+        entries: List<MemoJournalEntry>,
+        shop: String,
+        now: Long,
+        since: Long,
+        known: List<ShopOrder> = orders,
+    ): CashierBook {
         val payments = payments(entries)
         val byKey = orders.associateBy { it.shop to it.code }
         val paymentsByOrder = payments.filter { (it.shop to it.code) in byKey }.groupBy { it.shop to it.code }
@@ -119,11 +133,16 @@ object CashierMatch {
             .sortedByDescending { it.number }
             .map { order -> state(order, paymentsByOrder[order.shop to order.code].orEmpty(), now) }
 
-        val ourCodes = orders.map { it.code }.toSet()
+        val knownKeys = known.map { it.shop to it.code }.toSet()
+        val ourCodes = (orders + known).map { it.code }.toSet()
         val unmatchedOrders = payments
-            .filter { (it.shop to it.code) !in byKey }
+            .filter { (it.shop to it.code) !in byKey && (it.shop to it.code) !in knownKeys }
             .map { p ->
-                val reason = if (p.shop == shop && p.code !in ourCodes) UnmatchedReason.UnknownOrder else UnmatchedReason.WrongShop
+                val reason = when {
+                    shop.isEmpty() -> UnmatchedReason.ShopNotSet
+                    p.shop == shop && p.code !in ourCodes -> UnmatchedReason.UnknownOrder
+                    else -> UnmatchedReason.WrongShop
+                }
                 UnmatchedPayment(p.txId, p.amount, reason, p.shop, p.code, p.confirmed, p.timestamp)
             }
         val withOrderMemo = payments.map { it.txId }.toSet()

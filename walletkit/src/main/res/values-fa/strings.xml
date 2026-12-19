@@ -2003,6 +2003,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">اهدا</string>
     <string name="Zcash_MemoJournal_Spend">هزینه</string>
+    <string name="Zcash_MemoJournal_Milestone">مرحله %1$d</string>
     <string name="Zcash_MemoJournal_Vote">رأی</string>
     <string name="Zcash_MemoJournal_Anchor">لنگر</string>
     <string name="Zcash_MemoJournal_VoteYes">رأی: بله</string>
@@ -2065,4 +2066,5 @@
     <string name="Zcash_Cashier_UnknownOrder">سفارشی با این کد نیست</string>
     <string name="Zcash_Cashier_WrongShop">یادداشت فروشگاه دیگری را نام می‌برد</string>
     <string name="Zcash_Cashier_NoOrderMemo">بدون یادداشت سفارش</string>
+    <string name="Zcash_Cashier_ShopNotSet">یادداشت AQ1، نام فروشگاه هنوز تعیین نشده</string>
 </resources>

@@ -2009,6 +2009,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">기부</string>
     <string name="Zcash_MemoJournal_Spend">지출</string>
+    <string name="Zcash_MemoJournal_Milestone">%1$d단계</string>
     <string name="Zcash_MemoJournal_Vote">투표</string>
     <string name="Zcash_MemoJournal_Anchor">앵커</string>
     <string name="Zcash_MemoJournal_VoteYes">투표: 찬성</string>
@@ -2070,4 +2071,5 @@
     <string name="Zcash_Cashier_UnknownOrder">이 코드의 주문 없음</string>
     <string name="Zcash_Cashier_WrongShop">메모에 다른 상점이 적혀 있음</string>
     <string name="Zcash_Cashier_NoOrderMemo">주문 메모 없음</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1 메모, 상점 이름이 아직 없음</string>
 </resources>

@@ -288,7 +288,10 @@ private fun MemoView(memo: JournalMemo) {
                 ) {
                     captionSB_leah(stringResource(badge.titleRes))
                 }
-                line.head?.let { subhead2_leah(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                line.head?.let { head ->
+                    val milestone = line.milestone?.let { stringResource(R.string.Zcash_MemoJournal_Milestone, it) }
+                    subhead2_leah(listOfNotNull(head, milestone).joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         if (body.isNotEmpty()) {
@@ -311,6 +314,7 @@ private fun a11yWords(): JournalA11y.Words {
         confirmations = { resources.getQuantityString(R.plurals.Zcash_MemoJournal_Confirmations, it, it) },
         badge = { resources.getString(it.titleRes) },
         vote = { resources.getString(if (it) R.string.Zcash_MemoJournal_VoteYes else R.string.Zcash_MemoJournal_VoteNo) },
+        milestone = { resources.getString(R.string.Zcash_MemoJournal_Milestone, it) },
         notCounted = resources.getString(R.string.Zcash_MemoJournal_NotCounted),
         noMemo = resources.getString(R.string.Zcash_MemoJournal_NoMemo),
     )
