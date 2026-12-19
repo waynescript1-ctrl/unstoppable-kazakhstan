@@ -186,20 +186,24 @@ object CashierMatch {
      * [ShopOrder.expiryHeight]. While the tip is unknown (after a restart offline, before the
      * wallet has the height) the phone's clock [now] decides, as for an order saved before heights
      * were kept: an hours-old order must not come back as Waiting with its stale rate.
+     * A note of 0 ZEC with the order's memo, which anyone who read the QR can send, is no payment
+     * of it: it neither changes the status nor holds back, splits or delays a real payment.
      */
     fun state(order: ShopOrder, payments: List<OrderPayment>, now: Long, tipHeight: Long? = null): OrderState {
-        val paid = payments.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
+        // the 0 share of a payment naming several orders stays, so the order is flagged as paid together
+        val received = payments.filterNot { it.amount.signum() == 0 && !it.shared }
+        val paid = received.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
         val tolerance = CashierAmount.tolerance(order.rateKztPerZec)
         val difference = paid - order.amountZec
         // the 0 a shared payment leaves to an order is no payment: not "Underpaid, 0 received"
-        val counted = payments.filterNot { it.shared && it.amount.signum() == 0 }
+        val counted = received.filterNot { it.shared && it.amount.signum() == 0 }
         val status = when {
             counted.isEmpty() -> if (isExpired(order, now, tipHeight)) OrderStatus.Expired else OrderStatus.Waiting
             difference.abs() <= tolerance -> OrderStatus.Paid
             difference.signum() < 0 -> OrderStatus.Underpaid
             else -> OrderStatus.Overpaid
         }
-        return OrderState(order, status, paid, payments, late = payments.any { isLate(order, it, tipHeight) })
+        return OrderState(order, status, paid, received, late = received.any { isLate(order, it, tipHeight) })
     }
 
     /**

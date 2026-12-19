@@ -76,6 +76,9 @@ object CampaignSelection {
 
 /** How a journal row's amount falls to the fund campaigns its memos name. */
 object CampaignShares {
+    /** Every campaign [entry]'s counted AQ1 memos name, once each, in memo order. */
+    fun slugs(entry: MemoJournalEntry): List<String> = entry.memos.mapNotNull { it.parsed.campaignSlug }.distinct()
+
     /**
      * How [entry]'s amount falls to the campaigns its counted AQ1 memos name, in memo order. With
      * one campaign, or when an output value is unknown, the first campaign takes the whole amount.
@@ -83,9 +86,6 @@ object CampaignShares {
      * the value of its own outputs; what no fund memo's output carries (the fee, an output with a
      * plain memo) stays with the first campaign, so the shares always add up to the amount.
      */
-    /** Every campaign [entry]'s counted AQ1 memos name, once each, in memo order. */
-    fun slugs(entry: MemoJournalEntry): List<String> = entry.memos.mapNotNull { it.parsed.campaignSlug }.distinct()
-
     fun of(entry: MemoJournalEntry): Map<String, BigDecimal> {
         val counted = entry.memos.mapNotNull { memo -> memo.parsed.campaignSlug?.let { it to memo.value } }
         val first = counted.firstOrNull()?.first ?: return emptyMap()
