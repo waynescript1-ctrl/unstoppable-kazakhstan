@@ -35,6 +35,7 @@ import io.horizontalsystems.walletkit.modules.receive.ReceivePage
 import io.horizontalsystems.walletkit.modules.receive.ZcashAddressTypeSelectPage
 import io.horizontalsystems.walletkit.modules.send.address.EnterAddressValidator
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.ZcashMemoJournalCell
+import io.horizontalsystems.walletkit.modules.zcashcashier.ZcashCashierCell
 import io.horizontalsystems.walletkit.modules.zcashmigration.ZcashMigrationPage
 import androidx.compose.runtime.Composable
 import io.horizontalsystems.walletkit.modules.zcashnetwork.ZcashNetworkPage
@@ -282,6 +283,7 @@ class ZcashChainPlugin(
     @Composable
     override fun TokenBalanceExtraCells(wallet: Wallet, navigation: HSNavigation) {
         ZcashMemoJournalCell(wallet, navigation)
+        ZcashCashierCell(wallet, navigation)
     }
 
     override fun blockchainSettingsItem(): BlockchainSettingsModule.BlockchainItem.Chain? {

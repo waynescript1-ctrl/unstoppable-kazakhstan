@@ -1,0 +1,134 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalCsv
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalEntry
+import java.math.BigDecimal
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** The cashier's day: from local midnight to the next one, in epoch seconds. */
+object CashierDay {
+    fun start(date: LocalDate, zone: ZoneId): Long = date.atStartOfDay(zone).toEpochSecond()
+
+    fun end(date: LocalDate, zone: ZoneId): Long = date.plusDays(1).atStartOfDay(zone).toEpochSecond()
+
+    fun of(epochSeconds: Long, zone: ZoneId): LocalDate = Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalDate()
+
+    /**
+     * The cashier's book of the day of [now]: the orders issued that day matched with [entries];
+     * payments without an order count from local midnight on.
+     */
+    fun book(ledger: CashierLedger, entries: List<MemoJournalEntry>, now: Long, zone: ZoneId): CashierBook {
+        val date = of(now, zone)
+        return CashierMatch.book(orders(ledger.orders, date, zone), entries, ledger.shop, now, start(date, zone))
+    }
+
+    /** The orders issued on [date]. */
+    fun orders(orders: List<ShopOrder>, date: LocalDate, zone: ZoneId): List<ShopOrder> {
+        val from = start(date, zone)
+        val to = end(date, zone)
+        return orders.filter { it.issuedAt in from until to }
+    }
+}
+
+/** The day's figures the cashier screen and the Z-report show. Tenge at the rate of each order's issue. */
+data class CashierSummary(
+    val orders: Int,
+    val paidOrders: Int,
+    val waitingOrders: Int,
+    val paidZec: BigDecimal,
+    val paidKzt: BigDecimal,
+    val unmatched: Int,
+    val unmatchedZec: BigDecimal,
+)
+
+/**
+ * The end-of-day report: every order of the day with what was received for it, then every
+ * payment that matched no order. CSV as the memo journal writes it (RFC 4180, CRLF), exported
+ * with the journal's code, so the file carries a UTF-8 BOM and its SHA-256 travels with it.
+ */
+object CashierZReport {
+    val HEADER = listOf(
+        "row", "order", "shop", "code", "issued_at", "status", "amount_kzt", "rate_kzt_per_zec",
+        "expected_zec", "paid_zec", "paid_kzt_at_issue_rate", "confirmed", "txids",
+    )
+
+    fun fileName(shop: String, date: LocalDate) = "z-report-$shop-$date.csv"
+
+    fun build(book: CashierBook): String = buildString {
+        appendRecord(HEADER)
+        book.orders.sortedBy { it.order.number }.forEach { appendRecord(orderRecord(it)) }
+        book.unmatched.forEach { appendRecord(unmatchedRecord(it)) }
+    }
+
+    fun orderRecord(state: OrderState): List<String> {
+        val order = state.order
+        return listOf(
+            "order",
+            order.number.toString(),
+            order.shop,
+            order.code,
+            Instant.ofEpochSecond(order.issuedAt).toString(),
+            status(state.status),
+            OrderMemo.plainKzt(order.amountKzt),
+            order.rateKztPerZec.stripTrailingZeros().toPlainString(),
+            order.amountZec.stripTrailingZeros().toPlainString(),
+            state.paid.stripTrailingZeros().toPlainString(),
+            if (state.payments.isEmpty()) "" else state.paidKzt.toPlainString(),
+            if (state.payments.isEmpty()) "" else yesNo(state.confirmed),
+            state.payments.joinToString(";") { it.txId },
+        )
+    }
+
+    fun unmatchedRecord(payment: UnmatchedPayment): List<String> = listOf(
+        "unmatched",
+        "",
+        payment.shop.orEmpty(),
+        payment.code.orEmpty(),
+        if (payment.timestamp > 0) Instant.ofEpochSecond(payment.timestamp).toString() else "",
+        reason(payment.reason),
+        "",
+        "",
+        "",
+        payment.amount.stripTrailingZeros().toPlainString(),
+        "",
+        yesNo(payment.confirmed),
+        payment.txId,
+    )
+
+    fun summary(book: CashierBook): CashierSummary {
+        val paid = book.orders.filter { it.payments.isNotEmpty() }
+        return CashierSummary(
+            orders = book.orders.size,
+            paidOrders = book.orders.count { it.status == OrderStatus.Paid },
+            waitingOrders = book.orders.count { it.status == OrderStatus.Waiting },
+            paidZec = paid.fold(BigDecimal.ZERO) { acc, s -> acc + s.paid },
+            paidKzt = paid.fold(BigDecimal.ZERO) { acc, s -> acc + s.paidKzt },
+            unmatched = book.unmatched.size,
+            unmatchedZec = book.unmatched.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount },
+        )
+    }
+
+    private fun status(status: OrderStatus) = when (status) {
+        OrderStatus.Waiting -> "waiting"
+        OrderStatus.Expired -> "expired"
+        OrderStatus.Paid -> "paid"
+        OrderStatus.Underpaid -> "underpaid"
+        OrderStatus.Overpaid -> "overpaid"
+    }
+
+    private fun reason(reason: UnmatchedReason) = when (reason) {
+        UnmatchedReason.UnknownOrder -> "unknown_order"
+        UnmatchedReason.WrongShop -> "wrong_shop"
+        UnmatchedReason.NoOrderMemo -> "no_order_memo"
+    }
+
+    private fun yesNo(value: Boolean) = if (value) "yes" else "no"
+
+    // Every field is a number, a slug, a code, a txid or a fixed word: none can start a formula
+    private fun StringBuilder.appendRecord(fields: List<String>) {
+        fields.joinTo(this, separator = ",") { MemoJournalCsv.field(it) }
+        append("\r\n")
+    }
+}

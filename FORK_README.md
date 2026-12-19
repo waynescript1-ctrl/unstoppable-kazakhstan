@@ -10,7 +10,7 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 
 | Feature | Why for Kazakhstan |
 |---|---|
-| Kazakh interface for the whole app: all 1812 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
+| Kazakh interface for the whole app: all 1844 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
 | Tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as a fallback | A shop or a donor thinks in tenge, not dollars. |
 | Zcash payment request on Receive: amount (up to the 21 000 000 ZEC supply), memo (up to 512 bytes, live byte counter) and label, encoded as a ZIP-321 link and QR; Confirm stays grey for a request that cannot be built | A shop or a fund can issue "pay 0.05 ZEC, memo = order number" and match the shielded payment by memo. |
 | Fund campaign field in the payment request: builds an AQ1 donation memo with a fresh donor code | A donor gives to a named campaign and later finds the gift in the fund's public journal by a code that says nothing about them. |
@@ -20,6 +20,7 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 | SHA-256 of every journal CSV export, in the journal header and as the share text (`sha256sum` line) | Two auditors who export the same rows compare one hash instead of two spreadsheets. |
 | AQ1 parser checked against the 72 shared vectors of the fund's reference parser and the 46 shared donor-search vectors, also checked by the Zingo fork | The fund, this wallet and the Zingo fork read every memo and every donor code the same way. |
 | TalkBack support in the memo journal and Set Amount: each row read as one sentence, errors announced, 48 dp touch targets | Donors and auditors who use a screen reader check the same journal. |
+| Cashier with a viewing key ([docs/CASHIER.md](docs/CASHIER.md)): on a wallet watched from a UFVK, tenge invoices as ZIP-321 QR with the memo `AQ1\|<shop>\|<invoice code>\|#<order> <amount> KZT`, auto-numbered orders, today's orders as Waiting / Paid ✓ / Underpaid / Overpaid / Expired, payments without an order, and an end-of-day Z-report CSV with SHA-256 | A shop takes Zcash at the till in tenge, and the cashier's phone can never spend the takings. |
 
 The memo is the point for the Ashyq Qor fund: donations carry `AQ1|<campaign>|<donor_code>` (format in the Ashyq Qor `CONTRACT.md`), and the fund's page produces the same ZIP-321 link. A donor can scan it with this wallet or paste the link, and the memo reaches the fund unchanged. Any shop can use the same flow with its own order number.
 
@@ -35,6 +36,7 @@ Build: `./gradlew :app:assembleBaseDebug` (see [Build](#build)).
 6. **Donation request from a watch-only wallet:** add a Watch Wallet from a Unified Full Viewing Key (Manage Wallets, then Watch Wallet), open ZEC > Receive Address > Set Amount. Enter a Fund campaign (for example `baspana-almaty`): the memo becomes `AQ1|baspana-almaty|<donor code>|<note>` and the donor code is shown under the field. Other watch wallets show the plain address as before.
 7. **Campaign filter:** in the Memo journal, tap a row under "By campaign". The list, the totals and the CSV export keep only that campaign, incoming and outgoing; tap the row again or the chip above the list to clear it. With the Spends filter a campaign row counts the spends shown and reads only "Spent …", with no "0 ZEC" received beside it.
 8. **Export hash:** in the Memo journal, tap the share icon. The share text is `<sha256>  memo-journal-<date>.csv`, and the journal header shows "SHA-256 of the last export" with the first and last 8 digits; tap it to copy all 64. `sha256sum -c` on a computer checks the received file against that line.
+9. **Cashier:** in a wallet watched from a viewing key, Balance > ZEC > Cashier. Type the shop name once and an amount in tenge, then Issue order #N: the QR, Copy/Share and the invoice code appear, and the order is listed as Waiting. Its payment turns it Paid ✓ (green once mined); the share icon of the day's line exports the Z-report and shows its SHA-256. Rules and the security statement: [docs/CASHIER.md](docs/CASHIER.md). Not yet run on the emulator.
 
 ## Screenshots (Android emulator, debug build, empty wallet)
 
@@ -107,7 +109,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `:walletkit-chain-zcash:testDebugUnitTest` 290 tests, `:architecture-tests:test` 25 tests; all 1109 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `:walletkit-chain-zcash:testDebugUnitTest` 330 tests, `:architecture-tests:test` 25 tests; all 1149 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -148,6 +150,12 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `
 - `SharedVectorFilesPinTest`: 2 tests (count and SHA-256 of both shared vector files, pinned to the same values as in the Zingo fork)
 - `Aq1DonationMemoRoundTripTest`: 3 tests (memos built on Receive read back by the journal parser)
 - `ZcashNetworkSelectorTest`: 3 tests (testnet only in a debug build with the switch on; mainnet otherwise, and release builds ignore the switch)
+- `CashierVectorsTest`: 7 tests (every case of `cashierVectors.json`: invoice memos built and parsed, read by the memo journal as a donation of the shop, tenge to ZEC and the tolerance, 12 matching scenarios)
+- `CashierMatchTest`: 13 tests (expiry, late and unconfirmed payments, paid twice, a duplicate listing, underpaid, the rate of issue, code normalization, a renamed shop, wrong shop, unmatched payments of the day, several orders in one transaction, order)
+- `CashierLedgerTest`: 7 tests (order numbers, no order without shop, rate or amount, unique codes, pruning, JSON round trip, a damaged file)
+- `CashierAmountTest`: 3 tests (tenge as typed: spaces, comma, two decimals, the limit)
+- `CashierZReportTest`: 5 tests (the Z-report CSV row by row, no payer text in it, same bytes and hash, the day's summary, local midnight)
+- `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address)
 
 The tenge rate loads when the app starts, not only on a manual refresh; the memo and label fields keep keyboard focus while typing; and the memo journal opened while the wallet is still starting waits for it (`JournalSourceTest`).
 
@@ -160,7 +168,7 @@ The tenge rate loads when the app starts, not only on a manual refresh; the memo
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal reads the newest 1000 transactions, incoming and outgoing (`MemoJournal.MAX_ENTRIES`).
 - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
-- Kazakh covers every string of the app (1812 of 1812, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
+- Kazakh covers every string of the app (1844 of 1844, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
 - Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` reports "All strings are translated" for all ten locales.
 
 ## Payment request details

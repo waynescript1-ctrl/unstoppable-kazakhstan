@@ -10,10 +10,11 @@ An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/uns
 
 A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a shop or a charity fund match a shielded payment to an order or a campaign without publishing who paid. This fork adds that to Unstoppable Wallet for shoppers, shops, donors and the auditors of a public fund (the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund). It works on top of the wallet's existing Zcash support: the payee issues a ZIP-321 request with a memo, the payer's wallet carries the memo inside the shielded transaction, and a watch-only wallet that holds the payee's viewing key reads the memos back into a journal.
 
-- **Kazakh and tenge.** The whole interface in Kazakh (1812 of 1812 strings); tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as the source of the conversion.
+- **Kazakh and tenge.** The whole interface in Kazakh (1844 of 1844 strings); tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as the source of the conversion.
 - **ZIP-321 request with memo.** Receive > Set Amount on a shielded Zcash address takes an amount (capped at 21 000 000 ZEC), a memo (512-byte counter) and a label and builds a `zcash:` link and QR.
 - **AQ1 fund memos.** A "Fund campaign" field builds the memo `AQ1|<campaign>|<donor code>|<note>` with a fresh random donor code (format: [docs/AQ1.md](docs/AQ1.md)). A watch-only Zcash wallet can issue the same requests.
 - **Memo journal** of a watch-only Zcash wallet: every memo of every shielded transaction, AQ1 badges (Donation, Vote, Spend, Anchor), search by memo text, txid or the donor code as the receipt writes it, kind filter, totals per campaign with a campaign filter, CSV export with its SHA-256.
+- **Cashier with a viewing key** ([docs/CASHIER.md](docs/CASHIER.md)): a shop's cashier phone holds only the shop's viewing key, so it cannot spend. The cashier types an amount in tenge; the phone fixes the ZEC amount at the current rate, numbers the order and shows a ZIP-321 QR whose memo is `AQ1|<shop>|<invoice code>|#<order> <amount> KZT`. Today's orders turn *Paid ✓* (within half a tenge at the rate of issue), *Underpaid*, *Overpaid* or *Expired*; a second payment, an unconfirmed or late one is marked, and payments that match no order are listed with the reason. The end-of-day Z-report is a CSV (orders, ZEC and tenge at the rate of issue, txids) with its SHA-256.
 
 ## 3. Zcash Integration
 
@@ -29,6 +30,7 @@ A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a sho
 - The donor code is 40 random bits from `SecureRandom`, new for every request; it says nothing about the donor. Only the donor (from the receipt) and the key holders can tie a code to a payment.
 - The memo journal is computed on the phone from the wallet's own data. Nothing is uploaded. The CSV is written to the app cache only when the user taps Export, and leaves the phone only through the Android share sheet the user picks.
 - A ZIP-321 link or QR carries the address, amount, memo and label in clear text: whoever sees the QR sees them.
+- **Cashier viewing key.** The cashier phone holds the shop's Unified Full Viewing Key and no spending key, so it cannot move money. The viewing key still shows everything of that account: every incoming payment with amount and memo, every outgoing payment (the UFVK includes the outgoing viewing key), and the balance. It does not show who paid. So the cashier account should be one used only to receive shop payments, its spending key kept by the owner on another device, and its viewing key treated as confidential. The cashier's orders stay in the app's private files; the Z-report leaves the phone only through the share sheet. Details: [docs/CASHIER.md](docs/CASHIER.md#security).
 - Tenge rate: when KZT is the base currency and the saved rate is older than 12 hours, the app sends one HTTPS GET to `https://nationalbank.kz/rss/get_rates.cfm?fdate=<today>` (only the date as a parameter) and reads the USD rate. Prices themselves still come from upstream's price server, requested in USD. The rate is used for display only; sending and swapping never depend on it.
 - No new servers: the fork adds no backend of its own.
 
@@ -79,9 +81,9 @@ python3 .github/scripts/check_translations.py
 Expected results (last run 19 Dec 2026, JDK 21):
 
 - `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`.
-- Unit tests: `:walletkit:testDebugUnitTest` 794, `:walletkit-chain-zcash:testDebugUnitTest` 290, `:architecture-tests:test` 25; 1109 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
+- Unit tests: `:walletkit:testDebugUnitTest` 794, `:walletkit-chain-zcash:testDebugUnitTest` 330, `:architecture-tests:test` 25; 1149 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
-- `check_translations.py`: `1812 strings checked against 10 locales` and `All strings are translated.`
+- `check_translations.py`: `1844 strings checked against 10 locales` and `All strings are translated.`
 
 Manual steps (what you should see):
 
@@ -92,6 +94,7 @@ Manual steps (what you should see):
 5. **Memo journal:** testnet build (`-PzcashTestnet=true`). Manage Wallets > Watch Wallet with the fund's viewing key (`infra/fund.ufvk.txt` in the [Ashyq Qor repository](https://github.com/waynescript1-ctrl/ashyq-qor), birthday 4752783). After sync, Balance > ZEC > Memo journal lists the fund's testnet transactions with badges; on 18 Dec this was 4 incoming (0.0902 ZEC) and 2 outgoing (0.0502 ZEC).
 6. **Journal tools:** type a donor code or one group of four in the search; tap the kind button to cycle All, Donations, Votes, Spends; tap a campaign row to narrow the list (a chip clears it); tap a row to copy its donor code; tap Share to export CSV: the share text is `<sha256>  memo-journal-<date>.csv` and the header shows the same hash.
 7. **Request from a watch-only wallet:** in the watch wallet, ZEC > Receive > Set Amount with a Fund campaign gives the same AQ1 request.
+8. **Cashier:** in a wallet watched from a viewing key, Balance > ZEC > Cashier (under Memo journal). Type a shop name (`dukeni-almaty`) and an amount in tenge: under the amount the ZEC value and `1 ZEC = … ₸` appear (needs the price, so internet); Issue order #1 shows the QR, the link (Copy/Share) and the invoice code. The order is listed as *Waiting* and turns *Expired* after 15 minutes. Paying the QR from another wallet (testnet build with the fund's key, or any shop key) turns it *Paid ✓* once the watch wallet syncs the payment; the share icon of the day's summary exports `z-report-<shop>-<date>.csv` and shows its SHA-256. The matching rules are checked by `CashierMatchTest` and `CashierVectorsTest` (`walletkit-chain-zcash/src/test/resources/cashierVectors.json`).
 
 ## 7. Project Limitations
 
@@ -100,6 +103,7 @@ Manual steps (what you should see):
 - The upstream pull requests are prepared as `pr2/*` branches (see [FORK_README.md](FORK_README.md#branches-for-upstream-pull-requests)) but not opened yet.
 - The release APK (`build-weekend-2026-rc1`, from `0745f2dac`) predates the campaign filter, the export hash, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, donor-code search as the receipt writes it and the TalkBack labels; build from source to try them.
 - Android only. The iOS Unstoppable Wallet is not covered.
+- The cashier (added during the event, 19 Dec) is checked by JVM tests (40 tests: memo vectors, amounts, matching, Z-report, TalkBack labels) and compiles into the APK; no emulator or device run of its screen, and no payment paid to it end to end, has been recorded yet. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
 
 **Known issues**
 
@@ -119,7 +123,7 @@ The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates belo
   - 19 Dec before 06:00 UTC: TalkBack labels, leaving out expired transactions, donor-code search as the receipt writes it, shared vector checks, test counts.
 - **During:** every commit after `cb3fe950b` (`git log cb3fe950b..kazakhstan-edition`). The first one is this README, rewritten to the buildz.cash template.
 
-So all features listed above existed before the event; the event work is in the commits after `cb3fe950b`.
+So all features listed above existed before the event except the cashier with a viewing key, built during the event on 19 Dec; the event work is in the commits after `cb3fe950b`.
 
 ## Challenge
 

@@ -1,0 +1,54 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.math.BigDecimal
+import java.util.Base64
+
+class CashierA11yTest {
+    private val order = ShopOrder(42, "dukeni-almaty", "7KQ2M9XD", BigDecimal("5000"), BigDecimal("250000"), BigDecimal("0.02"), 0, 900)
+    private val words = CashierA11y.Words(
+        order = { "Order $it" },
+        status = { it.name },
+        unconfirmed = "unconfirmed",
+        late = "late",
+        paidTwice = "paid twice",
+        received = { "received $it" },
+    )
+
+    private fun label(state: OrderState) = CashierA11y.orderLabel(state, "5 000 ₸", "0.02 ZEC", "0.04 ZEC", words)
+
+    private fun payment(id: String, confirmed: Boolean = true, time: Long = 10) =
+        OrderPayment(id, order.shop, order.code, BigDecimal("0.02"), confirmed, time)
+
+    @Test
+    fun waiting() {
+        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Waiting", label(CashierMatch.state(order, emptyList(), 0)))
+    }
+
+    @Test
+    fun paidButUnconfirmed() {
+        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Paid, unconfirmed", label(CashierMatch.state(order, listOf(payment("a", confirmed = false)), 0)))
+    }
+
+    @Test
+    fun paidTwiceLateAndWhatCameIn() {
+        val state = CashierMatch.state(order, listOf(payment("a"), payment("b", time = 1000)), 2000)
+        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Overpaid, late, paid twice, received 0.04 ZEC", label(state))
+    }
+
+    @Test
+    fun theInvoiceLinkCarriesAmountMemoAndLabel() {
+        val address = "u1testaddress"
+        val uri = CashierInvoice.uri(address, order)!!
+        val memo = Base64.getUrlEncoder().withoutPadding().encodeToString(order.memo.toByteArray())
+        assertEquals("zcash:$address?amount=0.02&memo=$memo&label=dukeni-almaty%20%2342", uri)
+    }
+
+    @Test
+    fun noLinkOnATransparentAddress() {
+        assertNull(CashierInvoice.uri("t1abc", order))
+    }
+}

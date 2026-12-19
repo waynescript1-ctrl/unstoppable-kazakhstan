@@ -1,0 +1,73 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournal
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalExport
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.ZoneId
+
+class CashierZReportTest {
+    private val rate = BigDecimal("250000")
+    private val paid = ShopOrder(1, SHOP, "7KQ2M9XD", BigDecimal("5000"), rate, BigDecimal("0.02"), ISSUED, ISSUED + 900)
+    private val waiting = ShopOrder(2, SHOP, "05VA0QHP", BigDecimal("100"), rate, BigDecimal("0.0004"), ISSUED + 10, ISSUED + 910)
+    private val entries = listOf(
+        MemoJournal.entry("tx1", 100, ISSUED + 30, BigDecimal("0.02"), listOf(paid.memo)),
+        MemoJournal.entry("tx2", null, 0, BigDecimal("0.5"), listOf("hello, \"world\"")),
+    )
+    private val book = CashierMatch.book(listOf(paid, waiting), entries, SHOP, ISSUED + 60, ISSUED)
+
+    @Test
+    fun theReportListsOrdersThenUnmatchedPayments() {
+        val expected = listOf(
+            CashierZReport.HEADER.joinToString(","),
+            "order,1,dukeni-almaty,7KQ2M9XD,2025-12-17T19:33:20Z,paid,5000,250000,0.02,0.02,5000.00,yes,tx1",
+            "order,2,dukeni-almaty,05VA0QHP,2025-12-17T19:33:30Z,waiting,100,250000,0.0004,0,,,",
+            "unmatched,,,,,no_order_memo,,,,0.5,,no,tx2",
+        ).joinToString("\r\n", postfix = "\r\n")
+        assertEquals(expected, CashierZReport.build(book))
+    }
+
+    @Test
+    fun theMemoTextNeverReachesTheReport() {
+        // a payer's memo is free text; the report has no column for it
+        assertEquals(false, CashierZReport.build(book).contains("hello"))
+    }
+
+    @Test
+    fun theSameDayGivesTheSameBytesAndHash() {
+        val a = MemoJournalExport.sha256(MemoJournalExport.bytes(CashierZReport.build(book)))
+        val b = MemoJournalExport.sha256(MemoJournalExport.bytes(CashierZReport.build(book.copy())))
+        assertEquals(a, b)
+        assertEquals(64, a.length)
+    }
+
+    @Test
+    fun summary() {
+        val s = CashierZReport.summary(book)
+        assertEquals(2, s.orders)
+        assertEquals(1, s.paidOrders)
+        assertEquals(1, s.waitingOrders)
+        assertEquals(0, BigDecimal("0.02").compareTo(s.paidZec))
+        assertEquals(0, BigDecimal("5000").compareTo(s.paidKzt))
+        assertEquals(1, s.unmatched)
+        assertEquals(0, BigDecimal("0.5").compareTo(s.unmatchedZec))
+    }
+
+    @Test
+    fun theDayRunsFromLocalMidnight() {
+        val almaty = ZoneId.of("Asia/Almaty")
+        val day = LocalDate.of(2025, 12, 18)
+        // ISSUED is 00:33 on 18 Dec in Almaty (UTC+5) and still 17 Dec in UTC
+        assertEquals(day, CashierDay.of(ISSUED, almaty))
+        assertEquals(listOf(1, 2), CashierDay.orders(listOf(paid, waiting), day, almaty).map { it.number })
+        assertEquals(emptyList<Int>(), CashierDay.orders(listOf(paid, waiting), day, ZoneId.of("UTC")).map { it.number })
+        assertEquals("z-report-dukeni-almaty-2025-12-18.csv", CashierZReport.fileName(SHOP, day))
+    }
+
+    private companion object {
+        const val SHOP = "dukeni-almaty"
+        const val ISSUED = 1_766_000_000L
+    }
+}

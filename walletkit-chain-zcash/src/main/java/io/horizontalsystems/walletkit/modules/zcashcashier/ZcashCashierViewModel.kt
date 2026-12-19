@@ -1,0 +1,220 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import io.horizontalsystems.walletkit.core.App
+import io.horizontalsystems.walletkit.core.ViewModelUiState
+import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
+import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalEntry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import timber.log.Timber
+import java.io.File
+import java.io.IOException
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.ZoneId
+
+data class ZcashCashierUiState(
+    val shopInput: String,
+    val shopValid: Boolean,
+    val amountText: String,
+    val amountKzt: BigDecimal?,
+    val rateKztPerZec: BigDecimal?,
+    val previewZec: BigDecimal?,
+    val nextNumber: Int,
+    val canIssue: Boolean,
+    val current: OrderState?,
+    val currentUri: String?,
+    val orders: List<OrderState>,
+    val unmatched: List<UnmatchedPayment>,
+    val summary: CashierSummary,
+    val date: LocalDate,
+    val zReportFileName: String,
+    val exportSha256: String?,
+)
+
+/**
+ * The cashier of a watch-only Zcash wallet: issues tenge invoices as ZIP-321 requests with an
+ * invoice memo, and matches the wallet's incoming transactions to them. It reads the memo
+ * journal of the wallet and never asks for a spending key: the wallet has none.
+ */
+class ZcashCashierViewModel(
+    private val adapter: ZcashAdapter,
+    private val coinUid: String,
+    private val store: CashierLedgerStore,
+    private val zone: ZoneId = ZoneId.systemDefault(),
+) : ViewModelUiState<ZcashCashierUiState>() {
+    private val mutex = Mutex()
+    private val saveMutex = Mutex()
+
+    @Volatile
+    private var ledger = CashierLedger()
+    private var shopInput = ""
+    private var amountText = ""
+    private var rate: BigDecimal? = null
+    private var entries = emptyList<MemoJournalEntry>()
+    private var currentNumber: Int? = null
+    private var exportSha256: String? = null
+
+    // nothing is written before the saved ledger is read: an early save would overwrite it
+    private var loaded = false
+
+    init {
+        viewModelScope.launch {
+            ledger = withContext(Dispatchers.IO) {
+                store.load().prune(now() - CashierLedger.KEEP_SECONDS)
+            }
+            shopInput = ledger.shop
+            loaded = true
+            currentNumber = ledger.orders.lastOrNull()?.takeIf { CashierDay.of(it.issuedAt, zone) == CashierDay.of(now(), zone) }?.number
+            emitState()
+        }
+        viewModelScope.launch {
+            adapter.memoJournal.changedFlow
+                .onStart { emit(Unit) }
+                .debounce(300)
+                .collect {
+                    entries = withContext(Dispatchers.Default) { adapter.memoJournal.entries() }
+                    emitState()
+                }
+        }
+        viewModelScope.launch {
+            onRate(App.marketKit.coinPrice(coinUid, KZT))
+            App.marketKit.coinPriceObservable(TAG, coinUid, KZT).collect { onRate(it) }
+        }
+        // Waiting orders turn Expired with time alone
+        viewModelScope.launch {
+            while (true) {
+                delay(TICK_MS)
+                emitState()
+            }
+        }
+    }
+
+    private fun onRate(price: io.horizontalsystems.marketkit.models.CoinPrice?) {
+        // an expired price is not good enough to fix the amount of an invoice
+        rate = price?.takeIf { !it.expired }?.value?.takeIf { it.signum() > 0 }
+        emitState()
+    }
+
+    fun onShopChange(value: String) {
+        if (!loaded) return
+        shopInput = value
+        val shop = Aq1DonationMemo.normalizeCampaign(value)
+        if (Aq1DonationMemo.isCampaign(shop) && shop != ledger.shop) {
+            ledger = ledger.withShop(shop)
+            save()
+        }
+        emitState()
+    }
+
+    fun onAmountChange(value: String) {
+        amountText = value
+        emitState()
+    }
+
+    /** Issues the next order for the amount typed at the current rate; false when it cannot. */
+    suspend fun issue(): Boolean = mutex.withLock {
+        if (!loaded) return false
+        val amount = CashierAmount.parseKzt(amountText) ?: return false
+        val currentRate = rate ?: return false
+        var issued: Pair<CashierLedger, ShopOrder>? = null
+        // a new random code; retried in the unlikely case it is already taken
+        repeat(CODE_ATTEMPTS) {
+            if (issued == null) issued = ledger.issue(amount, currentRate, Aq1DonationMemo.newDonorCode(), now())
+        }
+        val (next, order) = issued ?: return false
+        ledger = next
+        currentNumber = order.number
+        amountText = ""
+        save()
+        emitState()
+        true
+    }
+
+    fun onOrderTap(number: Int) {
+        currentNumber = number
+        emitState()
+    }
+
+    /** The Z-report of today, built off the main thread. */
+    suspend fun zReport(): String {
+        val book = CashierDay.book(ledger, entries, now(), zone)
+        return withContext(Dispatchers.Default) { CashierZReport.build(book) }
+    }
+
+    fun onExported(sha256: String) {
+        exportSha256 = sha256
+        emitState()
+    }
+
+    private fun save() {
+        val snapshot = ledger
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                // saves may start out of order; only the newest ledger is written, and last
+                saveMutex.withLock { if (snapshot === ledger) store.save(snapshot) }
+            } catch (e: IOException) {
+                Timber.e(e, "cashier ledger not saved")
+            }
+        }
+    }
+
+    override fun createState(): ZcashCashierUiState {
+        val amount = CashierAmount.parseKzt(amountText)
+        val currentRate = rate
+        val preview = if (amount != null && currentRate != null) CashierAmount.zecFor(amount, currentRate) else null
+        val shopValid = Aq1DonationMemo.isCampaign(ledger.shop) && Aq1DonationMemo.normalizeCampaign(shopInput) == ledger.shop
+        val now = now()
+        val date = CashierDay.of(now, zone)
+        val book = CashierDay.book(ledger, entries, now, zone)
+        val current = book.orders.firstOrNull { it.order.number == currentNumber }
+        return ZcashCashierUiState(
+            shopInput = shopInput,
+            shopValid = shopValid,
+            amountText = amountText,
+            amountKzt = amount,
+            rateKztPerZec = currentRate,
+            previewZec = preview,
+            nextNumber = ledger.nextNumber,
+            canIssue = shopValid && preview != null,
+            current = current,
+            currentUri = current?.let { CashierInvoice.uri(adapter.receiveAddress, it.order) },
+            orders = book.orders,
+            unmatched = book.unmatched,
+            summary = CashierZReport.summary(book),
+            date = date,
+            zReportFileName = CashierZReport.fileName(ledger.shop.ifEmpty { "shop" }, date),
+            exportSha256 = exportSha256,
+        )
+    }
+
+    private fun now(): Long = System.currentTimeMillis() / 1000
+
+    class Factory(
+        private val adapter: ZcashAdapter,
+        private val coinUid: String,
+        private val filesDir: File,
+        private val accountId: String,
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            ZcashCashierViewModel(adapter, coinUid, CashierLedgerStore(filesDir, accountId)) as T
+    }
+
+    private companion object {
+        const val KZT = "KZT"
+        const val TAG = "zcash-cashier"
+        const val TICK_MS = 15_000L
+        const val CODE_ATTEMPTS = 3
+    }
+}

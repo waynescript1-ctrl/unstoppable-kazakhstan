@@ -18,14 +18,13 @@ internal object MemoJournalCsvShare {
     private const val MIME = "text/csv"
 
     /**
-     * Writes [csv] off the main thread and returns the file with the hash of the bytes written;
-     * the previous export is replaced.
+     * Writes [csv] off the main thread as [name] and returns the file with the hash of the bytes
+     * written; the previous export (of the journal or the cashier's Z-report) is replaced.
      */
-    suspend fun write(context: Context, csv: String): MemoJournalExportFile = withContext(Dispatchers.IO) {
+    suspend fun write(context: Context, csv: String, name: String = MemoJournalExport.fileName()): MemoJournalExportFile = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, DIR)
         dir.mkdirs()
         dir.listFiles()?.forEach { it.delete() }
-        val name = MemoJournalExport.fileName()
         val file = File(dir, name)
         val bytes = MemoJournalExport.bytes(csv)
         file.writeBytes(bytes)

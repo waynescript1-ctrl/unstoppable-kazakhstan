@@ -1,0 +1,143 @@
+# Cashier with a viewing key
+
+A shop's cashier phone runs a **watch-only** Zcash wallet, made from the shop's Unified Full
+Viewing Key (UFVK). On it the cashier types an amount in tenge, shows the customer a ZIP-321 QR
+code, and sees the order turn *Paid ✓* when the shielded payment arrives. At the end of the day
+the phone exports a Z-report (CSV with its SHA-256). The phone can never spend: it holds no
+spending key.
+
+Code: `walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/modules/zcashcashier/`.
+Entry: Balance > ZEC of a wallet made from a viewing key > **Cashier**, the row under *Memo
+journal*. Wallets with a recovery phrase or a spending key do not have it.
+
+## Invoice memo
+
+The invoice reuses the AQ1 donation shape (`docs/AQ1.md`) instead of a new format:
+
+    AQ1|<shop>|<CODE>|#<order> <amount> KZT
+    AQ1|dukeni-almaty|7KQ2M9XD|#42 1250.5 KZT
+
+| Field   | What it holds |
+|---------|---------------|
+| shop    | the shop's name as an AQ1 slug: 1 to 48 characters of `a-z`, `0-9` and `-`, typed once on the cashier screen |
+| CODE    | the invoice code: 8 Crockford base32 characters (40 bits) from `SecureRandom`, new for every order, never reused in the wallet's ledger |
+| note    | `#<order number> <amount in tenge> KZT`, the amount with at most two decimals and no trailing zeros |
+
+Why this shape and not a new `ORDER|…` prefix:
+
+- The wallet's own parser (`FundMemo.parse`) already reads it, and so does every implementation
+  that passes the shared AQ1 vectors (the fund's Python parser, the Zingo fork). No parser was
+  changed, so the 72 reference vectors still hold.
+- The memo journal of the same watch-only wallet shows every invoice payment with no extra code:
+  the shop appears under *By campaign* with its total, the search finds a payment by the invoice
+  code as the customer's receipt writes it (`7KQ2-M9XD-F`), and the journal CSV lists it. The badge
+  says *Donation*: the journal names the AQ1 shape, not the purpose.
+- The code, not the order number, is the match key. Order numbers are small and guessable; the
+  code is 40 random bits, so a customer cannot pay "order 41" by typing a number, and two
+  cashiers' phones of the same shop cannot collide by accident. The note is for people and is
+  never trusted (a vector checks that a note naming order 1 pays the order whose code it carries).
+
+`OrderMemo.build` / `OrderMemo.parse` are the builder and parser; the vectors are in
+`walletkit-chain-zcash/src/test/resources/cashierVectors.json`.
+
+## Amounts and the rate
+
+- The cashier types tenge (up to 100 000 000 ₸, two decimals, `,` or `.`).
+- The ZEC amount is `tenge / rate`, rounded half up to the zatoshi, where *rate* is the price of
+  one ZEC in tenge that the wallet shows at that moment (the app's price server, converted with the
+  National Bank of Kazakhstan rate when needed). An expired price does not count: without a
+  current rate no invoice can be issued.
+- The rate is **fixed in the order at the moment of issue**. Matching, the tolerance and the tenge
+  value of what came in all use that rate, whatever the rate does later.
+- An invoice holds its rate for 15 minutes. After that an unpaid order shows *Expired*; a payment
+  that still arrives pays it and is marked *Paid after expiry*, so the cashier decides.
+
+## Matching
+
+Pure functions in `CashierMatch` (tests: `CashierMatchTest`, `CashierVectorsTest`). Input: the
+orders of the day and the memo journal's entries of the wallet.
+
+- Only **incoming** transactions count. A transaction listed twice counts once (by txid).
+- A payment pays the order with **the same shop and code**. Codes are compared in the normalized
+  form, so `7kq2-m9xd-f` pays `7KQ2M9XD`.
+- *Paid* when what came in is within half a tenge of the invoice at the rate of issue, and never
+  less than one zatoshi (`CashierAmount.tolerance`); *Underpaid* / *Overpaid* otherwise, with the
+  amount received shown.
+- **Paid twice**: two transactions for one order add up, so the order shows *Overpaid* and *Paid
+  twice*. Two halves of one invoice add up to *Paid*.
+- **Unconfirmed**: an unmined payment shows the status with *Unconfirmed* under it; the badge
+  turns green only when every payment of the order is mined.
+- **Payment without an order** is listed under *Payments without an order*, with the reason:
+  *No order with this code* (this shop, unknown code), *Memo names another shop* (another slug,
+  including an order code of this wallet under another shop name), *No order memo* (plain memo or
+  none). Only payments of the day are listed there, and unmined ones.
+- One transaction that names several orders gives each order the value of its own outputs when
+  the SDK knows them; otherwise the first order takes the whole amount.
+
+## Z-report
+
+The share button of the day's summary writes `z-report-<shop>-<date>.csv` with the memo journal's
+export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes as the share text
+(`<sha256>  <file>`, checked with `sha256sum -c`) and in the screen header.
+
+| Column | Value |
+|--------|-------|
+| row | `order` or `unmatched` |
+| order, shop, code | the order; for an unmatched payment, the shop and code its memo names, if any |
+| issued_at | ISO 8601 UTC; for an unmatched payment the block time |
+| status | `waiting`, `expired`, `paid`, `underpaid`, `overpaid`; for unmatched rows `unknown_order`, `wrong_shop`, `no_order_memo` |
+| amount_kzt, rate_kzt_per_zec, expected_zec | the invoice and its rate of issue |
+| paid_zec | the sum of its payments |
+| paid_kzt_at_issue_rate | `paid_zec × rate_kzt_per_zec`, to the tiyn |
+| confirmed | `yes` when every payment is mined |
+| txids | its payments, separated by `;` |
+
+The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
+formula. The day runs from local midnight on the phone.
+
+## Storage
+
+Orders live in the app's private files, `cashier/<account id>.json`, written atomically (a
+temporary file, then a rename). Orders older than 35 days are dropped; the order counter keeps
+counting. A file that cannot be read is renamed `.damaged` and a new ledger starts. Nothing is sent
+anywhere: the Z-report leaves the phone only through the Android share sheet.
+
+## Security
+
+**The cashier device cannot spend.** The Cashier entry exists only on a wallet of type
+`ZcashViewingKey`, a wallet imported from a UFVK (Manage Wallets > Watch Wallet). Such a wallet
+holds no recovery phrase and no spending key; the SDK imports it with `importAccountByUfvk`, and
+a Zcash transaction cannot be signed without the spending key. A stolen cashier phone, or a
+cashier who misuses it, cannot move the shop's money. The cashier screen only builds payment
+requests (addresses derived from the viewing key) and reads the wallet's transactions.
+
+**What the viewing key reveals.** A full viewing key shows everything of that account, not only
+the shop's invoices:
+
+- every incoming shielded payment, its amount, memo and time;
+- every outgoing payment the account makes (recipient, amount, memo, fee), because the UFVK
+  includes the outgoing viewing key;
+- the balance, and the transparent part of the account if the key has a transparent component.
+
+It does not reveal who paid: shielded senders stay hidden, and an invoice code is random.
+
+**Who should hold it.** Give the cashier phone the UFVK of an account used **only for receiving
+shop payments**. The owner keeps the spending key (recovery phrase) on a separate device, ideally
+offline, and moves the takings from there. Do not use an account whose outgoing payments are
+private (salaries, suppliers) as the cashier account: anyone with the cashier phone sees them.
+Treat the UFVK as confidential (unlike a public fund such as Ashyq Qor, which publishes its key on
+purpose): whoever has it sees the shop's sales. If a cashier phone is lost, the money is safe but
+the sales history is not; move to a new account and a new viewing key.
+
+**What the customer sees.** The QR and link carry the shop's address, the ZEC amount, the memo
+(shop, code, order number, tenge amount) and a label in clear text. They are meant for the paying
+customer; anyone who photographs the screen sees the same.
+
+## Not covered
+
+- No emulator or device run of the cashier screen has been recorded yet; the logic is covered by
+  JVM tests and the screen compiles in `:app:assembleBaseDebug`.
+- One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers.
+  Their codes never collide in practice (40 random bits), but each Z-report covers only its own
+  phone's orders.
+- Refunds are not part of the cashier: a refund needs the spending key.

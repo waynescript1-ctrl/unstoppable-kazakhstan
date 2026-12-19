@@ -1,0 +1,281 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import android.content.Context
+import android.content.Intent
+import android.view.View
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import io.github.alexzhirkevich.qrose.options.QrErrorCorrectionLevel
+import io.github.alexzhirkevich.qrose.rememberQrCodePainter
+import io.horizontalsystems.designkit.components.ButtonSize
+import io.horizontalsystems.designkit.components.ButtonVariant
+import io.horizontalsystems.designkit.components.HSButton
+import io.horizontalsystems.designkit.components.HSInput
+import io.horizontalsystems.designkit.components.InputState
+import io.horizontalsystems.designkit.theme.ComposeAppTheme
+import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.DebugZcashTestnetBadge
+import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
+import io.horizontalsystems.walletkit.helpers.HudHelper
+import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalCsvShare
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.formatZec
+import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
+import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
+import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
+import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
+import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
+import io.horizontalsystems.walletkit.ui.helpers.TextHelper
+import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+@Composable
+internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashierViewModel) {
+    val uiState = viewModel.uiState
+    val context = LocalContext.current
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    val exportTitle = stringResource(R.string.Zcash_Cashier_ZReport)
+    // local state, not the ViewModel's: a second tap in the same frame cannot issue a second order
+    var issueEnabled by remember { mutableStateOf(true) }
+
+    HSScaffold(
+        title = DebugZcashTestnetBadge.titled(stringResource(R.string.Zcash_Cashier_Title)),
+        onBack = navigation::removeLastOrNull,
+    ) {
+        CashierList(
+            uiState = uiState,
+            form = {
+                IssueForm(
+                    uiState = uiState,
+                    onShopChange = viewModel::onShopChange,
+                    onAmountChange = viewModel::onAmountChange,
+                    issueEnabled = issueEnabled && uiState.canIssue,
+                    onIssue = {
+                        issueEnabled = false
+                        scope.launch {
+                            try {
+                                viewModel.issue()
+                            } finally {
+                                issueEnabled = true
+                            }
+                        }
+                    },
+                )
+            },
+            exportTitle = exportTitle,
+            onExport = {
+                scope.launch {
+                    exportZReport(context, view, viewModel.zReport(), uiState.zReportFileName, exportTitle)
+                        ?.let(viewModel::onExported)
+                }
+            },
+            onOrderTap = viewModel::onOrderTap,
+        )
+    }
+}
+
+@Composable
+private fun CashierList(
+    uiState: ZcashCashierUiState,
+    form: @Composable () -> Unit,
+    exportTitle: String,
+    onExport: () -> Unit,
+    onOrderTap: (Int) -> Unit,
+) {
+    LazyColumn {
+        item { form() }
+        uiState.current?.let { current ->
+            item { HsDivider() }
+            item { CurrentInvoice(current, uiState.currentUri) }
+        }
+        item { HsDivider() }
+        item { DaySummary(uiState, exportTitle, onExport) }
+        item { HsDivider() }
+        if (uiState.orders.isEmpty()) {
+            item {
+                subhead2_grey(
+                    text = stringResource(R.string.Zcash_Cashier_NoOrders),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
+        }
+        items(uiState.orders, key = { "order:" + it.order.number }) { state ->
+            OrderRow(state, selected = state.order.number == uiState.current?.order?.number) { onOrderTap(state.order.number) }
+            HsDivider()
+        }
+        if (uiState.unmatched.isNotEmpty()) {
+            item { SectionHeader(stringResource(R.string.Zcash_Cashier_Unmatched)) }
+            items(uiState.unmatched, key = { "unmatched:" + it.txId + it.code }) { payment ->
+                UnmatchedRow(payment)
+                HsDivider()
+            }
+        }
+    }
+}
+
+@Composable
+private fun IssueForm(
+    uiState: ZcashCashierUiState,
+    onShopChange: (String) -> Unit,
+    onAmountChange: (String) -> Unit,
+    issueEnabled: Boolean,
+    onIssue: () -> Unit,
+) {
+    val shopError = uiState.shopInput.isNotBlank() && !Aq1DonationMemo.isCampaign(Aq1DonationMemo.normalizeCampaign(uiState.shopInput))
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ComposeAppTheme.colors.lawrence)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        HSInput(
+            value = uiState.shopInput,
+            onValueChange = onShopChange,
+            hint = stringResource(R.string.Zcash_Cashier_ShopHint),
+            state = if (shopError) InputState.Error else InputState.Default,
+            description = stringResource(if (shopError) R.string.Zcash_Cashier_ShopInvalid else R.string.Zcash_Cashier_ShopDescription),
+            singleLine = true,
+        )
+        HSInput(
+            value = uiState.amountText,
+            onValueChange = onAmountChange,
+            hint = stringResource(R.string.Zcash_Cashier_AmountHint),
+            description = amountDescription(uiState),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            trailing = { subhead1_leah(TENGE) },
+        )
+        HSButton(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.Zcash_Cashier_Issue, uiState.nextNumber),
+            enabled = issueEnabled,
+            onClick = onIssue,
+        )
+    }
+}
+
+/** Under the amount: its ZEC at the current rate, or why there is none. */
+@Composable
+private fun amountDescription(uiState: ZcashCashierUiState): String {
+    val rate = uiState.rateKztPerZec ?: return stringResource(R.string.Zcash_Cashier_RateUnavailable)
+    val rateText = stringResource(R.string.Zcash_Cashier_Rate, formatKzt(rate))
+    return uiState.previewZec?.let { "≈ ${formatZec(it)} · $rateText" } ?: rateText
+}
+
+@Composable
+private fun CurrentInvoice(state: OrderState, uri: String?) {
+    val order = state.order
+    val view = LocalView.current
+    val context = LocalContext.current
+    val shareTitle = stringResource(R.string.Button_Share)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        subhead1_leah(stringResource(R.string.Zcash_Cashier_Order, order.number) + " · " + formatKzt(order.amountKzt))
+        subhead2_grey(formatZec(order.amountZec))
+        StatusLine(state, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        if (uri == null) {
+            caption_lucian(stringResource(R.string.Zcash_Cashier_NoLink))
+            return@Column
+        }
+        if (state.status == OrderStatus.Waiting) {
+            InvoiceQr(uri, stringResource(R.string.Zcash_Cashier_QrDescription, order.number))
+        }
+        caption_grey(stringResource(R.string.Zcash_Cashier_InvoiceCode, Aq1DonationMemo.displayCode(order.code)))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HSButton(
+                variant = ButtonVariant.Secondary,
+                size = ButtonSize.Small,
+                title = stringResource(R.string.Button_Copy),
+                onClick = {
+                    TextHelper.copyText(uri)
+                    HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
+                },
+            )
+            HSButton(
+                variant = ButtonVariant.Secondary,
+                size = ButtonSize.Small,
+                title = shareTitle,
+                onClick = {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, uri)
+                    }
+                    context.startActivity(Intent.createChooser(send, shareTitle))
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun InvoiceQr(uri: String, description: String) {
+    val painter = rememberQrCodePainter(uri) {
+        errorCorrectionLevel = QrErrorCorrectionLevel.MediumHigh
+    }
+    Box(
+        modifier = Modifier
+            .size(240.dp)
+            .clip(RoundedCornerShape(16.dp))
+            // a QR code is read dark on white, in the dark theme too
+            .background(Color.White)
+            .padding(12.dp)
+    ) {
+        Image(
+            painter = painter,
+            contentDescription = description,
+            contentScale = ContentScale.FillWidth,
+        )
+    }
+}
+
+/** Writes and shares the Z-report; returns the SHA-256 of the file, or null when it could not be written. */
+private suspend fun exportZReport(context: Context, view: View, csv: String, fileName: String, title: String): String? =
+    try {
+        val export = MemoJournalCsvShare.write(context, csv, fileName)
+        context.startActivity(MemoJournalCsvShare.chooser(export, title))
+        export.sha256
+    } catch (_: IOException) {
+        HudHelper.showErrorMessage(view, R.string.Zcash_MemoJournal_ExportFailed)
+        null
+    }
+
