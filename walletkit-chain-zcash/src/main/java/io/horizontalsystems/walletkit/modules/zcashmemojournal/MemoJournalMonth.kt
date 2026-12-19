@@ -1,0 +1,74 @@
+package io.horizontalsystems.walletkit.modules.zcashmemojournal
+
+import java.math.BigDecimal
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.YearMonth
+import java.time.ZoneId
+
+/**
+ * One month of the journal: its mined transactions, oldest first, each once, and what came in,
+ * what went out (fee included, as the journal's amounts are) and the balance change, in ZEC.
+ */
+data class MemoJournalMonthReport(
+    val month: YearMonth,
+    val rows: List<MemoJournalEntry>,
+    val incoming: BigDecimal,
+    val outgoing: BigDecimal,
+) {
+    val change: BigDecimal get() = incoming - outgoing
+}
+
+/**
+ * The monthly report of the memo journal. A month is counted in the phone's time zone, from the
+ * first day's midnight up to the next month's. Only mined transactions count: an unmined one has
+ * no block time yet and may never be mined. There is no tenge column: the app keeps no tenge rate
+ * for past dates, and fetching one would be a new request.
+ */
+object MemoJournalMonth {
+    val HEADER = listOf("month", "date", "txid", "direction", "amount_zec")
+
+    /** The month as epoch seconds, [first, end). */
+    fun window(month: YearMonth, zone: ZoneId): LongRange {
+        val first = month.atDay(1).atStartOfDay(zone).toEpochSecond()
+        val end = month.plusMonths(1).atDay(1).atStartOfDay(zone).toEpochSecond()
+        return first until end
+    }
+
+    fun report(entries: List<MemoJournalEntry>, month: YearMonth, zone: ZoneId): MemoJournalMonthReport {
+        val window = window(month, zone)
+        val rows = entries
+            .filter { it.minedHeight != null && it.timestamp in window }
+            // The same transaction listed twice counts once
+            .distinctBy { it.txId }
+            .sortedWith(compareBy<MemoJournalEntry> { it.timestamp }.thenBy { it.txId })
+        val (incoming, outgoing) = rows.partition { it.incoming }
+        return MemoJournalMonthReport(month, rows, incoming.sumOf { it.amount }, outgoing.sumOf { it.amount })
+    }
+
+    /** The report as CSV, as MemoJournalCsv writes it: one record per transaction, then the totals. */
+    fun csv(report: MemoJournalMonthReport, zone: ZoneId): String = buildString {
+        val month = report.month.toString()
+        appendRecord(HEADER)
+        report.rows.forEach { entry ->
+            val date = OffsetDateTime.ofInstant(Instant.ofEpochSecond(entry.timestamp), zone).toString()
+            appendRecord(listOf(month, date, entry.txId, if (entry.incoming) "in" else "out", zec(entry.amount)))
+        }
+        appendRecord(listOf(month, "", "", "total_in", zec(report.incoming)))
+        appendRecord(listOf(month, "", "", "total_out", zec(report.outgoing)))
+        appendRecord(listOf(month, "", "", "change", zec(report.change)))
+    }
+
+    fun fileName(month: YearMonth) = "memo-journal-month-$month.csv"
+
+    /** The month after [month], but never past [current]: a report of a month to come is empty. */
+    fun next(month: YearMonth, current: YearMonth): YearMonth = minOf(month.plusMonths(1), current)
+
+    private fun zec(value: BigDecimal): String =
+        if (value.signum() == 0) "0" else value.stripTrailingZeros().toPlainString()
+
+    private fun StringBuilder.appendRecord(fields: List<String>) {
+        fields.joinTo(this, separator = ",") { MemoJournalCsv.field(it) }
+        append("\r\n")
+    }
+}

@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.YearMonth
+import java.time.ZoneId
 
 data class ZcashMemoJournalUiState(
     val rows: List<MemoJournalEntry>,
@@ -21,6 +23,8 @@ data class ZcashMemoJournalUiState(
     val kind: MemoJournalKind,
     val exportSha256: String? = null,
     val campaign: String? = null,
+    val reportMonth: YearMonth = YearMonth.now(),
+    val reportCanGoNext: Boolean = false,
 )
 
 class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUiState<ZcashMemoJournalUiState>() {
@@ -30,6 +34,7 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
     private var kind = MemoJournalKind.All
     private var exportSha256: String? = null
     private var campaign: String? = null
+    private var reportMonth = YearMonth.now(ZoneId.systemDefault())
 
     init {
         viewModelScope.launch {
@@ -59,6 +64,26 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         return withContext(Dispatchers.Default) { MemoJournalCsv.build(rows) }
     }
 
+    fun onPreviousMonth() {
+        reportMonth = reportMonth.minusMonths(1)
+        emitState()
+    }
+
+    fun onNextMonth() {
+        reportMonth = MemoJournalMonth.next(reportMonth, YearMonth.now(ZoneId.systemDefault()))
+        emitState()
+    }
+
+    /** The monthly report of the chosen month as CSV and its file name, built off the main thread. */
+    suspend fun monthCsv(): Pair<String, String> {
+        val month = reportMonth
+        val zone = ZoneId.systemDefault()
+        return withContext(Dispatchers.Default) {
+            val report = MemoJournalMonth.report(adapter.memoJournal.monthEntries(month, zone), month, zone)
+            MemoJournalMonth.csv(report, zone) to MemoJournalMonth.fileName(month)
+        }
+    }
+
     /** Keeps the hash of the file just exported, shown in the header so two exports can be compared. */
     fun onExported(sha256: String) {
         exportSha256 = sha256
@@ -85,7 +110,7 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         val rows = MemoJournal.filter(all, query, kind, campaign)
         return ZcashMemoJournalUiState(
             rows, MemoJournal.totals(rows), MemoJournal.campaignTotals(rows), all.size, tipHeight, query, kind,
-            exportSha256, campaign,
+            exportSha256, campaign, reportMonth, reportMonth < YearMonth.now(ZoneId.systemDefault()),
         )
     }
 

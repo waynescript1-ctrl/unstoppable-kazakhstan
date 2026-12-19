@@ -94,6 +94,8 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
             Column {
                 Totals(uiState)
                 HsDivider()
+                MonthReportRow(uiState, viewModel::onPreviousMonth, viewModel::onNextMonth, viewModel::monthCsv, viewModel::onExported)
+                HsDivider()
                 FilterBar(
                     uiState = uiState,
                     onKindChange = viewModel::onKindChange,
@@ -198,9 +200,15 @@ private fun FilterBar(
 }
 
 /** Writes and shares the CSV; returns the SHA-256 of the file, or null when it could not be written. */
-private suspend fun exportCsv(context: Context, view: View, csv: String, title: String): String? =
+internal suspend fun exportCsv(
+    context: Context,
+    view: View,
+    csv: String,
+    title: String,
+    name: String = MemoJournalExport.fileName(),
+): String? =
     try {
-        val export = MemoJournalCsvShare.write(context, csv)
+        val export = MemoJournalCsvShare.write(context, csv, name)
         context.startActivity(MemoJournalCsvShare.chooser(export, title))
         export.sha256
     } catch (_: IOException) {

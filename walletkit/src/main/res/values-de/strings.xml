@@ -2041,6 +2041,11 @@
         <item quantity="other">%1$d Transaktionen</item>
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 des letzten Exports</string>
+    <string name="Zcash_MemoJournal_MonthReport">Monatsbericht</string>
+    <string name="Zcash_MemoJournal_MonthReportDescription">Eingänge, Ausgänge und Saldoänderung des Monats in ZEC, nur Transaktionen in Blöcken, als CSV mit SHA-256. Ohne Memos und ohne Tenge: Die App speichert keinen Tenge-Kurs für vergangene Tage.</string>
+    <string name="Zcash_MemoJournal_MonthReportExport">Monatsbericht exportieren</string>
+    <string name="Zcash_MemoJournal_PreviousMonth">Vorheriger Monat</string>
+    <string name="Zcash_MemoJournal_NextMonth">Nächster Monat</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Kampagne: %1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">Prüfzeichen stimmt nicht überein</string>
     <string name="Zcash_MemoJournal_A11yReceived">Empfangen: %1$s</string>

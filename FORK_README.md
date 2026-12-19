@@ -153,6 +153,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 - `MemoDirectionTest`: 10 tests (direction rule, outgoing and to-self amounts)
 - `MemoJournalCsvTest`: 11 tests (columns, RFC 4180 quoting, formula guard)
 - `MemoJournalExportTest`: 8 tests (exported bytes and SHA-256, vectors checked against Python's `hashlib`)
+- `MemoJournalMonthTest`: 9 tests (the monthly report: an empty month, incoming only, incoming and outgoing with a negative change, the month from local midnight to local midnight, a transaction listed twice counted once, an unmined one left out, rows oldest first with no memo in the file, the file name, no month after the current one)
 - `Aq1VectorsTest`: 3 tests (every test vector of `docs/AQ1.md`)
 - `Aq1ReferenceVectorsTest`: 4 tests (the 72 shared vectors of the fund's reference parser, also checked by the Zingo fork)
 - `Aq1MilestoneVectorsTest`: 3 tests (14 milestone spends of `aq1MilestoneVectors.json`, results from the fund's `core/memo.py` and `core/governance.py`; labels that are no milestone; the journal line)
@@ -203,7 +204,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 
 `architecture-tests`:
 
-- `PrivacyRulesTest`: 5 tests (the memo journal and cashier open no network connection; memo, request and rate code logs fixed text only; exports are written by the two export actions only; no module allows backups; every test named in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) exists)
+- `PrivacyRulesTest`: 5 tests (the memo journal and cashier open no network connection; memo, request and rate code logs fixed text only; exports are written by two functions only, the journal's (also used by its monthly report) and the Z-report's; no module allows backups; every test named in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) exists)
 - `CashierNetworkSurfaceTest`: 3 tests (the cashier's code names no host; its data sources name exactly the eleven listed hosts; the order, link, receipt and Z-report code reaches no network; THREAT_MODEL claim 65)
 - `CashierPaymentRulesTest`: 1 test (an order's state is built only in `CashierMatch.state`; no other code makes a status Paid, copies an order with another status or reads a status from text)
 
@@ -237,6 +238,8 @@ A wallet created from a Unified Full Viewing Key shows a **Memo journal** row on
 **By campaign** lists each AQ1 campaign among the visible rows: how many of them it has, what it received and what it spent, each amount shown only when it is not zero. A tap on a campaign narrows the journal to it (rows of both directions, together with the switch and the search); a chip above the list names the campaign and clears it.
 
 **Export CSV** writes the visible rows and computes SHA-256 of the exact bytes written. The share sheet text is the `sha256sum` line of the file, and the journal header shows the hash of the last export (tap copies it), so two exports of the same rows can be compared by hash.
+
+**Monthly report** (the line under the totals) picks a month with its arrows, up to the current one, and exports that month as CSV with its SHA-256, the same way: one record per mined transaction of the month (local date with its offset, txid, direction, amount in ZEC), each once, then the total in, the total out and the balance change. The month runs from local midnight on its first day to the next month's, in the phone's time zone. It reads every transaction of the month, not only the journal's newest 1000 rows. The file holds no memo text and no tenge amounts: the app keeps no tenge rate for past dates, and the report fetches none.
 
 The wallet that watches the journal also issues the requests: Receive of a watch-only Zcash wallet has Set Amount with the Fund campaign field, since a ZIP-321 request is built from a receive address and needs no spending key.
 
