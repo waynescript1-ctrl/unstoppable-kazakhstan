@@ -1,0 +1,115 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import io.horizontalsystems.walletkit.modules.zcashcashier.VoiceLanguage.En
+import io.horizontalsystems.walletkit.modules.zcashcashier.VoiceLanguage.Kk
+import io.horizontalsystems.walletkit.modules.zcashcashier.VoiceLanguage.Ru
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CashierNumberWordsTest {
+
+    private fun check(language: VoiceLanguage, vararg vectors: Pair<Long, String>) {
+        vectors.forEach { (n, words) -> assertEquals("$language $n", words, CashierNumberWords.words(language, n)) }
+    }
+
+    @Test
+    fun kazakh() = check(
+        Kk,
+        0L to "нөл",
+        1L to "бір",
+        2L to "екі",
+        5L to "бес",
+        10L to "он",
+        11L to "он бір",
+        21L to "жиырма бір",
+        40L to "қырық",
+        99L to "тоқсан тоғыз",
+        100L to "жүз",
+        101L to "жүз бір",
+        200L to "екі жүз",
+        1000L to "бір мың",
+        1500L to "бір мың бес жүз",
+        2000L to "екі мың",
+        4200L to "төрт мың екі жүз",
+        21000L to "жиырма бір мың",
+        100_000L to "жүз мың",
+        1_000_000L to "бір миллион",
+        2_500_000L to "екі миллион бес жүз мың",
+        999_999_999L to "тоғыз жүз тоқсан тоғыз миллион тоғыз жүз тоқсан тоғыз мың тоғыз жүз тоқсан тоғыз",
+    )
+
+    @Test
+    fun russian() = check(
+        Ru,
+        0L to "ноль",
+        1L to "один",
+        2L to "два",
+        5L to "пять",
+        10L to "десять",
+        11L to "одиннадцать",
+        14L to "четырнадцать",
+        21L to "двадцать один",
+        100L to "сто",
+        101L to "сто один",
+        1000L to "тысяча",
+        1500L to "тысяча пятьсот",
+        2000L to "две тысячи",
+        4200L to "четыре тысячи двести",
+        5000L to "пять тысяч",
+        11_000L to "одиннадцать тысяч",
+        21_000L to "двадцать одна тысяча",
+        22_000L to "двадцать две тысячи",
+        112_000L to "сто двенадцать тысяч",
+        1_000_000L to "миллион",
+        2_000_000L to "два миллиона",
+        5_000_000L to "пять миллионов",
+        21_001_001L to "двадцать один миллион одна тысяча один",
+        1_001_000L to "миллион одна тысяча",
+        999_999_999L to "девятьсот девяносто девять миллионов девятьсот девяносто девять тысяч девятьсот девяносто девять",
+    )
+
+    @Test
+    fun english() = check(
+        En,
+        0L to "zero",
+        1L to "one",
+        2L to "two",
+        5L to "five",
+        11L to "eleven",
+        20L to "twenty",
+        21L to "twenty-one",
+        100L to "one hundred",
+        101L to "one hundred one",
+        1000L to "one thousand",
+        1500L to "one thousand five hundred",
+        2000L to "two thousand",
+        4200L to "four thousand two hundred",
+        21000L to "twenty-one thousand",
+        1_000_000L to "one million",
+        1_000_001L to "one million one",
+        999_999_999L to "nine hundred ninety-nine million nine hundred ninety-nine thousand nine hundred ninety-nine",
+    )
+
+    @Test
+    fun everyNumberIsWordsOnlyInEveryLanguage() {
+        val samples = (0L..2100L) + (0L..999L).map { it * 1_000_003L % CashierNumberWords.MAX }
+        VoiceLanguage.entries.forEach { language ->
+            samples.forEach { n ->
+                val words = CashierNumberWords.words(language, n)
+                assertTrue("$language $n: $words", words.isNotBlank() && words.none { it.isDigit() } && "  " !in words)
+                assertEquals("$language $n: $words", words.trim(), words)
+            }
+        }
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun aBillionIsOutOfRange() {
+        CashierNumberWords.words(En, 1_000_000_000L)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun aNegativeNumberIsOutOfRange() {
+        CashierNumberWords.words(Ru, -1L)
+    }
+}
