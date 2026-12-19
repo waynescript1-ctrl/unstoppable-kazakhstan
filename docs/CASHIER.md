@@ -343,7 +343,17 @@ chat, sends the customer's money elsewhere. Two checks (`CashierLinkCheck`, test
   - *this wallet's address is not ready yet, so the link cannot be checked* while the wallet has
     not given its address yet: still refused, only not called another address
     (`CashierLinkCheckTest.withoutAnAddressOfItsOwnTheCashierPassesNoLink`);
-  - only an exact match says *order #n as issued*.
+  - only an exact match says *order #n as issued*; a link asking exactly what an *Underpaid*
+    order still misses, with that order's memo, says *the remainder of order #n* (see the
+    remainder above).
+
+  What is compared is the address, the amount and the memo; the label and the message are text
+  for people and change nothing that is paid, so they are not compared. The same invoice written
+  another way ZIP-321 allows still passes (an amount with leading or trailing zeros, parameter
+  names in capitals, the address in an `address=` parameter, the memo padded with NULs to the
+  whole 512-byte field); the order's code with any other memo text (a trailing space, another
+  note, the shop in capitals) is a changed invoice; a parameter given twice, a ninth decimal, a
+  line break or a space inside the link makes it no link (`CashierLinkEdgeTest`).
 
 Limits: the cashier's own address is the wallet's receive address, which is the same on every
 invoice, so an older link of this wallet passes; only the orders kept on the phone (35 days) can
