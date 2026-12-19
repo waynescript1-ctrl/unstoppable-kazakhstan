@@ -18,10 +18,10 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | FORK_README.md | 117 | 57 | 17 | 0 | 0 | 191 |
 | docs/CASHIER.md | 91 | 0 | 0 | 8 | 9 | 108 |
 | docs/HOW_WE_TESTED.md | 2 | 12 | 4 | 5 | 0 | 23 |
-| docs/COMPARISON.md | 7 | 2 | 0 | 0 | 1 | 10 |
-| All | 262 | 88 | 43 | 27 | 15 | 435 |
+| docs/COMPARISON.md | 7 | 2 | 1 | 0 | 1 | 11 |
+| All | 262 | 88 | 44 | 27 | 15 | 436 |
 
-## Changed in this audit (33)
+## Changed in this audit (34)
 
 - README: the memo is encrypted on chain by the Zcash SDK (not tested by this fork), and the payment link or QR shows it in clear text; links WHO_LEARNS_WHAT.md.
 - README: *cannot spend* now cites `CashierCannotSpendTest`.
@@ -56,6 +56,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 - README, FORK_README, CASHIER: live orders read #7 to #11 (five) everywhere.
 - FORK_README: the 93 s video is labelled as recorded on 18 Dec, before the cashier; the cashier recordings come first.
 - README, FORK_README, CASHIER, COMPARISON, ADOPTER_VALUE, HOW_WE_TESTED: live orders now #7 to #12 (six); order #12 was underpaid, then paid through its remainder QR, late; its txids are only the receipt's short forms. *The remainder QR was not seen* became *seen in order #12*.
+- COMPARISON: a fourth column, Prepaid Links (upstream PR #10082), with only what its PR description states, marked as their claim; one line says it is a different product. README's comparison line names it and says six live orders.
 
 ## [README.md](../README.md)
 
@@ -506,13 +507,14 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 
 | Line | Claim | Where shown | Status |
 |---|---|---|---|
-| 10 | \| What it is \| A cashier inside an Android wallet: tenge amount → ZIP-321 invoice → *Paid ✓* \| An AI café waiter (their claim, not checked by us) \| An HTTP 402 API … | ours: `CashierMatchTest`, live #7 to #10; theirs: their claim | proven by test |
-| 11 | \| Where it runs \| The wallet on the shop's own phone; the fork runs no server of its own (the repository holds no server code; not a test) \| Not stated \| Behind an … | ours: `PrivacyRulesTest`, diff read; theirs: their claim | stated only; the doc says so |
-| 12 | \| Where the spending key is \| Not on the cashier phone: the cashier opens only in a wallet made from a viewing key (`CashierCannotSpendTest`) \| Payments are watched … | `CashierCannotSpendTest` | proven by test |
-| 13 | \| Tenge rate and its date \| National Bank of Kazakhstan rate; the screen shows its source and date, for example *₸ rate: National Bank of Kazakhstan, 19.12.2026* … | `CashierRateSourceTest` | proven by test |
-| 14 | \| Invoice expiry \| By block height, 12 blocks after issue; the phone's clock does not move it (`CashierBlockExpiryTest`) \| Not stated \| Not stated \| | `CashierBlockExpiryTest` | proven by test |
-| 15 | \| End-of-day report \| Z-report CSV with its SHA-256, no memo text in it (`CashierZReportTest`) \| Not stated (a kitchen screen is claimed, not checked by us) \| Not … | `CashierZReportTest` | proven by test |
-| 16 | \| Kazakh interface \| 1937 of 1937 strings (`check_translations.py`); live: order #11 issued, paid and shown *Төленді ✓* with the app in Kazakh (txid `7e40ad37…`, 25 s … | txid 7e40ad37…; img/live-k4-paid11-kk.png, video/cashier-e2e-kk.mp4 | proven live |
-| 17 | \| Live testnet payments with txids \| Orders #7 to #12 on an emulator, #10 also as a 30 s recording, #11 in Kazakh (clip), #12 underpaid then paid by its remainder QR, … | video/cashier-e2e-kk.mp4, video/cashier-e2e.mp4 | proven live |
-| 18 | \| ZIP 321 conformance \| All 147 zip321-kit vectors run: 127 agree, 8 refused on purpose, 11 left to the Zcash SDK's address check, 1 mismatch (a draft `tutest1` … | `Zip321ConformanceTest`, `Zip321StrictTest` | proven by test |
-| 19 | \| Other \| Talking cashier, AQ1 donation memos, memo journal (README) \| A kitchen screen (their claim, not checked by us) \| Secrets scrubbed before a request reaches … | ours: README section 2; theirs: their claim | proven by test |
+| 7 | Prepaid Links is a different kind of product: prepaid or gift links that someone redeems later, not a cashier at a shop counter. It is listed because it is another Zcash … | upstream PR #10082 (`gh api`, opened 19 Dec 2026) | checked by command |
+| 13 | \| What it is \| A cashier inside an Android wallet: tenge amount → ZIP-321 invoice → *Paid ✓* \| An AI café waiter (their claim, not checked by us) \| An HTTP 402 API … | ours: `CashierMatchTest`, live #7 to #12; theirs: their claim | proven by test |
+| 14 | \| Where it runs \| The wallet on the shop's own phone; the fork runs no server of its own (the repository holds no server code; not a test) \| Not stated \| Behind an … | ours: `PrivacyRulesTest`, diff read; theirs: their claim | stated only; the doc says so |
+| 15 | \| Where the spending key is \| Not on the cashier phone: the cashier opens only in a wallet made from a viewing key (`CashierCannotSpendTest`) \| Payments are watched … | `CashierCannotSpendTest` | proven by test |
+| 16 | \| Tenge rate and its date \| National Bank of Kazakhstan rate; the screen shows its source and date, for example *₸ rate: National Bank of Kazakhstan, 19.12.2026* … | `CashierRateSourceTest` | proven by test |
+| 17 | \| Invoice expiry \| By block height, 12 blocks after issue; the phone's clock does not move it (`CashierBlockExpiryTest`) \| Not stated \| Not stated \| Not stated \| | `CashierBlockExpiryTest` | proven by test |
+| 18 | \| End-of-day report \| Z-report CSV with its SHA-256, no memo text in it (`CashierZReportTest`) \| Not stated (a kitchen screen is claimed, not checked by us) \| Not … | `CashierZReportTest` | proven by test |
+| 19 | \| Kazakh interface \| 1937 of 1937 strings (`check_translations.py`); live: order #11 issued, paid and shown *Төленді ✓* with the app in Kazakh (txid `7e40ad37…`, 25 s … | txid 7e40ad37…; img/live-k4-paid11-kk.png, video/cashier-e2e-kk.mp4 | proven live |
+| 20 | \| Live testnet payments with txids \| Orders #7 to #12 on an emulator, #10 also as a 30 s recording, #11 in Kazakh (clip), #12 underpaid then paid by its remainder QR, … | video/cashier-e2e-kk.mp4, video/cashier-e2e.mp4 | proven live |
+| 21 | \| ZIP 321 conformance \| All 147 zip321-kit vectors run: 127 agree, 8 refused on purpose, 11 left to the Zcash SDK's address check, 1 mismatch (a draft `tutest1` … | `Zip321ConformanceTest`, `Zip321StrictTest` | proven by test |
+| 22 | \| Other \| Talking cashier, AQ1 donation memos, memo journal (README) \| A kitchen screen (their claim, not checked by us) \| Secrets scrubbed before a request reaches … | ours: README section 2; theirs: their claim | proven by test |
