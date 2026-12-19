@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,6 +77,10 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
     val uiState = viewModel.uiState
     var isSearchActive by remember { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    // A new ViewModel (the adapter reloaded, the process was restored) takes over the field's text
+    LaunchedEffect(viewModel) {
+        JournalQuery.reapply(searchQuery, viewModel.uiState.query)?.let(viewModel::onQueryChange)
+    }
     val context = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
