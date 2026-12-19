@@ -109,14 +109,14 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 803 tests, `:walletkit-chain-zcash:testDebugUnitTest` 357 tests, `:architecture-tests:test` 30 tests; all 1190 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 805 tests, `:walletkit-chain-zcash:testDebugUnitTest` 367 tests, `:architecture-tests:test` 30 tests; all 1202 pass. The fork's own test classes:
 
 `walletkit`:
 
 - `ZcashRequestUriTest`: 10 tests (ZIP-321 request building, memo encoding, byte limit, unreserved label characters)
 - `ZcashPaymentUriTest`: 16 tests
 - `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (10), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
-- `AddressUriParserAmountTest`: 9 tests (amount and percent-encoded `&`/`=` in payment links)
+- `UriEncodedSeparatorTest`: 2 tests (a percent-encoded `&`/`=` inside a value does not replace the amount, `zcash:` and `bitcoin:`); `AddressUriParserAmountTest` (9) is upstream's
 - `FallbackFiatRatesTest`: 17 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, the 24-hour history boundary, a stored rate that is not positive, keeping the last good rate on failure, a saved time ahead of the clock)
 - `FallbackRateStatusTest`: 5 tests (the "rate unavailable" note belongs to the currency in use)
 - `FiatRateNoteTest`: 4 tests (the note under the balance total shows while the rate is missing and the balance is not hidden)
@@ -153,6 +153,8 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 803 tests, `
 - `DonorCodeQueryVectorsTest`: 2 tests (the 46 shared donor-search vectors, also checked by the Zingo fork)
 - `SharedVectorFilesPinTest`: 2 tests (count and SHA-256 of both shared vector files, pinned to the same values as in the Zingo fork)
 - `Aq1DonationMemoRoundTripTest`: 3 tests (memos built on Receive read back by the journal parser)
+- `ZcashTransactionMemosTest`: 5 tests (transaction details show every memo, also when an empty one comes first; all memos kept for the journal)
+- `ZcashBlockDateTest`: 5 tests (Block Date of a birthday height past the newest SDK checkpoint, and a height beyond the tip dated in the future)
 - `ZcashNetworkSelectorTest`: 3 tests (testnet only in a debug build with the switch on; mainnet otherwise, and release builds ignore the switch)
 - `CashierVectorsTest`: 7 tests (every case of `cashierVectors.json`: invoice memos built and parsed, read by the memo journal as a donation of the shop, tenge to ZEC and the tolerance, 12 matching scenarios)
 - `CashierMatchTest`: 13 tests (expiry, late and unconfirmed payments, paid twice, a duplicate listing, underpaid, the rate of issue, code normalization, a renamed shop, wrong shop, unmatched payments of the day, several orders in one transaction, order)

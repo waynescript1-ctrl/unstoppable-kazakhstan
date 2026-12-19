@@ -42,7 +42,9 @@ A `zcash:` link or QR that does not follow ZIP 321 is refused (`AddressUriResult
 
 - **Repeated parameter.** `?amount=1&amount=100` or two `label=` are refused, as in the ZIP 321 example; the wallet does not pick one of them. Tests: `ZcashUriDuplicateParamsTest` (5).
 - **Amount outside the ZIP 321 grammar.** Only `1*DIGIT [ "." 1*8DIGIT ]` up to 21 000 000 ZEC is accepted: `1e3`, `0.123456789` (9 decimals), `+1`, `.5`, `5.`, non-ASCII digits such as Arabic-Indic `١`, an empty amount and amounts above the supply are refused. Tests: `ZcashUriAmountTest` (10), `ZcashRequestAmountTest`, `ZcashUriRulesTest`.
-- Other links (`bitcoin:` and the rest) keep upstream's behaviour.
+- Other links (`bitcoin:` and the rest) keep upstream's behaviour, except that a percent-encoded `&` or `=` inside a value no longer starts a new parameter.
+
+**Upstream bugs fixed by the fork.** [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md) lists 7 bugs in upstream's Zcash code paths. For each one there is a test that fails on upstream code (`214feb1d0`) and passes here, and the link or steps that show it in the app. They are: only the first memo of a transaction kept; amounts outside ZIP 321 and repeated parameters accepted; an encoded `&amount=` inside a value replacing the amount; the link's memo ignored; multi-payment and `req-` links paid in part; and Block Date frozen past the newest checkpoint.
 
 ## 4. Installation
 
@@ -83,7 +85,7 @@ python3 .github/scripts/check_translations.py
 Expected results (last run 19 Dec 2026, JDK 21):
 
 - `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`.
-- Unit tests: `:walletkit:testDebugUnitTest` 803, `:walletkit-chain-zcash:testDebugUnitTest` 357, `:architecture-tests:test` 30; 1190 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
+- Unit tests: `:walletkit:testDebugUnitTest` 805, `:walletkit-chain-zcash:testDebugUnitTest` 367, `:architecture-tests:test` 30; 1202 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
 - `check_translations.py`: `1846 strings checked against 10 locales` and `All strings are translated.`
 
@@ -113,12 +115,13 @@ Manual steps (what you should see):
 - Tenge prices depend on the National Bank of Kazakhstan rate; if it cannot be loaded, prices in ₸ are missing and a note under the balance says so.
 - The testnet switch exists only in debug builds; the published APKs are debug-signed.
 - The Zcash SDK build used by upstream ships only ARM ABIs, so x86_64 emulators cannot run the Zcash parts.
+- [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md): every upstream bug listed there is shown by a test that fails on upstream code. The app steps in its last column come from reading the code. On the emulator, only the refused payment links and the memo journal were recorded. Showing all memos in transaction details and the Block Date fix (19 Dec) were not run on a device.
 
 ## Before and during the event
 
 The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates below are commit dates in UTC, from `git log`.
 
-- **Before:** the fork's work began on 17 Dec 2026 (first commit 16:18 UTC) on top of upstream `develop` at `7427c0698`. The last commit before the boundary is `cb3fe950bcbdbf17b5e863d15390ac0ccd81a39e` (19 Dec 04:34 UTC, "Pin count and SHA-256 of shared vector files"). `7427c0698..cb3fe950b` holds 182 commits (176 plus 6 merges): 28 by "Wayne" and 154 by "Wayne (laptop)", the same author on a second computer.
+- **Before:** the fork's work began on 17 Dec 2026 (first commit 16:18 UTC) on top of upstream `develop` at `214feb1d0` (later upstream commits up to `7427c0698` were not merged). The last commit before the boundary is `cb3fe950bcbdbf17b5e863d15390ac0ccd81a39e` (19 Dec 04:34 UTC, "Pin count and SHA-256 of shared vector files"). `7427c0698..cb3fe950b` holds 182 commits (176 plus 6 merges): 28 by "Wayne" and 154 by "Wayne (laptop)", the same author on a second computer.
   - 17 Dec: ZIP-321 reading and building with memo and label, tenge with the National Bank rate, the Set Amount memo and label fields, Kazakh in the language list and the first Kazakh strings.
   - 18 Dec: all memos of a transaction, the AQ1 parser and the memo journal, the debug testnet switch, stricter ZIP-321 rules, the kind filter, direction rule, CSV export and its SHA-256, the campaign filter, AQ1 donation memos, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, the full Kazakh translation, emulator screenshots and recordings.
   - 19 Dec before 06:00 UTC: TalkBack labels, leaving out expired transactions, donor-code search as the receipt writes it, shared vector checks, test counts.
