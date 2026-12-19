@@ -2041,4 +2041,5 @@
     <string name="Balance_Receive_NoteHint">Notiz an den Fonds</string>
     <string name="Balance_Receive_DonorCode">Spendercode %1$s: Damit findet der Spender diese Zahlung im Memo-Journal des Fonds</string>
     <string name="Balance_FiatRateUnavailable">Tenge-Kurs nicht verfügbar: Preise in ₸ erscheinen, sobald er geladen ist</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">Prüfzeichen stimmt nicht überein</string>
 </resources>

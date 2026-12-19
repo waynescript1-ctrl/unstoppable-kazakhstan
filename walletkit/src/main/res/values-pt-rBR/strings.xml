@@ -2041,4 +2041,5 @@
     <string name="Balance_Receive_NoteHint">Nota para o fundo</string>
     <string name="Balance_Receive_DonorCode">Código do doador %1$s: com ele o doador encontra este pagamento no diário de memos do fundo</string>
     <string name="Balance_FiatRateUnavailable">Cotação do tenge indisponível: os preços em ₸ aparecem assim que ela carregar</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">O símbolo de verificação não confere</string>
 </resources>

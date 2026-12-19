@@ -2029,4 +2029,5 @@
     <string name="Balance_Receive_NoteHint">기금에 남기는 메모</string>
     <string name="Balance_Receive_DonorCode">기부자 코드 %1$s: 기부자는 이 코드로 기금의 메모 장부에서 이 결제를 찾습니다</string>
     <string name="Balance_FiatRateUnavailable">텡게 환율을 사용할 수 없습니다: 환율이 로드되면 ₸ 가격이 표시됩니다</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">검사 기호가 일치하지 않습니다</string>
 </resources>

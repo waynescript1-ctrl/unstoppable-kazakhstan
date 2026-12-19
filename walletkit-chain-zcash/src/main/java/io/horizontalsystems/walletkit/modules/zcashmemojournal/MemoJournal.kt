@@ -136,8 +136,9 @@ object MemoJournal {
     )
 
     /**
-     * Entries of [kind] whose memo text or transaction id contains [query], ignoring case; a blank
-     * query keeps every entry of [kind]. With a [campaign] only the entries of that campaign stay.
+     * Entries of [kind] whose memo text or transaction id contains [query], ignoring case, or
+     * whose donor code contains the code [query] names ([DonorCodeQuery]); a blank query keeps
+     * every entry of [kind]. With a [campaign] only the entries of that campaign stay.
      */
     fun filter(
         entries: List<MemoJournalEntry>,
@@ -147,8 +148,9 @@ object MemoJournal {
     ): List<MemoJournalEntry> {
         val q = query.trim()
         if (q.isEmpty() && kind == MemoJournalKind.All && campaign == null) return entries
+        val code = DonorCodeQuery.key(q)
         return entries.filter { entry ->
-            isOfKind(entry, kind) && matches(entry, q) && (campaign == null || campaign in CampaignShares.of(entry))
+            isOfKind(entry, kind) && matches(entry, q, code) && (campaign == null || campaign in CampaignShares.of(entry))
         }
     }
 
@@ -160,10 +162,15 @@ object MemoJournal {
         MemoJournalKind.Spends -> entry.memos.any { it.parsed is FundMemo.Spend }
     }
 
-    private fun matches(entry: MemoJournalEntry, q: String): Boolean =
+    private fun matches(entry: MemoJournalEntry, q: String, code: String?): Boolean =
         q.isEmpty() ||
             entry.txId.contains(q, ignoreCase = true) ||
-            entry.memos.any { it.text.contains(q, ignoreCase = true) || searchable(it.parsed).contains(q, ignoreCase = true) }
+            entry.memos.any { memo ->
+                val donorCode = searchable(memo.parsed)
+                memo.text.contains(q, ignoreCase = true) ||
+                    donorCode.contains(q, ignoreCase = true) ||
+                    (code != null && donorCode.contains(code))
+            }
 
     fun totals(entries: List<MemoJournalEntry>): MemoJournalTotals {
         val (incoming, outgoing) = entries.partition { it.incoming }

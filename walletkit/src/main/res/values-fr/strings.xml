@@ -2038,4 +2038,5 @@
     <string name="Balance_Receive_NoteHint">Note pour le fonds</string>
     <string name="Balance_Receive_DonorCode">Code donateur %1$s : le donateur retrouve ce paiement grâce à lui dans le journal des mémos du fonds</string>
     <string name="Balance_FiatRateUnavailable">Taux du tenge indisponible : les prix en ₸ s\'afficheront dès son chargement</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">Le symbole de contrôle ne correspond pas</string>
 </resources>

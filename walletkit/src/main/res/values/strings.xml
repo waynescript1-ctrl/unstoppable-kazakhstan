@@ -2388,4 +2388,5 @@
     <string name="Balance_Receive_NoteHint">Note to the fund</string>
     <string name="Balance_Receive_DonorCode">Donor code %1$s: the donor finds this payment by it in the fund\'s memo journal</string>
     <string name="Balance_FiatRateUnavailable">Tenge rate unavailable: prices in ₸ appear once it loads</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">Check symbol does not match</string>
 </resources>

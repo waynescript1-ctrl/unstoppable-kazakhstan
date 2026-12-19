@@ -2037,4 +2037,5 @@
     <string name="Balance_Receive_NoteHint">Fona not</string>
     <string name="Balance_Receive_DonorCode">Bağışçı kodu %1$s: bağışçı bu ödemeyi fonun not günlüğünde bu kodla bulur</string>
     <string name="Balance_FiatRateUnavailable">Tenge kuru alınamadı: ₸ cinsinden fiyatlar kur yüklenince görünür</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">Kontrol simgesi eşleşmiyor</string>
 </resources>
