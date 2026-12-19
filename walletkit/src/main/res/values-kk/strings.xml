@@ -1887,6 +1887,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">Төленді: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">Транзакция: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">Блокта: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">Блок нөмірі: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">Сатып алушыға: не төленгені, дүкен мекенжайы мен мемосыз.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">QR көрсету</string>
     <string name="Zcash_Cashier_Receipt_HideQr">QR жасыру</string>
@@ -1916,6 +1917,7 @@
     <string name="Zcash_Cashier_PaidOf">%2$d ішінен %1$d төленді</string>
     <string name="Zcash_Cashier_ZReport">Z-есеп (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">Соңғы Z-есептің SHA-256 хэші</string>
+    <string name="Zcash_Cashier_ShiftHours">Алғашқы тапсырыс %1$s, соңғысы %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Бүгін тапсырыс жоқ</string>
     <string name="Zcash_Cashier_Unmatched">Тапсырыссыз төлемдер</string>
     <string name="Zcash_Cashier_ShowInvoice">Шотты көрсету</string>

@@ -46,6 +46,28 @@ class CashierReceiptTest {
     }
 
     @Test
+    fun eachTransactionIsFollowedByTheBlockThatMinedIt() {
+        val withBlock = CashierReceipt.Words(
+            title = "Receipt",
+            order = { "Order #$it" },
+            paid = { "Paid: $it" },
+            transaction = { "Transaction: $it" },
+            mined = { "Mined: $it" },
+            block = { "Block: $it" },
+        )
+        val second = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100"
+        val later = payment(id = second).copy(minedHeight = 107L)
+        val state = CashierMatch.state(order, listOf(payment(), later), 0, tipHeight = 107)
+        val lines = CashierReceipt.text(state, withBlock, { "${it.toPlainString()} ₸" }, { "${it.toPlainString()} ZEC" }, utc)!!.lines()
+        assertEquals(
+            listOf("Transaction: a1b2c3d4…6d7e8f90", "Block: 105", "Transaction: ffeeddcc…33221100", "Block: 107"),
+            lines.filter { it.startsWith("Transaction") || it.startsWith("Block") },
+        )
+        // the line of each transaction comes right before its block
+        assertEquals(lines.indexOf("Transaction: a1b2c3d4…6d7e8f90") + 1, lines.indexOf("Block: 105"))
+    }
+
+    @Test
     fun theReceiptCarriesNoAddressNoMemoAndNoCode() {
         val receipt = text(CashierMatch.state(order, listOf(payment()), 0, tipHeight = 105))!!
         assertFalse(receipt.contains(address))
@@ -80,6 +102,18 @@ class CashierReceiptTest {
         assertTrue("Paid: 0.012 ZEC" in lines)
         assertTrue("Transaction: a1b2c3d4…6d7e8f90" in lines)
         assertTrue("Transaction: ffeeddcc…33221100" in lines)
+    }
+
+    @Test
+    fun theTimeIsTheNewestPaymentsBlockTimeInTheGivenZone() {
+        val second = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100"
+        // 08:05 UTC, then a payment mined two hours later
+        val later = payment(id = second).copy(timestamp = 1_766_131_500L + 7_200, minedHeight = 107L)
+        val state = CashierMatch.state(order, listOf(later, payment()), 0, tipHeight = 107)
+        assertTrue("Mined: 19.12.2025 10:05" in text(state)!!.lines())
+        val almaty = CashierReceipt.text(state, words, { "${it.toPlainString()} ₸" }, { "${it.toPlainString()} ZEC" }, ZoneId.of("Asia/Almaty"))!!
+        assertEquals(1, almaty.lines().count { it.startsWith("Mined: ") })
+        assertTrue("Mined: 19.12.2025 15:05" in almaty.lines())
     }
 
     @Test

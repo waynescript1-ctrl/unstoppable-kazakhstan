@@ -2111,6 +2111,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">Оплачено: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">Транзакция: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">В блоке: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">Номер блока: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">Для покупателя: что оплачено, без адреса магазина и мемо.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">Показать QR</string>
     <string name="Zcash_Cashier_Receipt_HideQr">Скрыть QR</string>
@@ -2140,6 +2141,7 @@
     <string name="Zcash_Cashier_PaidOf">Оплачено %1$d из %2$d</string>
     <string name="Zcash_Cashier_ZReport">Z-отчёт (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 последнего Z-отчёта</string>
+    <string name="Zcash_Cashier_ShiftHours">Первый заказ в %1$s, последний в %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Сегодня заказов нет</string>
     <string name="Zcash_Cashier_Unmatched">Платежи без заказа</string>
     <string name="Zcash_Cashier_ShowInvoice">Показать счёт</string>

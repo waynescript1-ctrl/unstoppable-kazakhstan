@@ -2095,6 +2095,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">已付：%1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">交易：%1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">上链时间：%1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">区块：%1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">给买家：只写已付金额，不含店铺地址和备注。</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">显示二维码</string>
     <string name="Zcash_Cashier_Receipt_HideQr">隐藏二维码</string>
@@ -2124,6 +2125,7 @@
     <string name="Zcash_Cashier_PaidOf">已付 %1$d / %2$d</string>
     <string name="Zcash_Cashier_ZReport">Z 报表 (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">上一份 Z 报表的 SHA-256</string>
+    <string name="Zcash_Cashier_ShiftHours">首单 %1$s，末单 %2$s</string>
     <string name="Zcash_Cashier_NoOrders">今天没有订单</string>
     <string name="Zcash_Cashier_Unmatched">无订单的付款</string>
     <string name="Zcash_Cashier_ShowInvoice">显示账单</string>

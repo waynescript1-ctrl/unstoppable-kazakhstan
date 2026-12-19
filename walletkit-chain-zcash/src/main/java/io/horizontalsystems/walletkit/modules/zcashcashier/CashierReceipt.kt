@@ -7,7 +7,8 @@ import java.time.format.DateTimeFormatter
 
 /**
  * The buyer's receipt for an order paid and mined: shop, order number and product, the invoice in
- * tenge and ZEC, what was paid, each transaction's id shortened, and the block time. Shared as
+ * tenge and ZEC, what was paid, each transaction's id shortened with the height of the block that
+ * mined it, and the block time. Shared as
  * text, or shown as a QR code of that same text. It never carries the shop's address, the memo or
  * the invoice code: the receipt says what was paid, not where to pay or how to match a payment.
  * Decided apart from Compose so it is tested on the JVM; the words come from string resources.
@@ -25,6 +26,8 @@ object CashierReceipt {
         val mined: (String) -> String,
         /** "Tip: 150 ₸" for an amount already formatted; the line is left out when null */
         val tip: ((String) -> String)? = null,
+        /** "Block: 4763011", after each transaction line; left out when null */
+        val block: ((String) -> String)? = null,
     )
 
     private const val TX_END = 8
@@ -60,8 +63,14 @@ object CashierReceipt {
             "${kzt(order.amountKzt)} · ${zec(order.amountZec)}",
         ) + listOfNotNull(order.tipKzt?.let { tip -> words.tip?.invoke(kzt(tip)) }) + listOf(
             words.paid(zec(mined.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount })),
-        ) + mined.map { it.txId }.distinct().map { words.transaction(shortTxId(it)) } +
+        ) + mined.distinctBy { it.txId }.flatMap { transactionLines(it, words) } +
             listOfNotNull(minedAt?.let { words.mined(TIME.format(Instant.ofEpochSecond(it).atZone(zone))) })
         return lines.joinToString("\n")
     }
+
+    // a transaction's line, then the block that mined it: the height the wallet already holds
+    private fun transactionLines(payment: OrderPayment, words: Words): List<String> = listOfNotNull(
+        words.transaction(shortTxId(payment.txId)),
+        payment.minedHeight?.let { height -> words.block?.invoke(height.toString()) },
+    )
 }

@@ -52,13 +52,16 @@ internal object MemoJournalCsvShare {
         File(cacheDir, DIR).listFiles()?.forEach { it.delete() }
     }
 
-    /** The share sheet for [export]; its text is the checksum line, so the hash travels with the file. */
-    fun chooser(export: MemoJournalExportFile, title: String): Intent {
+    /**
+     * The share sheet for [export]; its text is the checksum line, so the hash travels with the
+     * file, then [extra] on its own line if given ([MemoJournalExport.shareText]).
+     */
+    fun chooser(export: MemoJournalExportFile, title: String, extra: String? = null): Intent {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = MIME
             putExtra(Intent.EXTRA_STREAM, export.uri)
             putExtra(Intent.EXTRA_SUBJECT, export.fileName)
-            putExtra(Intent.EXTRA_TEXT, MemoJournalExport.checksumLine(export.sha256, export.fileName))
+            putExtra(Intent.EXTRA_TEXT, MemoJournalExport.shareText(export.sha256, export.fileName, extra))
             clipData = ClipData.newRawUri(export.fileName, export.uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }

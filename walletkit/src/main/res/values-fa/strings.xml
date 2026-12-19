@@ -2086,6 +2086,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">پرداخت‌شده: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">تراکنش: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">در بلوک: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">بلوک: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">برای خریدار: آنچه پرداخت شد، بدون نشانی فروشگاه و یادداشت.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">نمایش QR</string>
     <string name="Zcash_Cashier_Receipt_HideQr">پنهان کردن QR</string>
@@ -2115,6 +2116,7 @@
     <string name="Zcash_Cashier_PaidOf">%1$d از %2$d پرداخت شده</string>
     <string name="Zcash_Cashier_ZReport">گزارش Z (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 آخرین گزارش Z</string>
+    <string name="Zcash_Cashier_ShiftHours">نخستین سفارش %1$s، آخرین %2$s</string>
     <string name="Zcash_Cashier_NoOrders">امروز سفارشی نیست</string>
     <string name="Zcash_Cashier_Unmatched">پرداخت‌های بدون سفارش</string>
     <string name="Zcash_Cashier_ShowInvoice">نمایش صورت‌حساب</string>

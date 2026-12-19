@@ -30,6 +30,8 @@ data class MemoJournalMonthReport(
 object MemoJournalMonth {
     val HEADER = listOf("month", "date", "txid", "direction", "amount_zec")
 
+    private val COPY_ORDER = compareBy<MemoJournalEntry>({ it.minedHeight }, { it.timestamp }, { it.amount }, { it.incoming })
+
     /** The month as epoch seconds, [first, end). */
     fun window(month: YearMonth, zone: ZoneId): LongRange {
         val first = month.atDay(1).atStartOfDay(zone).toEpochSecond()
@@ -40,9 +42,12 @@ object MemoJournalMonth {
     fun report(entries: List<MemoJournalEntry>, month: YearMonth, zone: ZoneId): MemoJournalMonthReport {
         val window = window(month, zone)
         val rows = entries
-            .filter { it.minedHeight != null && it.timestamp in window }
-            // The same transaction listed twice counts once
-            .distinctBy { it.txId }
+            .filter { it.minedHeight != null }
+            // A transaction listed more than once counts once, by the copy in the highest block (then
+            // the latest time), so the file does not depend on the order of the listing and a
+            // transaction is in one month only
+            .groupBy { it.txId }.values.map { copies -> copies.maxWith(COPY_ORDER) }
+            .filter { it.timestamp in window }
             .sortedWith(compareBy<MemoJournalEntry> { it.timestamp }.thenBy { it.txId })
         val (incoming, outgoing) = rows.partition { it.incoming }
         return MemoJournalMonthReport(month, rows, incoming.sumOf { it.amount }, outgoing.sumOf { it.amount })
