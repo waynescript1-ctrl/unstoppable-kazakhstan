@@ -2040,6 +2040,7 @@
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 du dernier export</string>
     <string name="Zcash_MemoJournal_MonthReport">Rapport mensuel</string>
     <string name="Zcash_MemoJournal_MonthReportDescription">Entrées, sorties et variation du solde du mois en ZEC, transactions minées uniquement, en CSV avec son SHA-256. Sans mémos ni tenge : l\'app ne conserve pas le taux du tenge des dates passées.</string>
+    <string name="Zcash_MemoJournal_MonthReportHash">SHA-256 du rapport de %1$s</string>
     <string name="Zcash_MemoJournal_MonthReportExport">Exporter le rapport mensuel</string>
     <string name="Zcash_MemoJournal_PreviousMonth">Mois précédent</string>
     <string name="Zcash_MemoJournal_NextMonth">Mois suivant</string>

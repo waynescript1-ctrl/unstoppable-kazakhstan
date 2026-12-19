@@ -2051,6 +2051,7 @@
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 последнего экспорта</string>
     <string name="Zcash_MemoJournal_MonthReport">Отчёт за месяц</string>
     <string name="Zcash_MemoJournal_MonthReportDescription">Входящие, исходящие и изменение баланса за месяц в ZEC, только транзакции в блоках, в CSV с SHA-256. Без мемо и без тенге: приложение не хранит курс тенге за прошлые даты.</string>
+    <string name="Zcash_MemoJournal_MonthReportHash">SHA-256 отчёта за %1$s</string>
     <string name="Zcash_MemoJournal_MonthReportExport">Экспортировать отчёт за месяц</string>
     <string name="Zcash_MemoJournal_PreviousMonth">Предыдущий месяц</string>
     <string name="Zcash_MemoJournal_NextMonth">Следующий месяц</string>

@@ -2039,6 +2039,7 @@
     <string name="Zcash_MemoJournal_ExportHash">Son dışa aktarımın SHA-256 değeri</string>
     <string name="Zcash_MemoJournal_MonthReport">Aylık rapor</string>
     <string name="Zcash_MemoJournal_MonthReportDescription">Ayın gelen, giden ve bakiye değişimi ZEC olarak, yalnızca bloğa girmiş işlemler, SHA-256 ile CSV olarak. Not ve tenge yok: uygulama geçmiş tarihlerin tenge kurunu saklamaz.</string>
+    <string name="Zcash_MemoJournal_MonthReportHash">%1$s raporunun SHA-256 değeri</string>
     <string name="Zcash_MemoJournal_MonthReportExport">Aylık raporu dışa aktar</string>
     <string name="Zcash_MemoJournal_PreviousMonth">Önceki ay</string>
     <string name="Zcash_MemoJournal_NextMonth">Sonraki ay</string>

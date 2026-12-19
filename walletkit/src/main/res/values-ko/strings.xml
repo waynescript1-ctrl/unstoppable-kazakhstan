@@ -2031,6 +2031,7 @@
     <string name="Zcash_MemoJournal_ExportHash">마지막 내보내기의 SHA-256</string>
     <string name="Zcash_MemoJournal_MonthReport">월간 보고서</string>
     <string name="Zcash_MemoJournal_MonthReportDescription">이번 달의 입금, 출금, 잔액 변화(ZEC)를 채굴된 거래만으로 SHA-256과 함께 CSV로 내보냅니다. 메모와 텡게는 없습니다: 앱은 지난 날짜의 텡게 환율을 저장하지 않습니다.</string>
+    <string name="Zcash_MemoJournal_MonthReportHash">%1$s 보고서의 SHA-256</string>
     <string name="Zcash_MemoJournal_MonthReportExport">월간 보고서 내보내기</string>
     <string name="Zcash_MemoJournal_PreviousMonth">이전 달</string>
     <string name="Zcash_MemoJournal_NextMonth">다음 달</string>

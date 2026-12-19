@@ -94,7 +94,7 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
             Column {
                 Totals(uiState)
                 HsDivider()
-                MonthReportRow(uiState, viewModel::onPreviousMonth, viewModel::onNextMonth, viewModel::monthCsv, viewModel::onExported)
+                MonthReportRow(uiState, viewModel::onPreviousMonth, viewModel::onNextMonth, viewModel::monthCsv, viewModel::onMonthExported)
                 HsDivider()
                 FilterBar(
                     uiState = uiState,

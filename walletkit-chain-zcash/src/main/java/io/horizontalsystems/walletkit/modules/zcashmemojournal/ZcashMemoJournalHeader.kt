@@ -52,13 +52,13 @@ internal fun Totals(uiState: ZcashMemoJournalUiState) {
         if (layout.showsSentTotals) {
             TotalsLine(R.string.Zcash_MemoJournal_OutgoingTransactions, totals.sentCount, R.string.Zcash_MemoJournal_TotalSent, totals.sentSum)
         }
-        layout.exportHash?.let { ExportHashLine(it) }
+        layout.exportHash?.let { ExportHashLine(it, stringResource(R.string.Zcash_MemoJournal_ExportHash)) }
     }
 }
 
-/** The hash of the last export: tap copies all 64 hex digits for an auditor to compare. */
+/** The hash of an export under [title]: tap copies all 64 hex digits for an auditor to compare. */
 @Composable
-private fun ExportHashLine(sha256: String) {
+internal fun ExportHashLine(sha256: String, title: String) {
     val view = LocalView.current
     Row(
         modifier = Modifier
@@ -74,7 +74,7 @@ private fun ExportHashLine(sha256: String) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            caption_grey(stringResource(R.string.Zcash_MemoJournal_ExportHash))
+            caption_grey(title)
             subhead1_leah(MemoJournalExport.shortHash(sha256))
         }
         Icon(

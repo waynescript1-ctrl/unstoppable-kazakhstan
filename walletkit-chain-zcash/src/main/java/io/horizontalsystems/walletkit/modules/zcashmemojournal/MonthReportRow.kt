@@ -25,18 +25,20 @@ import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import kotlinx.coroutines.launch
+import java.time.YearMonth
 
 /**
  * The monthly report line of the memo journal: the month, arrows to pick another, and a share
- * button that exports that month's report as CSV, the same way as the journal's own export.
+ * button that exports that month's report as CSV, the same way as the journal's own export; then
+ * the SHA-256 of the file shared for the month shown.
  */
 @Composable
 internal fun MonthReportRow(
     uiState: ZcashMemoJournalUiState,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
-    monthCsv: suspend () -> Pair<String, String>,
-    onExport: (sha256: String) -> Unit,
+    monthCsv: suspend () -> MonthReportCsv,
+    onExport: (month: YearMonth, sha256: String) -> Unit,
 ) {
     val exportTitle = stringResource(R.string.Zcash_MemoJournal_Export)
     val context = LocalContext.current
@@ -45,6 +47,7 @@ internal fun MonthReportRow(
     // the app's language, as the rest of the screen, in its own order of month and year
     val locale = LocalConfiguration.current.locales[0]
     val monthPattern = remember(locale) { DateFormat.getBestDateTimePattern(locale, "yMMMM") }
+    val monthLabel = MemoJournalMonth.label(uiState.reportMonth, locale, monthPattern)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -60,7 +63,7 @@ internal fun MonthReportRow(
                 contentDescription = stringResource(R.string.Zcash_MemoJournal_PreviousMonth),
                 onClick = onPrevious,
             )
-            subhead1_leah(MemoJournalMonth.label(uiState.reportMonth, locale, monthPattern))
+            subhead1_leah(monthLabel)
             HSIconButton(
                 variant = ButtonVariant.Secondary,
                 size = ButtonSize.Small,
@@ -76,12 +79,17 @@ internal fun MonthReportRow(
                 contentDescription = stringResource(R.string.Zcash_MemoJournal_MonthReportExport),
                 onClick = {
                     scope.launch {
-                        val (csv, name) = monthCsv()
-                        exportCsv(context, view, csv, exportTitle, name)?.let(onExport)
+                        val report = monthCsv()
+                        val sha256 = exportCsv(context, view, report.csv, exportTitle, report.fileName)
+                        sha256?.let { onExport(report.month, it) }
                     }
                 },
             )
         }
         caption_grey(stringResource(R.string.Zcash_MemoJournal_MonthReportDescription))
+        // the file just shared for this month: `shasum -a 256` on the bookkeeper's copy prints it in full
+        uiState.monthExportSha256?.let { sha256 ->
+            ExportHashLine(sha256, stringResource(R.string.Zcash_MemoJournal_MonthReportHash, monthLabel))
+        }
     }
 }
