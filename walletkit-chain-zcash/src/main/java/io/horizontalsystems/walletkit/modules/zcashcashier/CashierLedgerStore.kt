@@ -19,6 +19,11 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
     var damaged = false
         private set
 
+    /** True after [trySave] could not write the ledger, until a later save works. */
+    @Volatile
+    var saveFailed = false
+        private set
+
     // false while an unreadable file could not be moved aside: saving would overwrite it
     @Volatile
     private var writable = true
@@ -49,6 +54,18 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
             file.delete()
             throw IOException(DELETED)
         }
+    }
+
+    /** [save], telling instead of throwing: false (and [saveFailed]) when the ledger could not be written. */
+    fun trySave(ledger: CashierLedger): Boolean {
+        val ok = try {
+            save(ledger)
+            true
+        } catch (_: IOException) {
+            false
+        }
+        saveFailed = !ok
+        return ok
     }
 
     private fun refusal(): String? = when {

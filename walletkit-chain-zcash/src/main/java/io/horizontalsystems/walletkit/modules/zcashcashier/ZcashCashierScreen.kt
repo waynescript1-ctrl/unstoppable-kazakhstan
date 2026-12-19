@@ -277,6 +277,13 @@ private fun IssueForm(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
+        if (uiState.saveFailed) {
+            // never silent: an order that was not saved is gone after a restart
+            caption_lucian(
+                text = stringResource(R.string.Zcash_Cashier_NotSaved),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+            )
+        }
         if (uiState.clockAhead) {
             caption_lucian(
                 text = stringResource(R.string.Zcash_Cashier_CheckDate),

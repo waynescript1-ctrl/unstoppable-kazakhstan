@@ -1925,6 +1925,7 @@
     <string name="Zcash_Cashier_Paid">Төленді</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Растауды күтуде</string>
     <string name="Zcash_Cashier_LedgerDamaged">Сақталған тапсырыстар оқылмады. Олардың файлы жойылмай, сақталды; тапсырыс нөмірлері қайтадан 1-ден басталады.</string>
+    <string name="Zcash_Cashier_NotSaved">Тапсырыстарды осы телефонға сақтау мүмкін болмады. Қолданба жабылса, соңғы тапсырыстар жоғалады. Телефондағы бос орынды тексеріңіз.</string>
     <string name="Zcash_Cashier_CheckDate">Телефондағы күн соңғы тапсырыстан 35 күннен астам кейін, сондықтан ескі тапсырыстар өшірілмеді. Күн қате болса, оны телефон баптауларында түзетіңіз.</string>
     <string name="Zcash_Cashier_Underpaid">Кем төленді</string>
     <string name="Zcash_Cashier_Overpaid">Артық төленді</string>

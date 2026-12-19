@@ -19,9 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import timber.log.Timber
 import java.io.File
-import java.io.IOException
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.ZoneId
@@ -89,6 +87,8 @@ data class ZcashCashierUiState(
     val ledgerDamaged: Boolean,
     /** The phone's date is far past the newest order: no old order was dropped; the date may be wrong. */
     val clockAhead: Boolean,
+    /** The last change could not be saved: orders issued since are lost if the app is closed. */
+    val saveFailed: Boolean = false,
 ) {
     val amountKzt: BigDecimal? get() = typed.amountKzt
     val tipKzt: BigDecimal? get() = typed.tipKzt
@@ -358,12 +358,11 @@ class ZcashCashierViewModel(
     private fun save() {
         val snapshot = ledger
         viewModelScope.launch(Dispatchers.IO) {
-            try {
-                // saves may start out of order; only the newest ledger is written, and last
-                saveMutex.withLock { if (snapshot === ledger) store.save(snapshot) }
-            } catch (e: IOException) {
-                Timber.e(e, "cashier ledger not saved")
-            }
+            // saves may start out of order; only the newest ledger is written, and last
+            val failedBefore = store.saveFailed
+            saveMutex.withLock { if (snapshot === ledger) store.trySave(snapshot) }
+            // never silent: an order that was not saved is gone after a restart
+            if (store.saveFailed != failedBefore) emitState()
         }
     }
 
@@ -428,6 +427,7 @@ class ZcashCashierViewModel(
             addressPublic = addressShielded == false,
             ledgerDamaged = ledgerDamaged,
             clockAhead = clockAhead,
+            saveFailed = store.saveFailed,
         )
     }
 

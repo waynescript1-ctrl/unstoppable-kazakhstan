@@ -2138,6 +2138,7 @@
     <string name="Zcash_Cashier_Paid">Payée</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">En attente de confirmation</string>
     <string name="Zcash_Cashier_LedgerDamaged">Les commandes enregistrées n\'ont pas pu être lues. Leur fichier a été conservé, pas supprimé ; la numérotation des commandes recommence à 1.</string>
+    <string name="Zcash_Cashier_NotSaved">Les commandes n\'ont pas pu être enregistrées sur ce téléphone. Si l\'app est fermée, les dernières commandes sont perdues. Vérifiez l\'espace libre du téléphone.</string>
     <string name="Zcash_Cashier_CheckDate">La date du téléphone est plus de 35 jours après la dernière commande : aucune ancienne commande n\'a été supprimée. Si la date est fausse, corrigez-la dans les réglages du téléphone.</string>
     <string name="Zcash_Cashier_Underpaid">Paiement insuffisant</string>
     <string name="Zcash_Cashier_Overpaid">Paiement excédentaire</string>

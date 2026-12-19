@@ -141,4 +141,27 @@ class CashierLedgerStoreTest {
         CashierLedgerStore.clearAccount(filesDir, "account-3", voice)
         assertEquals(emptyList<String>(), voice.forgotten)
     }
+
+    @Test
+    fun aLedgerThatCouldNotBeSavedIsReportedUntilASaveWorks() {
+        val filesDir = tmp.newFolder("files")
+        val store = CashierLedgerStore(filesDir, "account-1")
+        assertFalse(store.saveFailed)
+        // a file where the cashier folder should be: nothing can be written under it
+        val blocker = File(filesDir, "cashier").apply { writeText("") }
+        assertFalse(store.trySave(ledger))
+        assertTrue(store.saveFailed)
+        blocker.delete()
+        assertTrue(store.trySave(ledger))
+        assertFalse(store.saveFailed)
+        assertEquals(ledger, store.load())
+    }
+
+    @Test
+    fun aSaveThatWorksNeverReportsAFailure() {
+        val store = CashierLedgerStore(tmp.newFolder("files"), "account-1")
+        assertTrue(store.trySave(ledger))
+        assertTrue(store.trySave(ledger))
+        assertFalse(store.saveFailed)
+    }
 }
