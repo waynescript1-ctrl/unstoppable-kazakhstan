@@ -113,7 +113,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 552 tests, `:architecture-tests:test` 31 tests; all 1417 pass, in one full run at `671bbdd9d`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 31. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 552 tests, `:architecture-tests:test` 34 tests; all 1420 pass, in one full run at `11a4643b7`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
 
 `walletkit`:
 
@@ -201,6 +201,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 `architecture-tests`:
 
 - `PrivacyRulesTest`: 5 tests (the memo journal and cashier open no network connection; memo, request and rate code logs fixed text only; exports are written by the two export actions only; no module allows backups; every test named in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) exists)
+- `CashierNetworkSurfaceTest`: 3 tests (the cashier's code names no host; its data sources name exactly the eleven listed hosts; the order, link, receipt and Z-report code reaches no network; THREAT_MODEL claim 65)
 - `CashierPaymentRulesTest`: 1 test (an order's state is built only in `CashierMatch.state`; no other code makes a status Paid, copies an order with another status or reads a status from text)
 
 The tenge rate loads when the app starts, not only on a manual refresh; the memo and label fields keep keyboard focus while typing; and the memo journal opened while the wallet is still starting waits for it (`JournalSourceTest`).
