@@ -13,7 +13,7 @@ test that was renamed or removed.
 
 Where the tests run: `walletkit` and `walletkit-chain-zcash` tests with
 `./gradlew :walletkit:testDebugUnitTest :walletkit-chain-zcash:testDebugUnitTest`;
-`PrivacyRulesTest` (rules read off the source code) with `./gradlew :architecture-tests:test`.
+`PrivacyRulesTest` and `CashierNetworkSurfaceTest` (rules read off the source code) with `./gradlew :architecture-tests:test`.
 
 ## Observers
 
@@ -116,7 +116,7 @@ with this document.
 | 37 | An answer that is not a rate list (too large, malformed, zero quant, zero or negative rate) sets no rate, and the last good rate stays. | nationalbank.kz, or whoever answers in its name | `FallbackFiatRatesTest.oversizedResponse_isRefused`, `FallbackFiatRatesTest.malformedRate_keepsTheOldOne`, `FallbackFiatRatesTest.zeroQuant_isMalformedAndKeepsTheOldRate`, `FallbackFiatRatesTest.savedRateOfZeroOrBelowIsNoRate`. |
 | 38 | A transaction older than 24 hours never shows a tenge value computed at today's rate. | none (a misleading figure) | `FallbackFiatRatesTest.olderHistoricalValue_isUnknownNotRecalculatedAtTodaysRate`. |
 | 39 | The rate is used for display and to price cashier invoices; the transaction itself always carries the ZEC amount. A tenge amount typed in Send is converted to ZEC at this rate. | nationalbank.kz (a wrong rate) | Not covered by tests (upstream's send and swap code). The cashier's part: claims 24 and 27. |
-| 40 | No new servers: the fork adds no backend of its own. | none | Partly: `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection` *(new)* covers the journal and the cashier. That the fork's only new network request is the National Bank one (`FallbackFiatRates.fetchFromNationalBank`) was checked by reading the fork's diff, not by a test. |
+| 40 | No new servers: the fork adds no backend of its own. | none | Partly: `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection` *(new)* covers the journal and the cashier, and `CashierNetworkSurfaceTest.theCashiersSourcesReachOnlyTheListedHosts` *(new)* pins the hosts of the cashier's data sources (claim 65). That the fork's only new network request is the National Bank one (`FallbackFiatRates.fetchFromNationalBank`) was checked by reading the fork's diff, not by a test. |
 
 ### Payment links that are refused
 
@@ -187,14 +187,20 @@ with this document.
 |---|---|---|---|
 | 64 | A `zcash:` link pasted (or scanned) into the recipient field on the first step of Send fills the same address, amount and memo as the same link scanned from the balance screen, read by the same strict parser; a link that parser refuses fills nothing, and a plain address or another chain's link brings no amount or memo. | a payer who pastes an invoice (a dropped memo leaves the order unmatched) | `PastedPaymentLinkTest.aPastedLinkFillsTheSameAddressAmountAndMemoAsAScannedOne` *(new)*, `PastedPaymentLinkTest.aRefusedLinkFillsNothing` *(new)*, `PastedPaymentLinkTest.aPlainAddressOrAnotherChainsLinkBringsNoAmountOrMemo` *(new)*. That the send form then shows them is Compose code: not covered by tests; seen on the emulator with order #9. |
 
-**Count:** 64 claims. 37 are checked by unit tests in full and 25 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60, 61 and 64: the rest of each is listed below); 2 have no unit test
+### The cashier's network surface
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 65 | The cashier's code names no host and no URL. The sources it takes data from name only these hosts: lightwalletd `zec.rocks`, `na.`, `sa.`, `eu.`, `ap.zec.rocks`, `us.` and `eu.zec.stardust.rest` (upstream's list) and `testnet.zec.rocks` (testnet builds); the ZEC price from the market API `api-dev.blocksdecoded.com` (debug builds, the rc4 APK included) or `api.blocksdecoded.com` (release); the tenge rate from `nationalbank.kz`. Issuing an order, its memo and link, the amount and rate, tips, products, the link check, matching, the receipt, the Z-report and the shift QR are computed by code (and the project files it imports) that imports no network package, uses none of the app's network services and has no suspend function. | network observer, any server | `CashierNetworkSurfaceTest.theCashierCodeNamesNoHost` *(new)*, `CashierNetworkSurfaceTest.theCashiersSourcesReachOnlyTheListedHosts` *(new)*, `CashierNetworkSurfaceTest.orderLinkReceiptAndZReportAreComputedWithoutTheNetwork` *(new)*. Partly: the tests read the source, not the traffic; see below. |
+
+**Count:** 65 claims. 37 are checked by unit tests in full and 26 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60, 61, 64 and 65: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
 expiry claim (50), the swapped-link claim (51), the leftovers claim (52), the products claim (53), the receipt, address and customer
 display claims (54 to 56), the strict ZIP-321 claim (57) and the tips and quiet signal claims
 (58 and 59), the shop link, shift QR and minimum claim (60) and the screenshot and clock claim
-(61), the remainder claim (62), the ledger file claim (63) and the pasted-link claim (64) came with their own tests.
+(61), the remainder claim (62), the ledger file claim (63) the pasted-link claim (64) and the network surface claim (65) came with their own tests.
 
 ## Not covered by tests
 
@@ -262,6 +268,11 @@ They were checked by reading the code; a device run or the SDK's own tests would
   `SendRecipientPage`, which opens the send form with them (Compose code). Seen on the emulator
   with the rc4 APK (order #9). Changing the recipient from the send screen itself takes only the
   address.
+- **Claim 65**, what the tests cannot see: they read the source of the fork, not the traffic of
+  a running phone. Hosts named inside the libraries (the market kit, the Zcash SDK) are not read;
+  a lightwalletd server the user adds in the settings is reached as well; and the price and the
+  rate reach their servers through the wallet's own loaders, which run for the whole app, not only
+  while the cashier is open.
 
 ## What the fork does not protect
 
