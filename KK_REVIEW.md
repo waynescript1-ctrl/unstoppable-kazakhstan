@@ -1,4 +1,4 @@
-# Қазақ тілі: тексеруге арналған 40 көрнекті жол / Kazakh review (40 most visible strings)
+# Қазақ тілі: тексеруге арналған 41 көрнекті жол / Kazakh review (41 most visible strings)
 
 Glossary used: әмиян = wallet, қалпына келтіру фразасы = recovery phrase, құпия фраза = passphrase, құпия код = passcode, жеке кілт = private key, мекенжай = address, комиссия = fee, сақтық көшірме = backup.
 
@@ -46,7 +46,7 @@ Glossary used: әмиян = wallet, қалпына келтіру фразасы
 | 40 | DuressPin_Title | Duress Mode | Қысым режимі |
 | 41 | Hud_Text_AddressCopied | Address copied | Мекенжай көшірілді |
 
-Full file: walletkit/src/main/res/values-kk/strings.xml (578 strings).
+Full file: walletkit/src/main/res/values-kk/strings.xml (1934 strings on 19 Dec 2026).
 
 ## Memo journal (Zcash watch-only) / Мемо журналы: 14 new strings to review
 
@@ -65,6 +65,11 @@ Full file: walletkit/src/main/res/values-kk/strings.xml (578 strings).
 | Zcash_MemoJournal_Vote | Vote | Дауыс |
 | Zcash_MemoJournal_Anchor | Anchor | Зәкір |
 | Zcash_MemoJournal_VoteYes / VoteNo | Vote: yes / Vote: no | Дауыс: жақтап / Дауыс: қарсы |
+
+## Other strings / Басқа жолдар
+
+| Key | English | Қазақша |
+|---|---|---|
 | ActivationRequired_DialogTitle | Activate Token | Токенді белсендіру |
 | Deposit_Title | Receive %s | %s қабылдау |
 | Search_NotFounded | No results found | Ештеңе табылмады |
