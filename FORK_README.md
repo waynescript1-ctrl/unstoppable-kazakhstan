@@ -275,10 +275,6 @@ The debug-only Zcash testnet switch stays in `kazakhstan-edition`. The `pr/memo-
 
 The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
 
----
-
-<sub><i>«Адамшылықтың алды — махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>
-
 ## Try it
 
 Debug build (pre-release): [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc3)
@@ -290,3 +286,7 @@ For the cashier, add a watch wallet from a viewing key (Manage Wallets > Watch W
 The older [rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier.
 
 Install: `adb install -r <file>.apk`, or copy it to the phone and open it (allow installs from this source). Android 9+ (minSdk 28). Signed with the debug key.
+
+---
+
+<sub><i>«Адамшылықтың алды — махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>
