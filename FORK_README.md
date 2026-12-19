@@ -105,15 +105,15 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 789 tests, `:walletkit-chain-zcash:testDebugUnitTest` 284 tests, `:architecture-tests:test` 25 tests; all 1098 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `:walletkit-chain-zcash:testDebugUnitTest` 288 tests, `:architecture-tests:test` 25 tests; all 1107 pass. The fork's own test classes:
 
 `walletkit`:
 
-- `ZcashRequestUriTest`: 9 tests (ZIP-321 request building, memo encoding, byte limit)
+- `ZcashRequestUriTest`: 10 tests (ZIP-321 request building, memo encoding, byte limit, unreserved label characters)
 - `ZcashPaymentUriTest`: 16 tests
-- `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (9), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
+- `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (10), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 000 ZEC cap, `req-`, unpadded base64url memo)
 - `AddressUriParserAmountTest`: 9 tests (amount and percent-encoded `&`/`=` in payment links)
-- `FallbackFiatRatesTest`: 14 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, keeping the last good rate on failure, a saved time ahead of the clock)
+- `FallbackFiatRatesTest`: 17 tests (National Bank RSS parsing, a zero quant refused, 12-hour cache, the 24-hour history boundary, a stored rate that is not positive, keeping the last good rate on failure, a saved time ahead of the clock)
 - `FallbackRateStatusTest`: 5 tests (the "rate unavailable" note belongs to the currency in use)
 - `FiatRateNoteTest`: 4 tests (the note under the balance total shows while the rate is missing and the balance is not hidden)
 - `ReceiveRequestGateTest`: 4 tests (Set Amount for a Zcash viewing key, for wallets with keys, and not for other watch accounts)
@@ -128,18 +128,18 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 789 tests, `
 
 `walletkit-chain-zcash`:
 
-- `FundMemoTest`: 17 tests (AQ1 parser, reading rules, 512 UTF-8 bytes)
+- `FundMemoTest`: 18 tests (AQ1 parser, reading rules, 512 UTF-8 bytes, NUL padding of the memo field)
 - `FundMemoParityTest`: 6 tests (edge cases read as the fund's reference Python parser reads them)
-- `MemoJournalTest`: 34 tests (search, expired transactions left out, donor code as the receipt writes it, kind filter, totals, campaign totals and campaign filter, copy value)
+- `MemoJournalTest`: 35 tests (search, expired transactions left out, donor code as the receipt writes it, kind filter, totals, campaign totals and campaign filter, copy value)
 - `JournalQueryTest`: 3 tests (the search field and a remade journal ViewModel agree on the search)
 - `DonorCodeQueryTest`: 8 tests (a search read as a donor code: case, spaces, dashes, `I/L/O`, the check symbol, words that only look like codes)
 - `MemoJournalOutputValuesTest`: 11 tests (how a row's amount falls to the campaigns its memos name)
 - `JournalSourceTest`: 5 tests (the journal waits for the Zcash wallet to start)
-- `JournalA11yTest`: 7 tests (what TalkBack reads: a journal row as one sentence, the copy and campaign actions)
+- `JournalA11yTest`: 8 tests (what TalkBack reads: a journal row as one sentence, the copy and campaign actions)
 - `JournalLayoutTest`: 9 tests (what the journal screen shows: campaign chip, empty wallet versus no match, sent totals, export hash, check symbol hint, row and memo lines)
 - `MemoDirectionTest`: 10 tests (direction rule, outgoing and to-self amounts)
 - `MemoJournalCsvTest`: 11 tests (columns, RFC 4180 quoting, formula guard)
-- `MemoJournalExportTest`: 7 tests (exported bytes and SHA-256, vectors checked against Python's `hashlib`)
+- `MemoJournalExportTest`: 8 tests (exported bytes and SHA-256, vectors checked against Python's `hashlib`)
 - `Aq1VectorsTest`: 3 tests (every test vector of `docs/AQ1.md`)
 - `Aq1ReferenceVectorsTest`: 4 tests (the 72 shared vectors of the fund's reference parser, also checked by the Zingo fork)
 - `DonorCodeQueryVectorsTest`: 2 tests (the 46 shared donor-search vectors, also checked by the Zingo fork)
