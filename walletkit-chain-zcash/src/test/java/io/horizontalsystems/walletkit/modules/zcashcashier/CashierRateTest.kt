@@ -23,6 +23,16 @@ class CashierRateTest {
     }
 
     @Test
+    fun aPriceDatedAheadOfAPhoneWhoseClockIsBehindIsNotTakenAsFresh() {
+        // a little skew between the server's clock and the phone's is fine
+        assertEquals(rate, CashierRate.usable(rate, priceTime = NOW + CashierRate.MAX_CLOCK_SKEW_SECONDS, now = NOW, tengeRateUsable = true))
+        // the phone's clock an hour or a year behind: the price's age cannot be told
+        assertNull(CashierRate.usable(rate, priceTime = NOW + CashierRate.MAX_CLOCK_SKEW_SECONDS + 1, now = NOW, tengeRateUsable = true))
+        assertNull(CashierRate.usable(rate, priceTime = NOW + 3600, now = NOW, tengeRateUsable = true))
+        assertNull(CashierRate.usable(rate, priceTime = NOW + 365 * 86_400L, now = NOW, tengeRateUsable = true))
+    }
+
+    @Test
     fun noPriceOrNoPositivePriceIsNotUsable() {
         assertNull(CashierRate.usable(null, priceTime = NOW, now = NOW, tengeRateUsable = true))
         assertNull(CashierRate.usable(BigDecimal.ZERO, priceTime = NOW, now = NOW, tengeRateUsable = true))

@@ -49,6 +49,8 @@ Why this shape and not a new `ORDER|…` prefix:
   current rate no invoice can be issued. The price's age is checked whenever the screen updates
   and at the moment of issue (`CashierRate`, 4 minutes as the market kit counts it), so a phone
   that went offline with the screen open stops issuing instead of using the last price it saw.
+  A price dated more than a minute ahead of the phone's clock is refused too: the clock is behind,
+  so the price's age cannot be told (`CashierRate.MAX_CLOCK_SKEW_SECONDS`).
   The National Bank rate the price was converted with must be usable too: one loaded more than
   3 days ago (every reload since failed) counts as no rate (`FallbackFiatRates.MAX_RATE_AGE_MS`),
   so the screen shows *rate unavailable* and no tenge invoice is issued.

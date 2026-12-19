@@ -14,9 +14,17 @@ object CashierRate {
     const val MAX_AGE_SECONDS = 240L
 
     /**
-     * [value] when it is positive, was priced at most [MAX_AGE_SECONDS] before [now] and the
-     * tenge rate it was converted with is still usable ([tengeRateUsable]); else null.
+     * How far ahead of the phone's clock a price may be dated: the server's clock and the phone's
+     * differ a little. A price dated further ahead means the phone's clock is behind, and then its
+     * age cannot be told: it is refused rather than taken as fresh.
+     */
+    const val MAX_CLOCK_SKEW_SECONDS = 60L
+
+    /**
+     * [value] when it is positive, was priced at most [MAX_AGE_SECONDS] before [now] (and at most
+     * [MAX_CLOCK_SKEW_SECONDS] after it) and the tenge rate it was converted with is still usable
+     * ([tengeRateUsable]); else null.
      */
     fun usable(value: BigDecimal?, priceTime: Long, now: Long, tengeRateUsable: Boolean): BigDecimal? =
-        value?.takeIf { tengeRateUsable && it.signum() > 0 && now - priceTime <= MAX_AGE_SECONDS }
+        value?.takeIf { tengeRateUsable && it.signum() > 0 && now - priceTime in -MAX_CLOCK_SKEW_SECONDS..MAX_AGE_SECONDS }
 }
