@@ -4,6 +4,7 @@ import io.horizontalsystems.walletkit.core.title
 import io.horizontalsystems.walletkit.core.utils.AddressUriParser
 import io.horizontalsystems.walletkit.core.utils.AddressUriResult
 import io.horizontalsystems.walletkit.core.utils.ToncoinUriParser
+import io.horizontalsystems.walletkit.entities.AddressUri
 import io.horizontalsystems.walletkit.modules.address.AddressValidationException
 import io.horizontalsystems.marketkit.models.BlockchainType
 
@@ -36,5 +37,21 @@ class AddressExtractor(
         }
     }
 
-
+    /**
+     * The amount and memo of a Zcash payment link entered as the recipient, read by the same
+     * parser a link scanned from the balance screen goes through, so a pasted link fills the send
+     * form as a scanned one does. Null for anything that is not a link that parser accepts (a
+     * plain address, another chain, a link it refuses): then nothing but the address is taken.
+     */
+    fun linkPrefill(text: String): LinkPrefill? {
+        val uri = if (blockchainType == BlockchainType.Zcash) {
+            (addressUriParser.parse(text) as? AddressUriResult.Uri)?.addressUri
+        } else {
+            null
+        }
+        return uri?.let { LinkPrefill(it.amount, it.memo) }
+    }
 }
+
+/** What a payment link entered as the recipient carries besides its address. */
+data class LinkPrefill(val amount: AddressUri.Amount?, val memo: String?)

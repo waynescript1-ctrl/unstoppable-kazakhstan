@@ -61,4 +61,4 @@ What is not measured: how many shops or customers would use it, the time saved a
 
 What the viewing key still shows: every incoming and outgoing payment of that account with amount and memo, and the balance. The shop should use the account only for receiving and keep its spending key on another device ([CASHIER.md](CASHIER.md#security)).
 
-Not covered: a testnet payment of an invoice end to end is not recorded yet, and the talking cashier has not been heard on a device. Two cashier phones of one shop each keep their own orders. Refunds need the spending key and are not part of the cashier.
+Two testnet invoice payments were made on an emulator (orders #7 and #8, [HOW_WE_TESTED.md](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)). Not covered: their Z-report rows were not recorded, and the talking cashier has not been heard on a device. Two cashier phones of one shop each keep their own orders. Refunds need the spending key and are not part of the cashier.

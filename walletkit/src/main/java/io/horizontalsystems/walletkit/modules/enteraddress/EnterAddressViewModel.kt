@@ -24,6 +24,7 @@ import io.horizontalsystems.walletkit.modules.address.IAddressHandler
 import io.horizontalsystems.walletkit.modules.contacts.ContactsRepository
 import io.horizontalsystems.walletkit.modules.send.address.AddressExtractor
 import io.horizontalsystems.walletkit.modules.send.address.EnterAddressValidator
+import io.horizontalsystems.walletkit.modules.send.address.LinkPrefill
 import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.marketkit.models.Token
 import io.horizontalsystems.marketkit.models.TokenQuery
@@ -64,6 +65,8 @@ class EnterAddressViewModel(
     private val availableCheckTypes = addressCheckManager.availableCheckTypes(token)
     private var checkResults: Map<AddressCheckType, AddressCheckData> = mapOf()
     private var value = ""
+    // The amount and memo of a payment link entered as the recipient; null for anything else
+    private var linkPrefill: LinkPrefill? = null
     private var inputState: DataState<Address>? = null
     private var parseAddressJob: Job? = null
     private var pickJob: Job? = null
@@ -188,6 +191,7 @@ class EnterAddressViewModel(
             addressValidationError = addressValidationError,
             checkResults = checkResults,
             picked = picked,
+            linkPrefill = linkPrefill,
         )
     }
 
@@ -238,6 +242,7 @@ class EnterAddressViewModel(
         val keepError = value.isNotBlank() && isInvalid(inputState, checkResults)
 
         address = null
+        linkPrefill = null
         addressValidationInProgress = true
         checkResults = mapOf()
         if (!keepError) {
@@ -252,6 +257,7 @@ class EnterAddressViewModel(
         } else {
             try {
                 val addressString = addressExtractor.extractAddressFromUri(value.trim())
+                linkPrefill = addressExtractor.linkPrefill(value.trim())
                 this.value = addressString
                 checkResults = buildInitialCheckResults()
                 emitState()
@@ -398,6 +404,8 @@ data class EnterAddressUiState(
     val checkResults: Map<AddressCheckType, AddressCheckData>,
     /** An address taken from the suggestions, to hand over as the recipient; null once handled. */
     val picked: PickedAddress? = null,
+    /** The amount and memo of the payment link the input was entered as, if it was one. */
+    val linkPrefill: LinkPrefill? = null,
 ) {
     val risky = checkResults.any { result -> result.value.checkResult == AddressCheckResult.Detected }
 

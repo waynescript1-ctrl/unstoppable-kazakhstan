@@ -36,7 +36,7 @@ Build: `./gradlew :app:assembleBaseDebug` (see [Build](#build)).
 6. **Donation request from a watch-only wallet:** add a Watch Wallet from a Unified Full Viewing Key (Manage Wallets, then Watch Wallet), open ZEC > Receive Address > Set Amount. Enter a Fund campaign (for example `baspana-almaty`): the memo becomes `AQ1|baspana-almaty|<donor code>|<note>` and the donor code is shown under the field. Other watch wallets show the plain address as before.
 7. **Campaign filter:** in the Memo journal, tap a row under "By campaign". The list, the totals and the CSV export keep only that campaign, incoming and outgoing; tap the row again or the chip above the list to clear it. With the Spends filter a campaign row counts the spends shown and reads only "Spent …", with no "0 ZEC" received beside it.
 8. **Export hash:** in the Memo journal, tap the share icon. The share text is `<sha256>  memo-journal-<date>.csv`, and the journal header shows "SHA-256 of the last export" with the first and last 8 digits; tap it to copy all 64. `sha256sum -c` on a computer checks the received file against that line.
-9. **Cashier:** in a wallet watched from a viewing key, Balance > ZEC > Cashier. Type the shop name once and an amount in tenge, then Issue order #N: the QR, Copy/Share and the invoice code appear, and the order is listed as Waiting. Its payment shows Waiting for confirmation until mined, then Paid ✓; the share icon of the day's line exports the Z-report and shows its SHA-256. Rules and the security statement: [docs/CASHIER.md](docs/CASHIER.md). Run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order with its QR, payments without an order); an order paid end to end is not recorded yet.
+9. **Cashier:** in a wallet watched from a viewing key, Balance > ZEC > Cashier. Type the shop name once and an amount in tenge, then Issue order #N: the QR, Copy/Share and the invoice code appear, and the order is listed as Waiting. Its payment shows Waiting for confirmation until mined, then Paid ✓; the share icon of the day's line exports the Z-report and shows its SHA-256. Rules and the security statement: [docs/CASHIER.md](docs/CASHIER.md). Run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order with its QR, payments without an order); later, with the build on the emulator, two invoices were paid on testnet and turned *Paid ✓* (orders #7 and #8, txids in [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)).
 
 ## Screenshots (Android emulator, debug build, empty wallet)
 
@@ -133,6 +133,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `
 - `DonorCodeSourceTest`: 2 tests (a donor code is 8 draws of 5 bits from the `SecureRandom` given, and nothing else)
 - `NationalBankRequestTest`: 4 tests (the rate request: the date in Almaty as the only parameter, a fixed User-Agent, no redirect or cache, no request for another currency)
 - `RefusedPaymentLinkTest`: 3 tests (a refused `zcash:` link prefills nothing: scanner and payment links, the send amount, the address field)
+- `PastedPaymentLinkTest`: 3 tests (a `zcash:` link pasted into the recipient field fills the same address, amount and memo as a scanned one; a refused link, a plain address or another chain's link fills nothing)
 
 `walletkit-chain-zcash`:
 
