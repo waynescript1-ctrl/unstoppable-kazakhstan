@@ -427,7 +427,8 @@ viewing key sees (`CashierReconcile`):
 
 - *Paid orders*: orders of the day's book that are paid and mined, each counted once however many
   payments it took (an Underpaid order paid up by its remainder is one), with the ZEC their
-  payments brought that day.
+  payments brought that day; of a transaction that also pays an order still short, only the
+  paid orders' own share counts (`CashierSettlementEdgeTest`).
 - *Payments without an order*: incoming payments of the day that pay no order of the book, as a
   count and a ZEC total; no address, memo or txid (the Z-report rows list them).
 - A payment is the day's when it was mined between local midnight and the next; an unmined one is
@@ -460,7 +461,8 @@ payment came in and how much, so the cashier does not have to look at the screen
   when the screen opens are not announced; one whose payment was still unmined then is announced
   once it is mined. An order is announced once; if its payment later drops out (an unmined
   transaction expired, or a block was undone), it stops being *Paid* and is announced again only
-  when it is paid and mined again (`CashierAnnouncer`, tests: `CashierAnnouncerTest`).
+  when it is paid and mined again, also if a second payment meanwhile made it *Overpaid*
+  (`CashierAnnouncer`, tests: `CashierAnnouncerTest`, `CashierSettlementEdgeTest`).
   *Overpaid* whose mined payments reach the invoice is announced like *Paid*, with the invoice's amount (the
   customer paid at least that; the screen keeps *Overpaid* in red with what came in, so the cashier
   sees the extra). *Underpaid* is not announced: the cashier has to look.
