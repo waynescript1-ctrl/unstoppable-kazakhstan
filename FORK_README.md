@@ -201,7 +201,7 @@ JDK 17 or newer and the Android SDK are needed (the last test run, with JDK 21, 
 
 ## Branches for upstream pull requests
 
-Each `pr2/*` branch is cut from upstream `develop` at `7427c0698` (18 Dec 2026) and holds one part of this fork, ready to be proposed to upstream as its own pull request. Each builds on its own and passes `detekt`, `:architecture-tests:test`, the unit tests of `walletkit` and `walletkit-chain-zcash`, and `check_translations.py`. Any two of them merge cleanly apart from the new strings each appends to the end of the same `strings.xml` files.
+Each `pr2/*` branch is cut from upstream `develop` at `7427c0698` (18 Dec 2026) and holds one part of this fork, ready to be proposed to upstream as its own pull request. Each builds on its own and passes `detekt`, `:architecture-tests:test`, the unit tests of `walletkit` and `walletkit-chain-zcash`, and `check_translations.py`. Any two of them merge cleanly apart from the new strings each appends to the end of the same `strings.xml` files. `night/pr2-all` merges the four `pr2/*` branches on `develop` and passes `detekt`, all unit tests and the build; the Kazakh strings of the other three pull requests land with whichever of them merges last (`adc8fb7ed`).
 
 | Branch | Commits | What it adds to upstream |
 |---|---|---|
