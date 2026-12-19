@@ -86,8 +86,14 @@ not ask for. Tests: `CashierTipTest`.
 
 ## Amounts and the rate
 
-- The cashier types tenge (up to 100 000 000 ₸, two decimals, `,` or `.`).
-- The ZEC amount is `tenge / rate`, rounded half up to the zatoshi, where *rate* is the price of
+- The cashier types tenge (up to 100 000 000 ₸, two decimals, `,` or `.`). Zero, a sign, a third
+  decimal or more than the limit (also once a tip is added) turns the field red with *Enter an
+  amount from 0.01 to 100 000 000 ₸ with at most two decimals*; an amount worth less than one
+  zatoshi at the rate with *Too small: worth less than 1 zatoshi*. Neither can be issued
+  (`CashierAmount.check`, `CashierAmount.preview`; tests: `CashierAmountTest`).
+- The ZEC amount is `tenge / rate`, rounded **up** to the next zatoshi, so rounding never pays the
+  shop less than it asked; the line under the amount then says *rounded up to the zatoshi*. An
+  amount worth less than one zatoshi is refused, not rounded up to one. *Rate* is the price of
   one ZEC in tenge that the wallet shows at that moment (the app's price server, converted with the
   National Bank of Kazakhstan rate when needed). An expired price does not count: without a
   current rate no invoice can be issued. The price's age is checked whenever the screen updates
