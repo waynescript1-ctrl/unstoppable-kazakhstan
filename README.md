@@ -53,6 +53,13 @@ shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk                          
 
 `scripts/verify-from-clone.sh` does the first two and the translation check from a fresh clone, builds the testnet APK and prints the tests per module and the APK's SHA-256 (a local build's hash differs from rc4's).
 
+Inside a cashier link (not on chain, where it is encrypted) the memo is plain base64url, readable by whoever sees the link (claim 2 of the threat model). Order #10's memo, decoded (the second line is the output):
+
+```
+python3 -c "import base64,sys;m=sys.argv[1];print(base64.urlsafe_b64decode(m+'='*(-len(m)%4)).decode())" QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ
+AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT
+```
+
 ## Try the cashier (2 minutes after sync)
 
 1. Download `unstoppable-kazakhstan-debug-testnet.apk` (156 MB) from [build-weekend-2026-rc4](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc4) and check its SHA-256: `ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1`.
