@@ -68,6 +68,8 @@ data class CashierSummary(
     val paidKzt: BigDecimal,
     val unmatched: Int,
     val unmatchedZec: BigDecimal,
+    /** The day's paid orders against the payments the viewing key sees ([CashierReconcile]). */
+    val reconciliation: CashierReconciliation = CashierReconciliation(),
 )
 
 /**
@@ -131,7 +133,7 @@ object CashierZReport {
         "",
     )
 
-    fun summary(book: CashierBook): CashierSummary {
+    fun summary(book: CashierBook, reconciliation: CashierReconciliation = CashierReconciliation()): CashierSummary {
         val paid = book.orders.filter { it.payments.isNotEmpty() }
         return CashierSummary(
             orders = book.orders.size,
@@ -142,6 +144,7 @@ object CashierZReport {
             paidKzt = paid.fold(BigDecimal.ZERO) { acc, s -> acc + s.paidKzt },
             unmatched = book.unmatched.size,
             unmatchedZec = book.unmatched.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount },
+            reconciliation = reconciliation,
         )
     }
 

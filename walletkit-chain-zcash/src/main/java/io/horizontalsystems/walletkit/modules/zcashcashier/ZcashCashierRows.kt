@@ -82,6 +82,7 @@ internal fun DaySummary(uiState: ZcashCashierUiState, exportTitle: String, onTot
                 onClick = onExport,
             )
         }
+        CashierReconcileLine(summary.reconciliation, hidden)
         uiState.exportSha256?.let { sha256 ->
             Column(
                 modifier = Modifier

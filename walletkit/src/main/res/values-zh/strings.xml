@@ -2134,6 +2134,8 @@
     <string name="Zcash_Cashier_AwaitingConfirmation">等待确认</string>
     <string name="Zcash_Cashier_LedgerDamaged">无法读取已保存的订单。其文件已保留，未被删除；订单编号从 1 重新开始。</string>
     <string name="Zcash_Cashier_NotSaved">无法在此手机上保存订单。如果关闭应用，最近的订单将丢失。请检查手机的可用空间。</string>
+    <string name="Zcash_Cashier_Reconcile">已付订单：%1$d（%2$s）· 无订单的付款：%3$d（%4$s）</string>
+    <string name="Zcash_Cashier_ReconcileMissing">钱包已看不到其付款的已付订单：%1$d。请在结束当天前核对。</string>
     <string name="Zcash_Cashier_CheckDate">手机日期比最后一笔订单晚 35 天以上，因此没有删除旧订单。如果日期有误，请在手机设置中更正。</string>
     <string name="Zcash_Cashier_Underpaid">少付</string>
     <string name="Zcash_Cashier_Overpaid">多付</string>
