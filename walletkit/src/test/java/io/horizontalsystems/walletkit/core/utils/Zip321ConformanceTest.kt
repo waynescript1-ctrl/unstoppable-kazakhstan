@@ -113,34 +113,8 @@ class Zip321ConformanceTest {
     )
 
     private val knownMismatches: Map<String, Outcome> = mapOf(
-        // valid links refused: fail closed, the user cannot pay them by scanning
-        "empty-params-between" to Outcome.REFUSED_VALID, // `&&`: every parameter must be key=value
-        "unknown-optional-valueless" to Outcome.REFUSED_VALID, // `&flag` without `=`
-        "scheme-uppercase" to Outcome.REFUSED_VALID, // `ZCASH:` is not matched as `zcash`
-        // `AMOUNT=1` is not read as `amount`: the link opens without its amount
-        "key-uppercase" to Outcome.FIELDS_DIFFER,
-        // invalid links accepted
-        "zip-invalid-pct-in-amount" to Outcome.ACCEPTED_INVALID, // amount=1%30 read as 10
-        "zip-invalid-pct-in-name" to Outcome.ACCEPTED_INVALID, // %61mount read as amount
-        "zip-invalid-pct-in-address" to Outcome.ACCEPTED_INVALID, // %74m... read as tm...
-        "memo-pct" to Outcome.ACCEPTED_INVALID, // memo=SG%6B read as SGk
-        "memo-noncanonical" to Outcome.ACCEPTED_INVALID, // SGl decodes to "Hi" like SGk
-        "key-case-duplicate" to Outcome.ACCEPTED_INVALID, // amount=1&Amount=2: 1 is used
-        "label-bad-utf8" to Outcome.ACCEPTED_INVALID, // %FF in a label
-        "label-slash" to Outcome.ACCEPTED_INVALID, // '/' in a message
-        "fragment" to Outcome.ACCEPTED_INVALID, // #x is dropped
-        "name-starts-digit" to Outcome.ACCEPTED_INVALID, // unknown names are ignored, not checked
-        "name-underscore" to Outcome.ACCEPTED_INVALID,
-        "addr-ua-rev2-tu-memo" to Outcome.ACCEPTED_INVALID, // `tutest1` not known as transparent
-        "zip-invalid-authority" to Outcome.ACCEPTED_INVALID, // zcash://t... gives address //t...
-        // accepted with an empty address
-        "amount-only" to Outcome.ACCEPTED_INVALID,
-        "unknown-only" to Outcome.ACCEPTED_INVALID,
-        "no-payments" to Outcome.ACCEPTED_INVALID,
-        "empty-address-param" to Outcome.ACCEPTED_INVALID,
-        "index-empty" to Outcome.ACCEPTED_INVALID, // `address.` is ignored
-        "index-negative" to Outcome.ACCEPTED_INVALID, // `address.-1` is ignored
-        "index-nonnumeric" to Outcome.ACCEPTED_INVALID, // `address.a` is ignored
+        // `tutest1` (a draft encoding) is not known as transparent, so its memo is not refused
+        "addr-ua-rev2-tu-memo" to Outcome.ACCEPTED_INVALID,
     )
 
     private fun expectedOutcome(id: String): Outcome = when (id) {
@@ -166,10 +140,10 @@ class Zip321ConformanceTest {
         assertTrue("listed ids not in the file: ${listed - ids}", ids.containsAll(listed))
 
         val agrees = ids.size - listed.size
-        assertEquals(100, agrees)
+        assertEquals(123, agrees)
         assertEquals(8, refusedOnPurpose.size)
         assertEquals(15, addressLeftToSdk.size)
-        assertEquals(24, knownMismatches.size)
+        assertEquals(1, knownMismatches.size)
         assertEquals(147, agrees + refusedOnPurpose.size + addressLeftToSdk.size + knownMismatches.size)
     }
 
