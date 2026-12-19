@@ -302,8 +302,11 @@ customer; anyone who photographs the screen sees the same.
 
 - The talking cashier has not been heard on a device: the words, the language choice and when
   an order is announced are unit-tested, the `TextToSpeech` calls are not.
-- No emulator or device run of the cashier screen has been recorded yet; the logic is covered by
-  JVM tests and the screen compiles in `:app:assembleBaseDebug`.
+- On 19 Dec 2026 the cashier ran on an Android emulator with the testnet build and a fund's
+  viewing key: sync, the rate, orders issued with their QR, an order turning *Expired*, payments
+  without an order, and the Z-report export with its SHA-256. A testnet payment of an invoice,
+  end to end (pay the QR → *Paid ✓* → Z-report row), is not recorded yet. No run on a physical
+  device is recorded.
 - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers.
   Their codes never collide in practice (40 random bits), but each Z-report covers only its own
   phone's orders.

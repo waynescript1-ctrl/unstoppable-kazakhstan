@@ -66,7 +66,7 @@ Code paths are under `walletkit-chain-zcash/src/main/java/io/horizontalsystems/w
 | Z-report | Cashier: share icon of the day's summary → `z-report-<shop>-<date>.csv` and its SHA-256 | `CashierZReport.kt`, `modules/zcashmemojournal/MemoJournalCsvShare.kt` | `CashierZReportTest`, `MemoJournalCsvShareTest` |
 | The cashier cannot spend | only a wallet made from a viewing key has the Cashier entry | `CashierGate.kt` | `CashierCannotSpendTest` |
 
-What ran: the JVM tests above; on the emulator with the testnet build and the Ashyq Qor fund's viewing key, sync, the rate, an order issued with its QR, and the list of payments without an order. **Not run yet:** a live testnet payment of a cashier invoice, end to end (pay the QR → *Paid ✓* → Z-report row). No txid of such a payment is recorded here. Block-height expiry and the link check are covered by unit tests only.
+What ran: the JVM tests above; on the emulator with the testnet build and the Ashyq Qor fund's viewing key, sync, the rate, orders issued with their QR, an order turning *Expired*, the list of payments without an order, and the Z-report export with its SHA-256 (19 Dec 2026). **Not run yet:** a live testnet payment of a cashier invoice, end to end (pay the QR → *Paid ✓* → Z-report row). No txid of such a payment is recorded here. Block-height expiry and the link check are covered by unit tests only.
 
 ## Part of a pipeline
 
@@ -92,7 +92,7 @@ The projects share formats, not code: the AQ1 memo shape and its 72 reference ve
 
 ## 4. Installation
 
-**Option A: APK from the release (about a minute).** [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc2) (pre-release, debug-signed, Android 9+, Zcash testnet). File `unstoppable-kazakhstan-debug-testnet.apk`, built on 19 Dec 2026 from `1f56cd2f9` with `-PzcashTestnet=true`, SHA-256 `6ef77e1abfb12350280250f6fd29d384942a90baa860157c06e039390076c8bf`. Check it with `shasum -a 256 <file>`, install with `adb install -r <file>`, then open ZEC → Cashier. It holds the cashier and everything in sections 2 and 3 up to that commit; later commits need a build from source. The older [rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier.
+**Option A: APK from the release (about a minute).** [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc2) (pre-release, debug-signed, Android 9+, Zcash testnet). File `unstoppable-kazakhstan-debug-testnet.apk`, built on 19 Dec 2026 from `1f56cd2f9` with `-PzcashTestnet=true`, SHA-256 `6ef77e1abfb12350280250f6fd29d384942a90baa860157c06e039390076c8bf`. Check it with `shasum -a 256 <file>`, install with `adb install -r <file>`, then add a watch wallet from a viewing key (Manage Wallets > Watch Wallet) and open Balance > ZEC > Cashier. It holds the cashier and everything in sections 2 and 3 up to that commit; later commits need a build from source. The older [rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier.
 
 **Option B: build from source.**
 
@@ -150,7 +150,7 @@ Manual steps (what you should see):
 
 - The release APK `build-weekend-2026-rc2` is built from `1f56cd2f9`; commits after it are only in a build from source. The rc1 APK predates the cashier.
 - Android only. The iOS Unstoppable Wallet is not covered.
-- The cashier (added during the event, 19 Dec) is checked by JVM tests (98 tests: memo vectors, amounts, the rate's age and the tenge rate's, matching, the day around midnight, Z-report, TalkBack labels, the viewing-key gate, the ledger file and its damage notice, the confirmation rule, and the talking cashier's words, language, when it speaks and its queue). It was run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order issued with its QR, the list of payments without an order); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. The talking cashier has not been heard on a device: its words, language choice and timing are unit-tested, the Android text-to-speech calls are not. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
+- The cashier (added during the event, 19 Dec) is checked by JVM tests (136 tests in 18 classes under `walletkit-chain-zcash/src/test/.../zcashcashier/`, counted by `@Test`: memo vectors, products, the link check, expiry by block height, the journal read, amounts, the rate's age and the tenge rate's, matching, the day around midnight, Z-report, TalkBack labels, the viewing-key gate, the ledger file and its damage notice, the confirmation rule, and the talking cashier's words, language, when it speaks and its queue). It was run on the emulator with the testnet build and a fund's viewing key (sync, rate, orders issued with their QR, an order turning *Expired*, the list of payments without an order, the Z-report export); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. The talking cashier has not been heard on a device: its words, language choice and timing are unit-tested, the Android text-to-speech calls are not. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
 
 **Known issues**
 
@@ -186,7 +186,7 @@ State as `gh pr view` showed it on 19 Dec 2026. No maintainer review is recorded
 
 ## Challenge
 
-- Submitted to the **Unstoppable Open-Source Challenge**, category **I Payments**. It is one of five separate entries from the same team (see Part of a pipeline); each is judged on its own.
+- Submitted to the **Unstoppable Open-Source Challenge**, category **I Payments**. It is one of five separate projects by the same author (see Part of a pipeline), each submitted on its own.
 
 ## Existing work and AI assistance
 
