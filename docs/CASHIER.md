@@ -255,7 +255,13 @@ after it appears on both days' reports with all its payments.
   who read the QR can send cannot hold a paid order back or make it late; alone, it does make an
   unpaid order *Underpaid*, since something did arrive. The receipt lists and sums the mined
   payments only, and the amount to give back of an extra is shown only once every payment is
-  mined (tests: `CashierDustNoteTest`).
+  mined (tests: `CashierDustNoteTest`). The same rules hold over 4000 seeded random payment sets
+  (mined or not, before and after expiry, a few zatoshi around the tolerance, some shared with
+  another order): a mined payment added never turns *Paid* into *Underpaid*; a settled order is
+  covered by mined payments and stays settled with an unmined note on top; once covered, it is
+  late exactly when the completing payment came after expiry; the amount to give back is positive
+  and only for a settled order with every payment mined; a remainder plus what came in is the
+  invoice (`CashierMatchPropertyTest`).
 - A payment pays the order with **the same shop and code**. Codes are compared in the normalized
   form, so `7kq2-m9xd-f` pays `7KQ2M9XD`.
 - *Paid* when what came in is within half a tenge of the invoice at the rate of issue, and never
@@ -537,6 +543,9 @@ payment came in and how much, so the cashier does not have to look at the screen
   `TextToSpeech` calls are not tested). Nothing is said while
   another screen is in front; what settled meanwhile is said on return (see *Not lost, not late*).
   Closing the cashier ends its watch: an order paid while it is closed is not announced.
+  Nothing of the watch is saved, so after the app restarts (or the cashier is opened again) an
+  order said before is not said twice, one still queued when the cashier closed is not said
+  later, and one still unmined is said once when it is mined (`CashierAnnouncerRestartTest`).
 
 ### Quiet signal
 
