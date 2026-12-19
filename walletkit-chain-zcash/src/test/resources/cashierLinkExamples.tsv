@@ -1,0 +1,30 @@
+# Payment links checked by CashierLinkCommandTest (docs/LINK_CHECK.md). Tab-separated; '-' is empty.
+# The cashier's address is a testnet fixture of the tests, not the address of the live runs: that one is not in the repository.
+# Orders #9 to #12 are the live orders of docs/HOW_WE_TESTED.md (number, code, tenge, ZEC); #7 and #8 are left out: their memos were not recorded.
+own	ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez
+order	9	CS5ZNJHB	200	0.0006524
+order	10	VHCV4E44	150	0.00048715
+order	11	G0742JDA	500	0.00160844
+order	12	1J8Z0GXX	400	0.00128462
+# order #12 was paid half (0.00064231 ZEC); this is what it still missed
+remainder	12	0.00064231
+# link	name	verdict	amount	memo	label	uri
+link	order #9 invoice	Matches 9	0.0006524	AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT	dukeni-almaty #9	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.0006524&memo=QVExfGR1a2VuaS1hbG1hdHl8Q1M1Wk5KSEJ8IzkgMjAwIEtaVA&label=dukeni-almaty%20%239
+link	order #10 invoice	Matches 10	0.00048715	AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT	dukeni-almaty #10	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00048715&memo=QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ&label=dukeni-almaty%20%2310
+link	order #11 invoice	Matches 11	0.00160844	AQ1|dukeni-almaty|G0742JDA|#11 500 KZT	dukeni-almaty #11	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00160844&memo=QVExfGR1a2VuaS1hbG1hdHl8RzA3NDJKREF8IzExIDUwMCBLWlQ&label=dukeni-almaty%20%2311
+link	order #12 invoice	Matches 12	0.00128462	AQ1|dukeni-almaty|1J8Z0GXX|#12 400 KZT	dukeni-almaty #12	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00128462&memo=QVExfGR1a2VuaS1hbG1hdHl8MUo4WjBHWFh8IzEyIDQwMCBLWlQ&label=dukeni-almaty%20%2312
+link	order #12 remainder	Remainder 12	0.00064231	AQ1|dukeni-almaty|1J8Z0GXX|#12 400 KZT	dukeni-almaty #12	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00064231&memo=QVExfGR1a2VuaS1hbG1hdHl8MUo4WjBHWFh8IzEyIDQwMCBLWlQ&label=dukeni-almaty%20%2312
+link	order #9 with its note edited to 20 KZT	Changed 9	0.0006524	AQ1|dukeni-almaty|CS5ZNJHB|#9 20 KZT	dukeni-almaty #9	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.0006524&memo=QVExfGR1a2VuaS1hbG1hdHl8Q1M1Wk5KSEJ8IzkgMjAgS1pU&label=dukeni-almaty%20%239
+link	order #11 with its amount lowered	Changed 11	0.0016	AQ1|dukeni-almaty|G0742JDA|#11 500 KZT	dukeni-almaty #11	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.0016&memo=QVExfGR1a2VuaS1hbG1hdHl8RzA3NDJKREF8IzExIDUwMCBLWlQ&label=dukeni-almaty%20%2311
+link	order #11's code under another shop	NoOrder	0.00160844	AQ1|other-shop|G0742JDA|#11 500 KZT	dukeni-almaty #11	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00160844&memo=QVExfG90aGVyLXNob3B8RzA3NDJKREF8IzExIDUwMCBLWlQ&label=dukeni-almaty%20%2311
+link	order #10 to another address	OtherAddress	0.00048715	AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT	dukeni-almaty #10	zcash:ztestsapling1jp3kakz5lq4s6uqnxpqdwlpxfl0n9ydf5wt5x3plgnxpdtz8yqvp9l7jx3a6xq4p0lwrq5nq0d9e?amount=0.00048715&memo=QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ&label=dukeni-almaty%20%2310
+link	plain text	NotALink	-	-	-	hello
+link	an address without zcash:	NotALink	-	-	-	ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez
+link	a bitcoin: link	NotALink	-	-	-	bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=1
+link	order #10 with the amount given twice	NotALink	-	-	-	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00048715&amount=0.0048715&memo=QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ&label=dukeni-almaty%20%2310
+link	order #10 with 9 decimals	NotALink	-	-	-	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.000487151&memo=QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ&label=dukeni-almaty%20%2310
+link	order #10 with an exponent	NotALink	-	-	-	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=4.8715e-4&memo=QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ&label=dukeni-almaty%20%2310
+link	order #10 with a plus sign	NotALink	-	-	-	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=+0.00048715&memo=QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ&label=dukeni-almaty%20%2310
+link	order #10 with a req- parameter	NotALink	-	-	-	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00048715&memo=QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ&label=dukeni-almaty%20%2310&req-futureparam=1
+link	order #10 with a padded memo	NotALink	-	-	-	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00048715&memo=YQ==&label=dukeni-almaty%20%2310
+link	order #10 with a broken escape in its label	NotALink	-	-	-	zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00048715&memo=QVExfGR1a2VuaS1hbG1hdHl8VkhDVjRFNDR8IzEwIDE1MCBLWlQ&label=a%2
