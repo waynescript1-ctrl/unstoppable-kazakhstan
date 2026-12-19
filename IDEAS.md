@@ -1,5 +1,14 @@
 # Ideas
 
+## 14:53 — 5 ideas (Unstoppable)
+
+1. **Pay a fund's AI brief from the wallet.** Ashyq Qor sells a proposal brief for 0.001 ZEC via a ZIP-321 link (`AQ1 BRF ...` memo). Show that the invoice parser opens it with memo prefilled; screenshot + test fixture with that exact URI. ~1 h. Zcash use + cross-project story.
+2. **Vote button from a QR.** A fund vote is a ZIP-321 payment with memo; add a sample "vote" link to the README test list and verify memo survives to the send screen (tests already cover memo). ~0.5 h. Shows governance use of the wallet feature.
+3. **Invoice expiry by block height.** Optional `req-`-free expiry stored locally: invoice shows "expired" after N blocks, still accepts late payment with a warning. Unit tests. ~1.5 h. Functionality realism for shops.
+4. **Refund helper for overpayment.** When an invoice is overpaid, prefill a send of the difference back to the payer's address if a reply-to is in the memo; never automatic. ~2 h. Usefulness; honest about shielded reply limits.
+5. **One-page "how we tested" with numbers.** Table: devices/emulator, testnet txids, what was not tested. ~0.5 h. Code & docs, trust.
+
+
 ## 14:05 — 5 ideas (Unstoppable)
 
 1. **Release APK for testnet with SHA-256 and one-line install.** rc1 is a debug build; add a `-PzcashTestnet=true` APK to the release, checksum in notes, README "Install in 1 minute" (adb install + open sample invoice link). ~1 h. Functionality: judges can try it without building.
