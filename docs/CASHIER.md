@@ -78,7 +78,8 @@ Why this shape and not a new `ORDER|…` prefix:
 ## Products
 
 Under the issue form the cashier keeps a short product list (up to 20): a name (1 to 40
-characters, no control characters and none that hide or reorder text) and a price in tenge
+characters, no control characters and none that hide or reorder text, no half of a surrogate
+pair on its own, at most three combining marks on one letter) and a price in tenge
 (as typed amounts: 0.01 to 100 000 000 ₸, at most two decimals). A tap on a product issues the next order at its price,
 exactly as typing the amount and pressing *Issue* does. The product's name goes into the payment
 request's **label** (`dukeni-almaty #42 · Шұбат 1 л`), which the customer's wallet shows, and is
@@ -320,6 +321,13 @@ Mined: 19.12.2026 14:05
   (`CashierReceiptTest.theReceiptCarriesNoAddressNoMemoAndNoCode`).
 - No receipt while a payment is unmined, for an underpaid order, or for an order paid together
   with other orders by one transaction (its split is a guess the cashier checks first).
+- The product name is the one text on it the cashier typed. 3000 seeded random names mixing bidi
+  overrides and isolates, zero-width characters, controls, line breaks, lone surrogate halves and
+  combining marks with Kazakh, Arabic and emoji text give, whenever the list accepts the name, a
+  receipt of the same six lines with the name only on the order line and none of those characters
+  (`CashierReceiptFuzzTest`). The marks right-to-left text and emoji need (U+200C, U+200D, U+200E,
+  U+200F, U+061C) stay allowed; under the Unicode bidi rules a line break ends their reach, so
+  they cannot move another line of the receipt (a rule of Unicode, not tested on a device).
 
 ## Customer display, fee and refunds
 
