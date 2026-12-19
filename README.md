@@ -78,7 +78,7 @@ Links between them: the cashier's payment links can be checked with zip321-kit. 
 
 ## 4. Installation
 
-**Option A: APK from the release.** [build-weekend-2026-rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (pre-release, debug-signed, Android 9+). It has `unstoppable-kazakhstan-debug.apk` (mainnet) and `unstoppable-kazakhstan-debug-testnet.apk` (Zcash testnet); their SHA-256 values are published in the release notes. Install with `adb install -r <file>.apk`. This build was made on 18 Dec 2026 from `0745f2dac`; features added after it (see section 7) need a build from source.
+**Option A: APK from the release (about a minute).** [build-weekend-2026-rc2](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc2) (pre-release, debug-signed, Android 9+, Zcash testnet). File `unstoppable-kazakhstan-debug-testnet.apk`, built on 19 Dec 2026 from `1f56cd2f9` with `-PzcashTestnet=true`, SHA-256 `6ef77e1abfb12350280250f6fd29d384942a90baa860157c06e039390076c8bf`. Check it with `shasum -a 256 <file>`, install with `adb install -r <file>`, then open ZEC → Cashier. It holds the cashier and everything in sections 2 and 3 up to that commit; later commits need a build from source. The older [rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier.
 
 **Option B: build from source.**
 
@@ -134,7 +134,7 @@ Manual steps (what you should see):
 
 **Incomplete features**
 
-- The release APK (`build-weekend-2026-rc1`, from `0745f2dac`) predates the campaign filter, the export hash, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, donor-code search as the receipt writes it and the TalkBack labels; build from source to try them.
+- The release APK `build-weekend-2026-rc2` is built from `1f56cd2f9`; commits after it are only in a build from source. The rc1 APK predates the cashier.
 - Android only. The iOS Unstoppable Wallet is not covered.
 - The cashier (added during the event, 19 Dec) is checked by JVM tests (98 tests: memo vectors, amounts, the rate's age and the tenge rate's, matching, the day around midnight, Z-report, TalkBack labels, the viewing-key gate, the ledger file and its damage notice, the confirmation rule, and the talking cashier's words, language, when it speaks and its queue). It was run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order issued with its QR, the list of payments without an order); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. The talking cashier has not been heard on a device: its words, language choice and timing are unit-tested, the Android text-to-speech calls are not. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
 
