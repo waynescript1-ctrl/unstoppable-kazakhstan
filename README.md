@@ -18,6 +18,7 @@ python3 -c "import base64,sys;m=sys.argv[1];print(base64.urlsafe_b64decode(m+'='
 # BUILD SUCCESSFUL; 243 cashier tests in walletkit-chain-zcash/build/test-results/testDebugUnitTest/ (needs JDK 21 and the Android SDK)
 ```
 3. Read: [What is proven / what is not](#what-is-proven--what-is-not) · [Who learns what](docs/WHO_LEARNS_WHAT.md) · [Claims audit](docs/CLAIMS_AUDIT.md) (every factual sentence with its test, txid or limit).
+4. Run a shop with it: [one-page shop guide](docs/SHOP_GUIDE.md) in Kazakh, Russian and English (setup, a sale, end of day, underpaid, overpaid, late, a stranger's link).
 
 **Step 2 of the path of one donation** ([docs/path-of-money.svg](docs/path-of-money.svg)): the wallet that pays in tenge terms. The other steps are separate submissions: 1 [zip321-kit](https://github.com/waynescript1-ctrl/zip321-kit), 3 [zingo-zns-profile](https://github.com/waynescript1-ctrl/zingo-zns-profile), 4 [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor), 5 [Mör](https://github.com/waynescript1-ctrl/mor). The path donation was paid from this app: Wallet 1 scanned the fund's ZIP-321 QR from the gallery and sent 0.002 TAZ with the memo `AQ1|auyl-mektep|115X5DVS|path live: one donation`, txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019` ([HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)). The fund's own link (0.01 TAZ to `auyl-mektep`) is read by this wallet's strict ZIP-321 parser with its address, amount and memo (`CashierFundLinkTest`).
 
