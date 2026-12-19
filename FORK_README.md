@@ -107,7 +107,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `:walletkit-chain-zcash:testDebugUnitTest` 290 tests, `:architecture-tests:test` 25 tests; all 1109 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `:walletkit-chain-zcash:testDebugUnitTest` 330 tests, `:architecture-tests:test` 25 tests; all 1149 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -148,6 +148,12 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `
 - `SharedVectorFilesPinTest`: 2 tests (count and SHA-256 of both shared vector files, pinned to the same values as in the Zingo fork)
 - `Aq1DonationMemoRoundTripTest`: 3 tests (memos built on Receive read back by the journal parser)
 - `ZcashNetworkSelectorTest`: 3 tests (testnet only in a debug build with the switch on; mainnet otherwise, and release builds ignore the switch)
+- `CashierVectorsTest`: 7 tests (every case of `cashierVectors.json`: invoice memos built and parsed, read by the memo journal as a donation of the shop, tenge to ZEC and the tolerance, 12 matching scenarios)
+- `CashierMatchTest`: 13 tests (expiry, late and unconfirmed payments, paid twice, a duplicate listing, underpaid, the rate of issue, code normalization, a renamed shop, wrong shop, unmatched payments of the day, several orders in one transaction, order)
+- `CashierLedgerTest`: 7 tests (order numbers, no order without shop, rate or amount, unique codes, pruning, JSON round trip, a damaged file)
+- `CashierAmountTest`: 3 tests (tenge as typed: spaces, comma, two decimals, the limit)
+- `CashierZReportTest`: 5 tests (the Z-report CSV row by row, no payer text in it, same bytes and hash, the day's summary, local midnight)
+- `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address)
 
 The tenge rate loads when the app starts, not only on a manual refresh; the memo and label fields keep keyboard focus while typing; and the memo journal opened while the wallet is still starting waits for it (`JournalSourceTest`).
 

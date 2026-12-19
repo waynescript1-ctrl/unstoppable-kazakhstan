@@ -1,0 +1,132 @@
+{
+  "about": "Shop invoice vectors of the cashier (docs/CASHIER.md). memos: build and parse; amounts: tenge to ZEC at the rate of issue and the tolerance; matching: orders, incoming transactions and the status each order ends in.",
+  "memos": [
+    { "shop": "dukeni-almaty", "code": "7KQ2M9XD", "number": 1, "amountKzt": "5000", "memo": "AQ1|dukeni-almaty|7KQ2M9XD|#1 5000 KZT" },
+    { "shop": "dukeni-almaty", "code": "05VA0QHP", "number": 42, "amountKzt": "1250.50", "memo": "AQ1|dukeni-almaty|05VA0QHP|#42 1250.5 KZT" },
+    { "shop": "a", "code": "ZZZZZZZZ", "number": 999999999, "amountKzt": "100000000", "memo": "AQ1|a|ZZZZZZZZ|#999999999 100000000 KZT" },
+    { "shop": "kofe-1", "code": "00000000", "number": 7, "amountKzt": "0.01", "memo": "AQ1|kofe-1|00000000|#7 0.01 KZT" },
+    { "shop": "kofe-1", "code": "ABCDEFGH", "number": 8, "amountKzt": "199.999", "memo": "AQ1|kofe-1|ABCDEFGH|#8 200 KZT" }
+  ],
+  "parse": [
+    { "memo": "AQ1|dukeni-almaty|7KQ2M9XD|#1 5000 KZT", "shop": "dukeni-almaty", "code": "7KQ2M9XD", "number": 1, "amountKzt": "5000" },
+    { "memo": " aq1 | Dukeni-Almaty | 7kq2-m9xd | #1 5000 KZT ", "shop": "dukeni-almaty", "code": "7KQ2M9XD", "number": 1, "amountKzt": "5000" },
+    { "memo": "AQ1|dukeni-almaty|7KQ2M9XDF|#1 5000 KZT", "shop": "dukeni-almaty", "code": "7KQ2M9XD", "number": 1, "amountKzt": "5000" },
+    { "memo": "AQ1|dukeni-almaty|7KQ2M9XD|thanks", "shop": "dukeni-almaty", "code": "7KQ2M9XD", "number": null, "amountKzt": null },
+    { "memo": "AQ1|dukeni-almaty|7KQ2M9XD", "shop": "dukeni-almaty", "code": "7KQ2M9XD", "number": null, "amountKzt": null },
+    { "memo": "AQ1|dukeni-almaty|7KQ2M9XD|#0 5000 KZT", "shop": "dukeni-almaty", "code": "7KQ2M9XD", "number": null, "amountKzt": null },
+    { "memo": "AQ1|dukeni-almaty|7KQ2M9XD|#1 5000 USD", "shop": "dukeni-almaty", "code": "7KQ2M9XD", "number": null, "amountKzt": null },
+    { "memo": "AQ1|dukeni-almaty|OUT|#1 5000 KZT", "shop": null },
+    { "memo": "AQ1|dukeni-almaty|7KQ2M9XDZ|#1 5000 KZT", "shop": null },
+    { "memo": "ORDER|dukeni-almaty|1|5000", "shop": null },
+    { "memo": "#1 5000 KZT", "shop": null },
+    { "memo": "", "shop": null }
+  ],
+  "amounts": [
+    { "kzt": "5000", "rate": "250000", "zec": "0.02", "tolerance": "0.000002" },
+    { "kzt": "1250.5", "rate": "243517.89", "zec": "0.00513515", "tolerance": "0.00000206" },
+    { "kzt": "1", "rate": "243517.89", "zec": "0.00000411", "tolerance": "0.00000206" },
+    { "kzt": "99999999.99", "rate": "243517.89", "zec": "410.64744767", "tolerance": "0.00000206" },
+    { "kzt": "0.01", "rate": "243517.89", "zec": "0.00000004", "tolerance": "0.00000206" },
+    { "kzt": "0.01", "rate": "10000000", "zec": null, "tolerance": "0.00000005" },
+    { "kzt": "5000", "rate": "0", "zec": null, "tolerance": "0.00000001" }
+  ],
+  "matching": [
+    {
+      "name": "exact payment",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [{ "txid": "a1", "amount": "0.02", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|#1 5000 KZT"] }],
+      "expect": { "1": "Paid" }, "unmatched": []
+    },
+    {
+      "name": "within half a tenge",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [{ "txid": "a1", "amount": "0.019998", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] }],
+      "expect": { "1": "Paid" }, "unmatched": []
+    },
+    {
+      "name": "one zatoshi past the tolerance",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [{ "txid": "a1", "amount": "0.01999799", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] }],
+      "expect": { "1": "Underpaid" }, "unmatched": []
+    },
+    {
+      "name": "overpaid",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [{ "txid": "a1", "amount": "0.025", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] }],
+      "expect": { "1": "Overpaid" }, "unmatched": []
+    },
+    {
+      "name": "the same transaction listed twice counts once",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [
+        { "txid": "a1", "amount": "0.02", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] },
+        { "txid": "a1", "amount": "0.02", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] }
+      ],
+      "expect": { "1": "Paid" }, "unmatched": []
+    },
+    {
+      "name": "order paid twice",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [
+        { "txid": "a1", "amount": "0.02", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] },
+        { "txid": "a2", "amount": "0.02", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] }
+      ],
+      "expect": { "1": "Overpaid" }, "unmatched": []
+    },
+    {
+      "name": "two halves pay it",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [
+        { "txid": "a1", "amount": "0.01", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] },
+        { "txid": "a2", "amount": "0.01", "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] }
+      ],
+      "expect": { "1": "Paid" }, "unmatched": []
+    },
+    {
+      "name": "payment without order",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [
+        { "txid": "b1", "amount": "0.02", "memos": ["AQ1|dukeni-almaty|05VA0QHP|#1 5000 KZT"] },
+        { "txid": "b2", "amount": "0.01", "memos": ["thanks"] },
+        { "txid": "b3", "amount": "0.01", "memos": [] }
+      ],
+      "expect": { "1": "Waiting" },
+      "unmatched": [["b1", "UnknownOrder"], ["b2", "NoOrderMemo"], ["b3", "NoOrderMemo"]]
+    },
+    {
+      "name": "wrong shop does not pay the order",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [{ "txid": "c1", "amount": "0.02", "memos": ["AQ1|other-shop|7KQ2M9XD|#1 5000 KZT"] }],
+      "expect": { "1": "Waiting" },
+      "unmatched": [["c1", "WrongShop"]]
+    },
+    {
+      "name": "the order number in the note is not trusted",
+      "orders": [
+        { "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" },
+        { "number": 2, "code": "05VA0QHP", "kzt": "100", "rate": "250000" }
+      ],
+      "txs": [{ "txid": "d1", "amount": "0.0004", "memos": ["AQ1|dukeni-almaty|05VA0QHP|#1 5000 KZT"] }],
+      "expect": { "1": "Waiting", "2": "Paid" }, "unmatched": []
+    },
+    {
+      "name": "an outgoing transaction pays nothing",
+      "orders": [{ "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" }],
+      "txs": [{ "txid": "e1", "amount": "0.02", "incoming": false, "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|"] }],
+      "expect": { "1": "Waiting" }, "unmatched": []
+    },
+    {
+      "name": "one transaction pays two orders with known outputs",
+      "orders": [
+        { "number": 1, "code": "7KQ2M9XD", "kzt": "5000", "rate": "250000" },
+        { "number": 2, "code": "05VA0QHP", "kzt": "2500", "rate": "250000" }
+      ],
+      "txs": [{
+        "txid": "f1", "amount": "0.03",
+        "memos": ["AQ1|dukeni-almaty|7KQ2M9XD|", "AQ1|dukeni-almaty|05VA0QHP|"],
+        "values": ["0.02", "0.01"]
+      }],
+      "expect": { "1": "Paid", "2": "Paid" }, "unmatched": []
+    }
+  ]
+}
