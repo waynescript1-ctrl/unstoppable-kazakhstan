@@ -132,4 +132,15 @@ class FallbackFiatRatesTest {
         assertEquals(0, BigDecimal("470").compareTo(store.rate))
         assertEquals(time, store.updatedAt)
     }
+
+    @Test
+    fun zeroQuant_isMalformedAndKeepsTheOldRate() {
+        // a quant of 0 would divide by zero: an ArithmeticException no caller expects
+        val xml = "<item><title>USD</title><description>464.16</description><quant>0</quant></item>"
+        assertThrows(IllegalArgumentException::class.java) { FallbackFiatRates.parseNationalBankRss(xml, "USD") }
+        val store = MemoryStore(BigDecimal("400"), 0)
+        val r = FallbackFiatRates(store, { FallbackFiatRates.parseNationalBankRss(xml, "USD") }, { time })
+        assertFalse(r.refreshIfStale("KZT"))
+        assertEquals(BigDecimal("400"), store.rate)
+    }
 }
