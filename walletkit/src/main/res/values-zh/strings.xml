@@ -2069,6 +2069,14 @@
     <string name="Zcash_Cashier_ProductAdd">添加商品</string>
     <string name="Zcash_Cashier_ProductInvalid">未添加：需要不超过 40 个字符且不在列表中的名称，以及 0.01 至 100 000 000 ₸ 的价格。</string>
     <string name="Zcash_Cashier_Order">订单 #%1$d</string>
+    <string name="Zcash_Cashier_Receipt_Title">收据</string>
+    <string name="Zcash_Cashier_Receipt_Paid">已付：%1$s</string>
+    <string name="Zcash_Cashier_Receipt_Tx">交易：%1$s</string>
+    <string name="Zcash_Cashier_Receipt_Mined">上链时间：%1$s</string>
+    <string name="Zcash_Cashier_Receipt_Description">给买家：只写已付金额，不含店铺地址和备注。</string>
+    <string name="Zcash_Cashier_Receipt_ShowQr">显示二维码</string>
+    <string name="Zcash_Cashier_Receipt_HideQr">隐藏二维码</string>
+    <string name="Zcash_Cashier_Receipt_QrDescription">订单 #%1$d 收据的二维码</string>
     <string name="Zcash_Cashier_NoLink">此地址不能携带备注</string>
     <string name="Zcash_Cashier_LinkCheckFailed">此账单的链接与该订单和本钱包地址不符，因此不予显示。</string>
     <string name="Zcash_Cashier_CheckLink_Title">检查付款链接</string>

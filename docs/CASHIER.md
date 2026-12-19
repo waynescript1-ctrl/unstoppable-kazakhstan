@@ -153,6 +153,30 @@ after it appears on both days' reports with all its payments.
   of showing *Underpaid, received 0*
   (`CashierMatchTest.aPaymentForTwoOrdersWithUnknownOutputsIsFlaggedAndNeverShowsTheSecondAsUnderpaid`).
 
+## Buyer receipt
+
+Once an order is paid in full (or more) and every payment of it is mined, the current invoice
+shows a receipt for the buyer (`CashierReceipt`):
+
+```
+Receipt · dukeni-almaty
+Order #42 · Шұбат 1 л
+1 500 ₸ · 0.006 ZEC
+Paid: 0.006 ZEC
+Transaction: a1b2c3d4…6d7e8f90
+Mined: 19.12.2026 14:05
+```
+
+- One *Transaction* line per payment, the id shortened to its first and last 8 characters; the
+  time is the newest payment's block time on the phone's time zone.
+- **Share** sends this text through the system share sheet, as the invoice link is shared;
+  **Show QR** draws a QR code of the same text for the buyer's camera. Nothing is saved.
+- It never carries the shop's address, the payment link, the memo or the invoice code: it says
+  what was paid, not where to pay or how to match a payment
+  (`CashierReceiptTest.theReceiptCarriesNoAddressNoMemoAndNoCode`).
+- No receipt while a payment is unmined, for an underpaid order, or for an order paid together
+  with other orders by one transaction (its split is a guess the cashier checks first).
+
 ## Swapped QR codes and links
 
 A QR code taped over the cashier's screen, or an invoice link edited after it was shared in a

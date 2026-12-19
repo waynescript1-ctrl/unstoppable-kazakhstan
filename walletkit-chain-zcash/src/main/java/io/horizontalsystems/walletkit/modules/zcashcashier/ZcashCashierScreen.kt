@@ -327,6 +327,8 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean)
         subhead1_leah(stringResource(R.string.Zcash_Cashier_Order, order.number) + " · " + formatKzt(order.amountKzt))
         subhead2_grey(listOfNotNull(order.item, formatZec(order.amountZec)).joinToString(" · "))
         StatusLine(state, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        // paid and mined: the buyer's receipt (no address, no memo), before the link of the invoice
+        ReceiptCard(state)
         if (uri == null) {
             caption_lucian(
                 text = stringResource(if (linkFailed) R.string.Zcash_Cashier_LinkCheckFailed else R.string.Zcash_Cashier_NoLink),
@@ -365,7 +367,7 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean)
 }
 
 @Composable
-private fun InvoiceQr(uri: String, description: String) {
+internal fun InvoiceQr(uri: String, description: String) {
     val painter = rememberQrCodePainter(uri) {
         errorCorrectionLevel = QrErrorCorrectionLevel.MediumHigh
     }

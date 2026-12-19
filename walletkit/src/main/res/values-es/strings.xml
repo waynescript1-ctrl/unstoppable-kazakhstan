@@ -2072,6 +2072,14 @@
     <string name="Zcash_Cashier_ProductAdd">Añadir producto</string>
     <string name="Zcash_Cashier_ProductInvalid">No añadido: indica un nombre de hasta 40 caracteres que no esté ya en la lista y un precio de 0,01 a 100 000 000 ₸.</string>
     <string name="Zcash_Cashier_Order">Pedido #%1$d</string>
+    <string name="Zcash_Cashier_Receipt_Title">Recibo</string>
+    <string name="Zcash_Cashier_Receipt_Paid">Pagado: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Tx">Transacción: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Mined">En bloque: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Description">Para el comprador: lo que se pagó, sin la dirección de la tienda ni el memo.</string>
+    <string name="Zcash_Cashier_Receipt_ShowQr">Mostrar QR</string>
+    <string name="Zcash_Cashier_Receipt_HideQr">Ocultar QR</string>
+    <string name="Zcash_Cashier_Receipt_QrDescription">Código QR del recibo del pedido #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Esta dirección no admite memo</string>
     <string name="Zcash_Cashier_LinkCheckFailed">El enlace de esta factura no coincide con este pedido y la dirección de esta billetera, así que no se muestra.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Comprobar un enlace de pago</string>

@@ -1861,6 +1861,14 @@
     <string name="Zcash_Cashier_ProductAdd">Тауар қосу</string>
     <string name="Zcash_Cashier_ProductInvalid">Қосылмады: тізімде жоқ, 40 таңбаға дейінгі атау және 0,01-ден 100 000 000 ₸-ге дейінгі баға керек.</string>
     <string name="Zcash_Cashier_Order">№%1$d тапсырыс</string>
+    <string name="Zcash_Cashier_Receipt_Title">Түбіртек</string>
+    <string name="Zcash_Cashier_Receipt_Paid">Төленді: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Tx">Транзакция: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Mined">Блокта: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Description">Сатып алушыға: не төленгені, дүкен мекенжайы мен мемосыз.</string>
+    <string name="Zcash_Cashier_Receipt_ShowQr">QR көрсету</string>
+    <string name="Zcash_Cashier_Receipt_HideQr">QR жасыру</string>
+    <string name="Zcash_Cashier_Receipt_QrDescription">№%1$d тапсырыс түбіртегінің QR коды</string>
     <string name="Zcash_Cashier_NoLink">Бұл мекенжайға мемо қосуға болмайды</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Бұл шоттың сілтемесі әмиян мекенжайы мен тапсырысқа тексеруден өтпеді, сондықтан көрсетілмейді.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Төлем сілтемесін тексеру</string>

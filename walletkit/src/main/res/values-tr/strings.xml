@@ -2073,6 +2073,14 @@
     <string name="Zcash_Cashier_ProductAdd">Ürün ekle</string>
     <string name="Zcash_Cashier_ProductInvalid">Eklenmedi: listede olmayan, en çok 40 karakterlik bir ad ve 0,01 ile 100 000 000 ₸ arasında bir fiyat girin.</string>
     <string name="Zcash_Cashier_Order">Sipariş #%1$d</string>
+    <string name="Zcash_Cashier_Receipt_Title">Fiş</string>
+    <string name="Zcash_Cashier_Receipt_Paid">Ödenen: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Tx">İşlem: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Mined">Blokta: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Description">Alıcı için: ödenen tutar, mağaza adresi ve not olmadan.</string>
+    <string name="Zcash_Cashier_Receipt_ShowQr">QR göster</string>
+    <string name="Zcash_Cashier_Receipt_HideQr">QR gizle</string>
+    <string name="Zcash_Cashier_Receipt_QrDescription">%1$d numaralı siparişin fişinin QR kodu</string>
     <string name="Zcash_Cashier_NoLink">Bu adres not taşıyamaz</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Bu faturanın bağlantısı bu siparişle ve bu cüzdanın adresiyle eşleşmedi, bu yüzden gösterilmiyor.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Ödeme bağlantısını kontrol et</string>

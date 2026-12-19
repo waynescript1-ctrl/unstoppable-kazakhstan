@@ -2060,6 +2060,14 @@
     <string name="Zcash_Cashier_ProductAdd">افزودن کالا</string>
     <string name="Zcash_Cashier_ProductInvalid">افزوده نشد: نامی تا ۴۰ نویسه که در فهرست نباشد و قیمتی از ۰٫۰۱ تا ۱۰۰٬۰۰۰٬۰۰۰ ₸ لازم است.</string>
     <string name="Zcash_Cashier_Order">سفارش #%1$d</string>
+    <string name="Zcash_Cashier_Receipt_Title">رسید</string>
+    <string name="Zcash_Cashier_Receipt_Paid">پرداخت‌شده: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Tx">تراکنش: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Mined">در بلوک: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Description">برای خریدار: آنچه پرداخت شد، بدون نشانی فروشگاه و یادداشت.</string>
+    <string name="Zcash_Cashier_Receipt_ShowQr">نمایش QR</string>
+    <string name="Zcash_Cashier_Receipt_HideQr">پنهان کردن QR</string>
+    <string name="Zcash_Cashier_Receipt_QrDescription">کد QR رسید سفارش شماره %1$d</string>
     <string name="Zcash_Cashier_NoLink">این آدرس نمی‌تواند یادداشت داشته باشد</string>
     <string name="Zcash_Cashier_LinkCheckFailed">پیوند این صورت‌حساب با این سفارش و نشانی این کیف پول جور نیست، پس نمایش داده نمی‌شود.</string>
     <string name="Zcash_Cashier_CheckLink_Title">بررسی پیوند پرداخت</string>

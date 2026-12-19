@@ -2065,6 +2065,14 @@
     <string name="Zcash_Cashier_ProductAdd">상품 추가</string>
     <string name="Zcash_Cashier_ProductInvalid">추가되지 않음: 목록에 없는 40자 이하의 이름과 0.01~100 000 000 ₸의 가격이 필요합니다.</string>
     <string name="Zcash_Cashier_Order">주문 #%1$d</string>
+    <string name="Zcash_Cashier_Receipt_Title">영수증</string>
+    <string name="Zcash_Cashier_Receipt_Paid">결제됨: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Tx">거래: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Mined">블록 시각: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Description">구매자용: 결제 내역만 있고 가게 주소와 메모는 없습니다.</string>
+    <string name="Zcash_Cashier_Receipt_ShowQr">QR 보기</string>
+    <string name="Zcash_Cashier_Receipt_HideQr">QR 숨기기</string>
+    <string name="Zcash_Cashier_Receipt_QrDescription">주문 #%1$d 영수증의 QR 코드</string>
     <string name="Zcash_Cashier_NoLink">이 주소에는 메모를 넣을 수 없습니다</string>
     <string name="Zcash_Cashier_LinkCheckFailed">이 청구서의 링크가 이 주문 및 이 지갑 주소와 일치하지 않아 표시하지 않습니다.</string>
     <string name="Zcash_Cashier_CheckLink_Title">결제 링크 확인</string>

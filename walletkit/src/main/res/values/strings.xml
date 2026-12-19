@@ -2424,6 +2424,14 @@
     <string name="Zcash_Cashier_ProductAdd">Add product</string>
     <string name="Zcash_Cashier_ProductInvalid">Not added: give a name of up to 40 characters not already on the list, and a price from 0.01 to 100 000 000 ₸.</string>
     <string name="Zcash_Cashier_Order">Order #%1$d</string>
+    <string name="Zcash_Cashier_Receipt_Title">Receipt</string>
+    <string name="Zcash_Cashier_Receipt_Paid">Paid: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Tx">Transaction: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Mined">Mined: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Description">For the buyer: what was paid, without the shop\'s address or the memo.</string>
+    <string name="Zcash_Cashier_Receipt_ShowQr">Show QR</string>
+    <string name="Zcash_Cashier_Receipt_HideQr">Hide QR</string>
+    <string name="Zcash_Cashier_Receipt_QrDescription">QR code of the receipt for order #%1$d</string>
     <string name="Zcash_Cashier_NoLink">This address cannot carry a memo</string>
     <string name="Zcash_Cashier_LinkCheckFailed">This invoice\'s link did not read back as this order paid to this wallet, so it is not shown.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Check a payment link</string>
