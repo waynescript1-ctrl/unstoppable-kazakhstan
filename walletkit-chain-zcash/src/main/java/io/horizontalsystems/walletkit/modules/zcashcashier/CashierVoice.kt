@@ -71,6 +71,10 @@ object CashierVoice {
  * transaction expired, or a block was undone), also while a second payment makes it *Overpaid*,
  * it is watched again and announced again once it is settled again.
  *
+ * An order paid together with others by one transaction whose split is not known
+ * ([OrderState.paidTogether]) is never announced: which order took the payment depends only on
+ * the order of the memos, a guess the cashier checks by hand before handing over anything.
+ *
  * Nothing is watched until the ledger and the wallet's journal have both been read
  * ([dataRead]): before that an order paid long ago shows as waiting for a moment, and would
  * seem to turn Paid when the journal arrives.
@@ -86,7 +90,7 @@ class CashierAnnouncer {
         orders.forEach { state ->
             val code = state.order.code
             when {
-                state.settled -> {
+                announceable(state) -> {
                     // settled the first time it was seen: settled before this screen watched it
                     if (code !in done && code in seenUnsettled) newlyPaid += state
                     done += code
@@ -99,6 +103,11 @@ class CashierAnnouncer {
         }
         return newlyPaid
     }
+
+    companion object {
+        /** Settled, and not by a payment whose split among several orders is a guess. */
+        fun announceable(state: OrderState): Boolean = state.settled && !state.paidTogether
+    }
 }
 
 /**
@@ -106,7 +115,7 @@ class CashierAnnouncer {
  * reports it said ([spoken]), so one that settles while the speech engine is still starting, or
  * while another screen covers the cashier, is said when the cashier screen can speak again.
  *
- * It is said only while it is still settled, and only within [MAX_WAIT_SECONDS] of settling:
+ * It is said only while it is still settled (and not paid together with other orders), and only within [MAX_WAIT_SECONDS] of settling:
  * after that the badge has told the cashier, and a late "payment received" could be taken for
  * the payment of the customer now at the till. Each order is queued once.
  */
@@ -125,7 +134,7 @@ class CashierAnnounceQueue {
      */
     fun pending(orders: List<OrderState>, now: Long): List<OrderState> {
         val byCode = orders.associateBy { it.order.code }
-        queuedAt.entries.removeAll { (code, at) -> byCode[code]?.settled != true || now - at !in 0..MAX_WAIT_SECONDS }
+        queuedAt.entries.removeAll { (code, at) -> byCode[code]?.let(CashierAnnouncer::announceable) != true || now - at !in 0..MAX_WAIT_SECONDS }
         return queuedAt.keys.mapNotNull { byCode[it] }
     }
 
