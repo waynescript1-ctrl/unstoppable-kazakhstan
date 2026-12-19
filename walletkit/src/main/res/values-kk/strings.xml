@@ -1869,8 +1869,8 @@
     <string name="Zcash_Cashier_NoHeight">Блок биіктігі күтілуде. Шоттың мерзімі блокпен есептеледі.</string>
     <string name="Zcash_Cashier_Issue">№%1$d тапсырысқа шот шығару</string>
     <string name="Zcash_Cashier_Products">Тауарлар</string>
-    <string name="Zcash_Cashier_ProductsDescription">Тауарды басып, оның бағасымен тапсырыс шығарыңыз. Атауы мемоға емес, сатып алушының әмияны көрсететін төлем сұрауының белгісіне жазылады.</string>
-    <string name="Zcash_Cashier_ProductSell">Тапсырыс шығару</string>
+    <string name="Zcash_Cashier_ProductsDescription">Тауарды басып, оның бағасымен шот шығарыңыз. Атауы мемоға емес, сатып алушының әмияны көрсететін төлем сұрауының белгісіне жазылады.</string>
+    <string name="Zcash_Cashier_ProductSell">Шот шығару</string>
     <string name="Zcash_Cashier_ProductRemove">Жою</string>
     <string name="Zcash_Cashier_ProductName">Тауар атауы</string>
     <string name="Zcash_Cashier_ProductPrice">Бағасы</string>
@@ -1890,12 +1890,12 @@
     <string name="Zcash_Cashier_LinkCheckFailed">Бұл шоттың сілтемесі әмиян мекенжайы мен тапсырысқа тексеруден өтпеді, сондықтан көрсетілмейді.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Төлем сілтемесін тексеру</string>
     <string name="Zcash_Cashier_CheckLink_Hint">zcash: сілтемесін қойыңыз</string>
-    <string name="Zcash_Cashier_CheckLink_Description">Осы кассанікі делінген сілтемені (мысалы, сатып алушыға жіберілгенін) қойып, оның осы әмиянға төлейтінін тексеріңіз.</string>
+    <string name="Zcash_Cashier_CheckLink_Description">Осы кассанікі деп берілген сілтемені (мысалы, сатып алушыға жіберілгенін) қойып, ол бойынша төлем осы әмиянға түсетінін тексеріңіз.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Бұл әмиян қабылдайтын Zcash төлем сілтемесі емес.</string>
-    <string name="Zcash_Cashier_CheckLink_OtherAddress">Бұл сілтемені қолданбаңыз: ол осы кассаға емес, басқа мекенжайға төлейді. QR-код не сілтеме ауыстырылған болуы мүмкін.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">Бұл сілтемені қолданбаңыз: ол бойынша төлем осы кассаға емес, басқа мекенжайға түседі. QR-код не сілтеме ауыстырылған болуы мүмкін.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">Бұл сілтемені қолданбаңыз: онда №%1$d тапсырыс аталған, бірақ сомасы не мемосы тапсырыспен сәйкес емес.</string>
-    <string name="Zcash_Cashier_CheckLink_NoOrder">Сілтеме осы кассаға төлейді, бірақ бұл телефонның бірде-бір тапсырысын атамайды. Оны төленген тапсырыс деп санамаңыз.</string>
-    <string name="Zcash_Cashier_CheckLink_Matches">Бұл — шығарылған күйіндегі №%1$d тапсырыс: осы кассаның мекенжайы, сомасы және мемосы.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">Бұл сілтеме бойынша төлем осы кассаға түседі, бірақ онда бұл телефонның бірде-бір тапсырысы аталмаған. Оны төленген тапсырыс деп санамаңыз.</string>
+    <string name="Zcash_Cashier_CheckLink_Matches">Бұл сілтеме №%1$d тапсырыстың шығарылған күйіндегі шоты: осы кассаның мекенжайы, сомасы және мемосы.</string>
     <string name="Zcash_Cashier_QrDescription">№%1$d тапсырыстың төлем QR коды</string>
     <string name="Zcash_Cashier_CustomerView">Сатып алушыға көрсету</string>
     <string name="Zcash_Cashier_CustomerView_Scan">Zcash-пен төлеу үшін сканерлеңіз</string>
@@ -1944,10 +1944,10 @@
     <string name="Zcash_Cashier_ShortBy">%1$s жетпейді (≈ %2$s). Тауарды әзірге бермеңіз.</string>
     <string name="Zcash_Cashier_RemainderQr">Қалған сомаға QR</string>
     <string name="Zcash_Cashier_RemainderQrDescription">№%1$d тапсырыстың қалған сомасына QR-код</string>
-    <string name="Zcash_Cashier_CheckLink_Remainder">Бұл сілтеме — №%1$d тапсырыстың қалған сомасы: осы кассаның мекенжайы, жетпей тұрған сома және тапсырыс мемосы.</string>
+    <string name="Zcash_Cashier_CheckLink_Remainder">Бұл сілтеме №%1$d тапсырыстың қалған сомасына арналған: осы кассаның мекенжайы, жетпей тұрған сома және тапсырыс мемосы.</string>
     <string name="Zcash_Cashier_PaidInParts">Бөліп төленді</string>
     <string name="Zcash_Cashier_NoScreenshots">«Төленді» мұнда ақша осы әмиянға түскенде ғана шығады. Аударымның скриншотын қабылдамаңыз.</string>
-    <string name="Zcash_Cashier_ClockOff">Телефон сағаты соңғы блоктан 10 минуттан артық айырмашылықта: шоттардың мерзімі мен күндік есеп қате болуы мүмкін. Телефон баптауларында күн мен уақытты түзетіңіз.</string>
+    <string name="Zcash_Cashier_ClockOff">Телефон сағаты соңғы блок уақытынан 10 минуттан астам ауытқып тұр: шоттардың мерзімі мен күндік есеп қате болуы мүмкін. Телефон баптауларында күн мен уақытты түзетіңіз.</string>
     <string name="Zcash_Cashier_Minimum">Ең аз шот (міндетті емес)</string>
     <string name="Zcash_Cashier_MinimumDescription">Бұдан аз шот шығарылмайды. Ең аз сома болмаса, бос қалдырыңыз.</string>
     <string name="Zcash_Cashier_BelowMinimum">Дүкеннің ең аз сомасынан кем: %1$s.</string>
@@ -1957,6 +1957,6 @@
     <string name="Zcash_Cashier_ShiftQr">Ауысым есебінің QR-коды</string>
     <string name="Zcash_Cashier_ShiftQrDescription">Бухгалтерге: күні, тапсырыстар, төленген тапсырыстар, жиындар және бүгінгі Z-есептің SHA-256 хэші. Мекенжай, мемо және шот кодтары жоқ.</string>
     <string name="Zcash_Cashier_Signal">Үнсіз белгі</string>
-    <string name="Zcash_Cashier_SignalDescription">Тапсырыс төленгенде телефон дірілдеп, экран жасыл болып жарқ етеді — дауыспен бірге немесе оның орнына.</string>
+    <string name="Zcash_Cashier_SignalDescription">Тапсырыс төленгенде телефон дірілдеп, экран жасыл болып жарқ етеді: дауыспен бірге немесе оның орнына.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Офлайн сөйлеуге арналған қазақ, орыс не ағылшын дауысы орнатылмаған</string>
 </resources>
