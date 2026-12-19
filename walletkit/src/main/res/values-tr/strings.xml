@@ -2082,6 +2082,7 @@
     <string name="Zcash_Cashier_Receipt_HideQr">QR gizle</string>
     <string name="Zcash_Cashier_Receipt_QrDescription">%1$d numaralı siparişin fişinin QR kodu</string>
     <string name="Zcash_Cashier_NoLink">Bu adres not taşıyamaz</string>
+    <string name="Zcash_Cashier_PublicAddress">Bu adrese yapılan ödemeler herkese açıktır: korumalı alıcısı (Orchard veya Sapling) yoktur, herkes görebilir ve not ulaşmaz. Bu adrese fatura kesilmez.</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Bu faturanın bağlantısı bu siparişle ve bu cüzdanın adresiyle eşleşmedi, bu yüzden gösterilmiyor.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Ödeme bağlantısını kontrol et</string>
     <string name="Zcash_Cashier_CheckLink_Hint">Bir zcash: bağlantısı yapıştırın</string>

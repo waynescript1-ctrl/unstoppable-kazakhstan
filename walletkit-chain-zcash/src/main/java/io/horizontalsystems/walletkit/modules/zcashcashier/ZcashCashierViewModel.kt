@@ -7,6 +7,7 @@ import io.horizontalsystems.marketkit.models.CoinPrice
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
+import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashNu8
 import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalEntry
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +62,8 @@ data class ZcashCashierUiState(
     val products: List<CashierProduct>,
     /** Orders can be issued now (shop, rate and block height known), for the typed amount or a product. */
     val canIssueProduct: Boolean,
+    /** The wallet's address has no shielded receiver: payments to it are public, so no invoice is issued. */
+    val addressPublic: Boolean,
     /** The saved ledger could not be read: it was kept aside and numbering started again. */
     val ledgerDamaged: Boolean,
     /** The phone's date is far past the newest order: no old order was dropped; the date may be wrong. */
@@ -107,6 +110,9 @@ class ZcashCashierViewModel(
     private var ledgerDamaged = false
     private var clockAhead = false
 
+    // null until checked: no invoice is issued before the address is known to be shielded
+    private var addressShielded: Boolean? = null
+
     // the voice listens only once the ledger and the journal were both read: before that, an
     // order paid long ago would look as if it had just turned Paid
     private var entriesLoaded = false
@@ -115,6 +121,10 @@ class ZcashCashierViewModel(
 
     init {
         viewModelScope.launch {
+            // checked before the first state, so an invoice's link is never shown for a public address
+            addressShielded = withContext(Dispatchers.IO) {
+                CashierReceiver.isShielded(adapter.receiveAddress, ZcashNu8::hasShieldedReceiver)
+            }
             val saved = withContext(Dispatchers.IO) { store.load() }
             // a clock that jumped far ahead would drop every order: then nothing is dropped
             clockAhead = saved.clockLooksAhead(now())
@@ -176,7 +186,7 @@ class ZcashCashierViewModel(
      * name in the label) or else for the amount typed; false when it cannot.
      */
     suspend fun issue(product: CashierProduct? = null): Boolean = mutex.withLock {
-        if (!loaded) return false
+        if (!loaded || addressShielded != true) return false
         val amount = product?.priceKzt ?: CashierAmount.parseKzt(amountText) ?: return false
         val currentRate = usableRate(price, now()) ?: return false
         // the invoice's time is counted in blocks from the tip known now; without one, no invoice
@@ -281,7 +291,9 @@ class ZcashCashierViewModel(
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
         val announce = voiceSettings.isOn(ledger.shop)
         val address = adapter.receiveAddress
-        val link = current?.let { CashierInvoice.shown(address, it.order) }
+        val shielded = addressShielded == true
+        // a public address gets no invoice link: its payment would carry no memo and show everything
+        val link = current?.takeIf { shielded }?.let { CashierInvoice.shown(address, it.order) }
         // createState runs on the main thread with every new state, so each change is seen once;
         // what settled stays queued until the screen reports it said, even if no screen listens now
         val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
@@ -298,9 +310,9 @@ class ZcashCashierViewModel(
             heightKnown = tipHeight != null,
             previewZec = preview,
             nextNumber = ledger.nextNumber,
-            canIssue = shopValid && preview != null && tipHeight != null,
+            canIssue = shielded && shopValid && preview != null && tipHeight != null,
             products = ledger.products,
-            canIssueProduct = shopValid && currentRate != null && tipHeight != null,
+            canIssueProduct = shielded && shopValid && currentRate != null && tipHeight != null,
             current = current,
             currentUri = link?.uri,
             currentLinkFailed = link?.failed == true,
@@ -314,6 +326,7 @@ class ZcashCashierViewModel(
             exportSha256 = exportSha256,
             announce = announce,
             toAnnounce = if (announce) announceQueue.pending(book.orders, now) else emptyList(),
+            addressPublic = addressShielded == false,
             ledgerDamaged = ledgerDamaged,
             clockAhead = clockAhead,
         )

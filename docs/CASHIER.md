@@ -327,6 +327,15 @@ Treat the UFVK as confidential (unlike a public fund such as Ashyq Qor, which pu
 purpose): whoever has it sees the shop's sales. If a cashier phone is lost, the money is safe but
 the sales history is not; move to a new account and a new viewing key.
 
+**Only a shielded address gets invoices.** Before the first state the screen checks the wallet's
+receive address (`CashierReceiver`): a Sapling address, or a Unified Address with an Orchard or
+Sapling receiver, is shielded; a transparent address, a Unified Address whose only receiver is
+transparent, or anything that cannot be told, counts as public. Then a red notice says payments
+to it are public, Issue and the products are disabled, `issue` itself refuses, and no invoice
+link or QR is shown, since such a payment would show sender and amount to everyone and carry no
+memo to match. The wallet's own receive address is reduced to its Orchard receiver when it has
+one, so a normal viewing key always passes.
+
 **What the customer sees.** The QR and link carry the shop's address, the ZEC amount, the memo
 (shop, code, order number, tenge amount) and a label in clear text. They are meant for the paying
 customer; anyone who photographs the screen sees the same.

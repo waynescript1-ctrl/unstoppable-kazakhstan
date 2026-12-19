@@ -2078,6 +2078,7 @@
     <string name="Zcash_Cashier_Receipt_HideQr">隐藏二维码</string>
     <string name="Zcash_Cashier_Receipt_QrDescription">订单 #%1$d 收据的二维码</string>
     <string name="Zcash_Cashier_NoLink">此地址不能携带备注</string>
+    <string name="Zcash_Cashier_PublicAddress">向此地址的付款是公开的：它没有屏蔽接收方（Orchard 或 Sapling），任何人都能看到，备注也无法送达。不会向它开具账单。</string>
     <string name="Zcash_Cashier_LinkCheckFailed">此账单的链接与该订单和本钱包地址不符，因此不予显示。</string>
     <string name="Zcash_Cashier_CheckLink_Title">检查付款链接</string>
     <string name="Zcash_Cashier_CheckLink_Hint">粘贴 zcash: 链接</string>

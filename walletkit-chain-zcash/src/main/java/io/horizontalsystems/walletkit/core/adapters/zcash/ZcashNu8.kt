@@ -25,6 +25,15 @@ internal object ZcashNu8 {
         RustBackend.loadLibrary()
         return RustBackend.orchardOnlyUnifiedAddress(address) ?: address
     }
+
+    /**
+     * Whether the Unified Address [address] has an Orchard or a Sapling receiver; false for one
+     * whose only receiver is transparent (a payment to it is public and carries no memo).
+     */
+    suspend fun hasShieldedReceiver(address: String): Boolean {
+        RustBackend.loadLibrary()
+        return RustBackend.orchardOnlyUnifiedAddress(address) != null || RustBackend.isSaplingOnlyUnifiedAddress(address)
+    }
 }
 
 /**

@@ -2094,6 +2094,7 @@
     <string name="Zcash_Cashier_Receipt_HideQr">Скрыть QR</string>
     <string name="Zcash_Cashier_Receipt_QrDescription">QR-код чека заказа №%1$d</string>
     <string name="Zcash_Cashier_NoLink">К этому адресу нельзя приложить мемо</string>
+    <string name="Zcash_Cashier_PublicAddress">Платежи на этот адрес публичны: у него нет защищённого получателя (Orchard или Sapling), их видит любой, а мемо не доходит. Счета на него не выставляются.</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Ссылка этого счёта не прошла проверку на адрес кошелька и заказ, поэтому не показана.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Проверить ссылку на оплату</string>
     <string name="Zcash_Cashier_CheckLink_Hint">Вставьте ссылку zcash:</string>

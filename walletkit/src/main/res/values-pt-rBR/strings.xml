@@ -2086,6 +2086,7 @@
     <string name="Zcash_Cashier_Receipt_HideQr">Ocultar QR</string>
     <string name="Zcash_Cashier_Receipt_QrDescription">Código QR do recibo do pedido nº %1$d</string>
     <string name="Zcash_Cashier_NoLink">Este endereço não aceita memo</string>
+    <string name="Zcash_Cashier_PublicAddress">Os pagamentos para este endereço são públicos: ele não tem receptor protegido (Orchard ou Sapling), qualquer pessoa pode vê-los e nenhum memo chega. Nenhuma fatura é emitida para ele.</string>
     <string name="Zcash_Cashier_LinkCheckFailed">O link desta fatura não corresponde a este pedido e ao endereço desta carteira, por isso não é mostrado.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Verificar um link de pagamento</string>
     <string name="Zcash_Cashier_CheckLink_Hint">Cole um link zcash:</string>

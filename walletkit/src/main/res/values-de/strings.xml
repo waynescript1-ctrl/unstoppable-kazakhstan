@@ -2086,6 +2086,7 @@
     <string name="Zcash_Cashier_Receipt_HideQr">QR ausblenden</string>
     <string name="Zcash_Cashier_Receipt_QrDescription">QR-Code des Belegs für Bestellung #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Diese Adresse kann kein Memo tragen</string>
+    <string name="Zcash_Cashier_PublicAddress">Zahlungen an diese Adresse sind öffentlich: Sie hat keinen geschützten Empfänger (Orchard oder Sapling), jeder kann sie sehen, und kein Memo kommt an. Für sie wird keine Rechnung ausgestellt.</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Der Link dieser Rechnung passt nicht zu dieser Bestellung und der Adresse dieser Wallet und wird daher nicht angezeigt.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Zahlungslink prüfen</string>
     <string name="Zcash_Cashier_CheckLink_Hint">zcash:-Link einfügen</string>

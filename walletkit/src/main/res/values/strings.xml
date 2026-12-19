@@ -2433,6 +2433,7 @@
     <string name="Zcash_Cashier_Receipt_HideQr">Hide QR</string>
     <string name="Zcash_Cashier_Receipt_QrDescription">QR code of the receipt for order #%1$d</string>
     <string name="Zcash_Cashier_NoLink">This address cannot carry a memo</string>
+    <string name="Zcash_Cashier_PublicAddress">Payments to this address are public: it has no shielded (Orchard or Sapling) receiver, so anyone can see them and no memo arrives. No invoice is issued to it.</string>
     <string name="Zcash_Cashier_LinkCheckFailed">This invoice\'s link did not read back as this order paid to this wallet, so it is not shown.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Check a payment link</string>
     <string name="Zcash_Cashier_CheckLink_Hint">Paste a zcash: link</string>

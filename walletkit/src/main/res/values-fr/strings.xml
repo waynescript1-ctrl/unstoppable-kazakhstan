@@ -2083,6 +2083,7 @@
     <string name="Zcash_Cashier_Receipt_HideQr">Masquer le QR</string>
     <string name="Zcash_Cashier_Receipt_QrDescription">Code QR du reçu de la commande n° %1$d</string>
     <string name="Zcash_Cashier_NoLink">Cette adresse ne peut pas porter de mémo</string>
+    <string name="Zcash_Cashier_PublicAddress">Les paiements vers cette adresse sont publics : elle n\'a pas de destinataire protégé (Orchard ou Sapling), tout le monde peut les voir et aucun mémo n\'arrive. Aucune facture n\'est émise vers elle.</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Le lien de cette facture ne correspond pas à cette commande et à l\'adresse de ce portefeuille ; il n\'est donc pas affiché.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Vérifier un lien de paiement</string>
     <string name="Zcash_Cashier_CheckLink_Hint">Collez un lien zcash:</string>
