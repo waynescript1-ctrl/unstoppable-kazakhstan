@@ -21,7 +21,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | docs/COMPARISON.md | 29 | 4 | 1 | 8 | 1 | 43 |
 | All | 294 | 90 | 44 | 35 | 19 | 482 |
 
-## Changed in this audit (47)
+## Changed in this audit (48)
 
 - README: the memo is encrypted on chain by the Zcash SDK (not tested by this fork), and the payment link or QR shows it in clear text; links WHO_LEARNS_WHAT.md.
 - README: *cannot spend* now cites `CashierCannotSpendTest`.
@@ -70,6 +70,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 - FORK_README: `CashierQrRoundTripTest` (3 tests) listed; LINK_CHECK: new section *The QR code holds the link* and a limit (clean pixels, not a camera).
 - COMPARISON: new section *Merchant and accounting tools built on viewing keys* (CipherPay, ZecLedger, BTCPay Server Zcash plugin, from their READMEs); CASHIER names the forum thread *Viewing Keys for Business Accounting*; README: refunds are partial.
 - FORK_README: new paragraph *Monthly report* and `MemoJournalMonthTest` (9 tests); THREAT_MODEL: claim 13 reworded (the journal's export function also serves its monthly report), new claim 68 (monthly report); COMPARISON: ZecLedger row names the monthly report.
+- README: the Category I comparison line links the new docs/EVENT_PAGE_CHECK.md (each item of the event pages with a verdict and its proof).
 
 ## [README.md](../README.md)
 
