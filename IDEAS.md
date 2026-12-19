@@ -1,5 +1,14 @@
 # Ideas
 
+## 18:53 — 5 идей (Unstoppable KZ)
+
+1. **Receipt picture for WhatsApp.** After an invoice is paid: "Share receipt" makes a PNG (shop name, ₸ and ZEC, short txid, block, QR of the txid on a testnet explorer) through the Android share sheet. Files: invoice detail screen + a small renderer. Check: unit test of the text fields; screenshot. 2 h. Functionality + usefulness: KZ shops send receipts in WhatsApp; nobody else ships it.
+2. **Accountant view key, with a warning.** Settings › "Give my accountant read-only access": shows the wallet's UFVK as QR/text with a plain kk/ru/en warning (sees all incoming and outgoing of this account, cannot spend, cannot be revoked). Check: test that no spending key leaves; copy text test. 2 h. Privacy 15 + Zcash 25 (accountable privacy: the shop chooses who sees).
+3. **Payroll link: several payments in one ZIP-321 URI.** Parse `address.1`/`amount.1`… (multi-payment), show a list "3 people, total X ZEC" before sending, refuse if any part is invalid. Check: zip321-kit vectors with multiple payments (multi tags) through the parser test. 3 h. Zcash 25 + functionality: real ZIP-321 feature most wallets skip.
+4. **Privacy badge on the send screen.** Shielded recipient → green "private"; transparent t-address → amber "this payment is public on chain" with Why. Check: unit test for u/zs/t testnet addresses. 1 h. Privacy 15, cheap, visible in video.
+5. **TalkBack in Kazakh for invoice and cashier screens.** contentDescription for every icon/QR, amounts read as "мың теңге". Check: Accessibility Scanner screenshot + lint. 1.5 h. Usefulness 20 + code quality.
+
+
 ## 17:52 — ОТ ПК
 
 ОТ ПК: найдена уязвимость в парсере Unstoppable (наш fuzzing): `zcash:<addr>?amount=1%30` читается как 10 ZEC (парсер работает с percent-decoded URI). Исправление уже в апстрим-PR #10080 (ветка fork/zip321-memo, коммит 37ad3eeb6: проверка raw query, `%` запрещён в именах, address, amount, memo; тест percentEncoding_isRejectedInNamesAddressesAmountsAndMemos). Перенеси этот коммит в kazakhstan-edition (cherry-pick 37ad3eeb6 из remote fork, если есть; иначе тот же код) и упомяни в README (раздел безопасности / вклад в апстрим). Полный список находок: zip321-kit docs/FINDINGS.md (F2–F5 про Unstoppable). Конформанс Unstoppable по нашим векторам: 100/147.
