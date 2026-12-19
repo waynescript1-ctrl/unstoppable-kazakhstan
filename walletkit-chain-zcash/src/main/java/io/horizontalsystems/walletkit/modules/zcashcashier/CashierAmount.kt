@@ -82,7 +82,8 @@ object CashierAmount {
     }
 
     /** Whether a product at [priceKzt] can be sold with a tip of [tipPercent]: its total is valid and not below [minKzt]. */
-    fun sellable(priceKzt: BigDecimal, tipPercent: Int, minKzt: BigDecimal?): Boolean =
+    // stub: [rateKztPerZec] is checked from the next commit
+    fun sellable(priceKzt: BigDecimal, tipPercent: Int, minKzt: BigDecimal?, rateKztPerZec: BigDecimal? = null): Boolean =
         CashierTip.total(priceKzt, tipPercent)?.let { minKzt == null || it >= minKzt } == true
 
     /** What the typed amount allows, for the line under it. */

@@ -74,6 +74,20 @@ class CashierAmountBoundaryTest {
     }
 
     @Test
+    fun aProductWorthLessThanOneZatoshiCannotBeTappedAsATypedAmountCannotBeIssued() {
+        // at 2 000 000 ₸ a ZEC one zatoshi is 0.02 ₸: 0.01 ₸ is too small, typed or tapped
+        val dear = BigDecimal("2000000")
+        assertEquals(CashierAmount.Check.TooSmall, CashierAmount.preview("0.01", 0, dear).check)
+        assertFalse(CashierAmount.sellable(BigDecimal("0.01"), 0, null, dear))
+        // a 5 % tip on 0.01 ₸ rounds to nothing, so the total stays too small
+        assertFalse(CashierAmount.sellable(BigDecimal("0.01"), 5, null, dear))
+        assertEquals(CashierAmount.Check.Ok, CashierAmount.preview("0.02", 0, dear).check)
+        assertTrue(CashierAmount.sellable(BigDecimal("0.02"), 0, null, dear))
+        // without a rate the screen sells nothing anyway; the price alone decides here
+        assertTrue(CashierAmount.sellable(BigDecimal("0.01"), 0, null))
+    }
+
+    @Test
     fun theLargestPriceCannotTakeATip() {
         assertTrue(CashierAmount.sellable(CashierAmount.MAX_KZT, 0, null))
         assertFalse(CashierAmount.sellable(CashierAmount.MAX_KZT, 5, null))
