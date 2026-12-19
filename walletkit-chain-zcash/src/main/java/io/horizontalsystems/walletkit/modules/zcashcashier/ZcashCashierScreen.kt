@@ -151,6 +151,7 @@ private fun Forms(
     onRefresh: () -> Unit,
 ) {
     Column {
+        ShiftCheck(uiState, voiceState)
         IssueForm(
             uiState = uiState,
             onShopChange = onShopChange,

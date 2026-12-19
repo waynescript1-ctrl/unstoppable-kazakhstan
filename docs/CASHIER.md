@@ -10,6 +10,24 @@ Code: `walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/module
 Entry: Balance > ZEC of a wallet made from a viewing key > **Cashier**, the row under *Memo
 journal*. Wallets with a recovery phrase or a spending key do not have it.
 
+## Shift check
+
+At the top of the cashier screen five lines say whether the phone is ready for a shift
+(`CashierShiftCheck`). Each is green (✓), red (✕) or grey (•, not known yet), always with its
+own words, so the colour is never the only sign. Every check reads what the phone already holds;
+none asks a server.
+
+| Line | Green | Red |
+|------|-------|-----|
+| Phone clock | within 2 hours of the newest mined transaction's block time, and not past the tip's time estimated from that block (75 s a block) by more than 2 hours plus a tenth of the time since | earlier than that block by more than 2 hours, past the estimate, or the ledger already saw the date far ahead; grey without a block time or a known tip |
+| ₸ rate | the National Bank rate is usable (at most 3 days old) | missing or older |
+| ZEC price | priced at most 4 minutes ago, not more than a minute ahead | missing, older, or dated ahead |
+| Voice | the speech engine is ready with a Kazakh, Russian or English offline voice | no such voice; grey while the switch is off or the engine starts |
+| Synced | the wallet reports *Synced* | anything else |
+
+The lines inform; they block nothing by themselves. What blocks an invoice stays as described
+below (no current rate, no known tip, a public address).
+
 ## Invoice memo
 
 The invoice reuses the AQ1 donation shape (`docs/AQ1.md`) instead of a new format:

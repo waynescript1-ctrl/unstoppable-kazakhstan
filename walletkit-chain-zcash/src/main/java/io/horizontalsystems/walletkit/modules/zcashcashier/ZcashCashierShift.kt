@@ -1,20 +1,30 @@
 package io.horizontalsystems.walletkit.modules.zcashcashier
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.designkit.components.ButtonSize
 import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.modules.zcashcashier.CashierShiftCheck.Item
+import io.horizontalsystems.walletkit.modules.zcashcashier.CashierShiftCheck.Mark
+import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
+import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
+import io.horizontalsystems.walletkit.ui.compose.components.caption_remus
 
 /** Where the invoice rate comes from and how old it is, with a refresh through the wallet's usual price path. */
 @Composable
@@ -42,4 +52,53 @@ internal fun RateSourceLine(priceTime: Long?, rateLoadedAtMs: Long?, canRefresh:
             onClick = onRefresh,
         )
     }
+}
+
+/** The shift checklist: one line per check, green, red or grey, each with its own words and a sign. */
+@Composable
+internal fun ShiftCheck(uiState: ZcashCashierUiState, voiceState: SpeakerState?) {
+    val rows = CashierShiftCheck.rows(
+        CashierShiftCheck.Input(
+            now = System.currentTimeMillis() / 1000,
+            newestBlock = uiState.newestBlock,
+            tipHeight = uiState.tipHeight,
+            clockAhead = uiState.clockAhead,
+            tengeRateUsable = uiState.tengeRateUsable,
+            priceTime = uiState.priceTime,
+            voice = if (uiState.announce) voiceState else null,
+            synced = uiState.synced,
+        )
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        body_leah(stringResource(R.string.Zcash_Cashier_Shift_Title), modifier = Modifier.semantics { heading() })
+        rows.forEach { row ->
+            val text = stringResource(rowText(row))
+            when (row.mark) {
+                Mark.Ok -> caption_remus("✓ $text")
+                Mark.Bad -> caption_lucian("✕ $text")
+                Mark.Unknown -> caption_grey("• $text")
+            }
+        }
+    }
+}
+
+private fun rowText(row: CashierShiftCheck.Row): Int = when (row.item) {
+    Item.Clock -> when (row.mark) {
+        Mark.Ok -> R.string.Zcash_Cashier_Shift_ClockOk
+        Mark.Bad -> R.string.Zcash_Cashier_Shift_ClockBad
+        Mark.Unknown -> R.string.Zcash_Cashier_Shift_ClockUnknown
+    }
+    Item.TengeRate -> if (row.mark == Mark.Ok) R.string.Zcash_Cashier_Shift_TengeRateOk else R.string.Zcash_Cashier_Shift_TengeRateBad
+    Item.Price -> if (row.mark == Mark.Ok) R.string.Zcash_Cashier_Shift_PriceOk else R.string.Zcash_Cashier_Shift_PriceBad
+    Item.Voice -> when (row.mark) {
+        Mark.Ok -> R.string.Zcash_Cashier_Shift_VoiceOk
+        Mark.Bad -> R.string.Zcash_Cashier_Shift_VoiceBad
+        Mark.Unknown -> R.string.Zcash_Cashier_Shift_VoiceUnknown
+    }
+    Item.Synced -> if (row.mark == Mark.Ok) R.string.Zcash_Cashier_Shift_SyncedOk else R.string.Zcash_Cashier_Shift_SyncedBad
 }

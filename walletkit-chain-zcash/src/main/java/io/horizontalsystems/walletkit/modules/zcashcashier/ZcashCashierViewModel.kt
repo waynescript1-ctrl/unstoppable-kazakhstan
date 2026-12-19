@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.horizontalsystems.marketkit.models.CoinPrice
+import io.horizontalsystems.walletkit.core.AdapterState
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
@@ -36,6 +37,11 @@ data class ZcashCashierUiState(
     val rateLoadedAtMs: Long?,
     /** A refresh of the price may be asked now: at most one every [ZcashCashierViewModel.REFRESH_SECONDS]. */
     val canRefresh: Boolean,
+    /** What the shift check reads: the chain tip, the newest block with a time, the tenge rate, the sync. */
+    val tipHeight: Long?,
+    val newestBlock: CashierShiftCheck.Block?,
+    val tengeRateUsable: Boolean,
+    val synced: Boolean,
     /** The wallet knows the chain tip: an invoice counts its time in blocks from it. */
     val heightKnown: Boolean,
     val previewZec: BigDecimal?,
@@ -101,6 +107,7 @@ class ZcashCashierViewModel(
     private var price: CoinPrice? = null
     private var entries = emptyList<MemoJournalEntry>()
     private var tipHeight: Long? = null
+    private var newestBlock: CashierShiftCheck.Block? = null
     private var currentNumber: Int? = null
     private var exportSha256: String? = null
     private var refreshedAt = 0L
@@ -142,6 +149,7 @@ class ZcashCashierViewModel(
                     // every incoming payment since the oldest order kept, not the journal's newest rows
                     val since = CashierJournal.since(ledger.orders, now())
                     entries = withContext(Dispatchers.Default) { adapter.memoJournal.cashierEntries(since) }
+                    newestBlock = withContext(Dispatchers.Default) { adapter.memoJournal.newestBlock() }
                     tipHeight = adapter.memoJournal.tipHeight
                     entriesLoaded = true
                     emitState()
@@ -155,6 +163,10 @@ class ZcashCashierViewModel(
                     price = it
                     emitState()
                 }
+        }
+        // the shift check shows whether the wallet is synced
+        viewModelScope.launch {
+            adapter.balanceStateUpdatedFlow.collect { emitState() }
         }
         // the announce queue ages with time alone (orders expire with blocks, which the journal flow brings)
         viewModelScope.launch {
@@ -307,6 +319,10 @@ class ZcashCashierViewModel(
             priceTime = price?.timestamp,
             rateLoadedAtMs = App.marketKit.fallbackRateLoadedAt(KZT),
             canRefresh = now - refreshedAt !in 0 until REFRESH_SECONDS,
+            tipHeight = tipHeight,
+            newestBlock = newestBlock,
+            tengeRateUsable = App.marketKit.fiatRateUsable(KZT),
+            synced = adapter.balanceState == AdapterState.Synced,
             heightKnown = tipHeight != null,
             previewZec = preview,
             nextNumber = ledger.nextNumber,
