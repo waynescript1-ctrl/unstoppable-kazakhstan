@@ -1893,7 +1893,7 @@
     <string name="Zcash_Cashier_Receipt_HideQr">QR жасыру</string>
     <string name="Zcash_Cashier_Receipt_QrDescription">№%1$d тапсырыс түбіртегінің QR-коды</string>
     <string name="Zcash_Cashier_NoLink">Бұл мекенжайға мемо қосуға болмайды</string>
-    <string name="Zcash_Cashier_PublicAddress">Бұл мекенжайға төлемдер жария: оның қорғалған алушысы (Orchard не Sapling) жоқ, оларды кез келген адам көреді, ал мемо жетпейді. Оған шот жазылмайды.</string>
+    <string name="Zcash_Cashier_PublicAddress">Бұл мекенжайға төлемдер жария: оның қорғалған алушысы (Orchard не Sapling) жоқ, оларды кез келген адам көреді, ал мемо жетпейді. Оған шот шығарылмайды.</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Бұл шоттың сілтемесі әмиян мекенжайы мен тапсырысқа тексеруден өтпеді, сондықтан көрсетілмейді.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Төлем сілтемесін тексеру</string>
     <string name="Zcash_Cashier_CheckLink_Hint">zcash: сілтемесін қойыңыз</string>
