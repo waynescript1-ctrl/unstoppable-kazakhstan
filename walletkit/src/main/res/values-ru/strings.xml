@@ -2080,7 +2080,7 @@
     <string name="Zcash_Cashier_Shift_Title">Проверка перед сменой</string>
     <string name="Zcash_Cashier_Shift_ClockOk">Часы телефона сходятся с блокчейном</string>
     <string name="Zcash_Cashier_Shift_ClockBad">Часы телефона не сходятся с последним блоком: проверьте дату и время</string>
-    <string name="Zcash_Cashier_Shift_ClockUnknown">Часы телефона: пока не с чем сравнить время блока</string>
+    <string name="Zcash_Cashier_Shift_ClockUnknown">Часы телефона: пока нет времени блока для сравнения</string>
     <string name="Zcash_Cashier_Shift_TengeRateOk">Курс ₸ от Национального банка свежий</string>
     <string name="Zcash_Cashier_Shift_TengeRateBad">Курса ₸ нет или он старше 3 дней</string>
     <string name="Zcash_Cashier_Shift_PriceOk">Цена ZEC свежая</string>
@@ -2093,8 +2093,8 @@
     <string name="Zcash_Cashier_NoHeight">Ждём высоту блока. Срок счёта считается в блоках.</string>
     <string name="Zcash_Cashier_Issue">Выставить счёт №%1$d</string>
     <string name="Zcash_Cashier_Products">Товары</string>
-    <string name="Zcash_Cashier_ProductsDescription">Нажмите на товар, чтобы выставить заказ по его цене. Название попадёт в подпись запроса на оплату, которую видит кошелёк покупателя, а не в мемо.</string>
-    <string name="Zcash_Cashier_ProductSell">Выставить заказ</string>
+    <string name="Zcash_Cashier_ProductsDescription">Нажмите на товар, чтобы выставить счёт по его цене. Название попадёт в подпись запроса на оплату, которую видит кошелёк покупателя, а не в мемо.</string>
+    <string name="Zcash_Cashier_ProductSell">Выставить счёт</string>
     <string name="Zcash_Cashier_ProductRemove">Удалить</string>
     <string name="Zcash_Cashier_ProductName">Название товара</string>
     <string name="Zcash_Cashier_ProductPrice">Цена</string>
@@ -2114,11 +2114,11 @@
     <string name="Zcash_Cashier_LinkCheckFailed">Ссылка этого счёта не прошла проверку на адрес кошелька и заказ, поэтому не показана.</string>
     <string name="Zcash_Cashier_CheckLink_Title">Проверить ссылку на оплату</string>
     <string name="Zcash_Cashier_CheckLink_Hint">Вставьте ссылку zcash:</string>
-    <string name="Zcash_Cashier_CheckLink_Description">Вставьте ссылку, которая будто бы от этой кассы (например, отправленную покупателю), чтобы узнать, платит ли она этому кошельку.</string>
+    <string name="Zcash_Cashier_CheckLink_Description">Вставьте ссылку, выданную от имени этой кассы (например, отправленную покупателю), чтобы проверить, придёт ли оплата по ней на этот кошелёк.</string>
     <string name="Zcash_Cashier_CheckLink_Invalid">Это не ссылка на оплату Zcash, которую принимает кошелёк.</string>
-    <string name="Zcash_Cashier_CheckLink_OtherAddress">Не используйте эту ссылку: она платит на другой адрес, а не этой кассе. QR-код или ссылку могли подменить.</string>
+    <string name="Zcash_Cashier_CheckLink_OtherAddress">Не используйте эту ссылку: оплата по ней уйдёт на другой адрес, а не в эту кассу. QR-код или ссылку могли подменить.</string>
     <string name="Zcash_Cashier_CheckLink_Changed">Не используйте эту ссылку: в ней заказ №%1$d, но сумма или мемо не совпадают с заказом.</string>
-    <string name="Zcash_Cashier_CheckLink_NoOrder">Ссылка платит этой кассе, но не называет ни одного заказа этого телефона. Не считайте её оплаченным заказом.</string>
+    <string name="Zcash_Cashier_CheckLink_NoOrder">Оплата по этой ссылке придёт в эту кассу, но в ней нет ни одного заказа этого телефона. Не считайте её оплаченным заказом.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Это заказ №%1$d в том виде, в каком он выставлен: адрес этой кассы, сумма и мемо.</string>
     <string name="Zcash_Cashier_QrDescription">QR-код оплаты заказа №%1$d</string>
     <string name="Zcash_Cashier_CustomerView">Показать покупателю</string>
@@ -2168,9 +2168,9 @@
     <string name="Zcash_Cashier_ShortBy">Не хватает %1$s (≈ %2$s). Пока не отдавайте товар.</string>
     <string name="Zcash_Cashier_RemainderQr">QR на остаток</string>
     <string name="Zcash_Cashier_RemainderQrDescription">QR-код на остаток заказа №%1$d</string>
-    <string name="Zcash_Cashier_CheckLink_Remainder">Эта ссылка — остаток заказа №%1$d: адрес этой кассы, недостающая сумма и мемо заказа.</string>
+    <string name="Zcash_Cashier_CheckLink_Remainder">Это ссылка на остаток заказа №%1$d: адрес этой кассы, недостающая сумма и мемо заказа.</string>
     <string name="Zcash_Cashier_PaidInParts">Оплачен частями</string>
-    <string name="Zcash_Cashier_NoScreenshots">«Оплачено» появится здесь, только когда деньги придут на этот кошелёк. Не принимайте скриншот перевода.</string>
+    <string name="Zcash_Cashier_NoScreenshots">«Оплачен» появится здесь, только когда деньги придут на этот кошелёк. Не принимайте скриншот перевода.</string>
     <string name="Zcash_Cashier_ClockOff">Часы телефона расходятся с последним блоком больше чем на 10 минут: время истечения счетов и отчёт за день могут быть неверными. Исправьте дату и время в настройках телефона.</string>
     <string name="Zcash_Cashier_Minimum">Минимальный счёт (необязательно)</string>
     <string name="Zcash_Cashier_MinimumDescription">Счета меньше этой суммы не выставляются. Оставьте пустым, если минимума нет.</string>
@@ -2181,6 +2181,6 @@
     <string name="Zcash_Cashier_ShiftQr">QR-отчёт за смену</string>
     <string name="Zcash_Cashier_ShiftQrDescription">Для бухгалтера: дата, заказы, оплаченные заказы, итоги и SHA-256 сегодняшнего Z-отчёта. Без адресов, мемо и кодов счетов.</string>
     <string name="Zcash_Cashier_Signal">Тихий сигнал</string>
-    <string name="Zcash_Cashier_SignalDescription">Когда заказ оплачен, телефон вибрирует и экран вспыхивает зелёным — вместе с голосом или вместо него.</string>
+    <string name="Zcash_Cashier_SignalDescription">Когда заказ оплачен, телефон вибрирует и экран вспыхивает зелёным: вместе с голосом или вместо него.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Не установлен ни казахский, ни русский, ни английский голос для офлайн-озвучки</string>
 </resources>
