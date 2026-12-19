@@ -2055,6 +2055,7 @@
     <string name="Zcash_Cashier_AmountHint">Tenge tutarı</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge kuru alınamadı. Fatura için güncel kur gerekir.</string>
+    <string name="Zcash_Cashier_NoHeight">Blok yüksekliği bekleniyor. Faturanın süresi blok olarak sayılır.</string>
     <string name="Zcash_Cashier_Issue">#%1$d siparişini oluştur</string>
     <string name="Zcash_Cashier_Order">Sipariş #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Bu adres not taşıyamaz</string>

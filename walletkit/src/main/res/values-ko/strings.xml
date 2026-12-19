@@ -2047,6 +2047,7 @@
     <string name="Zcash_Cashier_AmountHint">텡게 금액</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">텡게 환율을 사용할 수 없습니다. 청구서에는 현재 환율이 필요합니다.</string>
+    <string name="Zcash_Cashier_NoHeight">블록 높이를 기다리는 중입니다. 청구서 기한은 블록 단위로 계산됩니다.</string>
     <string name="Zcash_Cashier_Issue">주문 #%1$d 발행</string>
     <string name="Zcash_Cashier_Order">주문 #%1$d</string>
     <string name="Zcash_Cashier_NoLink">이 주소에는 메모를 넣을 수 없습니다</string>

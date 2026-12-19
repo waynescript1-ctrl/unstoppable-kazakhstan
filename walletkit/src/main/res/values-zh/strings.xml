@@ -2051,6 +2051,7 @@
     <string name="Zcash_Cashier_AmountHint">坚戈金额</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">坚戈汇率不可用。开具账单需要当前汇率。</string>
+    <string name="Zcash_Cashier_NoHeight">正在等待区块高度。账单的期限按区块计算。</string>
     <string name="Zcash_Cashier_Issue">开具订单 #%1$d</string>
     <string name="Zcash_Cashier_Order">订单 #%1$d</string>
     <string name="Zcash_Cashier_NoLink">此地址不能携带备注</string>

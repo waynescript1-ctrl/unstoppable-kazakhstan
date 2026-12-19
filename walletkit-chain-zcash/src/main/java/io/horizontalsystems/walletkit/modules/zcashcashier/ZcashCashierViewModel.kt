@@ -30,6 +30,8 @@ data class ZcashCashierUiState(
     val amountText: String,
     val amountKzt: BigDecimal?,
     val rateKztPerZec: BigDecimal?,
+    /** The wallet knows the chain tip: an invoice counts its time in blocks from it. */
+    val heightKnown: Boolean,
     val previewZec: BigDecimal?,
     val nextNumber: Int,
     val canIssue: Boolean,
@@ -69,6 +71,7 @@ class ZcashCashierViewModel(
     private var amountText = ""
     private var price: CoinPrice? = null
     private var entries = emptyList<MemoJournalEntry>()
+    private var tipHeight: Long? = null
     private var currentNumber: Int? = null
     private var exportSha256: String? = null
 
@@ -99,6 +102,7 @@ class ZcashCashierViewModel(
                 .debounce(300)
                 .collect {
                     entries = withContext(Dispatchers.Default) { adapter.memoJournal.entries() }
+                    tipHeight = adapter.memoJournal.tipHeight
                     entriesLoaded = true
                     emitState()
                 }
@@ -112,7 +116,7 @@ class ZcashCashierViewModel(
                     emitState()
                 }
         }
-        // Waiting orders turn Expired with time alone
+        // the announce queue ages with time alone (orders expire with blocks, which the journal flow brings)
         viewModelScope.launch {
             while (true) {
                 delay(TICK_MS)
@@ -147,10 +151,12 @@ class ZcashCashierViewModel(
         if (!loaded) return false
         val amount = CashierAmount.parseKzt(amountText) ?: return false
         val currentRate = rate(now()) ?: return false
+        // the invoice's time is counted in blocks from the tip known now; without one, no invoice
+        val height = adapter.memoJournal.tipHeight ?: return false
         var issued: Pair<CashierLedger, ShopOrder>? = null
         // a new random code; retried in the unlikely case it is already taken
         repeat(CODE_ATTEMPTS) {
-            if (issued == null) issued = ledger.issue(amount, currentRate, Aq1DonationMemo.newDonorCode(), now())
+            if (issued == null) issued = ledger.issue(amount, currentRate, Aq1DonationMemo.newDonorCode(), now(), height)
         }
         val (next, order) = issued ?: return false
         ledger = next
@@ -179,7 +185,7 @@ class ZcashCashierViewModel(
 
     /** The Z-report of today, built off the main thread. */
     suspend fun zReport(): String {
-        val book = CashierDay.book(ledger, entries, now(), zone)
+        val book = CashierDay.book(ledger, entries, now(), zone, tipHeight)
         return withContext(Dispatchers.Default) { CashierZReport.build(book) }
     }
 
@@ -207,7 +213,7 @@ class ZcashCashierViewModel(
         val preview = if (amount != null && currentRate != null) CashierAmount.zecFor(amount, currentRate) else null
         val shopValid = Aq1DonationMemo.isCampaign(ledger.shop) && Aq1DonationMemo.normalizeCampaign(shopInput) == ledger.shop
         val date = CashierDay.of(now, zone)
-        val book = CashierDay.book(ledger, entries, now, zone)
+        val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
         val announce = voiceSettings.isOn(ledger.shop)
         // createState runs on the main thread with every new state, so each change is seen once;
@@ -220,9 +226,10 @@ class ZcashCashierViewModel(
             amountText = amountText,
             amountKzt = amount,
             rateKztPerZec = currentRate,
+            heightKnown = tipHeight != null,
             previewZec = preview,
             nextNumber = ledger.nextNumber,
-            canIssue = shopValid && preview != null,
+            canIssue = shopValid && preview != null && tipHeight != null,
             current = current,
             currentUri = current?.let { CashierInvoice.uri(adapter.receiveAddress, it.order) },
             orders = book.orders,

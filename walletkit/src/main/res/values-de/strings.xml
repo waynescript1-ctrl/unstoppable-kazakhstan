@@ -2059,6 +2059,7 @@
     <string name="Zcash_Cashier_AmountHint">Betrag in Tenge</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge-Kurs nicht verfügbar. Eine Rechnung braucht einen aktuellen Kurs.</string>
+    <string name="Zcash_Cashier_NoHeight">Warte auf die Blockhöhe. Die Frist einer Rechnung zählt in Blöcken.</string>
     <string name="Zcash_Cashier_Issue">Bestellung #%1$d ausstellen</string>
     <string name="Zcash_Cashier_Order">Bestellung #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Diese Adresse kann kein Memo tragen</string>

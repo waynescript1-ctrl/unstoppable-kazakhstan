@@ -2067,6 +2067,7 @@
     <string name="Zcash_Cashier_AmountHint">Сумма в тенге</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Курс тенге недоступен. Для счёта нужен текущий курс.</string>
+    <string name="Zcash_Cashier_NoHeight">Ждём высоту блока. Срок счёта считается в блоках.</string>
     <string name="Zcash_Cashier_Issue">Выставить счёт №%1$d</string>
     <string name="Zcash_Cashier_Order">Заказ №%1$d</string>
     <string name="Zcash_Cashier_NoLink">К этому адресу нельзя приложить мемо</string>

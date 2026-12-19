@@ -2054,6 +2054,7 @@
     <string name="Zcash_Cashier_AmountHint">Importe en tenge</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tipo de cambio del tenge no disponible. Una factura necesita un tipo actual.</string>
+    <string name="Zcash_Cashier_NoHeight">Esperando la altura de bloque. El plazo de una factura se cuenta en bloques.</string>
     <string name="Zcash_Cashier_Issue">Emitir pedido #%1$d</string>
     <string name="Zcash_Cashier_Order">Pedido #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Esta dirección no admite memo</string>

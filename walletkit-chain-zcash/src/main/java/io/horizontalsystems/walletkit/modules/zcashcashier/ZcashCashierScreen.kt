@@ -251,6 +251,8 @@ private fun AnnounceSwitch(on: Boolean, voiceState: SpeakerState?, onChange: (Bo
 @Composable
 private fun amountDescription(uiState: ZcashCashierUiState): String {
     val rate = uiState.rateKztPerZec ?: return stringResource(R.string.Zcash_Cashier_RateUnavailable)
+    // an invoice counts its time in blocks: without the chain height none is issued
+    if (!uiState.heightKnown) return stringResource(R.string.Zcash_Cashier_NoHeight)
     val rateText = stringResource(R.string.Zcash_Cashier_Rate, formatKzt(rate))
     return uiState.previewZec?.let { "≈ ${formatZec(it)} · $rateText" } ?: rateText
 }

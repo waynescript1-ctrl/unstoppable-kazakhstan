@@ -137,11 +137,17 @@ with this document.
 | 48 | The speech is made on the phone: only an installed voice that needs no network is used, and the cashier code opens no network connection. | network observer, any server | `CashierVoiceTest.aVoiceThatNeedsTheNetworkOrIsNotInstalledDoesNotCount`, `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection`. That the engine keeps to what `Voice.isNetworkConnectionRequired` says is the engine's: not covered by tests. |
 | 49 | "Payment received" is said only when the open cashier screen sees an order turn *Paid* with every payment mined (a late payment included), never for an unmined payment that may still drop out; orders already paid and mined when the screen opens stay silent. An order is announced once; if its payment drops out it is announced again only once paid and mined again. An announcement that could not be said yet (the engine starting, another screen in front) waits until it is said, but at most 2 minutes, and only while the order stays paid. | cashier (a "paid" said for an unpaid or the wrong order) | `CashierVoiceTest.anUnminedPaymentIsNeverSaidToBePaid` *(new)*, `CashierAnnouncerTest.waitingThenPaidIsAnnouncedOnce`, `CashierAnnouncerTest.anOrderAlreadyPaidWhenTheScreenOpensIsNotAnnounced`, `CashierAnnouncerTest.nothingIsWatchedBeforeTheLedgerAndJournalAreRead`, `CashierAnnouncerTest.aLatePaymentOfAnExpiredOrderIsAnnounced`, `CashierAnnouncerTest.anUnminedPaymentIsAnnouncedOnlyOnceMined` *(new)*, `CashierAnnouncerTest.aPaymentThatDropsOutIsNeverAnnouncedAndTheOrderIsAnnouncedWhenReallyPaid` *(new)*, `CashierAnnouncerTest.anOrderWhoseMinedPaymentIsUndoneIsAnnouncedAgainOnlyOnceMinedAgain` *(new)*, `CashierAnnounceQueueTest.anOrderPaidWhileNothingCouldSpeakIsKeptUntilSaid` *(new)*, `CashierAnnounceQueueTest.anOrderNoLongerSettledIsNotSaid` *(new)*, `CashierAnnounceQueueTest.anAnnouncementNotSaidWithinTwoMinutesIsDropped` *(new)*. That the engine reports an utterance said (`UtteranceProgressListener`) is Android code: not covered by tests. |
 
-**Count:** 49 claims. 33 are checked by unit tests in full and 14 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48 and 49: the rest of each is listed below); 2 have no unit test
+### Cashier invoices: expiry
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 50 | An invoice expires by block height, 12 blocks after the chain tip known at issue, never by the phone's clock: moving the clock forward does not expire an order and moving it back does not revive one. A payment is *late* when mined after the expiry height (an unmined one once the tip is there), whatever its timestamp; it still pays the order and is flagged. Without a known tip no invoice is issued. | cashier or payer who moves a phone's clock (a stale rate accepted, or a valid invoice refused) | `CashierBlockExpiryTest.waitingUntilTheTipReachesTheExpiryHeight` *(new)*, `CashierBlockExpiryTest.movingThePhoneClockForwardDoesNotExpireAnOrder` *(new)*, `CashierBlockExpiryTest.movingThePhoneClockBackDoesNotReviveAnExpiredOrder` *(new)*, `CashierBlockExpiryTest.aPaymentMinedAfterTheExpiryHeightStillPaysButIsLateWhateverItsTimestamp` *(new)*, `CashierBlockExpiryTest.aPaymentMinedInTimeIsNotLateWhateverItsTimestamp` *(new)*, `CashierBlockExpiryTest.anUnminedPaymentIsLateOnlyOnceTheTipReachedTheExpiryHeight` *(new)*, `CashierBlockExpiryTest.whileTheTipIsUnknownTheOrderStaysWaiting` *(new)*, `CashierLedgerTest.anOrderKeepsTheBlockHeightOfIssueAndExpiresTwelveBlocksLater` *(new)*, `CashierLedgerTest.noOrderWithoutABlockHeight` *(new)*. Orders saved before heights were kept follow the old clock rule (`CashierBlockExpiryTest.anOrderSavedBeforeHeightsWereKeptStillFollowsItsClockTime` *(new)*). That the tip given is the SDK's `latestHeight` is Android code: not covered by tests. |
+
+**Count:** 50 claims. 33 are checked by unit tests in full and 15 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49 and 50: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
-and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49) came
-with its own tests.
+and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49) and the
+expiry claim (50) came with their own tests.
 
 ## Not covered by tests
 
@@ -178,6 +184,12 @@ They were checked by reading the code; a device run or the SDK's own tests would
 - **Claim 49**, the engine's report: an announcement leaves the queue when the engine's
   `UtteranceProgressListener` reports it done (or failed); one cut off because the screen closed
   is not reported and is said again. `CashierSpeaker` is Android code.
+- **Claim 50**, the tip: the cashier reads the chain tip from the SDK's `latestHeight`
+  (`ZcashMemoJournalSource.tipHeight`), refreshed with every new block; that it is the real tip
+  is the SDK's and the lightwalletd server's. Heights, like the blocks themselves, come from that
+  server, which the wallet trusts for them as upstream does: a server that lies about heights can
+  move *Expired* and *late*, as it can already hide or delay a payment. What the change removes is
+  the phone's own clock as a way to do it.
 
 ## What the fork does not protect
 

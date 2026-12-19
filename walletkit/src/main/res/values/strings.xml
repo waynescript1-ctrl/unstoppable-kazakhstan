@@ -2406,6 +2406,7 @@
     <string name="Zcash_Cashier_AmountHint">Amount in tenge</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge rate not available. An invoice needs a current rate.</string>
+    <string name="Zcash_Cashier_NoHeight">Waiting for the block height. An invoice\'s time is counted in blocks.</string>
     <string name="Zcash_Cashier_Issue">Issue order #%1$d</string>
     <string name="Zcash_Cashier_Order">Order #%1$d</string>
     <string name="Zcash_Cashier_NoLink">This address cannot carry a memo</string>

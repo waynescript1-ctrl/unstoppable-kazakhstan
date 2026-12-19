@@ -54,8 +54,21 @@ Why this shape and not a new `ORDER|…` prefix:
   so the screen shows *rate unavailable* and no tenge invoice is issued.
 - The rate is **fixed in the order at the moment of issue**. Matching, the tolerance and the tenge
   value of what came in all use that rate, whatever the rate does later.
-- An invoice holds its rate for 15 minutes. After that an unpaid order shows *Expired*; a payment
-  that still arrives pays it and is marked *Paid after expiry*, so the cashier decides.
+- An invoice holds its rate for **12 blocks**, about 15 minutes at Zcash's 75-second block
+  target, counted from the chain tip the wallet knows at the moment of issue (stored in the order
+  as `issuedHeight`). The phone's clock does not decide it: once the tip reaches
+  `issuedHeight + 12` an unpaid order shows *Expired*, and moving the clock forward or back changes
+  nothing (`CashierLedger.EXPIRY_BLOCKS`, `CashierMatch.isExpired`). Without a known chain tip no
+  invoice is issued: the screen says *Waiting for the block height*.
+- A payment that still arrives pays the order and is marked *Paid after expiry*, so the cashier
+  decides. *Late* is judged by the block the payment was mined in (after `issuedHeight + 12`),
+  never by its timestamp; an unmined payment is late once the tip has reached the expiry height,
+  since it can only be mined after it (`CashierMatch.isLate`).
+- While the wallet does not know the tip (offline from the start), a waiting order stays
+  *Waiting*; a payment is still judged by its block once mined. Orders saved before heights were
+  kept (no `issuedHeight` in the file) keep the old 15-minute clock rule. The clock still decides
+  which day's book an order is on (the day runs from local midnight on the phone), and an unpaid
+  order still open by blocks stays on today's book whatever the clock says.
 
 ## Matching
 

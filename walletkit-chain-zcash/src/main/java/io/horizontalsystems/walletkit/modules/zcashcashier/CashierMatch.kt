@@ -6,7 +6,8 @@ import java.math.BigDecimal
 
 /**
  * One payment of an incoming transaction that names an invoice: the shop and code of its memo
- * and what it brought. [confirmed] once the transaction is mined. [timestamp] is 0 when unknown.
+ * and what it brought. [confirmed] once the transaction is mined, in block [minedHeight] (null
+ * while unmined). [timestamp] is 0 when unknown.
  */
 data class OrderPayment(
     val txId: String,
@@ -15,13 +16,14 @@ data class OrderPayment(
     val amount: BigDecimal,
     val confirmed: Boolean,
     val timestamp: Long,
+    val minedHeight: Long? = null,
 )
 
 enum class OrderStatus {
     /** Nothing received yet; the invoice still holds its rate. */
     Waiting,
 
-    /** Nothing received and the invoice's time ran out. */
+    /** Nothing received and the invoice's blocks ran out. */
     Expired,
 
     /** Received within [CashierAmount.tolerance] of the invoice. */
@@ -37,16 +39,16 @@ enum class OrderStatus {
 /**
  * An order with what was received for it. [paid] adds up every payment; [confirmed] when every
  * payment is mined; [late] when a payment came after the invoice expired, so its rate was
- * stale; [paidTwice] when more than one transaction paid it.
+ * stale (see [CashierMatch.isLate]); [paidTwice] when more than one transaction paid it.
  */
 data class OrderState(
     val order: ShopOrder,
     val status: OrderStatus,
     val paid: BigDecimal,
     val payments: List<OrderPayment>,
+    val late: Boolean = false,
 ) {
     val confirmed: Boolean get() = payments.isNotEmpty() && payments.all { it.confirmed }
-    val late: Boolean get() = payments.any { it.timestamp > order.expiresAt }
     val paidTwice: Boolean get() = payments.size > 1
 
     /** Paid and every payment mined: only now may the goods be handed over and "paid" be said. */
@@ -114,12 +116,13 @@ object CashierMatch {
                     index == 0 -> entry.amount
                     else -> BigDecimal.ZERO
                 }
-                OrderPayment(entry.txId, shop, code, amount, entry.minedHeight != null, entry.timestamp)
+                OrderPayment(entry.txId, shop, code, amount, entry.minedHeight != null, entry.timestamp, entry.minedHeight)
             }
         }
 
     /**
-     * [orders] matched with the payments of [entries] at time [now]. A payment pays the order
+     * [orders] matched with the payments of [entries] at time [now], with [tipHeight] the chain
+     * tip the wallet knows (null when it knows none). A payment pays the order
      * with its shop and code. Incoming transactions from [since] on (unmined ones always) that pay
      * no order are listed as unmatched, with the reason. A payment for one of [known], the
      * ledger's orders that are not in [orders], belongs to another day and is not listed.
@@ -131,13 +134,14 @@ object CashierMatch {
         now: Long,
         since: Long,
         known: List<ShopOrder> = orders,
+        tipHeight: Long? = null,
     ): CashierBook {
         val payments = payments(entries)
         val byKey = orders.associateBy { it.shop to it.code }
         val paymentsByOrder = payments.filter { (it.shop to it.code) in byKey }.groupBy { it.shop to it.code }
         val states = orders
             .sortedByDescending { it.number }
-            .map { order -> state(order, paymentsByOrder[order.shop to order.code].orEmpty(), now) }
+            .map { order -> state(order, paymentsByOrder[order.shop to order.code].orEmpty(), now, tipHeight) }
 
         val knownKeys = known.map { it.shop to it.code }.toSet()
         val ourCodes = (orders + known).map { it.code }.toSet()
@@ -159,18 +163,40 @@ object CashierMatch {
         return CashierBook(states, unmatched)
     }
 
-    /** The status of [order] given its [payments] at time [now]. */
-    fun state(order: ShopOrder, payments: List<OrderPayment>, now: Long): OrderState {
+    /**
+     * The status of [order] given its [payments], with [tipHeight] the chain tip the wallet knows.
+     * An order with an issue height expires by blocks alone: once the tip reaches its
+     * [ShopOrder.expiryHeight]. While the tip is unknown it stays Waiting. [now], the phone's
+     * clock, decides only for an order saved before heights were kept.
+     */
+    fun state(order: ShopOrder, payments: List<OrderPayment>, now: Long, tipHeight: Long? = null): OrderState {
         val paid = payments.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
         val tolerance = CashierAmount.tolerance(order.rateKztPerZec)
         val difference = paid - order.amountZec
         val status = when {
-            payments.isEmpty() -> if (now >= order.expiresAt) OrderStatus.Expired else OrderStatus.Waiting
+            payments.isEmpty() -> if (isExpired(order, now, tipHeight)) OrderStatus.Expired else OrderStatus.Waiting
             difference.abs() <= tolerance -> OrderStatus.Paid
             difference.signum() < 0 -> OrderStatus.Underpaid
             else -> OrderStatus.Overpaid
         }
-        return OrderState(order, status, paid, payments)
+        return OrderState(order, status, paid, payments, late = payments.any { isLate(order, it, tipHeight) })
+    }
+
+    /** Whether no payment can still be mined in time for [order]. */
+    fun isExpired(order: ShopOrder, now: Long, tipHeight: Long?): Boolean {
+        val expiry = order.expiryHeight ?: return now >= order.expiresAt
+        return tipHeight != null && tipHeight >= expiry
+    }
+
+    /**
+     * Whether [payment] came after [order] expired: mined in a block after its expiry height, or
+     * still unmined while the tip is already there (it can only be mined later). A payment is
+     * never judged by its timestamp, except for an order saved before heights were kept.
+     */
+    fun isLate(order: ShopOrder, payment: OrderPayment, tipHeight: Long?): Boolean {
+        val expiry = order.expiryHeight ?: return payment.timestamp > order.expiresAt
+        val mined = payment.minedHeight
+        return if (mined != null) mined > expiry else tipHeight != null && tipHeight >= expiry
     }
 
     private fun distinctIncoming(entries: List<MemoJournalEntry>): List<MemoJournalEntry> =

@@ -10,6 +10,12 @@ import java.math.BigDecimal
  * One invoice the cashier issued. [rateKztPerZec] is the rate at the moment of issue: the
  * invoice's ZEC amount, its tolerance and the tenge value of what was paid all use it, whatever
  * the rate does later. Times are epoch seconds.
+ *
+ * [issuedHeight] is the chain tip the wallet knew at the moment of issue. The invoice holds its
+ * rate for [CashierLedger.EXPIRY_BLOCKS] blocks after it, up to [expiryHeight]: the phone's clock
+ * does not decide when it expires. [expiresAt] is only the clock's estimate of that moment, used
+ * to put an unpaid order on the right day's book; it is the rule only for an order saved before
+ * heights were kept ([issuedHeight] null).
  */
 data class ShopOrder(
     val number: Int,
@@ -20,9 +26,14 @@ data class ShopOrder(
     val amountZec: BigDecimal,
     val issuedAt: Long,
     val expiresAt: Long,
+    val issuedHeight: Long? = null,
 ) {
     val memo: String
         get() = OrderMemo.build(shop, code, number, amountKzt)
+
+    /** The last block a payment can be mined in and still be on time; null for an order without [issuedHeight]. */
+    val expiryHeight: Long?
+        get() = issuedHeight?.plus(CashierLedger.EXPIRY_BLOCKS)
 }
 
 /**
@@ -38,14 +49,16 @@ data class CashierLedger(
     /**
      * A new order for [amountKzt] at [rateKztPerZec], numbered [nextNumber], with [code] as its
      * invoice code; null when the shop name, the amount or the rate does not allow one, or the
-     * code is already taken. The order may be paid at its rate until [ttlSeconds] have passed.
+     * code is already taken, or when [tipHeight], the chain tip the wallet knows now, is not a
+     * block height. The order may be paid at its rate in the [EXPIRY_BLOCKS] blocks after it.
      */
-    fun issue(amountKzt: BigDecimal, rateKztPerZec: BigDecimal, code: String, now: Long, ttlSeconds: Long = TTL_SECONDS): Pair<CashierLedger, ShopOrder>? {
+    fun issue(amountKzt: BigDecimal, rateKztPerZec: BigDecimal, code: String, now: Long, tipHeight: Long): Pair<CashierLedger, ShopOrder>? {
         val zec = CashierAmount.zecFor(amountKzt, rateKztPerZec)
         val valid = zec != null && Aq1DonationMemo.isCampaign(shop) && Aq1DonationMemo.isDonorCode(code) &&
-            amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && orders.none { it.code == code }
+            amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && orders.none { it.code == code } &&
+            tipHeight > 0
         if (!valid || zec == null) return null
-        val order = ShopOrder(nextNumber, shop, code, amountKzt, rateKztPerZec, zec, now, now + ttlSeconds)
+        val order = ShopOrder(nextNumber, shop, code, amountKzt, rateKztPerZec, zec, now, now + TTL_SECONDS, tipHeight)
         return copy(nextNumber = nextNumber + 1, orders = orders + order) to order
     }
 
@@ -56,7 +69,10 @@ data class CashierLedger(
     fun withShop(input: String): CashierLedger = copy(shop = Aq1DonationMemo.normalizeCampaign(input))
 
     companion object {
-        /** How long an invoice holds its rate: 15 minutes. */
+        /** How long an invoice holds its rate, in blocks: 12 at Zcash's 75-second target, 15 minutes. */
+        const val EXPIRY_BLOCKS = 12L
+
+        /** The clock's estimate of [EXPIRY_BLOCKS], 15 minutes: which day's book an unpaid order is on. */
         const val TTL_SECONDS = 15 * 60L
 
         /** How long orders are kept on the phone: 35 days, enough for a monthly Z-report. */
@@ -85,6 +101,7 @@ object CashierLedgerJson {
                     addProperty("amountZec", order.amountZec.toPlainString())
                     addProperty("issuedAt", order.issuedAt)
                     addProperty("expiresAt", order.expiresAt)
+                    order.issuedHeight?.let { addProperty("issuedHeight", it) }
                 }
             )
         }
@@ -113,6 +130,8 @@ object CashierLedgerJson {
                         amountZec = BigDecimal(o.get("amountZec").asString),
                         issuedAt = o.get("issuedAt").asLong,
                         expiresAt = o.get("expiresAt").asLong,
+                        // absent in a ledger saved before heights were kept
+                        issuedHeight = o.get("issuedHeight")?.takeIf { !it.isJsonNull }?.asLong,
                     )
                 },
             )

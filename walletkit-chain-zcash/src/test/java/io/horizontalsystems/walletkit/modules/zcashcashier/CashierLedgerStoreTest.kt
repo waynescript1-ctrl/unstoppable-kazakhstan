@@ -20,7 +20,7 @@ class CashierLedgerStoreTest {
     val tmp = TemporaryFolder()
 
     private val ledger = CashierLedger().withShop("dukeni-almaty")
-        .issue(BigDecimal("5000"), BigDecimal("250000"), "7KQ2M9XD", 1_766_000_000L)!!.first
+        .issue(BigDecimal("5000"), BigDecimal("250000"), "7KQ2M9XD", 1_766_000_000L, 3_000_000L)!!.first
 
     private fun filesUnder(dir: File) = dir.walkTopDown().filter { it.isFile }.map { it.relativeTo(dir).path }.toList()
 
