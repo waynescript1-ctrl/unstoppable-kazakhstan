@@ -44,11 +44,11 @@ class CashierMatchPropertyTest {
             1 -> amountZat / count
             else -> random.nextLong(1, amountZat)
         }
-        val nudge = listOf(0L, toleranceZat, -toleranceZat, toleranceZat + 1, -toleranceZat - 1, 1, -1)[random.nextInt(7)]
+        val nudge = listOf(0L, toleranceZat, -toleranceZat, toleranceZat + 1, -toleranceZat - 1, 1L, -1L)[random.nextInt(7)]
         val mined = random.nextInt(4) != 0
         val height = if (mined) HEIGHT + random.nextLong(1, 30) else null
         val time = if (height != null) ISSUED + (height - HEIGHT) * BLOCK_SECONDS else 0
-        return OrderPayment("tx$i", SHOP, "7KQ2M9XD", zat(maxOf(1, base + nudge)), mined, time, height, shared = random.nextInt(12) == 0)
+        return OrderPayment("tx$i", SHOP, "7KQ2M9XD", zat(maxOf(1L, base + nudge)), mined, time, height, shared = random.nextInt(12) == 0)
     }
 
     private fun forEachCase(check: (Case) -> Unit) = (1..CASES).forEach { check(case(it)) }
