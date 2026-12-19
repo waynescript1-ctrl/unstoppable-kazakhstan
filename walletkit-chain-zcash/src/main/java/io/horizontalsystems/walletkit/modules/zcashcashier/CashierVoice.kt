@@ -102,3 +102,42 @@ class CashierAnnouncer {
     }
 }
 
+/**
+ * The announcements not said yet. An order the announcer gives is kept here until the speaker
+ * reports it said ([spoken]), so one that settles while the speech engine is still starting, or
+ * while another screen covers the cashier, is said when the cashier screen can speak again.
+ *
+ * It is said only while it is still settled, and only within [MAX_WAIT_SECONDS] of settling:
+ * after that the badge has told the cashier, and a late "payment received" could be taken for
+ * the payment of the customer now at the till. Each order is queued once.
+ */
+class CashierAnnounceQueue {
+    private val queuedAt = linkedMapOf<String, Long>()
+
+    /** Queues [orders], each once, at time [now]. */
+    fun add(orders: List<OrderState>, now: Long) {
+        orders.forEach { queuedAt.putIfAbsent(it.order.code, now) }
+    }
+
+    /**
+     * The queued orders to say now, as they are in [orders], in the order they settled. An order no
+     * longer settled, no longer listed, or queued more than [MAX_WAIT_SECONDS] before [now] is
+     * dropped.
+     */
+    fun pending(orders: List<OrderState>, now: Long): List<OrderState> {
+        val byCode = orders.associateBy { it.order.code }
+        queuedAt.entries.removeAll { (code, at) -> byCode[code]?.settled != true || now - at !in 0..MAX_WAIT_SECONDS }
+        return queuedAt.keys.mapNotNull { byCode[it] }
+    }
+
+    /** The order with invoice [code] was said, or cannot be said on this phone. */
+    fun spoken(code: String) {
+        queuedAt.remove(code)
+    }
+
+    fun clear() = queuedAt.clear()
+
+    companion object {
+        const val MAX_WAIT_SECONDS = 120L
+    }
+}

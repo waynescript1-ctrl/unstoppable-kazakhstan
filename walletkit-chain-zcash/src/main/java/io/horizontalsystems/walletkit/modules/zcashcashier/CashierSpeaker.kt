@@ -1,7 +1,10 @@
 package io.horizontalsystems.walletkit.modules.zcashcashier
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -21,7 +24,37 @@ class CashierSpeaker(context: Context, private val appLanguage: String) {
         private set
 
     private var utterance = 0
+    private val main = Handler(Looper.getMainLooper())
+
+    // utterance id -> the order it announces and whom to tell once it was said; main thread only
+    private val inFlight = mutableMapOf<String, Pair<String, (String) -> Unit>>()
     private val tts = TextToSpeech(context.applicationContext) { status -> onInit(status) }
+
+    init {
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) = Unit
+
+            override fun onDone(utteranceId: String?) = finish(utteranceId, said = true)
+
+            // an error is not retried: it would repeat on every screen update
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) = finish(utteranceId, said = true)
+
+            override fun onError(utteranceId: String?, errorCode: Int) = finish(utteranceId, said = true)
+
+            // cut off when the screen closed: not reported, so it is said when the screen is back
+            override fun onStop(utteranceId: String?, interrupted: Boolean) = finish(utteranceId, said = false)
+        })
+    }
+
+    // the engine calls back on its own thread
+    private fun finish(utteranceId: String?, said: Boolean) {
+        val id = utteranceId ?: return
+        main.post {
+            val (code, onSaid) = inFlight.remove(id) ?: return@post
+            if (said) onSaid(code)
+        }
+    }
 
     private fun onInit(status: Int) {
         if (status != TextToSpeech.SUCCESS) {
@@ -37,14 +70,31 @@ class CashierSpeaker(context: Context, private val appLanguage: String) {
         state = SpeakerState.Ready(if (voice != null && tts.setVoice(voice) == TextToSpeech.SUCCESS) language else null)
     }
 
-    /** Speaks the announcement of [order], after anything still being said. */
-    fun announce(order: OrderState) {
-        val language = (state as? SpeakerState.Ready)?.language ?: return
-        val text = CashierVoice.forOrder(order, language) ?: return
-        tts.speak(text, TextToSpeech.QUEUE_ADD, null, "cashier-" + utterance++)
+    /**
+     * Speaks the announcement of [order], after anything still being said, and calls [onSaid] with
+     * its invoice code once it was said. While the engine is starting nothing happens and the
+     * order stays the caller's to give again. When it cannot be said on this phone (no offline
+     * voice, an amount the words do not cover), [onSaid] is called at once: retrying would not help.
+     */
+    fun announce(order: OrderState, onSaid: (String) -> Unit) {
+        val ready = state as? SpeakerState.Ready ?: return
+        val code = order.order.code
+        if (inFlight.values.any { it.first == code }) return
+        val text = ready.language?.let { CashierVoice.forOrder(order, it) }
+        if (text == null) {
+            onSaid(code)
+            return
+        }
+        val id = "cashier-" + utterance++
+        inFlight[id] = code to onSaid
+        if (tts.speak(text, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) {
+            inFlight.remove(id)
+            onSaid(code)
+        }
     }
 
     fun release() {
+        inFlight.clear()
         tts.stop()
         tts.shutdown()
     }

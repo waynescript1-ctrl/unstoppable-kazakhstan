@@ -97,7 +97,7 @@ with this document.
 | 23 | Only incoming transactions pay an order; a transaction listed twice counts once. | payer | `CashierMatchTest.aDuplicateListingIsNotPaidTwice`, `CashierVectorsTest.ordersEndInTheStatusTheVectorsSay` (vectors *an outgoing transaction pays nothing*, *the same transaction listed twice counts once*). |
 | 24 | An order is *Paid* only within half a tenge of the invoice at the rate of issue; less is *Underpaid* with what is missing shown. | payer | `CashierVectorsTest.amountsAndTolerances`, `CashierMatchTest.underpaidShowsWhatIsMissing`, `CashierMatchTest.theRateOfIssueDecidesNotTheRateOfToday`. |
 | 25 | A memo naming another shop does not pay this shop's order. | payer | `CashierMatchTest.aCodeOfThisWalletUnderAnotherShopIsTheWrongShop`, `CashierDayTest.onceTheShopIsSetAnotherSlugIsAnotherShop`. |
-| 26 | An unmined payment is shown as unconfirmed; the badge turns green only when every payment is mined. | payer (a payment that may still fail) | `CashierMatchTest.anUnminedPaymentIsPaidButNotConfirmed`, `CashierA11yTest.paidButUnconfirmed`. |
+| 26 | An order paid in full by an unmined payment shows *Waiting for confirmation*, never *Paid*, and is not counted as paid in the day's figures; the badge turns *Paid ✓* (green) only when every payment is mined. | payer (a payment that may still fail) | `CashierMatchTest.anUnminedPaymentIsPaidButNotConfirmed`, `CashierA11yTest.paidButUnconfirmed`, `CashierZReportTest.anOrderPaidByAnUnminedPaymentIsNotCountedAsPaid` *(new)*. |
 | 27 | Without a current price no invoice is issued: a price older than 4 minutes, or one converted with a National Bank rate loaded more than 3 days ago, is refused at the moment of issue; a rate that old prices nothing in tenge, and the "rate unavailable" note shows. | payer, cashier (a stale rate) | `CashierRateTest.aPriceThatAgedWhileTheScreenWasOpenIsNotUsable`, `CashierRateTest.noPriceOrNoPositivePriceIsNotUsable`, `CashierRateTest.aFreshPriceWithAStaleTengeRateIsNotUsable` *(new)*, `FallbackFiatRatesTest.aRateOlderThanThreeDaysIsNoRate` *(new)*, `FallbackFiatRatesTest.aRateSavedAheadOfTheClockIsNoRate` *(new)*. That the note follows (`MarketKitWrapper.loadFallbackRate` reports the rate as missing) is not covered by tests. |
 | 28 | The cashier's orders stay in one file of the app's private files, `cashier/<account id>.json`; no account id can place it elsewhere. | other apps | `CashierLedgerStoreTest.theLedgerIsOneFileInTheCashierFolder` *(new)*, `CashierLedgerStoreTest.anAccountIdCannotLeadOutOfTheCashierFolder` *(new)*, `PrivacyRulesTest.exportsAreWrittenOnlyByTheExportActions` *(new)* (in the journal and cashier code, files are written in two places only). That the folder given is `Context.filesDir` (private to the app) is Android code: not covered by tests. |
 | 29 | The app's files are not copied to a cloud backup. | anyone with access to the user's backups | `PrivacyRulesTest.theAppKeepsItsFilesOutOfBackups` *(new)*: `android:allowBackup="false"` (upstream's setting), and no module turns it on. |
@@ -133,13 +133,13 @@ with this document.
 
 | # | Claim | About | Check |
 |---|---|---|---|
-| 47 | The voice says "payment received" and the tenge amount in words, nothing else: never the address, the memo, the invoice code, the shop, the order number or a txid. | bystander | `CashierVoiceTest.theVoiceSaysNothingButPaymentReceivedAndTheTengeAmount`, `CashierVoiceTest.theSentencesOfTheExamples`. |
+| 47 | The voice says "payment received" and the invoice's tenge amount in words, nothing else: never the address, the memo, the invoice code, the shop, the order number or a txid, and never "zero tenge". | bystander, cashier (a wrong amount said) | `CashierVoiceTest.theVoiceSaysNothingButPaymentReceivedAndTheTengeAmount`, `CashierVoiceTest.theSentencesOfTheExamples`, `CashierVoiceTest.theInvoiceAmountIsSaidNotTheZecReceivedTurnedBackIntoTenge` *(new)*, `CashierVoiceTest.zeroTengeIsNeverSaid` *(new)*. |
 | 48 | The speech is made on the phone: only an installed voice that needs no network is used, and the cashier code opens no network connection. | network observer, any server | `CashierVoiceTest.aVoiceThatNeedsTheNetworkOrIsNotInstalledDoesNotCount`, `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection`. That the engine keeps to what `Voice.isNetworkConnectionRequired` says is the engine's: not covered by tests. |
-| 49 | An order is announced once, and only when the open cashier screen sees it turn *Paid* (a late payment included); orders already paid when the screen opens stay silent. | cashier (a "paid" said for the wrong order) | `CashierAnnouncerTest.waitingThenPaidIsAnnouncedOnce`, `CashierAnnouncerTest.anOrderAlreadyPaidWhenTheScreenOpensIsNotAnnounced`, `CashierAnnouncerTest.nothingIsWatchedBeforeTheLedgerAndJournalAreRead`, `CashierAnnouncerTest.aLatePaymentOfAnExpiredOrderIsAnnounced`. |
+| 49 | "Payment received" is said only when the open cashier screen sees an order turn *Paid* with every payment mined (a late payment included), never for an unmined payment that may still drop out; orders already paid and mined when the screen opens stay silent. An order is announced once; if its payment drops out it is announced again only once paid and mined again. An announcement that could not be said yet (the engine starting, another screen in front) waits until it is said, but at most 2 minutes, and only while the order stays paid. | cashier (a "paid" said for an unpaid or the wrong order) | `CashierVoiceTest.anUnminedPaymentIsNeverSaidToBePaid` *(new)*, `CashierAnnouncerTest.waitingThenPaidIsAnnouncedOnce`, `CashierAnnouncerTest.anOrderAlreadyPaidWhenTheScreenOpensIsNotAnnounced`, `CashierAnnouncerTest.nothingIsWatchedBeforeTheLedgerAndJournalAreRead`, `CashierAnnouncerTest.aLatePaymentOfAnExpiredOrderIsAnnounced`, `CashierAnnouncerTest.anUnminedPaymentIsAnnouncedOnlyOnceMined` *(new)*, `CashierAnnouncerTest.aPaymentThatDropsOutIsNeverAnnouncedAndTheOrderIsAnnouncedWhenReallyPaid` *(new)*, `CashierAnnouncerTest.anOrderWhoseMinedPaymentIsUndoneIsAnnouncedAgainOnlyOnceMinedAgain` *(new)*, `CashierAnnounceQueueTest.anOrderPaidWhileNothingCouldSpeakIsKeptUntilSaid` *(new)*, `CashierAnnounceQueueTest.anOrderNoLongerSettledIsNotSaid` *(new)*, `CashierAnnounceQueueTest.anAnnouncementNotSaidWithinTwoMinutesIsDropped` *(new)*. That the engine reports an utterance said (`UtteranceProgressListener`) is Android code: not covered by tests. |
 
-**Count:** 49 claims. 36 are checked by unit tests in full and 11 in part (claims 1, 8, 14, 19,
-20, 21, 28, 32, 34, 40 and 48: the rest of each is listed below); 2 have no unit test (claims 9
-and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
+**Count:** 49 claims. 34 are checked by unit tests in full and 13 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 32, 34, 40, 48 and 49: the rest of each is listed below); 2 have no unit test
+(claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49) came
 with its own tests.
 
@@ -160,6 +160,9 @@ They were checked by reading the code; a device run or the SDK's own tests would
   without a seed, and the SDK needs the spending key to sign. Both need the SDK on a device.
 - **Claim 20**, the outgoing viewing key inside a UFVK: ZIP 316.
 - **Claim 21**, the sender stays hidden: a protocol property of shielded transactions.
+- **Claim 27**, the note: when the saved rate is too old and no reload succeeds,
+  `MarketKitWrapper.loadFallbackRate` reports the rate missing, which shows the "rate
+  unavailable" note under the balance.
 - **Claim 28**, the folder: the cashier page passes `applicationContext.filesDir`, private to the
   app on Android.
 - **Claim 34**, the retries after 5 s, 30 s and 2 min (`MarketKitWrapper`).
@@ -170,6 +173,9 @@ They were checked by reading the code; a device run or the SDK's own tests would
 - **Claim 48**, the engine: the voice is picked among those whose `isNetworkConnectionRequired`
   is false and that are installed; that the engine then synthesises on the phone is the
   engine's own behaviour. Nothing was heard on a device yet.
+- **Claim 49**, the engine's report: an announcement leaves the queue when the engine's
+  `UtteranceProgressListener` reports it done (or failed); one cut off because the screen closed
+  is not reported and is said again. `CashierSpeaker` is Android code.
 
 ## What the fork does not protect
 

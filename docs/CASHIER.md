@@ -78,8 +78,11 @@ after it appears on both days' reports with all its payments.
   amount received shown.
 - **Paid twice**: two transactions for one order add up, so the order shows *Overpaid* and *Paid
   twice*. Two halves of one invoice add up to *Paid*.
-- **Unconfirmed**: an unmined payment shows the status with *Unconfirmed* under it; the badge
-  turns green only when every payment of the order is mined.
+- **Waiting for confirmation**: an order paid in full by a payment that is not mined yet shows
+  *Waiting for confirmation* (yellow, no check mark), never *Paid*: an unmined transaction can
+  still expire and drop out. It turns *Paid ✓* (green) only when every payment of the order is
+  mined, and only then counts in the day's *paid* figure. Other statuses with an unmined payment
+  show *Unconfirmed* under them.
 - **Payment without an order** is listed under *Payments without an order*, with the reason:
   *No order with this code* (this shop, unknown code), *Memo names another shop* (another slug,
   including an order code of this wallet under another shop name), *No order memo* (plain memo or
@@ -124,15 +127,26 @@ payment came in and how much, so the cashier does not have to look at the screen
 | Russian | Оплата получена. Тысяча пятьсот тенге. |
 | English | Payment received. One thousand five hundred tenge. |
 
-- **When.** An order is announced when the open cashier screen sees it turn *Paid*, also when the
-  payment came after the invoice expired (*Paid after expiry*). It is said at the moment the badge
-  turns *Paid*, before the payment is mined; the screen still shows *Unconfirmed*. Orders already
-  paid when the screen opens are not announced, and no order is announced twice
-  (`CashierAnnouncer`, tests: `CashierAnnouncerTest`). *Underpaid* and *Overpaid* are not
-  announced: the cashier has to look.
-- **What.** "Payment received" and what came in, in tenge at the rate of issue, rounded to the
-  whole tenge and said in words. Nothing else: no address, memo, invoice code, shop name, order
-  number or txid (`CashierVoice`, tests: `CashierVoiceTest`).
+- **When.** An order is announced when the open cashier screen sees it turn *Paid* with every
+  payment mined, also when the payment came after the invoice expired (*Paid after expiry*).
+  Nothing is said while the payment is unmined: the screen shows *Waiting for confirmation* and
+  stays silent, since an unmined transaction can still drop out. Orders already paid and mined
+  when the screen opens are not announced; one whose payment was still unmined then is announced
+  once it is mined. An order is announced once; if its payment later drops out (an unmined
+  transaction expired, or a block was undone), it stops being *Paid* and is announced again only
+  when it is paid and mined again (`CashierAnnouncer`, tests: `CashierAnnouncerTest`).
+  *Underpaid* and *Overpaid* are not announced: the cashier has to look.
+- **Not lost, not late.** What settles while the speech engine is still starting, or while
+  another screen covers the cashier, waits in a queue and is said when the cashier screen can
+  speak again; it leaves the queue only once the engine reports it said (an utterance cut off
+  because the screen closed is said again). If it cannot be said within 2 minutes of settling it
+  is dropped: the badge has told the cashier by then, and a late "payment received" could be taken
+  for the customer now at the till (`CashierAnnounceQueue`, tests: `CashierAnnounceQueueTest`).
+  Turning the switch off empties the queue.
+- **What.** "Payment received" and the invoice's amount in tenge, as the cashier typed it, rounded
+  to the whole tenge and said in words: *Paid* means what came in is within half a tenge of it.
+  An amount that rounds to zero tenge is not said at all. Nothing else: no address, memo, invoice
+  code, shop name, order number or txid (`CashierVoice`, tests: `CashierVoiceTest`).
 - **Numbers in words.** `CashierNumberWords` says 0 to 999 999 999 in Kazakh, Russian and English
   (Russian: *тысяча / тысячи / тысяч*, feminine *одна, две тысячи*; *тенге* does not change),
   tests: `CashierNumberWordsTest`.
@@ -143,12 +157,14 @@ payment came in and how much, so the cashier does not have to look at the screen
 - **The switch.** *Announce payments aloud* under the Issue button, on by default, kept per shop
   name in the app's private preferences (`cashier_voice`).
 - **Lifetime.** Android's `TextToSpeech` is created when the cashier screen opens with the switch
-  on, and shut down when the screen closes or the switch is turned off. Nothing is announced
-  while another screen is in front.
+  on, and shut down when the screen closes or the switch is turned off. Nothing is said while
+  another screen is in front; what settled meanwhile is said on return (see *Not lost, not late*).
+  Closing the cashier ends its watch: an order paid while it is closed is not announced.
 
 Known limit: a payment that arrived while the screen was closed but that the wallet only finds
 while it catches up after the screen opened is announced then, since the screen sees it turn
-*Paid*. The speech has been checked by unit tests only; it has not been heard on a device yet.
+*Paid*. The speech has been checked by unit tests only; it has not been heard on a device yet,
+and the engine's callbacks that report an utterance said are Android code, not unit-tested.
 
 ## Storage
 

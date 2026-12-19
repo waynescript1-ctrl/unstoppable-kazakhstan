@@ -71,7 +71,6 @@ import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -87,7 +86,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val listState = rememberLazyListState()
-    val voiceState = cashierVoice(uiState.announce, viewModel.paidNow)
+    val voiceState = cashierVoice(uiState.announce, uiState.toAnnounce, viewModel::onAnnounced)
 
     HSScaffold(
         title = DebugZcashTestnetBadge.titled(stringResource(R.string.Zcash_Cashier_Title)),
@@ -320,15 +319,20 @@ private fun InvoiceQr(uri: String, description: String) {
     }
 }
 
-/** The speech engine, only while this screen is open and the switch is on; null when off. */
+/**
+ * The speech engine, only while this screen is open and the switch is on; null when off. The
+ * orders [toAnnounce] stay queued in the ViewModel until [onSaid] reports them said, so one that
+ * settles while the engine starts or another screen is in front is said when this one can speak.
+ */
 @Composable
-private fun cashierVoice(on: Boolean, paidNow: Flow<OrderState>): SpeakerState? {
+private fun cashierVoice(on: Boolean, toAnnounce: List<OrderState>, onSaid: (String) -> Unit): SpeakerState? {
     if (!on) return null
     val speaker = rememberCashierSpeaker(App.languageManager.currentLanguage)
-    LaunchedEffect(speaker) {
-        paidNow.collect(speaker::announce)
+    val state = speaker.state
+    LaunchedEffect(speaker, state, toAnnounce) {
+        if (state is SpeakerState.Ready) toAnnounce.forEach { speaker.announce(it, onSaid) }
     }
-    return speaker.state
+    return state
 }
 
 // the form, the divider, then the invoice just issued

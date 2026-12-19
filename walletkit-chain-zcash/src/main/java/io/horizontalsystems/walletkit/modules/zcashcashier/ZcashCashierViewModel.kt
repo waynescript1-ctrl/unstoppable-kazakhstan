@@ -11,9 +11,6 @@ import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -45,6 +42,8 @@ data class ZcashCashierUiState(
     val zReportFileName: String,
     val exportSha256: String?,
     val announce: Boolean,
+    /** Orders that settled while this screen watched and are not said yet; empty when the voice is off. */
+    val toAnnounce: List<OrderState>,
 )
 
 /**
@@ -78,10 +77,7 @@ class ZcashCashierViewModel(
     // order paid long ago would look as if it had just turned Paid
     private var entriesLoaded = false
     private val announcer = CashierAnnouncer()
-    private val _paidNow = MutableSharedFlow<OrderState>(extraBufferCapacity = ANNOUNCE_BUFFER)
-
-    /** Orders that turned Paid while this screen watched, when the voice is on; never replayed. */
-    val paidNow: SharedFlow<OrderState> = _paidNow.asSharedFlow()
+    private val announceQueue = CashierAnnounceQueue()
 
     init {
         viewModelScope.launch {
@@ -166,6 +162,12 @@ class ZcashCashierViewModel(
         emitState()
     }
 
+    /** The order with invoice [code] was said aloud (or cannot be said on this phone). */
+    fun onAnnounced(code: String) {
+        announceQueue.spoken(code)
+        emitState()
+    }
+
     fun onOrderTap(number: Int) {
         currentNumber = number
         emitState()
@@ -204,9 +206,10 @@ class ZcashCashierViewModel(
         val book = CashierDay.book(ledger, entries, now, zone)
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
         val announce = voiceSettings.isOn(ledger.shop)
-        // createState runs on the main thread with every new state, so each change is seen once
-        val paidNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
-        if (announce) paidNow.forEach { _paidNow.tryEmit(it) }
+        // createState runs on the main thread with every new state, so each change is seen once;
+        // what settled stays queued until the screen reports it said, even if no screen listens now
+        val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
+        if (announce) announceQueue.add(settledNow, now) else announceQueue.clear()
         return ZcashCashierUiState(
             shopInput = shopInput,
             shopValid = shopValid,
@@ -225,6 +228,7 @@ class ZcashCashierViewModel(
             zReportFileName = CashierZReport.fileName(ledger.shop.ifEmpty { "shop" }, date),
             exportSha256 = exportSha256,
             announce = announce,
+            toAnnounce = if (announce) announceQueue.pending(book.orders, now) else emptyList(),
         )
     }
 
@@ -245,7 +249,6 @@ class ZcashCashierViewModel(
         const val TAG = "zcash-cashier"
         const val TICK_MS = 15_000L
         const val CODE_ATTEMPTS = 3
-        const val ANNOUNCE_BUFFER = 8
     }
 }
 
