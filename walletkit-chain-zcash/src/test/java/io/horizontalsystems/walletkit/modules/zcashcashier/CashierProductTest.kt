@@ -22,6 +22,8 @@ class CashierProductTest {
         assertNull(CashierProducts.name("a".repeat(41)))
         assertNull(CashierProducts.name("   "))
         listOf("tea\u0000", "tea\u0007", "tea\u202Eaet", "te\u200Ba", "\u2066tea").forEach { assertNull(it, CashierProducts.name(it)) }
+        // tag characters (outside the 16-bit range), fillers, separators, invisible operators
+        listOf("tea\uDB40\uDC41", "te\u3164a", "te\u2028a", "te\u2062a", "tea\u180E").forEach { assertNull(it, CashierProducts.name(it)) }
     }
 
     @Test
@@ -72,6 +74,40 @@ class CashierProductTest {
         val text = CashierLedgerJson.encode(shop.withProduct("Шұбат", "1500")!!)
             .replace("\"priceKzt\":\"1500\"", "\"priceKzt\":\"-5\"")
         assertEquals(emptyList<CashierProduct>(), CashierLedgerJson.decode(text)!!.products)
+    }
+
+    @Test
+    fun aDamagedProductInTheFileIsDroppedAloneAndTheOrdersAreKept() {
+        val (sold, _) = shop.withProduct("Шұбат", "1500")!!.withProduct("Құрт", "800")!!
+            .issue(BigDecimal("1500"), rate, "7KQ2M9XD", NOW, HEIGHT, "Шұбат")!!
+        val text = CashierLedgerJson.encode(sold)
+        // a price that is no number, a product without a name, a product that is not an object
+        val damaged = listOf(
+            text.replace("\"priceKzt\":\"1500\"", "\"priceKzt\":\"abc\""),
+            text.replace("\"name\":\"Шұбат\",", ""),
+            text.replace("{\"name\":\"Шұбат\",\"priceKzt\":\"1500\"}", "42"),
+        )
+        damaged.forEach { file ->
+            val read = CashierLedgerJson.decode(file)!!
+            assertEquals(sold.orders, read.orders)
+            assertEquals(listOf(CashierProduct("Құрт", BigDecimal("800"))), read.products)
+        }
+        // products that are not a list at all: no products, every order kept
+        val notAList = text.replace(Regex("\"products\":\\[.*]"), "\"products\":\"x\"")
+        assertEquals(sold.orders, CashierLedgerJson.decode(notAList)!!.orders)
+        assertEquals(emptyList<CashierProduct>(), CashierLedgerJson.decode(notAList)!!.products)
+    }
+
+    @Test
+    fun anOrdersItemEditedInTheFileToHideCharactersIsDropped() {
+        val (sold, _) = shop.issue(BigDecimal("1500"), rate, "7KQ2M9XD", NOW, HEIGHT, "Шұбат")!!
+        val text = CashierLedgerJson.encode(sold)
+        listOf("Шұ\\u202Eбат", "Шұбат\\u0007", "a".repeat(41)).forEach { bad ->
+            val read = CashierLedgerJson.decode(text.replace("\"item\":\"Шұбат\"", "\"item\":\"$bad\""))!!
+            assertNull(read.orders.single().item)
+            assertEquals(sold.orders.single().code, read.orders.single().code)
+        }
+        assertEquals("Шұбат", CashierLedgerJson.decode(text)!!.orders.single().item)
     }
 
     private companion object {

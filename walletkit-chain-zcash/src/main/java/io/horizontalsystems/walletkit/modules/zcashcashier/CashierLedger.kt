@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.modules.zcashcashier
 
 import com.google.gson.JsonArray
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
@@ -77,8 +78,9 @@ data class CashierLedger(
     fun prune(cutoff: Long): CashierLedger = copy(orders = orders.filter { it.issuedAt >= cutoff })
 
     /**
-     * Whether [now] is more than [CLOCK_JUMP_SECONDS] after the newest order: the phone's clock may
-     * have jumped ahead, and pruning by it would drop every order. Then nothing is pruned.
+     * Whether [now] is more than [CLOCK_JUMP_SECONDS] ([KEEP_SECONDS]) after the newest order:
+     * pruning by this clock would drop even the newest order, so every order. The clock may have
+     * jumped ahead; then nothing is pruned (and nothing dropped is saved).
      */
     fun clockLooksAhead(now: Long): Boolean = orders.isNotEmpty() && now - orders.maxOf { it.issuedAt } > CLOCK_JUMP_SECONDS
 
@@ -105,8 +107,11 @@ data class CashierLedger(
         /** How long orders are kept on the phone: 35 days, enough for a monthly Z-report. */
         const val KEEP_SECONDS = 35 * 24 * 60 * 60L
 
-        /** A clock this far past the newest order is suspect: 60 days. */
-        const val CLOCK_JUMP_SECONDS = 60 * 24 * 60 * 60L
+        /**
+         * A clock this far past the newest order is suspect: as far as orders are kept, so a clock
+         * that would prune the newest order prunes nothing.
+         */
+        const val CLOCK_JUMP_SECONDS = KEEP_SECONDS
     }
 }
 
@@ -173,18 +178,26 @@ object CashierLedgerJson {
                         expiresAt = o.get("expiresAt").asLong,
                         // absent in a ledger saved before heights were kept
                         issuedHeight = o.get("issuedHeight")?.takeIf { !it.isJsonNull }?.asLong,
-                        item = o.get("item")?.takeIf { !it.isJsonNull }?.asString,
+                        // a name edited in the file to carry control or hidden characters is dropped
+                        item = o.get("item")?.takeIf { !it.isJsonNull }?.asString?.takeIf { CashierProducts.name(it) == it },
                     )
                 },
-                // absent in a ledger saved before products were kept
-                products = root.getAsJsonArray("products")?.map { element ->
-                    val p = element.asJsonObject
-                    CashierProduct(p.get("name").asString, BigDecimal(p.get("priceKzt").asString))
-                }.orEmpty().filter { CashierProducts.isValid(it) },
+                // absent in a ledger saved before products were kept; a damaged product is dropped
+                // alone, never the orders with it
+                products = (root.get("products") as? JsonArray)?.mapNotNull(::product).orEmpty()
+                    .filter { CashierProducts.isValid(it) },
             )
         }
     } catch (e: RuntimeException) {
         // a damaged or foreign file is not read; the caller starts a new ledger
+        null
+    }
+
+    @Suppress("SwallowedException", "TooGenericExceptionCaught")
+    private fun product(element: JsonElement): CashierProduct? = try {
+        val p = element.asJsonObject
+        CashierProduct(p.get("name").asString, BigDecimal(p.get("priceKzt").asString))
+    } catch (e: RuntimeException) {
         null
     }
 }

@@ -204,6 +204,21 @@ class FallbackFiatRatesTest {
     }
 
     @Test
+    fun loadedAtTellsWhenTheSavedRateWasLoadedEvenOnceItIsStale() {
+        assertNull(rates(MemoryStore()).loadedAt("KZT"))
+        assertNull(rates(MemoryStore(BigDecimal.ZERO, time)).loadedAt("KZT"))
+        val store = MemoryStore(BigDecimal("464.16"), time)
+        val r = rates(store)
+        assertEquals(time, r.loadedAt("KZT"))
+        assertNull(r.loadedAt("USD"))
+        time += FallbackFiatRates.MAX_RATE_AGE_MS + 1
+        // no longer a rate, but its date is still told: the screen says how old it is
+        assertNull(r.rate("KZT"))
+        assertEquals(store.updatedAt, r.loadedAt("KZT"))
+        assertEquals(0, calls)
+    }
+
+    @Test
     fun threeDaysIsTheMaximumAge() {
         assertEquals(3L * 24 * 60 * 60 * 1000, FallbackFiatRates.MAX_RATE_AGE_MS)
     }

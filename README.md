@@ -129,6 +129,7 @@ python3 .github/scripts/check_translations.py
 Expected results (last run 19 Dec 2026, JDK 21):
 
 - `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`.
+- What ran where, and what never ran: [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md).
 - Unit tests: `:walletkit:testDebugUnitTest` 811, `:walletkit-chain-zcash:testDebugUnitTest` 445, `:architecture-tests:test` 30; 1286 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
 - `check_translations.py`: `1871 strings checked against 10 locales` and `All strings are translated.`

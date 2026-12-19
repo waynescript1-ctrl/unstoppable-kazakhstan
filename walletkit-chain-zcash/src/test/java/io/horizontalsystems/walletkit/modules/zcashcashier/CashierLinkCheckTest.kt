@@ -31,6 +31,26 @@ class CashierLinkCheckTest {
     }
 
     @Test
+    fun anUppercaseSchemeAndAnAllCapitalsAddressAreTheSameInvoice() {
+        val uri = CashierInvoice.uri(ours, order)!!
+        val capitals = uri.replace("zcash:$ours", "ZCASH:${ours.uppercase()}")
+        assertEquals(CashierLinkCheck.Result.Matches(42), CashierLinkCheck.check(capitals, ours, orders))
+        assertEquals(CashierLinkCheck.Result.Matches(42), CashierLinkCheck.check(uri.replace("zcash:", "Zcash:"), ours, orders))
+        // bech32 never mixes case: half capitals is not this address
+        val mixed = ours.take(20).uppercase() + ours.drop(20)
+        assertEquals(CashierLinkCheck.Result.OtherAddress, CashierLinkCheck.check(uri.replace(ours, mixed), ours, orders))
+        assertEquals(CashierLinkCheck.Result.OtherAddress, CashierLinkCheck.check(link(thief).replace(thief, thief.uppercase()), ours, orders))
+    }
+
+    @Test
+    fun aTransparentAddressIsNeverMatchedInAnotherCase() {
+        val t = "tmXPAhqqGqUAU3yVTiE5dUQPKMbGXJ57B6C"
+        assertTrue(CashierLinkCheck.sameAddress(t, t))
+        assertFalse(CashierLinkCheck.sameAddress(t.uppercase(), t))
+        assertFalse(CashierLinkCheck.sameAddress(t.lowercase(), t))
+    }
+
+    @Test
     fun aLinkToAnotherAddressIsRefusedEvenWithTheOrdersAmountAndMemo() {
         val swapped = link(thief)
         assertEquals(CashierLinkCheck.Result.OtherAddress, CashierLinkCheck.check(swapped, ours, orders))

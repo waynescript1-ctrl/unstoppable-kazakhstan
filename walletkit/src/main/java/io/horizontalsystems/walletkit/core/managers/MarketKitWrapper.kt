@@ -208,6 +208,9 @@ class MarketKitWrapper(
     fun fiatRateUsable(currencyCode: String): Boolean =
         !fallbackRates.isFallback(currencyCode) || fallbackRates.rate(currencyCode) != null
 
+    /** When the saved fallback rate for [currencyCode] was loaded (epoch ms); null when none was. */
+    fun fallbackRateLoadedAt(currencyCode: String): Long? = fallbackRates.loadedAt(currencyCode)
+
     fun refreshCoinPrices(currencyCode: String) {
         ensureFallbackRate(currencyCode)
         marketKit.refreshCoinPrices(fallbackRates.apiCode(currencyCode))

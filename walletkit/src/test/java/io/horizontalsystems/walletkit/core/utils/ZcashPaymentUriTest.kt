@@ -73,6 +73,21 @@ class ZcashPaymentUriTest {
     }
 
     @Test
+    fun memoWithTagCharactersFillersSeparatorsOrInvisibleOperators_isRejected() {
+        val hidden = listOf(
+            "\uDB40\uDC41\uDB40\uDC51", // tag characters U+E0041, U+E0051: invisible ASCII copies
+            "\u2061", "\u2062", "\u2063", "\u2064", "\u180E", "\u3164", "\u115F", "\uFFA0",
+            "\u2028", "\u2029", "\u00AD",
+        )
+        hidden.forEach { control ->
+            assertRejected("zcash:$sapling?amount=1&memo=${encode("AQ1|baspana-almaty|QMG4${control}K8YH|pay 1".toByteArray(Charsets.UTF_8))}")
+            assertTrue(control, AddressUriParser.hasHiddenControl("tea$control"))
+        }
+        // a character outside the 16-bit range that is no format character is plain text
+        assertEquals(false, AddressUriParser.hasHiddenControl("chai \uD83C\uDF75 \u061Cسلام"))
+    }
+
+    @Test
     fun memoWithPersianJoinersOrEmojiSequences_isKept() {
         // U+200C in a Persian word, U+200D in an emoji family, U+200F in right-to-left text
         val memo = "صورت\u200Cحساب 👨\u200D👩\u200D👧 \u200Fسلام"

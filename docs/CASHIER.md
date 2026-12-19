@@ -10,6 +10,24 @@ Code: `walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/module
 Entry: Balance > ZEC of a wallet made from a viewing key > **Cashier**, the row under *Memo
 journal*. Wallets with a recovery phrase or a spending key do not have it.
 
+## Shift check
+
+At the top of the cashier screen five lines say whether the phone is ready for a shift
+(`CashierShiftCheck`). Each is green (✓), red (✕) or grey (•, not known yet), always with its
+own words, so the colour is never the only sign. Every check reads what the phone already holds;
+none asks a server.
+
+| Line | Green | Red |
+|------|-------|-----|
+| Phone clock | within 2 hours of the newest mined transaction's block time, and not past the tip's time estimated from that block (75 s a block) by more than 2 hours plus a tenth of the time since | earlier than that block by more than 2 hours, past the estimate, or the ledger already saw the date far ahead; grey without a block time or a known tip |
+| ₸ rate | the National Bank rate is usable (at most 3 days old) | missing or older |
+| ZEC price | priced at most 4 minutes ago, not more than a minute ahead | missing, older, or dated ahead |
+| Voice | the speech engine is ready with a Kazakh, Russian or English offline voice | no such voice; grey while the switch is off or the engine starts |
+| Synced | the wallet reports *Synced* | anything else |
+
+The lines inform; they block nothing by themselves. What blocks an invoice stays as described
+below (no current rate, no known tip, a public address).
+
 ## Invoice memo
 
 The invoice reuses the AQ1 donation shape (`docs/AQ1.md`) instead of a new format:
@@ -66,6 +84,15 @@ The Z-report does not list the product (its columns are unchanged).
   The National Bank rate the price was converted with must be usable too: one loaded more than
   3 days ago (every reload since failed) counts as no rate (`FallbackFiatRates.MAX_RATE_AGE_MS`),
   so the screen shows *rate unavailable* and no tenge invoice is issued.
+- **Where the rate comes from.** Under the amount a grey line names both sources and their age:
+  *ZEC price: price server, 2 min ago; ₸ rate: National Bank of Kazakhstan, 19.12.2026*
+  (`CashierRateSource`). The age is the price's own time against the phone's clock, in minutes,
+  then hours; a price dated more than a minute ahead says so instead of an age. The date is the
+  Almaty day the saved National Bank rate was loaded, shown even when that rate is too old to
+  use, so the cashier sees why there is no invoice. **Refresh** asks for a new price through the
+  wallet's usual path (`MarketKitWrapper.refreshCoinPrices`: the price server, and the National
+  Bank only when its saved rate is older than 12 hours); no other server is asked, and it can be
+  tapped once every 30 seconds.
 - The rate is **fixed in the order at the moment of issue**. Matching, the tolerance and the tenge
   value of what came in all use that rate, whatever the rate does later.
 - An invoice holds its rate for **12 blocks**, about 15 minutes at Zcash's 75-second block
@@ -78,11 +105,20 @@ The Z-report does not list the product (its columns are unchanged).
   decides. *Late* is judged by the block the payment was mined in (after `issuedHeight + 12`),
   never by its timestamp; an unmined payment is late once the tip has reached the expiry height,
   since it can only be mined after it (`CashierMatch.isLate`).
-- While the wallet does not know the tip (offline from the start), a waiting order stays
-  *Waiting*; a payment is still judged by its block once mined. Orders saved before heights were
+- While the wallet does not know the tip (after a restart offline, before the SDK has the
+  height), the phone's clock decides instead: an unpaid order is *Expired* 15 minutes after issue
+  (`expiresAt`), so an hours-old order never comes back as *Waiting* with its stale rate, and the
+  current invoice shows no QR, link, Copy or Share until the height is known (it says it waits
+  for the block height). Once the tip is known, blocks decide again. A payment is still judged by
+  its block once mined, and never called late while the tip is unknown. Orders saved before heights were
   kept (no `issuedHeight` in the file) keep the old 15-minute clock rule. The clock still decides
   which day's book an order is on (the day runs from local midnight on the phone), and an unpaid
   order still open by blocks stays on today's book whatever the clock says.
+- **Blocks on the order row** (`CashierBlocks`): a waiting order says *blocks left: about 7
+  (~9 min)* (its expiry height minus the tip, at 75 s a block, never more than 12, also after a
+  reorg below its issue height); a settled order says *paid · confirmations: 3 · block H* (H the
+  newest payment's block, confirmations = tip − H + 1). Nothing is said while the tip is unknown,
+  or while the tip is below the payment's block.
 - An unmined transaction has no block time; the wallet dates it with the phone's clock at every
   reading, a time that moves. The cashier takes no time for it at all: an unmined payment is on
   the day's book because it is unmined, judged late only by heights, and its Z-report row (as a
@@ -144,6 +180,48 @@ after it appears on both days' reports with all its payments.
   of showing *Underpaid, received 0*
   (`CashierMatchTest.aPaymentForTwoOrdersWithUnknownOutputsIsFlaggedAndNeverShowsTheSecondAsUnderpaid`).
 
+## Buyer receipt
+
+Once an order is paid in full (or more) and every payment of it is mined, the current invoice
+shows a receipt for the buyer (`CashierReceipt`):
+
+```
+Receipt · dukeni-almaty
+Order #42 · Шұбат 1 л
+1 500 ₸ · 0.006 ZEC
+Paid: 0.006 ZEC
+Transaction: a1b2c3d4…6d7e8f90
+Mined: 19.12.2026 14:05
+```
+
+- One *Transaction* line per payment, the id shortened to its first and last 8 characters; the
+  time is the newest payment's block time on the phone's time zone.
+- **Share** sends this text through the system share sheet, as the invoice link is shared;
+  **Show QR** draws a QR code of the same text for the buyer's camera. Nothing is saved.
+- It never carries the shop's address, the payment link, the memo or the invoice code: it says
+  what was paid, not where to pay or how to match a payment
+  (`CashierReceiptTest.theReceiptCarriesNoAddressNoMemoAndNoCode`).
+- No receipt while a payment is unmined, for an underpaid order, or for an order paid together
+  with other orders by one transaction (its split is a guess the cashier checks first).
+
+## Customer display, fee and refunds
+
+- **Show to customer** under the current invoice turns the whole screen to the buyer
+  (`CashierCustomerDisplay`): the order number and product, the tenge amount large, the ZEC below,
+  the QR, and once the order settles *✓ Paid* without a QR. It draws nothing else: no balance, no
+  history, no other order, no day's total. Back returns to the cashier. It is offered only while
+  the order waits with a verified link (shielded address, known height) or has settled; when the
+  order expires or the link is withdrawn the cashier screen comes back by itself.
+- **Network fee.** Under the QR: the customer's wallet adds a small network fee on top of the
+  amount. No number is given: the app has no ZIP-317 fee constant of its own; the payer's wallet
+  computes the fee. The invoice amount and label do not change.
+- **Refund of an overpaid order.** Once an *Overpaid* order's payments are mined, the invoice
+  shows how much came in above it (`CashierRefund.extra`) with *Copy amount*, and says that this
+  phone cannot send: it holds only a viewing key, and a shielded payment carries no address to
+  reply to. The owner sends the extra from the shop's spending wallet to an address the buyer
+  gives. Nothing is sent on its own, and no Send screen is opened from the cashier (a watch-only
+  wallet has none). No amount is offered for an order paid together with others.
+
 ## Swapped QR codes and links
 
 A QR code taped over the cashier's screen, or an invoice link edited after it was shared in a
@@ -188,6 +266,7 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 | paid_kzt_at_issue_rate | `paid_zec × rate_kzt_per_zec`, to the tiyn |
 | confirmed | `yes` when every payment is mined |
 | txids | its payments, separated by `;` |
+| product | the product it was issued for, empty for a typed amount or an unmatched row; added as the last column so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so a spreadsheet does not read it as a formula |
 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
 formula. The day runs from local midnight on the phone.
@@ -248,8 +327,8 @@ and the engine's callbacks that report an utterance said are Android code, not u
 
 Orders live in the app's private files, `cashier/<account id>.json`, written atomically (a
 temporary file, then a rename). Orders older than 35 days are dropped; the order counter keeps
-counting. If the phone's date is more than 60 days after the newest order, its clock may have
-jumped ahead and pruning by it would drop every order: then nothing is dropped and the cashier
+counting. If the phone's date is more than 35 days after the newest order, pruning by it would
+drop even the newest order, so every order; its clock may have jumped ahead: then nothing is dropped and the cashier
 screen says to check the date (`CashierLedgerTest.aClockThatJumpedFarAheadDropsNoOrder`). A file that cannot be read is renamed `.damaged` (`.damaged-2`, `-3`… when one is
 already there, so an earlier one is never replaced) and a new ledger starts; the cashier screen
 then says in red that the saved orders could not be read, that their file was kept, and that
@@ -293,6 +372,15 @@ private (salaries, suppliers) as the cashier account: anyone with the cashier ph
 Treat the UFVK as confidential (unlike a public fund such as Ashyq Qor, which publishes its key on
 purpose): whoever has it sees the shop's sales. If a cashier phone is lost, the money is safe but
 the sales history is not; move to a new account and a new viewing key.
+
+**Only a shielded address gets invoices.** Before the first state the screen checks the wallet's
+receive address (`CashierReceiver`): a Sapling address, or a Unified Address with an Orchard or
+Sapling receiver, is shielded; a transparent address, a Unified Address whose only receiver is
+transparent, or anything that cannot be told, counts as public. Then a red notice says payments
+to it are public, Issue and the products are disabled, `issue` itself refuses, and no invoice
+link or QR is shown, since such a payment would show sender and amount to everyone and carry no
+memo to match. The wallet's own receive address is reduced to its Orchard receiver when it has
+one, so a normal viewing key always passes.
 
 **What the customer sees.** The QR and link carry the shop's address, the ZEC amount, the memo
 (shop, code, order number, tenge amount) and a label in clear text. They are meant for the paying

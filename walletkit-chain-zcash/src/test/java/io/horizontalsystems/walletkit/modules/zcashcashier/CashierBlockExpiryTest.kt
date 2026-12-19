@@ -71,8 +71,15 @@ class CashierBlockExpiryTest {
     }
 
     @Test
-    fun whileTheTipIsUnknownTheOrderStaysWaiting() {
-        assertEquals(OrderStatus.Waiting, state(now = ISSUED + 86_400, tip = null).status)
+    fun whileTheTipIsUnknownTheClockDecidesExpiry() {
+        // after a restart offline the height is not known yet: an hours-old order is not Waiting
+        assertEquals(OrderStatus.Waiting, state(now = ISSUED + 60, tip = null).status)
+        assertEquals(OrderStatus.Waiting, state(now = ISSUED + 899, tip = null).status)
+        assertEquals(OrderStatus.Expired, state(now = ISSUED + 900, tip = null).status)
+        assertEquals(OrderStatus.Expired, state(now = ISSUED + 86_400, tip = null).status)
+        // once the height arrives, blocks decide again
+        assertEquals(OrderStatus.Waiting, state(now = ISSUED + 86_400, tip = HEIGHT + 3).status)
+        // a payment is never judged late without the tip
         assertFalse(state(tx("a", mined = null), now = ISSUED + 86_400, tip = null).late)
     }
 

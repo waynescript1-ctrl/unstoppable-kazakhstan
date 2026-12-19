@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.horizontalsystems.marketkit.models.CoinPrice
+import io.horizontalsystems.walletkit.core.AdapterState
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
+import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashNu8
 import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalEntry
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +32,16 @@ data class ZcashCashierUiState(
     val amountText: String,
     val amountKzt: BigDecimal?,
     val rateKztPerZec: BigDecimal?,
+    /** When the last price was priced (epoch seconds) and the tenge rate loaded (epoch ms): what the rate line tells. */
+    val priceTime: Long?,
+    val rateLoadedAtMs: Long?,
+    /** A refresh of the price may be asked now: at most one every [ZcashCashierViewModel.REFRESH_SECONDS]. */
+    val canRefresh: Boolean,
+    /** What the shift check reads: the chain tip, the newest block with a time, the tenge rate, the sync. */
+    val tipHeight: Long?,
+    val newestBlock: CashierShiftCheck.Block?,
+    val tengeRateUsable: Boolean,
+    val synced: Boolean,
     /** The wallet knows the chain tip: an invoice counts its time in blocks from it. */
     val heightKnown: Boolean,
     val previewZec: BigDecimal?,
@@ -56,6 +68,8 @@ data class ZcashCashierUiState(
     val products: List<CashierProduct>,
     /** Orders can be issued now (shop, rate and block height known), for the typed amount or a product. */
     val canIssueProduct: Boolean,
+    /** The wallet's address has no shielded receiver: payments to it are public, so no invoice is issued. */
+    val addressPublic: Boolean,
     /** The saved ledger could not be read: it was kept aside and numbering started again. */
     val ledgerDamaged: Boolean,
     /** The phone's date is far past the newest order: no old order was dropped; the date may be wrong. */
@@ -93,13 +107,18 @@ class ZcashCashierViewModel(
     private var price: CoinPrice? = null
     private var entries = emptyList<MemoJournalEntry>()
     private var tipHeight: Long? = null
+    private var newestBlock: CashierShiftCheck.Block? = null
     private var currentNumber: Int? = null
     private var exportSha256: String? = null
+    private var refreshedAt = 0L
 
     // nothing is written before the saved ledger is read: an early save would overwrite it
     private var loaded = false
     private var ledgerDamaged = false
     private var clockAhead = false
+
+    // null until checked: no invoice is issued before the address is known to be shielded
+    private var addressShielded: Boolean? = null
 
     // the voice listens only once the ledger and the journal were both read: before that, an
     // order paid long ago would look as if it had just turned Paid
@@ -109,6 +128,10 @@ class ZcashCashierViewModel(
 
     init {
         viewModelScope.launch {
+            // checked before the first state, so an invoice's link is never shown for a public address
+            addressShielded = withContext(Dispatchers.IO) {
+                CashierReceiver.isShielded(adapter.receiveAddress, ZcashNu8::hasShieldedReceiver)
+            }
             val saved = withContext(Dispatchers.IO) { store.load() }
             // a clock that jumped far ahead would drop every order: then nothing is dropped
             clockAhead = saved.clockLooksAhead(now())
@@ -126,6 +149,7 @@ class ZcashCashierViewModel(
                     // every incoming payment since the oldest order kept, not the journal's newest rows
                     val since = CashierJournal.since(ledger.orders, now())
                     entries = withContext(Dispatchers.Default) { adapter.memoJournal.cashierEntries(since) }
+                    newestBlock = withContext(Dispatchers.Default) { adapter.memoJournal.newestBlock() }
                     tipHeight = adapter.memoJournal.tipHeight
                     entriesLoaded = true
                     emitState()
@@ -139,6 +163,10 @@ class ZcashCashierViewModel(
                     price = it
                     emitState()
                 }
+        }
+        // the shift check shows whether the wallet is synced
+        viewModelScope.launch {
+            adapter.balanceStateUpdatedFlow.collect { emitState() }
         }
         // the announce queue ages with time alone (orders expire with blocks, which the journal flow brings)
         viewModelScope.launch {
@@ -170,7 +198,7 @@ class ZcashCashierViewModel(
      * name in the label) or else for the amount typed; false when it cannot.
      */
     suspend fun issue(product: CashierProduct? = null): Boolean = mutex.withLock {
-        if (!loaded) return false
+        if (!loaded || addressShielded != true) return false
         val amount = product?.priceKzt ?: CashierAmount.parseKzt(amountText) ?: return false
         val currentRate = usableRate(price, now()) ?: return false
         // the invoice's time is counted in blocks from the tip known now; without one, no invoice
@@ -218,6 +246,19 @@ class ZcashCashierViewModel(
         emitState()
     }
 
+    /**
+     * Asks for a new price through the wallet's usual path (`MarketKitWrapper.refreshCoinPrices`:
+     * the price server, and the National Bank only when its saved rate is older than 12 hours).
+     * No other server is asked; a tap within [REFRESH_SECONDS] of the last one does nothing.
+     */
+    fun onRefreshRates() {
+        val now = now()
+        if (now - refreshedAt in 0 until REFRESH_SECONDS) return
+        refreshedAt = now
+        viewModelScope.launch(Dispatchers.IO) { App.marketKit.refreshCoinPrices(KZT) }
+        emitState()
+    }
+
     fun onLinkCheckChange(value: String) {
         linkCheckText = value
         emitState()
@@ -262,7 +303,9 @@ class ZcashCashierViewModel(
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
         val announce = voiceSettings.isOn(ledger.shop)
         val address = adapter.receiveAddress
-        val link = current?.let { CashierInvoice.shown(address, it.order) }
+        // a public address gets no invoice, nor does an unknown tip (an invoice's time is in blocks)
+        val issuable = addressShielded == true && tipHeight != null
+        val link = current?.let { linkOf(it, address) }
         // createState runs on the main thread with every new state, so each change is seen once;
         // what settled stays queued until the screen reports it said, even if no screen listens now
         val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
@@ -273,12 +316,19 @@ class ZcashCashierViewModel(
             amountText = amountText,
             amountKzt = amount,
             rateKztPerZec = currentRate,
+            priceTime = price?.timestamp,
+            rateLoadedAtMs = App.marketKit.fallbackRateLoadedAt(KZT),
+            canRefresh = now - refreshedAt !in 0 until REFRESH_SECONDS,
+            tipHeight = tipHeight,
+            newestBlock = newestBlock,
+            tengeRateUsable = App.marketKit.fiatRateUsable(KZT),
+            synced = adapter.balanceState == AdapterState.Synced,
             heightKnown = tipHeight != null,
             previewZec = preview,
             nextNumber = ledger.nextNumber,
-            canIssue = shopValid && preview != null && tipHeight != null,
+            canIssue = issuable && shopValid && preview != null,
             products = ledger.products,
-            canIssueProduct = shopValid && currentRate != null && tipHeight != null,
+            canIssueProduct = issuable && shopValid && currentRate != null,
             current = current,
             currentUri = link?.uri,
             currentLinkFailed = link?.failed == true,
@@ -292,10 +342,18 @@ class ZcashCashierViewModel(
             exportSha256 = exportSha256,
             announce = announce,
             toAnnounce = if (announce) announceQueue.pending(book.orders, now) else emptyList(),
+            addressPublic = addressShielded == false,
             ledgerDamaged = ledgerDamaged,
             clockAhead = clockAhead,
         )
     }
+
+    /**
+     * The link of [current], only for a shielded address (a public one's payment would carry no
+     * memo and show everything) and a known tip (whether it still holds its rate is told in blocks).
+     */
+    private fun linkOf(current: OrderState, address: String): CashierInvoice.Shown? =
+        if (addressShielded == true && tipHeight != null) CashierInvoice.shown(address, current.order) else null
 
     class Factory(
         private val adapter: ZcashAdapter,
@@ -309,11 +367,13 @@ class ZcashCashierViewModel(
             ZcashCashierViewModel(adapter, coinUid, CashierLedgerStore(filesDir, accountId), voiceSettings) as T
     }
 
-    private companion object {
-        const val KZT = "KZT"
-        const val TAG = "zcash-cashier"
-        const val TICK_MS = 15_000L
-        const val CODE_ATTEMPTS = 3
+    companion object {
+        /** The shortest time between two refreshes the cashier asks for. */
+        const val REFRESH_SECONDS = 30L
+        private const val KZT = "KZT"
+        private const val TAG = "zcash-cashier"
+        private const val TICK_MS = 15_000L
+        private const val CODE_ATTEMPTS = 3
     }
 }
 

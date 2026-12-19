@@ -1,0 +1,107 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.horizontalsystems.designkit.components.ButtonSize
+import io.horizontalsystems.designkit.components.ButtonVariant
+import io.horizontalsystems.designkit.components.HSButton
+import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.modules.zcashcashier.CashierShiftCheck.Item
+import io.horizontalsystems.walletkit.modules.zcashcashier.CashierShiftCheck.Mark
+import io.horizontalsystems.walletkit.ui.compose.components.body_leah
+import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
+import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
+import io.horizontalsystems.walletkit.ui.compose.components.caption_remus
+
+/** Where the invoice rate comes from and how old it is, with a refresh through the wallet's usual price path. */
+@Composable
+internal fun RateSourceLine(priceTime: Long?, rateLoadedAtMs: Long?, canRefresh: Boolean, onRefresh: () -> Unit) {
+    val context = LocalContext.current
+    val words = CashierRateSource.Words(
+        line = { age, date -> context.getString(R.string.Zcash_Cashier_RateSource, age, date) },
+        justNow = stringResource(R.string.Zcash_Cashier_PriceAgeNow),
+        minutes = { context.getString(R.string.Zcash_Cashier_PriceAgeMinutes, it) },
+        hours = { context.getString(R.string.Zcash_Cashier_PriceAgeHours, it) },
+        ahead = stringResource(R.string.Zcash_Cashier_PriceAgeAhead),
+        noPrice = stringResource(R.string.Zcash_Cashier_PriceNone),
+        noRate = stringResource(R.string.Zcash_Cashier_TengeRateNone),
+    )
+    // recomposed with every state the screen gets (at least every 15 seconds), so the age moves on
+    val text = CashierRateSource.text(priceTime, System.currentTimeMillis() / 1000, rateLoadedAtMs, words)
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        caption_grey(text = text, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
+        HSButton(
+            variant = ButtonVariant.Secondary,
+            size = ButtonSize.Small,
+            title = stringResource(R.string.Button_Refresh),
+            enabled = canRefresh,
+            onClick = onRefresh,
+        )
+    }
+}
+
+/** The shift checklist: one line per check, green, red or grey, each with its own words and a sign. */
+@Composable
+internal fun ShiftCheck(uiState: ZcashCashierUiState, voiceState: SpeakerState?) {
+    val rows = CashierShiftCheck.rows(
+        CashierShiftCheck.Input(
+            now = System.currentTimeMillis() / 1000,
+            newestBlock = uiState.newestBlock,
+            tipHeight = uiState.tipHeight,
+            clockAhead = uiState.clockAhead,
+            tengeRateUsable = uiState.tengeRateUsable,
+            priceTime = uiState.priceTime,
+            voice = if (uiState.announce) voiceState else null,
+            synced = uiState.synced,
+        )
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        body_leah(stringResource(R.string.Zcash_Cashier_Shift_Title), modifier = Modifier.semantics { heading() })
+        rows.forEach { row ->
+            val text = stringResource(rowText(row))
+            when (row.mark) {
+                Mark.Ok -> caption_remus("✓ $text")
+                Mark.Bad -> caption_lucian("✕ $text")
+                Mark.Unknown -> caption_grey("• $text")
+            }
+        }
+    }
+}
+
+// a check with no grey state (the rate, the price, the sync) is red while not known
+private fun rowText(row: CashierShiftCheck.Row): Int =
+    ROW_TEXT[row.item to row.mark] ?: ROW_TEXT.getValue(row.item to Mark.Bad)
+
+private val ROW_TEXT = mapOf(
+    (Item.Clock to Mark.Ok) to R.string.Zcash_Cashier_Shift_ClockOk,
+    (Item.Clock to Mark.Bad) to R.string.Zcash_Cashier_Shift_ClockBad,
+    (Item.Clock to Mark.Unknown) to R.string.Zcash_Cashier_Shift_ClockUnknown,
+    (Item.TengeRate to Mark.Ok) to R.string.Zcash_Cashier_Shift_TengeRateOk,
+    (Item.TengeRate to Mark.Bad) to R.string.Zcash_Cashier_Shift_TengeRateBad,
+    (Item.Price to Mark.Ok) to R.string.Zcash_Cashier_Shift_PriceOk,
+    (Item.Price to Mark.Bad) to R.string.Zcash_Cashier_Shift_PriceBad,
+    (Item.Voice to Mark.Ok) to R.string.Zcash_Cashier_Shift_VoiceOk,
+    (Item.Voice to Mark.Bad) to R.string.Zcash_Cashier_Shift_VoiceBad,
+    (Item.Voice to Mark.Unknown) to R.string.Zcash_Cashier_Shift_VoiceUnknown,
+    (Item.Synced to Mark.Ok) to R.string.Zcash_Cashier_Shift_SyncedOk,
+    (Item.Synced to Mark.Bad) to R.string.Zcash_Cashier_Shift_SyncedBad,
+)

@@ -3,6 +3,7 @@ package io.horizontalsystems.walletkit.modules.zcashcashier
 import io.horizontalsystems.walletkit.core.utils.AddressUriParser
 import io.horizontalsystems.walletkit.core.utils.AddressUriResult
 import io.horizontalsystems.walletkit.entities.AddressUri
+import java.util.Locale
 
 /**
  * Whether a payment link really is one of this cashier's invoices: the guard against a swapped QR
@@ -36,12 +37,23 @@ object CashierLinkCheck {
         val amount = (uri?.amount as? AddressUri.Amount.Decimals)?.value
         return when {
             uri == null -> Result.NotALink
-            ownAddress.isEmpty() || uri.address != ownAddress -> Result.OtherAddress
+            ownAddress.isEmpty() || !sameAddress(uri.address, ownAddress) -> Result.OtherAddress
             order == null -> Result.NoOrder
             memo == order.memo && amount != null && amount.compareTo(order.amountZec) == 0 -> Result.Matches(order.number)
             else -> Result.Changed(order.number)
         }
     }
+
+    /**
+     * [address] is [own]: the same text, or, for a bech32 address (Unified or Sapling), the same
+     * address written all in capitals, as an alphanumeric QR code carries it. Bech32 refuses mixed
+     * case, and a transparent (base58) address is case-sensitive: neither is ever matched loosely.
+     */
+    fun sameAddress(address: String, own: String): Boolean =
+        address == own ||
+            (bech32Prefixes.any { own.startsWith(it) } && address == address.uppercase(Locale.ROOT) && address.lowercase(Locale.ROOT) == own)
+
+    private val bech32Prefixes = listOf("u1", "utest1", "zs1", "ztestsapling1")
 
     private fun parse(text: String): AddressUri? =
         text.takeIf { it.isNotEmpty() }
