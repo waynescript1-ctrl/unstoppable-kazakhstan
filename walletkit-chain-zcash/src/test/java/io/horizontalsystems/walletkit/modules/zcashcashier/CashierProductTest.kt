@@ -111,6 +111,20 @@ class CashierProductTest {
     }
 
     @Test
+    fun aProductEditedInTheFileBeyondWhatCouldBeAddedIsDropped() {
+        val text = CashierLedgerJson.encode(shop.withProduct("Шұбат", "1500")!!.withProduct("Құрт", "800")!!)
+        val edits = listOf(
+            text.replace("\"priceKzt\":\"1500\"", "\"priceKzt\":\"0\""),
+            text.replace("\"priceKzt\":\"1500\"", "\"priceKzt\":\"100000000.01\""),
+            text.replace("\"name\":\"Шұбат\"", "\"name\":\"Шұ\\u202Eбат\""),
+            text.replace("\"name\":\"Шұбат\"", "\"name\":\"${"a".repeat(41)}\""),
+        )
+        edits.forEach { file ->
+            assertEquals(file, listOf(CashierProduct("Құрт", BigDecimal("800"))), CashierLedgerJson.decode(file)!!.products)
+        }
+    }
+
+    @Test
     fun aPriceWithMoreThanTwoDecimalsInTheFileIsDroppedAndNeverIssued() {
         // the memo's note carries tenge to the tiyn; a price edited to a third decimal would make
         // the invoice ask for one amount and its memo name another
