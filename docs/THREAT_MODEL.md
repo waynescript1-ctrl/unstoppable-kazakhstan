@@ -193,14 +193,21 @@ with this document.
 |---|---|---|---|
 | 65 | The cashier's code names no host and no URL. The sources it takes data from name only these hosts: lightwalletd `zec.rocks`, `na.`, `sa.`, `eu.`, `ap.zec.rocks`, `us.` and `eu.zec.stardust.rest` (upstream's list) and `testnet.zec.rocks` (testnet builds); the ZEC price from the market API `api-dev.blocksdecoded.com` (debug builds, the rc4 APK included) or `api.blocksdecoded.com` (release); the tenge rate from `nationalbank.kz`. Issuing an order, its memo and link, the amount and rate, tips, products, the link check, matching, the receipt, the Z-report and the shift QR are computed by code (and the project files it imports) that imports no network package, uses none of the app's network services and has no suspend function. | network observer, any server | `CashierNetworkSurfaceTest.theCashierCodeNamesNoHost` *(new)*, `CashierNetworkSurfaceTest.theCashiersSourcesReachOnlyTheListedHosts` *(new)*, `CashierNetworkSurfaceTest.orderLinkReceiptAndZReportAreComputedWithoutTheNetwork` *(new)*. Partly: the tests read the source, not the traffic; see below. |
 
-**Count:** 65 claims. 37 are checked by unit tests in full and 26 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60, 61, 64 and 65: the rest of each is listed below); 2 have no unit test
+### Cashier warnings that are never silent
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 66 | While the wallet's own address is not known yet, no link passes the cashier's check, its own invoice link included, and the warning says the wallet's address is not ready instead of saying the link pays another address; text that is no Zcash link at all is still called no link. | the cashier, who would otherwise be told that a good QR code was swapped | `CashierLinkCheckTest.withoutAnAddressOfItsOwnTheCashierPassesNoLink`. Partly: the warning's text on screen is Compose code; see below. |
+| 67 | When the cashier's orders cannot be written to the app's files, the cashier screen shows a red line, *Orders could not be saved on this phone*, until a save works again; a save that works never reports a failure. | the shop, whose orders not saved would be gone after a restart | `CashierLedgerStoreTest.aLedgerThatCouldNotBeSavedIsReportedUntilASaveWorks` *(new)*, `CashierLedgerStoreTest.aSaveThatWorksNeverReportsAFailure` *(new)*. Partly: the red line is Compose code; see below. |
+
+**Count:** 67 claims. 37 are checked by unit tests in full and 28 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60, 61, 64, 65, 66 and 67: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
 expiry claim (50), the swapped-link claim (51), the leftovers claim (52), the products claim (53), the receipt, address and customer
 display claims (54 to 56), the strict ZIP-321 claim (57) and the tips and quiet signal claims
 (58 and 59), the shop link, shift QR and minimum claim (60) and the screenshot and clock claim
-(61), the remainder claim (62), the ledger file claim (63) the pasted-link claim (64) and the network surface claim (65) came with their own tests.
+(61), the remainder claim (62), the ledger file claim (63), the pasted-link claim (64), the network surface claim (65) and the claim on orders not saved (67) came with their own tests; the claim on an address not ready (66) came with a test changed to expect it.
 
 ## Not covered by tests
 
@@ -273,6 +280,10 @@ They were checked by reading the code; a device run or the SDK's own tests would
   a lightwalletd server the user adds in the settings is reached as well; and the price and the
   rate reach their servers through the wallet's own loaders, which run for the whole app, not only
   while the cashier is open.
+- **Claim 66**, the screen: `ZcashCashierLinkCheck` turns the check's result into the red line
+  under the pasted link (Compose code).
+- **Claim 67**, the screen: `ZcashCashierScreen` shows the red line while
+  `CashierLedgerStore.saveFailed` is set, and a screen reader announces it at once (Compose code).
 
 ## What the fork does not protect
 
