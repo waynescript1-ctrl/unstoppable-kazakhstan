@@ -78,11 +78,12 @@ The same rules are tested one by one in `CashierLinkCheckTest`, `Zip321StrictTes
 ## The QR code holds the link
 
 `CashierQrRoundTripTest` encodes each of the five links above that pass (four orders and the
-remainder) as the cashier screen does: the same library (qrose 1.1.2) at the same error
-correction (`MediumHigh`, which qrose encodes as level Q), black modules on white with a quiet
-zone. ZXing, the decoder of the wallet's own scanner, reads the pixels back. The text read must
-be byte for byte the link, at level Q, and the check must give it the same verdict. Both libraries
-were already in the build; the test adds none.
+remainder) at the error correction level the cashier screen sets: the screen asks its QR library,
+qrose 1.1.2, for `MediumHigh`, which qrose encodes as level Q (read from qrose's bytecode). The
+test encodes with ZXing at level Q, not with qrose, whose encoder is internal to it; black modules
+on white with a quiet zone. ZXing, the decoder of the wallet's own scanner, reads the pixels back.
+The text read must be byte for byte the link, at level Q, and the check must give it the same
+verdict. ZXing was already in the build; the test adds no library.
 
 ```
 ./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests '*CashierQrRoundTripTest'
@@ -93,6 +94,7 @@ were already in the build; the test adds none.
 
 - That a real phone draws the QR only after this check: that is Compose code
   ([THREAT_MODEL.md](THREAT_MODEL.md), claim 51).
+- That qrose draws the same symbol: the test checks the content at the screen's level, not qrose's own encoder.
 - That a camera reads the QR off a screen: the test reads clean pixels, not a photo. In the live
   runs the order links were pasted, not scanned; of the cashier's QR codes, only order #12's
   remainder QR was decoded

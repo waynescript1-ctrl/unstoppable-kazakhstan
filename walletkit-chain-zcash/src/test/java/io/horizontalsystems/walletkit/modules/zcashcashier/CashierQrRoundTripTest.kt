@@ -6,9 +6,9 @@ import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.ResultMetadataType
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
-import io.github.alexzhirkevich.qrose.options.QrCodeMatrix
-import io.github.alexzhirkevich.qrose.qrcode.ErrorCorrectionLevel
-import io.github.alexzhirkevich.qrose.qrcode.QRCode
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.google.zxing.qrcode.encoder.ByteMatrix
+import com.google.zxing.qrcode.encoder.Encoder
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -16,10 +16,12 @@ import java.math.BigDecimal
 import java.math.MathContext
 
 /**
- * The QR code the cashier screen draws for an invoice or a remainder (InvoiceQr) holds the link
- * byte for byte: each order and remainder link of cashierLinkExamples.tsv is encoded by the same
- * library at the same error correction, read back by ZXing (the decoder of the wallet's own
- * scanner), and checked again. No camera and no screen: the modules are turned into pixels here.
+ * A QR code of an invoice or a remainder link holds the link byte for byte: each order and
+ * remainder link of cashierLinkExamples.tsv is encoded at the error correction level the cashier
+ * screen sets (InvoiceQr asks qrose for MediumHigh, which qrose 1.1.2 encodes as level Q), read
+ * back by ZXing (the decoder of the wallet's own scanner), and checked again. The encoder here is
+ * ZXing's, not qrose's: qrose's encoder is internal to it. No camera and no screen: the modules
+ * are turned into pixels here.
  */
 class CashierQrRoundTripTest {
     private val rows = requireNotNull(javaClass.classLoader?.getResourceAsStream(FILE)) { "$FILE not found" }
@@ -43,16 +45,17 @@ class CashierQrRoundTripTest {
         return ShopOrder(row[1].toInt(), SHOP, row[2], kzt, kzt.divide(zec, MathContext.DECIMAL64), zec, 0, EXPIRES)
     }
 
-    // InvoiceQr asks qrose for QrErrorCorrectionLevel.MediumHigh, which qrose 1.1.2 encodes as Q
-    private fun encode(text: String): QrCodeMatrix = QRCode(text, ErrorCorrectionLevel.Q).encode()
+    // level Q: what InvoiceQr's QrErrorCorrectionLevel.MediumHigh is in qrose 1.1.2
+    // no character set hint: the links are ASCII, encoded in byte mode without an ECI header
+    private fun encode(text: String): ByteMatrix = Encoder.encode(text, ErrorCorrectionLevel.Q).matrix
 
     // dark modules black on white, as InvoiceQr draws them, with a quiet zone of 4 modules
-    private fun pixels(matrix: QrCodeMatrix): RGBLuminanceSource {
-        val side = (matrix.size + 2 * QUIET) * SCALE
+    private fun pixels(matrix: ByteMatrix): RGBLuminanceSource {
+        val side = (matrix.width + 2 * QUIET) * SCALE
         val image = IntArray(side * side) { WHITE }
-        for (x in 0 until matrix.size) {
-            for (y in 0 until matrix.size) {
-                if (matrix.get(x, y) == QrCodeMatrix.PixelType.DarkPixel) paint(image, side, x, y)
+        for (x in 0 until matrix.width) {
+            for (y in 0 until matrix.height) {
+                if (matrix.get(x, y) == DARK) paint(image, side, x, y)
             }
         }
         return RGBLuminanceSource(side, side, image)
@@ -66,7 +69,7 @@ class CashierQrRoundTripTest {
         }
     }
 
-    private fun decode(matrix: QrCodeMatrix) = QRCodeReader().decode(
+    private fun decode(matrix: ByteMatrix) = QRCodeReader().decode(
         BinaryBitmap(HybridBinarizer(pixels(matrix))),
         mapOf(DecodeHintType.CHARACTER_SET to "UTF-8"),
     )
@@ -100,7 +103,7 @@ class CashierQrRoundTripTest {
     @Test
     fun theOrderQrHoldsTheLinkTheCashierBuilds() {
         orders.forEach { order ->
-            val link = CashierInvoice.uri(own, order)
+            val link = requireNotNull(CashierInvoice.uri(own, order)) { "no link for order ${order.number}" }
             assertEquals("order ${order.number}", link, decode(encode(link)).text)
         }
     }
@@ -114,5 +117,6 @@ class CashierQrRoundTripTest {
         const val SCALE = 4
         const val WHITE = 0xFFFFFFFF.toInt()
         const val BLACK = 0xFF000000.toInt()
+        const val DARK: Byte = 1
     }
 }
