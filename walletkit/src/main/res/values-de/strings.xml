@@ -2132,6 +2132,7 @@
     <string name="Zcash_Cashier_PaidOf">%1$d von %2$d bezahlt</string>
     <string name="Zcash_Cashier_ZReport">Z-Bericht (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 des letzten Z-Berichts</string>
+    <string name="Zcash_Cashier_ShiftHours">Erste Bestellung %1$s, letzte %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Heute keine Bestellungen</string>
     <string name="Zcash_Cashier_Unmatched">Zahlungen ohne Bestellung</string>
     <string name="Zcash_Cashier_ShowInvoice">Rechnung anzeigen</string>

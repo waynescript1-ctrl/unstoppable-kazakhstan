@@ -2115,6 +2115,7 @@
     <string name="Zcash_Cashier_PaidOf">%1$d از %2$d پرداخت شده</string>
     <string name="Zcash_Cashier_ZReport">گزارش Z (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 آخرین گزارش Z</string>
+    <string name="Zcash_Cashier_ShiftHours">نخستین سفارش %1$s، آخرین %2$s</string>
     <string name="Zcash_Cashier_NoOrders">امروز سفارشی نیست</string>
     <string name="Zcash_Cashier_Unmatched">پرداخت‌های بدون سفارش</string>
     <string name="Zcash_Cashier_ShowInvoice">نمایش صورت‌حساب</string>

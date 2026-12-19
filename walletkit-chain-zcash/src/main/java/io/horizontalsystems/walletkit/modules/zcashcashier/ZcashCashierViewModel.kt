@@ -237,7 +237,9 @@ class ZcashCashierViewModel(
     suspend fun shiftReport(): String {
         val now = now()
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
-        return withContext(Dispatchers.Default) { CashierShiftQr.of(ledger.shop.ifEmpty { "shop" }, CashierDay.of(now, zone), book) }
+        val date = CashierDay.of(now, zone)
+        val hours = CashierShiftHours.of(ledger.orders, date, zone)
+        return withContext(Dispatchers.Default) { CashierShiftQr.of(ledger.shop.ifEmpty { "shop" }, date, book, hours) }
     }
 
     /** The tip for the next invoice, in percent: one of [CashierTip.PERCENTS]; anything else is ignored. */
@@ -411,7 +413,11 @@ class ZcashCashierViewModel(
             linkCheck = checkPasted(address, book.orders),
             orders = book.orders,
             unmatched = book.unmatched,
-            summary = CashierZReport.summary(book, CashierReconcile.of(book, entries, date, zone)),
+            summary = CashierZReport.summary(
+                book,
+                CashierReconcile.of(book, entries, date, zone),
+                CashierShiftHours.of(ledger.orders, date, zone),
+            ),
             date = date,
             zReportFileName = CashierZReport.fileName(ledger.shop.ifEmpty { "shop" }, date),
             exportSha256 = exportSha256,

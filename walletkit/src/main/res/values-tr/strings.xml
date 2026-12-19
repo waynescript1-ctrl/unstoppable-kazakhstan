@@ -2128,6 +2128,7 @@
     <string name="Zcash_Cashier_PaidOf">%2$d siparişten %1$d ödendi</string>
     <string name="Zcash_Cashier_ZReport">Z raporu (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">Son Z raporunun SHA-256 değeri</string>
+    <string name="Zcash_Cashier_ShiftHours">İlk sipariş %1$s, son sipariş %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Bugün sipariş yok</string>
     <string name="Zcash_Cashier_Unmatched">Siparişsiz ödemeler</string>
     <string name="Zcash_Cashier_ShowInvoice">Faturayı göster</string>
