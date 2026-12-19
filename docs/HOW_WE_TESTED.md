@@ -8,10 +8,10 @@ names its test; this page says how far those tests reach.
 | Module | Command | Last full run |
 |--------|---------|---------------|
 | `walletkit` | `./gradlew :walletkit:testDebugUnitTest` | 829 tests, all pass |
-| `walletkit-chain-zcash` | `./gradlew :walletkit-chain-zcash:testDebugUnitTest` | 503 tests, all pass |
+| `walletkit-chain-zcash` | `./gradlew :walletkit-chain-zcash:testDebugUnitTest` | 508 tests, all pass |
 | `architecture-tests` | `./gradlew :architecture-tests:test` | 30 tests, all pass |
 
-The last full run of each module (19 Dec 2026, JDK 21) gave 1362 tests, none failing, with
+The last full run of each module (19 Dec 2026, JDK 21) gave 1367 tests, none failing, with
 `detekt` clean and every string translated: `walletkit` at commit `bea56c548` (strict ZIP-321
 links), `walletkit-chain-zcash` and `architecture-tests` with the tips and the quiet signal.
 
