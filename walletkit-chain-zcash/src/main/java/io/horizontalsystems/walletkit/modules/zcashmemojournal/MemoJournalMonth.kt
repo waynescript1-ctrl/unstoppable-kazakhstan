@@ -61,6 +61,9 @@ object MemoJournalMonth {
 
     fun fileName(month: YearMonth) = "memo-journal-month-$month.csv"
 
+    /** The month after [month], but never past [current]: a report of a month to come is empty. */
+    fun next(month: YearMonth, current: YearMonth): YearMonth = minOf(month.plusMonths(1), current)
+
     private fun zec(value: BigDecimal): String =
         if (value.signum() == 0) "0" else value.stripTrailingZeros().toPlainString()
 

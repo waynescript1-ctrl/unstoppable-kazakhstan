@@ -106,4 +106,10 @@ class MemoJournalMonthTest {
     fun theFileIsNamedForItsMonth() {
         assertEquals("memo-journal-month-2026-12.csv", MemoJournalMonth.fileName(december))
     }
+
+    @Test
+    fun theNextMonthStopsAtTheCurrentOne() {
+        assertEquals(december, MemoJournalMonth.next(YearMonth.of(2026, 11), december))
+        assertEquals(december, MemoJournalMonth.next(december, december))
+    }
 }

@@ -2037,6 +2037,11 @@
         <item quantity="other">%1$d işlem</item>
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">Son dışa aktarımın SHA-256 değeri</string>
+    <string name="Zcash_MemoJournal_MonthReport">Aylık rapor</string>
+    <string name="Zcash_MemoJournal_MonthReportDescription">Ayın gelen, giden ve bakiye değişimi ZEC olarak, yalnızca bloğa girmiş işlemler, SHA-256 ile CSV olarak. Not ve tenge yok: uygulama geçmiş tarihlerin tenge kurunu saklamaz.</string>
+    <string name="Zcash_MemoJournal_MonthReportExport">Aylık raporu dışa aktar</string>
+    <string name="Zcash_MemoJournal_PreviousMonth">Önceki ay</string>
+    <string name="Zcash_MemoJournal_NextMonth">Sonraki ay</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Kampanya: %1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">Kontrol simgesi eşleşmiyor</string>
     <string name="Zcash_MemoJournal_A11yReceived">Alındı: %1$s</string>

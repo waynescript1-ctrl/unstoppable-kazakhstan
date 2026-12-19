@@ -9,9 +9,12 @@ import io.horizontalsystems.walletkit.modules.zcashmemojournal.JournalExpiry
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoDirection
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournal
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalEntry
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalMonth
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import java.time.YearMonth
+import java.time.ZoneId
 
 /** What the memo journal reads from a Zcash wallet. */
 class ZcashMemoJournalSource(
@@ -43,6 +46,17 @@ class ZcashMemoJournalSource(
         return transactionsProvider.allTransactions()
             .filterNot { JournalExpiry.expired(it.minedHeight, it.expiryHeight?.toLong(), tip) }
             .filter { CashierJournal.wanted(it.isIncoming, it.minedHeight, it.timestamp, since) }
+            .map(::entry)
+    }
+
+    /**
+     * The mined transactions of [month] in [zone], without the journal's cap of
+     * [MemoJournal.MAX_ENTRIES] rows, so a busy month is not cut short. Newest first.
+     */
+    fun monthEntries(month: YearMonth, zone: ZoneId): List<MemoJournalEntry> {
+        val window = MemoJournalMonth.window(month, zone)
+        return transactionsProvider.allTransactions()
+            .filter { it.minedHeight != null && it.timestamp in window }
             .map(::entry)
     }
 

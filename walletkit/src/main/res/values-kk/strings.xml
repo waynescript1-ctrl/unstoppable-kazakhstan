@@ -621,6 +621,11 @@
     <string name="Balance_Zcash_Shielded">Қорғалған</string>
     <string name="Send_DialogMemoHint">Мемо</string>
     <string name="Zcash_MemoJournal_ExportHash">Соңғы экспорттың SHA-256 хэші</string>
+    <string name="Zcash_MemoJournal_MonthReport">Айлық есеп</string>
+    <string name="Zcash_MemoJournal_MonthReportDescription">Айдың кірісі, шығысы және баланс өзгерісі ZEC-пен, тек блокқа енген транзакциялар, SHA-256 хэшімен бірге CSV ретінде. Мемо да, теңге де жоқ: қолданба өткен күндердің теңге бағамын сақтамайды.</string>
+    <string name="Zcash_MemoJournal_MonthReportExport">Айлық есепті экспорттау</string>
+    <string name="Zcash_MemoJournal_PreviousMonth">Алдыңғы ай</string>
+    <string name="Zcash_MemoJournal_NextMonth">Келесі ай</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Науқан: %1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">Бақылау таңбасы сәйкес емес</string>
     <string name="Zcash_MemoJournal_A11yReceived">Алынды: %1$s</string>
