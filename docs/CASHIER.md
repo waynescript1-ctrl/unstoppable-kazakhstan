@@ -209,7 +209,16 @@ after it appears on both days' reports with all its payments.
   less than one zatoshi (`CashierAmount.tolerance`); *Underpaid* / *Overpaid* otherwise, with the
   amount received shown.
 - **Paid twice**: two transactions for one order add up, so the order shows *Overpaid* and *Paid
-  twice*. Two halves of one invoice add up to *Paid*.
+  twice*. Two halves of one invoice add up to *Paid*, marked *Paid in parts* (not *Paid twice*).
+- **Remainder of an underpaid order.** An *Underpaid* order's card says *Short by X ZEC (≈ Y ₸).
+  Do not hand over the goods yet.* (tenge at the rate of issue) and offers *QR for the remainder*:
+  a ZIP-321 request to this wallet for exactly the missing ZEC with the order's own memo, so the
+  second payment adds up with the first (`CashierRemainder`). Like an invoice, the link is shown
+  only after it reads back as that remainder: the link check accepts it as *the remainder of order
+  #n* only while that order is short by exactly that amount, and calls any other amount a changed
+  invoice. A remainder paid after the invoice's blocks ran out still adds up and is marked late.
+  No remainder is offered for an order paid together with others (the split is a guess) (tests:
+  `CashierRemainderTest`).
 - **Overpaid counts as paid** once every payment is mined: the customer paid at least the
   invoice, so the order shows *Overpaid ✓* (still red, with what came in), counts in the day's
   *paid* orders and is announced (`OrderState.settled`, tests:
@@ -269,7 +278,12 @@ Mined: 19.12.2026 14:05
   the QR, and once the order settles *✓ Paid* without a QR. It draws nothing else: no balance, no
   history, no other order, no day's total. Back returns to the cashier. It is offered only while
   the order waits with a verified link (shielded address, known height) or has settled; when the
-  order expires or the link is withdrawn the cashier screen comes back by itself.
+  order expires or the link is withdrawn the cashier screen comes back by itself. Its words are
+  in Kazakh and then Russian, whatever the app's language (the amounts once; *Back* stays in the
+  app's language for the cashier).
+- **Screen kept on** while the invoice QR, the remainder QR or the customer display is shown
+  (`KeepScreenOn`: the view's keep-screen-on flag, no permission), so the phone does not go dark
+  while the buyer scans. Not covered by tests: it is a Compose effect.
 - **Network fee.** Under the QR: the customer's wallet adds a small network fee on top of the
   amount. No number is given: the app has no ZIP-317 fee constant of its own; the payer's wallet
   computes the fee. The invoice amount and label do not change.
