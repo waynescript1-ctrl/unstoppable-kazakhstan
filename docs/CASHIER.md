@@ -240,6 +240,13 @@ numbering starts again from 1. If the file cannot be moved aside, nothing is sav
 Nothing is sent
 anywhere: the Z-report leaves the phone only through the Android share sheet.
 
+When the wallet is deleted (Manage Wallets), its ledger file, a temporary file left by a crash
+and every `.damaged` copy are deleted with the wallet's Zcash data, and so is the voice switch of
+its shop unless another wallet's ledger uses the same shop name
+(`CashierLedgerStore.clearAccount`). A journal CSV or Z-report written to the app's cache for the
+share sheet is deleted at the next app start, not right after sharing, since the app picked in
+the share sheet may still be reading it.
+
 ## Security
 
 Each claim of this section, with the observer it is about and the test that checks it, is in

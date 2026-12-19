@@ -144,11 +144,18 @@ with this document.
 | 50 | An invoice expires by block height, 12 blocks after the chain tip known at issue, never by the phone's clock: moving the clock forward does not expire an order and moving it back does not revive one. A payment is *late* when mined after the expiry height (an unmined one once the tip is there), whatever its timestamp; it still pays the order and is flagged. Without a known tip no invoice is issued. An unmined payment carries no time, so the clock-dated time the wallet gives it at each reading decides nothing. | cashier or payer who moves a phone's clock (a stale rate accepted, or a valid invoice refused) | `CashierBlockExpiryTest.waitingUntilTheTipReachesTheExpiryHeight` *(new)*, `CashierBlockExpiryTest.movingThePhoneClockForwardDoesNotExpireAnOrder` *(new)*, `CashierBlockExpiryTest.movingThePhoneClockBackDoesNotReviveAnExpiredOrder` *(new)*, `CashierBlockExpiryTest.aPaymentMinedAfterTheExpiryHeightStillPaysButIsLateWhateverItsTimestamp` *(new)*, `CashierBlockExpiryTest.aPaymentMinedInTimeIsNotLateWhateverItsTimestamp` *(new)*, `CashierBlockExpiryTest.anUnminedPaymentIsLateOnlyOnceTheTipReachedTheExpiryHeight` *(new)*, `CashierBlockExpiryTest.whileTheTipIsUnknownTheOrderStaysWaiting` *(new)*, `CashierLedgerTest.anOrderKeepsTheBlockHeightOfIssueAndExpiresTwelveBlocksLater` *(new)*, `CashierLedgerTest.noOrderWithoutABlockHeight` *(new)*. `CashierMatchTest.anUnminedPaymentCarriesNoTimeSoTwoReadingsGiveTheSameBook` *(new)*. Orders saved before heights were kept follow the old clock rule (`CashierBlockExpiryTest.anOrderSavedBeforeHeightsWereKeptStillFollowsItsClockTime` *(new)*). That the tip given is the SDK's `latestHeight` is Android code: not covered by tests. |
 | 51 | A cashier invoice's QR and link are shown, copied or shared only after the link reads back, through the wallet's own ZIP-321 parser, as exactly that order paid to this wallet's address (address, amount, memo); otherwise nothing is shown. A pasted link is checked the same way: one paying another address, or naming an order with another amount or memo, or naming no order, or refused by the ZIP-321 rules, is a red warning with no way to accept it. | whoever swaps the cashier's QR code or edits a shared link (payment sent elsewhere or for less) | `CashierLinkCheckTest.theInvoiceLinkReadsBackAsItsOrder` *(new)*, `CashierLinkCheckTest.aLinkToAnotherAddressIsRefusedEvenWithTheOrdersAmountAndMemo` *(new)*, `CashierLinkCheckTest.aLinkWithTheOrdersMemoButAnotherAmountIsChanged` *(new)*, `CashierLinkCheckTest.aLinkWithTheOrdersCodeButAnotherNoteIsChanged` *(new)*, `CashierLinkCheckTest.aLinkToThisCashierNamingNoOrderIsNoOrder` *(new)*, `CashierLinkCheckTest.whatIsNotAnAcceptedZcashLinkIsNotALink` *(new)*, `CashierLinkCheckTest.withoutAnAddressOfItsOwnTheCashierPassesNoLink` *(new)*. That the screen hides the QR when the check fails and shows the warning is Compose code: not covered by tests. A customer's wallet does not run this check (it does not know the shop's address). |
 
-**Count:** 51 claims. 33 are checked by unit tests in full and 16 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50 and 51: the rest of each is listed below); 2 have no unit test
+### Cashier leftovers on the phone
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 52 | Deleting a wallet deletes the cashier's files of it (the ledger, a crash's temporary file, every `.damaged` copy) and the voice switch of its shop when no other wallet's ledger uses that shop name. Exported CSV files (journal and Z-report) left in the app's cache are deleted at the next app start. | whoever gets the phone after the wallet was deleted | `CashierLedgerStoreTest.deletingAWalletRemovesItsLedgerItsLeftoversAndItsVoiceSwitch` *(new)*, `CashierLedgerStoreTest.theVoiceSwitchOfAShopAnotherWalletStillUsesIsKept` *(new)*, `MemoJournalCsvShareTest.exportsLeftFromAnEarlierRunAreDeletedAtStart` *(new)*. That the app calls them (`ZcashChainPlugin.clearAccountData` when an account is deleted, `ZcashChainPlugin.onAppStart`) is app code: not covered by tests. An export stays in the cache until the next start, while the receiving app may read it. |
+
+**Count:** 52 claims. 33 are checked by unit tests in full and 17 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51 and 52: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
-expiry claim (50) and the swapped-link claim (51) came with their own tests.
+expiry claim (50), the swapped-link claim (51) and the leftovers claim (52) came with their own
+tests.
 
 ## Not covered by tests
 
@@ -194,6 +201,8 @@ They were checked by reading the code; a device run or the SDK's own tests would
 - **Claim 51**, the screen: `ZcashCashierScreen` draws the QR and the Copy/Share buttons only
   from `currentUri`, which the ViewModel sets only when `CashierInvoice.verified` passes
   (Compose and ViewModel code). The check runs on the phone and sends nothing.
+- **Claim 52**, the calls: `AccountManager` passes deleted account ids to `AccountCleaner`, which
+  calls each chain's `clearAccountData`; the Zcash plugin's `onAppStart` runs at app start.
 
 ## What the fork does not protect
 

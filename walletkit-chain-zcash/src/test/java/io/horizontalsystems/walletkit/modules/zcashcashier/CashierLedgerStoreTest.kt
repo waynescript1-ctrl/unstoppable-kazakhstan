@@ -100,4 +100,45 @@ class CashierLedgerStoreTest {
         assertThrows(IOException::class.java) { store.save(ledger) }
         assertEquals("{", File(dir, "account-1.json").readText())
     }
+
+    private class FakeVoice : CashierVoiceSettings {
+        val forgotten = mutableListOf<String>()
+        override fun isOn(shop: String) = true
+        override fun set(shop: String, on: Boolean) = Unit
+        override fun forget(shop: String) {
+            forgotten += shop
+        }
+    }
+
+    @Test
+    fun deletingAWalletRemovesItsLedgerItsLeftoversAndItsVoiceSwitch() {
+        val filesDir = tmp.newFolder("files")
+        CashierLedgerStore(filesDir, "account-1").save(ledger)
+        File(filesDir, "cashier/account-1.json.tmp").writeText("half")
+        File(filesDir, "cashier/account-1.json.damaged").writeText("bad")
+        File(filesDir, "cashier/account-1.json.damaged-2").writeText("bad")
+        CashierLedgerStore(filesDir, "account-2").save(CashierLedger().withShop("other-shop"))
+        val voice = FakeVoice()
+
+        CashierLedgerStore.clearAccount(filesDir, "account-1", voice)
+
+        assertEquals(listOf("cashier/account-2.json"), filesUnder(filesDir).map { it.replace(File.separatorChar, '/') })
+        assertEquals(listOf("dukeni-almaty"), voice.forgotten)
+    }
+
+    @Test
+    fun theVoiceSwitchOfAShopAnotherWalletStillUsesIsKept() {
+        val filesDir = tmp.newFolder("files")
+        CashierLedgerStore(filesDir, "account-1").save(ledger)
+        CashierLedgerStore(filesDir, "account-2").save(CashierLedger().withShop("dukeni-almaty"))
+        val voice = FakeVoice()
+
+        CashierLedgerStore.clearAccount(filesDir, "account-1", voice)
+
+        assertEquals(listOf("cashier/account-2.json"), filesUnder(filesDir).map { it.replace(File.separatorChar, '/') })
+        assertEquals(emptyList<String>(), voice.forgotten)
+        // a wallet that never opened the cashier: nothing to do
+        CashierLedgerStore.clearAccount(filesDir, "account-3", voice)
+        assertEquals(emptyList<String>(), voice.forgotten)
+    }
 }

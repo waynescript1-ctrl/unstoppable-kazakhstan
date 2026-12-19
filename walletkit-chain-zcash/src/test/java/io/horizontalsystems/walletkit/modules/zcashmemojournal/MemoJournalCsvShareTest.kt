@@ -56,4 +56,18 @@ class MemoJournalCsvShareTest {
         assertTrue(provider.contains("android:exported=\"false\""))
         assertTrue(provider.contains("@xml/zcash_memo_journal_paths"))
     }
+
+    @Test
+    fun exportsLeftFromAnEarlierRunAreDeletedAtStart() {
+        val cache = tmp.newFolder("cache")
+        MemoJournalCsvShare.writeFile(cache, "a\r\n", "z-report-dukeni-almaty-2026-12-19.csv")
+        File(cache, "other.txt").writeText("not ours")
+
+        MemoJournalCsvShare.clearExports(cache)
+
+        assertEquals(emptyList<String>(), File(cache, MemoJournalCsvShare.DIR).list()!!.toList())
+        assertTrue(File(cache, "other.txt").exists())
+        // nothing exported yet: nothing to do
+        MemoJournalCsvShare.clearExports(tmp.newFolder("empty"))
+    }
 }

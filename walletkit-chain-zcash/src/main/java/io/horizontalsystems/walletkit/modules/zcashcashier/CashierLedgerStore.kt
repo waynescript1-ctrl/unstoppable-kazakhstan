@@ -48,6 +48,26 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
         }
     }
 
+    /**
+     * Deletes every file of this ledger: the ledger, a temporary file left by a crash and every
+     * `.damaged` copy. Returns the shop name the ledger carried, or null when none could be read.
+     */
+    fun deleteAll(): String? {
+        val shop = if (file.exists()) {
+            try {
+                CashierLedgerJson.decode(file.readText())?.shop
+            } catch (_: IOException) {
+                null
+            }
+        } else {
+            null
+        }
+        file.parentFile?.listFiles()
+            ?.filter { it.name == file.name || it.name == file.name + ".tmp" || it.name.startsWith(file.name + ".damaged") }
+            ?.forEach { it.delete() }
+        return shop
+    }
+
     // a rename never replaces an earlier damaged file: the first free name is taken
     private fun keepAside(): Boolean {
         val target = (1..MAX_DAMAGED).asSequence()
@@ -57,10 +77,31 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
         return file.renameTo(target)
     }
 
-    private companion object {
-        const val DIR = "cashier"
-        const val MAX_DAMAGED = 100
+    companion object {
+        private const val DIR = "cashier"
+        private const val MAX_DAMAGED = 100
 
-        fun safeName(id: String) = id.map { if (it.isLetterOrDigit() || it == '-') it else '_' }.joinToString("")
+        /** The shop names of the ledgers left in [filesDir]. */
+        fun shops(filesDir: File): Set<String> =
+            File(filesDir, DIR).listFiles { f -> f.name.endsWith(".json") }.orEmpty()
+                .mapNotNull { f ->
+                    try {
+                        CashierLedgerJson.decode(f.readText())?.shop
+                    } catch (_: IOException) {
+                        null
+                    }
+                }
+                .toSet()
+
+        /**
+         * Removes what the cashier kept for a wallet that is being deleted: its ledger files, and
+         * the voice switch of its shop unless another wallet's ledger has the same shop.
+         */
+        fun clearAccount(filesDir: File, accountId: String, voice: CashierVoiceSettings) {
+            val shop = CashierLedgerStore(filesDir, accountId).deleteAll()
+            if (!shop.isNullOrEmpty() && shop !in shops(filesDir)) voice.forget(shop)
+        }
+
+        private fun safeName(id: String) = id.map { if (it.isLetterOrDigit() || it == '-') it else '_' }.joinToString("")
     }
 }

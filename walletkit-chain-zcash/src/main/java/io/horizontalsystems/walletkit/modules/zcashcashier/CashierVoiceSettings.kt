@@ -7,6 +7,9 @@ import android.content.SharedPreferences
 interface CashierVoiceSettings {
     fun isOn(shop: String): Boolean
     fun set(shop: String, on: Boolean)
+
+    /** Forgets the switch of [shop]: its wallet was deleted. */
+    fun forget(shop: String)
 }
 
 /** The switch in the app's private preferences, `cashier_voice`, one key per shop name. */
@@ -17,6 +20,10 @@ class CashierVoicePrefs(private val preferences: SharedPreferences) : CashierVoi
 
     override fun set(shop: String, on: Boolean) {
         preferences.edit().putBoolean(key(shop), on).apply()
+    }
+
+    override fun forget(shop: String) {
+        preferences.edit().remove(key(shop)).apply()
     }
 
     private fun key(shop: String) = "announce:$shop"

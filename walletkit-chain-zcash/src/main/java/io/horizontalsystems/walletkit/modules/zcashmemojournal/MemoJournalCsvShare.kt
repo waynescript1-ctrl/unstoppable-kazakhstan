@@ -43,6 +43,15 @@ internal object MemoJournalCsvShare {
         return file to MemoJournalExport.sha256(bytes)
     }
 
+    /**
+     * Deletes every export left in [cacheDir]: run at app start, so a journal CSV or Z-report
+     * shared earlier does not stay on the phone. Not right after sharing: the app picked in the
+     * share sheet may still be reading it.
+     */
+    fun clearExports(cacheDir: File) {
+        File(cacheDir, DIR).listFiles()?.forEach { it.delete() }
+    }
+
     /** The share sheet for [export]; its text is the checksum line, so the hash travels with the file. */
     fun chooser(export: MemoJournalExportFile, title: String): Intent {
         val send = Intent(Intent.ACTION_SEND).apply {

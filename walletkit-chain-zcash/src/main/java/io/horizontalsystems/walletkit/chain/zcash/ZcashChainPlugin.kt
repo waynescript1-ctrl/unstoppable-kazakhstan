@@ -32,6 +32,9 @@ import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.SendTran
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
 import io.horizontalsystems.walletkit.modules.receive.ReceivePage
+import io.horizontalsystems.walletkit.modules.zcashcashier.CashierLedgerStore
+import io.horizontalsystems.walletkit.modules.zcashcashier.CashierVoicePrefs
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalCsvShare
 import io.horizontalsystems.walletkit.modules.receive.ZcashAddressTypeSelectPage
 import io.horizontalsystems.walletkit.modules.send.address.EnterAddressValidator
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.ZcashMemoJournalCell
@@ -140,6 +143,8 @@ class ZcashChainPlugin(
         )
 
     override suspend fun onAppStart() {
+        // a journal CSV or Z-report shared in an earlier run does not stay in the cache
+        withContext(Dispatchers.IO) { MemoJournalCsvShare.clearExports(context().cacheDir) }
         // The testnet debug switch uses one fixed testnet server; the mainnet list is not probed.
         if (ZcashNetworkSelector.isTestnet) return
         val manager = endpointManager()
@@ -208,6 +213,8 @@ class ZcashChainPlugin(
 
     override fun clearAccountData(accountId: String) {
         ZcashAdapter.clear(accountId)
+        // the cashier's orders and voice switch of a deleted wallet
+        CashierLedgerStore.clearAccount(App.instance.filesDir, accountId, CashierVoicePrefs(App.instance))
     }
 
     override suspend fun prepareRescan(wallet: Wallet) {
