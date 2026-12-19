@@ -1,14 +1,50 @@
-# Unstoppable Wallet — Unstoppable Kazakhstan edition
+# Unstoppable Wallet: Unstoppable Kazakhstan edition
 
 > **What stays hidden:** who paid the shop or the fund. The payment is shielded Zcash, and its memo (order or campaign, donor code) travels encrypted inside it.\
 > **What can be checked:** whoever holds the payee's viewing key sees every payment with its memo and the order or campaign it pays: the shop owner for the shop, and anyone for the Ashyq Qor fund, which publishes its key. A cashier phone with that key cannot spend.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
+**Step 2 of the path of one donation** ([docs/path-of-money.svg](docs/path-of-money.svg)): the wallet that pays in tenge terms. The other steps are separate submissions: 1 [zip321-kit](https://github.com/waynescript1-ctrl/zip321-kit), 3 [zingo-zns-profile](https://github.com/waynescript1-ctrl/zingo-zns-profile), 4 [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor), 5 [Mör](https://github.com/waynescript1-ctrl/mor). The fund's own link for its testnet donation (0.01 TAZ to `auyl-mektep`) is read by this wallet's strict ZIP-321 parser with its address, amount and memo (`CashierFundLinkTest`); that donation was paid from the fund's own donor wallet, not from this app.
+
+## What is proven / what is not
+
+Proven, each by the test or recorded run named:
+
+- Payment links are read strictly: 123 of the 147 zip321-kit vectors agree, 8 more are refused on purpose, and a link like `amount=1%30` is refused instead of read as 10 ZEC (`Zip321ConformanceTest`, `Zip321StrictTest`; section 6).
+- A cashier order is *Paid* only by a received note carrying its memo, at the rate of issue, and only *Paid ✓* once every payment is mined (`CashierPaidOnlyByNotesTest`, `CashierMatchTest`).
+- An order expires by block height, 12 blocks after issue; moving the phone's clock neither expires nor revives it (`CashierBlockExpiryTest`).
+- A swapped QR or an edited link (other address, other amount or memo) is flagged by *Check a payment link*, and an invoice's own link is shown only if it reads back as its order (`CashierLinkCheckTest`, `CashierAdversarialTest`).
+- The same day gives the same Z-report bytes and SHA-256, no memo text reaches it, and no cell starts a spreadsheet formula (`CashierZReportTest`).
+- The memo journal and the cashier open no network connection, and memo and rate code log only fixed text (`PrivacyRulesTest`).
+- Release builds ignore the testnet switch (`./gradlew :app:checkReleaseHasNoTestnetSwitch`).
+- On an ARM emulator with the testnet build and the fund's viewing key: sync, the rate, an order issued with its QR, the order turning *Expired*, and the Z-report export with its SHA-256 ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#emulator-runs-arm-emulator-debug-build)).
+
+Not proven:
+
+- No end-to-end payment of a cashier invoice is recorded yet (QR paid from another wallet → *Paid ✓* → Z-report row); no txid of one exists.
+- Not run on a physical phone; the talking cashier has not been heard on a device.
+- Keep-screen-on, the remainder QR and the bilingual customer display are not covered by tests as drawn on screen: only the text they carry is (`CashierCustomerDisplayTest`, `CashierRemainderTest`); Compose drawing is not unit-tested.
+- Features added after the emulator run (rate source line, shift check, receipt, customer display and later) were not run on the emulator.
+- Addresses inside a link are checked by the Zcash SDK on the Send screen, which the JVM tests do not run (15 zip321-kit vectors invalid only by their address pass the URI parser).
+
+## Try the cashier (2 minutes after sync)
+
+1. Download `unstoppable-kazakhstan-debug-testnet.apk` (156 MB) from [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc3) and check its SHA-256: `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164`.
+2. `adb install -r unstoppable-kazakhstan-debug-testnet.apk` on an ARM phone or emulator with Android 9 or later. It runs on Zcash testnet (a ZCASH TESTNET label is shown) and holds no real funds.
+3. *Manage Wallets* > *Watch Wallet* with a testnet viewing key, for example the Ashyq Qor fund's (`infra/fund.ufvk.txt` in the [Ashyq Qor repository](https://github.com/waynescript1-ctrl/ashyq-qor), birthday 4752783). Wait until the wallet is synced.
+4. *Balance* > ZEC > *Cashier*. Type the shop name `dukeni-almaty`.
+5. Under *Products*, add `Шұбат 1 л` at price `1500` (*Add product*), then tap it: the amount shows `≈ … ZEC`, order #1 gets its QR, and *Show to customer* turns the screen to the buyer.
+6. Leave the order unpaid: it shows *Waiting*, then *Expired* 12 blocks later.
+7. Paste the order's link into *Check a payment link* with its amount changed: the warning turns red.
+8. Paying the QR from another testnet wallet should turn the order *Waiting for confirmation*, then *Paid ✓*. This end-to-end payment is not recorded yet.
+
+rc3 is commit `883b4f692`; features added after it (the remainder QR, Hide totals and later) need a build from source (section 4).
+
 An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/unstoppable-wallet-android) for the Zcash Build Weekend ([buildz.cash](https://buildz.cash)). Branch: `kazakhstan-edition`. Only our changes: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). Full feature notes, screenshots and video: [FORK_README.md](FORK_README.md). The upstream README is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md). Who can use it, what it costs and what it protects: [docs/ADOPTER_VALUE.md](docs/ADOPTER_VALUE.md).
 
 ## 1. Team
 
-- Begzat Amangeldi (Wayne), solo — role: developer.
+- Begzat Amangeldi (Wayne), solo; role: developer.
 
 ## 2. Project Description
 
@@ -195,7 +231,7 @@ The same pull request carries the fix for a link like `zcash:<addr>?amount=1%30`
 
 ## Existing work and AI assistance
 
-- **Upstream (not ours):** Unstoppable Wallet (Horizontal Systems) — the whole wallet, its Zcash support included; see License and credits.
+- **Upstream (not ours):** Unstoppable Wallet (Horizontal Systems): the whole wallet, its Zcash support included; see License and credits.
 - **Ours:** every commit on this branch after the upstream base named in *Before and during the event*.
 - **AI:** The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
 

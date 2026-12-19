@@ -182,6 +182,14 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `
 - `CashierLinkCheckTest`: 9 tests (the invoice link reads back as its order; a link to another address refused even with the order's amount and memo; the order's memo with another amount, or its code with another note, reported as changed; a link to this cashier naming no order; what is not an accepted `zcash:` link; no link without an address of the cashier's own)
 - `CashierBlockExpiryTest`: 9 tests (an order waits until the tip reaches its expiry height; moving the phone clock forward or back neither expires nor revives an order; a payment mined after the expiry height pays but is late, one mined in time is not, whatever its timestamp; an unmined payment is late only once the tip reached the height; an unknown tip keeps the order waiting; an order saved before heights were kept follows its clock time; the day keeps an order open by blocks)
 - `CashierJournalTest`: 3 tests (payments read from before the oldest order; an incoming payment read however many rows the wallet has; outgoing and older transactions not read)
+- `CashierBlocksTest`: 5 tests (the blocks a waiting invoice has left; no more than twelve after a reorg below its issue height; a settled order's confirmations; nothing counted without a tip or below the payment's block; no block line for an underpaid order or one without a height)
+- `CashierShiftCheckTest`: 9 tests (the phone clock against the estimated tip time: plausible, behind the newest block, far past the estimate, not known without a block time or tip; the 10-minute check against a recent block of a synced wallet and when it judges; the price fresh for four minutes and not dated ahead; the voice ready only with a language; the rows in order)
+- `CashierRateSourceTest`: 4 tests (the price's age in whole minutes then hours; a price dated ahead within the skew and beyond it; the rate's date as the day in Almaty; the line naming both sources)
+- `CashierReceiverTest`: 5 tests (a transparent address is public; Sapling is shielded; a Unified address is shielded only with an Orchard or Sapling receiver; what cannot be told counts as public; a cancelled check is no answer)
+- `CashierCustomerDisplayTest`: 3 tests (a waiting order shows its amounts, number and QR only; a settled order shows Paid without a QR; nothing without an order, a link, or a waiting or settled state)
+- `CashierFeeHintTest`: 2 tests (the fee hint in every language with no amount; the fee does not change the invoice amount or label)
+- `CashierReceiptTest`: 6 tests (a mined payment gives the buyer a receipt; no address, memo or code in it; none before mining or while underpaid; none for a payment shared with other orders; an overpaid order lists every transaction; a short id kept whole)
+- `CashierRefundTest`: 2 tests (the extra is what came in above the invoice; no refund amount unless overpaid and mined)
 - `MemoJournalCsvShareTest`: 5 tests (exports left from an earlier run deleted at start, an export is one file in the cache's export folder, replaces the last one, cannot leave the folder; the file provider shares that folder only and is not exported)
 
 `architecture-tests`:
@@ -267,10 +275,6 @@ The debug-only Zcash testnet switch stays in `kazakhstan-edition`. The `pr/memo-
 
 The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
 
----
-
-<sub><i>«Адамшылықтың алды — махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>
-
 ## Try it
 
 Debug build (pre-release): [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc3)
@@ -282,3 +286,7 @@ For the cashier, add a watch wallet from a viewing key (Manage Wallets > Watch W
 The older [rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier.
 
 Install: `adb install -r <file>.apk`, or copy it to the phone and open it (allow installs from this source). Android 9+ (minSdk 28). Signed with the debug key.
+
+---
+
+<sub><i>«Адамшылықтың алды – махаббат, ғадаләт, сезім.»<br>The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</i></sub>

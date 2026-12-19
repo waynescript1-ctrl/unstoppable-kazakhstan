@@ -7,7 +7,7 @@ Plain words, one scenario, real screens only. Each scene has the English line fo
 | # | Shot | Device | Notes |
 |---|---|---|---|
 | S1 | A shop counter or a market stall in Kazakhstan, a QR stand beside the till | camera or stock footage with a free licence | no faces needed |
-| S2 | Cashier screen: shop name `dukeni-almaty`, the *Products* list with `Шұбат 1 л — 1500 ₸` | Android emulator or phone, testnet build rc2 | watch wallet from a viewing key |
+| S2 | Cashier screen: shop name `dukeni-almaty`, the *Products* list with `Шұбат 1 л · 1500 ₸` | Android emulator or phone, testnet build rc3 | watch wallet from a viewing key |
 | S3 | Tap on the product: `≈ … ZEC · 1 ZEC = … ₸` under the amount, *Issue order #n* | same | rate must be loaded (internet) |
 | S4 | The order's QR, the invoice code, Copy / Share | same | |
 | S5 | A second wallet (testnet, with TAZ) scans the QR and shows the amount and memo before sending | second phone or emulator | TODO: needs a testnet wallet with funds |
@@ -43,7 +43,7 @@ Plain words, one scenario, real screens only. Each scene has the English line fo
 |---|---|---|---|
 | 1:45 | S10 | The payment on the testnet explorer: txid TODO. | Этот платёж в обозревателе testnet: txid TODO. |
 | 1:55 | S8 | The end of the day: a Z-report with its SHA-256. | Конец дня: Z-отчёт и его SHA-256. |
-| 2:05 | README test section | 1286 unit tests pass, 136 of them for the cashier: expiry by block, swapped links, paying twice, a stale rate. | Проходят 1286 модульных тестов, из них 136 для кассы: истечение по блокам, подменённые ссылки, двойная оплата, устаревший курс. |
+| 2:05 | README test section | 1394 unit tests pass, 225 of them for the cashier: expiry by block, swapped links, paying twice, a stale rate. | Проходят 1394 модульных теста, из них 225 для кассы: истечение по блокам, подменённые ссылки, двойная оплата, устаревший курс. |
 | 2:15 | GitHub PR pages #10080 and #10081 | Two changes were offered back to Unstoppable Wallet. | Два изменения предложены в сам Unstoppable Wallet. |
 | 2:22 | S9 | Try it: the testnet APK from release rc3, SHA-256 50255348…5164. | Попробуйте: testnet APK из релиза rc3, SHA-256 50255348…5164. |
 
@@ -54,9 +54,9 @@ Full hash for the screen: `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e
 | Time | Picture | English line | Russian voice-over |
 |---|---|---|---|
 | 2:30 | S11, step 2 lit | This is step two of one path: a checked link, a cashier in tenge, a checked name, an open fund, sealed reports, and an AI check paid in ZEC. | Это второй шаг одного пути: проверенная ссылка, касса в тенге, проверенное имя, открытый фонд, запечатанные отчёты и ИИ-проверка за ZEC. |
-| 2:36 | S11, the five names | zip321-kit, Zingo × ZNS, Ashyq Qor, Mor. | zip321-kit, Zingo × ZNS, Ashyq Qor, Mor. |
+| 2:36 | S11, the five names | zip321-kit, Unstoppable Kazakhstan, Zingo × ZNS, Ashyq Qor, Mor. | zip321-kit, Unstoppable Kazakhstan, Zingo × ZNS, Ashyq Qor, Mor. |
 
 ## Before publishing
 
-- Fill both TODOs (S5, S7, S10) from a real testnet payment, or cut those shots and say in the video that the end-to-end payment is not recorded yet.
+- Fill the three TODOs (S5, S7, S10) from a real testnet payment, or cut those shots and say in the video that the end-to-end payment is not recorded yet.
 - Check the test numbers against the README on the day of recording.
