@@ -164,12 +164,18 @@ with this document.
 | 55 | No invoice is issued, and no invoice link or QR shown, for a receive address without a shielded receiver (transparent, or a Unified Address whose only receiver is transparent); an address that cannot be told shielded counts as public. | payer (a public payment), cashier (a payment without a memo) | `CashierReceiverTest.aTransparentAddressIsPublic` *(new)*, `CashierReceiverTest.aUnifiedAddressIsShieldedOnlyWithAnOrchardOrSaplingReceiver` *(new)*, `CashierReceiverTest.whatCannotBeToldShieldedCountsAsPublic` *(new)*. Reading a Unified Address's receivers (`ZcashNu8.hasShieldedReceiver`, the SDK's native code) and the disabled buttons are not covered by tests. |
 | 56 | The customer display shows only the current order (number, product, tenge, ZEC, the verified QR, or *Paid*): no balance, history, other order or day's total; it is offered only while the order waits with a verified link or has settled. | anyone looking at the screen turned to the customer | `CashierCustomerDisplayTest.aWaitingOrderShowsItsAmountsNumberAndQrOnly` *(new)*, `CashierCustomerDisplayTest.aSettledOrderShowsPaidWithoutAQr` *(new)*, `CashierCustomerDisplayTest.nothingIsShownWithoutAnOrderALinkOrAWaitingOrSettledState` *(new)*. That the Compose screen draws only these fields is not covered by tests. |
 
-**Count:** 56 claims. 35 are checked by unit tests in full and 19 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55 and 56: the rest of each is listed below); 2 have no unit test
+### ZIP-321 links are parsed strictly
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 57 | ZIP-321 links are parsed strictly, from the text as written: a percent escape in the address, a parameter name, `amount` or `memo` is refused (so `amount=1%30` is never read as 10 ZEC); parameter names are compared without case (`amount=1&Amount=2` is refused, `AMOUNT=1` is the amount); a link with no address, with `zcash://` or with `#` is refused, as is a malformed indexed name (`address.`, `address.-1`); a non-canonical memo, a `label` or `message` that is not UTF-8, a character outside ZIP-321's set or an invalid parameter name is refused. Of the 147 zip321-kit vectors, 123 agree with ZIP-321, 8 are refused on purpose, 15 are invalid only by their address (left to the Send screen) and 1 differs (a memo to a draft `tutest1` address). | whoever wrote the link (a payment of another amount, to another address, or with a memo the payer did not see) | `Zip321ConformanceTest.everyVector_hasItsListedOutcome` *(new)*, `Zip321ConformanceTest.invalidVectors_areNotAcceptedUnlessListed` *(new)*, `Zip321ConformanceTest.lists_coverEveryVectorOnce` *(new)*, `Zip321StrictTest.anAddressGivenTwiceInAnotherCaseIsRefused` *(new)*, `Zip321StrictTest.anEscapeInTheAddressParameterIsRefused` *(new)*, `Zip321StrictTest.aKnownParameterWithoutAValueIsRefused` *(new)*, `Zip321StrictTest.aLabelIsDecodedAsUtf8AndAPlusStaysAPlus` *(new)*. That the Send screen's SDK refuses the 15 bad addresses is not covered by tests (native code). |
+
+**Count:** 57 claims. 35 are checked by unit tests in full and 20 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56 and 57: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
-expiry claim (50), the swapped-link claim (51), the leftovers claim (52), the products claim (53) and the receipt, address and customer
-display claims (54 to 56) came with their own tests.
+expiry claim (50), the swapped-link claim (51), the leftovers claim (52), the products claim (53), the receipt, address and customer
+display claims (54 to 56) and the strict ZIP-321 claim (57) came with their own tests.
 
 ## Not covered by tests
 
@@ -222,6 +228,8 @@ They were checked by reading the code; a device run or the SDK's own tests would
   first state and disables Issue and the products while it fails (ViewModel and Compose code).
 - **Claim 56**, the screen: `CustomerDisplayScreen` draws only the fields of
   `CashierCustomerDisplay.Display` (Compose code).
+- **Claim 57**, the 15 vectors invalid only by their address: the URI parser does not check
+  addresses; the Send screen does with the Zcash SDK (native code, not run in a JVM test).
 
 ## What the fork does not protect
 
