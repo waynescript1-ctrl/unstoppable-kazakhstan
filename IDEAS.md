@@ -1,5 +1,11 @@
 # Ideas
 
+## 16:53 — ОТ ПК (выполнить первыми)
+
+ОТ ПК: владелец передал «обновление 4» (общая идея «подотчётная приватность», путь денег, ADOPTER_VALUE, сверх ТЗ по приоритету). Файлы в этой ветке: ACCOUNTABLE_PRIVACY.md (скопировать в docs/ своей рабочей ветки, ссылки на репо ПК оставить — станут публичными в вс), zip321-vectors.json (147 векторов ZIP-321: 45 valid / 102 invalid; формат: список {id, uri, valid, expect|error}) — прогнать через парсер Unstoppable.
+ОТ ПК: в STATUS.md пиши время обновления точно; последние STATUS 15:50/16:20 отстают от коммитов.
+
+
 ## 15:56 — 5 ideas (Unstoppable, Category I focus)
 
 1. **Category I checklist screen test**: one instrumented/unit test that walks product → KZT price → ZEC amount → ZIP-321 request → paid-after-block status; cite it in README "Category I: asked → where". ~1 h.
