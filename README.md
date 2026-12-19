@@ -11,7 +11,7 @@
 Proven, each by the test or recorded run named:
 
 - Payment links are read strictly: 123 of the 147 zip321-kit vectors agree, 8 more are refused on purpose, and a link like `amount=1%30` is refused instead of read as 10 ZEC (`Zip321ConformanceTest`, `Zip321StrictTest`; section 6).
-- A cashier order is *Paid* only by a received note carrying its memo, at the rate of issue, and only *Paid ✓* once every payment is mined (`CashierPaidOnlyByNotesTest`, `CashierMatchTest`).
+- A cashier order is *Paid* only by a received note carrying its memo, at the rate of issue, and only *Paid ✓* once every payment is mined; a payment that a reorg removes sends the order back, and a transaction read once mined and once unmined never counts as mined (`CashierPaidOnlyByNotesTest`, `CashierMatchTest`, `CashierDetectionAdversarialTest`).
 - An order expires by block height, 12 blocks after issue; moving the phone's clock neither expires nor revives it (`CashierBlockExpiryTest`).
 - A swapped QR or an edited link (other address, other amount or memo) is flagged by *Check a payment link*, and an invoice's own link is shown only if it reads back as its order (`CashierLinkCheckTest`, `CashierAdversarialTest`).
 - The same day gives the same Z-report bytes and SHA-256, no memo text reaches it, and no cell starts a spreadsheet formula (`CashierZReportTest`).
@@ -26,6 +26,20 @@ Not proven:
 - Keep-screen-on, the remainder QR and the bilingual customer display are not covered by tests as drawn on screen: only the text they carry is (`CashierCustomerDisplayTest`, `CashierRemainderTest`); Compose drawing is not unit-tested.
 - Features added after the emulator run (rate source line, shift check, receipt, customer display and later) were not run on the emulator.
 - Addresses inside a link are checked by the Zcash SDK on the Send screen, which the JVM tests do not run (15 zip321-kit vectors invalid only by their address pass the URI parser).
+
+### How to verify our claims
+
+From a clone of `kazakhstan-edition`, with JDK 21 and the Android SDK (section 6):
+
+```
+./gradlew :walletkit:testDebugUnitTest :walletkit-chain-zcash:testDebugUnitTest   # ZIP-321, cashier, memo journal
+./gradlew detekt :architecture-tests:test                                          # privacy rules, Paid only from notes
+./gradlew :app:checkReleaseHasNoTestnetSwitch                                      # release builds cannot run testnet
+python3 .github/scripts/check_translations.py                                      # every string in all 11 languages
+shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk                             # rc3: 502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164
+```
+
+`scripts/verify-from-clone.sh` does the first two and the translation check from a fresh clone, builds the testnet APK and prints the tests per module and the APK's SHA-256 (a local build's hash differs from rc3's).
 
 ## Try the cashier (2 minutes after sync)
 
