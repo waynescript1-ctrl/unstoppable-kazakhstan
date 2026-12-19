@@ -1,5 +1,14 @@
 # Ideas
 
+## 15:56 — 5 ideas (Unstoppable, Category I focus)
+
+1. **Category I checklist screen test**: one instrumented/unit test that walks product → KZT price → ZEC amount → ZIP-321 request → paid-after-block status; cite it in README "Category I: asked → where". ~1 h.
+2. **Run our zip321-kit vectors against the wallet parser** (adapter: tiny JVM test reading vectors JSON, 147 cases) and list mismatches in README; fix the cheap ones. ~2 h. Code quality + Zcash depth.
+3. **Receipt QR for the buyer** after paid: memo hash + txid short, so the buyer can prove payment. ~1 h.
+4. **Rate source shown on screen** (KZT/ZEC source + age ≤3 days, already enforced) with a "refresh" button. ~0.5 h. Honesty for shops.
+5. **Video beat**: cashier phone shows "paid" within one block while the payer used a different wallet — 20 s clip. ~0.5 h.
+
+
 ## 14:53 — 5 ideas (Unstoppable)
 
 1. **Pay a fund's AI brief from the wallet.** Ashyq Qor sells a proposal brief for 0.001 ZEC via a ZIP-321 link (`AQ1 BRF ...` memo). Show that the invoice parser opens it with memo prefilled; screenshot + test fixture with that exact URI. ~1 h. Zcash use + cross-project story.
