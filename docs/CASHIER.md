@@ -476,6 +476,9 @@ viewing key sees (`CashierReconcile`):
   payments it took (an Underpaid order paid up by its remainder is one), with the ZEC their
   payments brought that day; of a transaction that also pays an order still short, only the
   paid orders' own share counts (`CashierSettlementEdgeTest`).
+- An order of the day before paid after midnight is on the new day's book, so one transaction
+  paying it and an order of the new day counts once, with both orders, or, when the split is not
+  known, with the order that took it (`CashierCrossDayPaymentTest`).
 - *Payments without an order*: incoming payments of the day that pay no order of the book, as a
   count and a ZEC total; no address, memo or txid (the Z-report rows list them).
 - A payment is the day's when it was mined between local midnight and the next; an unmined one is
@@ -512,7 +515,11 @@ payment came in and how much, so the cashier does not have to look at the screen
   (`CashierAnnouncer`, tests: `CashierAnnouncerTest`, `CashierSettlementEdgeTest`).
   *Overpaid* whose mined payments reach the invoice is announced like *Paid*, with the invoice's amount (the
   customer paid at least that; the screen keeps *Overpaid* in red with what came in, so the cashier
-  sees the extra). *Underpaid* is not announced: the cashier has to look.
+  sees the extra). *Underpaid* is not announced: the cashier has to look. Nor is an order paid
+  together with others by one transaction whose split is not known (*check the split by hand*):
+  which order took the payment depends only on the order of its memos, so neither is said or
+  signalled, also when one was issued before midnight and the other after
+  (`CashierCrossDayPaymentTest`).
 - **Not lost, not late.** What settles while the speech engine is still starting, or while
   another screen covers the cashier, waits in a queue and is said when the cashier screen can
   speak again; it leaves the queue only once the engine reports it said (an utterance cut off
