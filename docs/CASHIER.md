@@ -36,7 +36,8 @@ the clock; the clock decides the shown expiry time, the day an order is on, and 
 tip is unknown.
 
 The lines inform; they block nothing by themselves. What blocks an invoice stays as described
-below (no current rate, no known tip, a public address).
+below (no current rate, no known tip, a public address). That a red line blocks nothing is read
+from the code; no test checks it.
 
 ## Invoice memo
 
@@ -62,7 +63,8 @@ Why this shape and not a new `ORDER|…` prefix:
   says *Donation*: the journal names the AQ1 shape, not the purpose.
 - The code, not the order number, is the match key. Order numbers are small and guessable; the
   code is 40 random bits, so a customer cannot pay "order 41" by typing a number, and two
-  cashiers' phones of the same shop cannot collide by accident. The note is for people and is
+  cashiers' phones of the same shop are unlikely to draw the same code (about 1 in 10^12 per
+  pair of orders; one phone never reuses a code, `CashierLedgerTest.aCodeIsNeverUsedTwice`). The note is for people and is
   never trusted (a vector checks that a note naming order 1 pays the order whose code it carries).
 
 `OrderMemo.build` / `OrderMemo.parse` are the builder and parser; the vectors are in
@@ -283,6 +285,8 @@ Mined: 19.12.2026 14:05
   time is the newest payment's block time on the phone's time zone.
 - **Share** sends this text through the system share sheet, as the invoice link is shared;
   **Show QR** draws a QR code of the same text for the buyer's camera. Nothing is saved.
+  The share sheet, the QR drawing and that nothing is saved are read from the code, not tested;
+  the text is (`CashierReceiptPrivacyTest`).
 - It never carries the shop's address, the payment link, the memo or the invoice code: it says
   what was paid, not where to pay or how to match a payment
   (`CashierReceiptTest.theReceiptCarriesNoAddressNoMemoAndNoCode`).
@@ -420,9 +424,11 @@ payment came in and how much, so the cashier does not have to look at the screen
   installed voices that work without the network are used. Without one, the switch shows *No
   Kazakh, Russian or English voice is installed for offline speech* and nothing is said.
 - **The switch.** *Announce payments aloud* under the Issue button, on by default, kept per shop
-  name in the app's private preferences (`cashier_voice`).
+  name in the app's private preferences (`cashier_voice`). The default is read from the code
+  (`CashierVoiceSettings`), not tested.
 - **Lifetime.** Android's `TextToSpeech` is created when the cashier screen opens with the switch
-  on, and shut down when the screen closes or the switch is turned off. Nothing is said while
+  on, and shut down when the screen closes or the switch is turned off (read from the code; the
+  `TextToSpeech` calls are not tested). Nothing is said while
   another screen is in front; what settled meanwhile is said on return (see *Not lost, not late*).
   Closing the cashier ends its watch: an order paid while it is closed is not announced.
 
@@ -486,14 +492,15 @@ cashier who misuses it, cannot move the shop's money. The cashier screen only bu
 requests (addresses derived from the viewing key) and reads the wallet's transactions.
 
 **What the viewing key reveals.** A full viewing key shows everything of that account, not only
-the shop's invoices:
+the shop's invoices (this is how Zcash viewing keys work; the list is not tested by this fork):
 
 - every incoming shielded payment, its amount, memo and time;
 - every outgoing payment the account makes (recipient, amount, memo, fee), because the UFVK
   includes the outgoing viewing key;
 - the balance, and the transparent part of the account if the key has a transparent component.
 
-It does not reveal who paid: shielded senders stay hidden, and an invoice code is random.
+It does not reveal who paid: shielded senders stay hidden (a Zcash property, not tested by this
+fork), and an invoice code is random.
 
 **Who should hold it.** Give the cashier phone the UFVK of an account used **only for receiving
 shop payments**. The owner keeps the spending key (recovery phrase) on a separate device, ideally
@@ -514,7 +521,9 @@ one, so a normal viewing key always passes.
 
 **What the customer sees.** The QR and link carry the shop's address, the ZEC amount, the memo
 (shop, code, order number, tenge amount) and a label in clear text. They are meant for the paying
-customer; anyone who photographs the screen sees the same.
+customer; anyone who photographs the screen sees the same. The memo in the link is base64url, readable by
+anyone who has the link; it is encrypted only inside the transaction on chain. Party by party:
+[WHO_LEARNS_WHAT.md](WHO_LEARNS_WHAT.md).
 
 ## Not covered
 
@@ -530,10 +539,10 @@ customer; anyone who photographs the screen sees the same.
   wallet (txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`) was listed under *Payments without an order* as *Memo names another
   shop*, not counted as an order. With the rc4 APK, order #10 (150 ₸ = 0.00048715 ZEC) was paid
   by pasting its link into Send, txid `370056eb6f69982de8c9bcd8a1bc68fa9a04a678ace6eabbf1c423064464b370`, *Paid ✓* with the receipt
-  ([recording](video/cashier-e2e.mp4)); before it, order #9 (200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`) was paid with the rc4 APK by pasting its link into Send, which filled the amount and the memo: txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`, *Paid ✓* in block 4763123. The Z-report rows of these orders were not recorded. No run on
+  ([recording](video/cashier-e2e.mp4)); before it, order #9 (200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`) was paid with the rc4 APK by pasting its link into Send, which filled the amount and the memo: txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`, *Paid ✓* in block 4763123. Order #11 (500 ₸) was paid the same way with the app in Kazakh: txid `7e40ad37…`, *Төленді ✓* in block 4763232 ([clip](video/cashier-e2e-kk.mp4)). The Z-report rows of these orders were not recorded. No run on
   a physical device is recorded.
 - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a scanned one does; on the emulator it had kept only the address (upstream behaviour). With the rc4 APK, pasting order #9's link filled both and the order turned *Paid ✓* (txid `9ae84df8…`, block 4763123). A link the strict parser refuses still fills nothing (`PastedPaymentLinkTest`). Changing the recipient from the send screen itself still takes only the address of a link.
 - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers.
-  Their codes never collide in practice (40 random bits), but each Z-report covers only its own
+  A code shared by both is unlikely (40 random bits) but not excluded, and each Z-report covers only its own
   phone's orders.
 - Refunds are not part of the cashier: a refund needs the spending key.
