@@ -1,0 +1,86 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.math.BigDecimal
+
+class CashierVoiceTest {
+    private val order = ShopOrder(42, "dukeni-almaty", "7KQ2M9XD", BigDecimal("1500"), BigDecimal("250000"), BigDecimal("0.006"), 0, 900)
+
+    private fun paid(zec: String = "0.006", time: Long = 10, confirmed: Boolean = true) =
+        CashierMatch.state(order, listOf(OrderPayment("ab12cd34ef", order.shop, order.code, BigDecimal(zec), confirmed, time)), 100)
+
+    private fun voice(language: String, network: Boolean = false, installed: Boolean = true) = VoiceOption(language, network, installed)
+
+    @Test
+    fun theSentencesOfTheExamples() {
+        assertEquals("Төлем қабылданды. Бір мың бес жүз теңге.", CashierVoice.forOrder(paid(), VoiceLanguage.Kk))
+        assertEquals("Оплата получена. Тысяча пятьсот тенге.", CashierVoice.forOrder(paid(), VoiceLanguage.Ru))
+        assertEquals("Payment received. One thousand five hundred tenge.", CashierVoice.forOrder(paid(), VoiceLanguage.En))
+    }
+
+    @Test
+    fun theAmountIsRoundedToTheWholeTenge() {
+        assertEquals("Payment received. One thousand two hundred fifty-one tenge.", CashierVoice.sentence(BigDecimal("1250.50"), VoiceLanguage.En))
+        assertEquals("Payment received. One thousand two hundred fifty tenge.", CashierVoice.sentence(BigDecimal("1250.49"), VoiceLanguage.En))
+        assertEquals("Оплата получена. Сто миллионов тенге.", CashierVoice.sentence(BigDecimal("100000000"), VoiceLanguage.Ru))
+        assertNull(CashierVoice.sentence(BigDecimal("1000000000"), VoiceLanguage.En))
+    }
+
+    @Test
+    fun onlyAPaidOrderIsSpoken() {
+        assertNull(CashierVoice.forOrder(CashierMatch.state(order, emptyList(), 0), VoiceLanguage.En))
+        assertNull(CashierVoice.forOrder(paid(zec = "0.003"), VoiceLanguage.En))
+        assertNull(CashierVoice.forOrder(paid(zec = "0.012"), VoiceLanguage.En))
+        // paid after the invoice expired is still Paid
+        val late = paid(time = 1000)
+        assertTrue(late.late)
+        assertEquals("Payment received. One thousand five hundred tenge.", CashierVoice.forOrder(late, VoiceLanguage.En))
+    }
+
+    @Test
+    fun theVoiceSaysNothingButPaymentReceivedAndTheTengeAmount() {
+        val state = paid()
+        val address = "u1shopaddressexample"
+        val memo = state.order.memo
+        VoiceLanguage.entries.forEach { language ->
+            val text = CashierVoice.forOrder(state, language)!!
+            val secrets = listOf(
+                address, memo, state.order.code, Aq1DonationMemo.displayCode(state.order.code), state.order.shop, "ab12cd34ef",
+                state.order.number.toString(), "ZEC", "AQ1",
+            )
+            secrets.forEach { assertTrue("$language says $it", !text.contains(it, ignoreCase = true)) }
+            assertTrue("$language: $text", text.none { it.isDigit() })
+            val expected = language.sentence(1500)
+            assertEquals(expected, text)
+        }
+    }
+
+    @Test
+    fun theAppLanguageWinsWhenItHasAVoice() {
+        val all = listOf(voice("en"), voice("ru"), voice("kk"))
+        assertEquals(VoiceLanguage.Ru, CashierVoice.pick("ru", all))
+        assertEquals(VoiceLanguage.En, CashierVoice.pick("en", all))
+        assertEquals(VoiceLanguage.Kk, CashierVoice.pick("kk", all))
+    }
+
+    @Test
+    fun otherwiseKazakhThenRussianThenEnglish() {
+        assertEquals(VoiceLanguage.Kk, CashierVoice.pick("de", listOf(voice("en"), voice("ru"), voice("kk"))))
+        assertEquals(VoiceLanguage.Ru, CashierVoice.pick("de", listOf(voice("en"), voice("ru"))))
+        assertEquals(VoiceLanguage.En, CashierVoice.pick("de", listOf(voice("en"), voice("de"))))
+        // the app in English, but no English voice: Kazakh first
+        assertEquals(VoiceLanguage.Kk, CashierVoice.pick("en", listOf(voice("ru"), voice("kk"))))
+    }
+
+    @Test
+    fun aVoiceThatNeedsTheNetworkOrIsNotInstalledDoesNotCount() {
+        assertEquals(VoiceLanguage.En, CashierVoice.pick("kk", listOf(voice("kk", network = true), voice("en"))))
+        assertEquals(VoiceLanguage.Ru, CashierVoice.pick("kk", listOf(voice("kk", installed = false), voice("ru"))))
+        assertNull(CashierVoice.pick("kk", listOf(voice("kk", network = true), voice("de"))))
+        assertNull(CashierVoice.pick("en", emptyList()))
+    }
+}
