@@ -66,6 +66,7 @@ enum class MemoBadge { Donation, Spend, Vote, Anchor }
  * How one memo of a row reads: a badge with its fields for a fund memo, the text alone for
  * anything else. [vote] is the choice of a vote (shown as a word), [text] the rest; a line
  * shows the one that is set and not empty. [notCounted] marks a fund memo on the wrong direction.
+ * [milestone] is the milestone a spend names; its text is then the receipt without the label.
  */
 data class MemoLine(
     val badge: MemoBadge?,
@@ -73,6 +74,7 @@ data class MemoLine(
     val text: String?,
     val vote: Boolean?,
     val notCounted: Boolean,
+    val milestone: Int? = null,
 ) {
     companion object {
         /** The line of [memo], or null for an empty memo, which takes no line. */
@@ -80,7 +82,8 @@ data class MemoLine(
             val line = when (val parsed = memo.parsed) {
                 is FundMemo.Donation -> MemoLine(MemoBadge.Donation, "${parsed.slug} · ${parsed.code}", parsed.note, null, false)
                 is FundMemo.Spend -> MemoLine(
-                    MemoBadge.Spend, parsed.slug + (parsed.proposal?.let { " · P$it" } ?: ""), parsed.receipt, null, false,
+                    MemoBadge.Spend, parsed.slug + (parsed.proposal?.let { " · P$it" } ?: ""), parsed.note, null, false,
+                    parsed.milestone,
                 )
                 is FundMemo.Vote -> MemoLine(MemoBadge.Vote, "${parsed.slug} · P${parsed.proposal} · ${parsed.code}", null, parsed.yes, false)
                 is FundMemo.Anchor -> MemoLine(MemoBadge.Anchor, "${parsed.slug} · P${parsed.proposal}", parsed.digest, null, false)

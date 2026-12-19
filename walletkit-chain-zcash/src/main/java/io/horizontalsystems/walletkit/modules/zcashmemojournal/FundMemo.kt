@@ -4,7 +4,7 @@ package io.horizontalsystems.walletkit.modules.zcashmemojournal
  * A Zcash text memo read as a public-fund memo (the AQ1 format of the Ashyq Qor fund):
  *
  *     AQ1|slug|DONORCODE|note              donation
- *     AQ1|slug|OUT|[P<id>|]receipt         spend
+ *     AQ1|slug|OUT|[P<id>|[M<n>|]]receipt  spend (milestone n of proposal id)
  *     AQ1|slug|VOTE|P<id>|CODE|yes/no|<level>.<key>    vote
  *     AQ1|slug|PROP|P<id>|<sha256 hex>     proposal anchor
  *
@@ -15,7 +15,16 @@ sealed interface FundMemo {
     data object Empty : FundMemo
     data class Plain(val text: String) : FundMemo
     data class Donation(val slug: String, val code: String, val note: String) : FundMemo
-    data class Spend(val slug: String, val proposal: Long?, val receipt: String) : FundMemo
+    /**
+     * A spend. [receipt] is the text after the proposal, a milestone label included, as the
+     * fund's reference parser gives it; [milestone] is the n of an `M<n>|` label (1 to 99), read
+     * only under a proposal, as the fund's governance tally reads it, and [note] the receipt
+     * without that label.
+     */
+    data class Spend(val slug: String, val proposal: Long?, val receipt: String, val milestone: Int? = null) : FundMemo {
+        val note: String
+            get() = if (milestone == null) receipt else receipt.substringAfter('|').trim()
+    }
     data class Vote(val slug: String, val proposal: Long, val code: String, val yes: Boolean, val level: Int, val key: String) : FundMemo
     data class Anchor(val slug: String, val proposal: Long, val digest: String) : FundMemo
 
@@ -27,6 +36,7 @@ sealed interface FundMemo {
         private val slugRegex = Regex("[a-z0-9]([a-z0-9-]{0,46}[a-z0-9])?")
         private val proposalRegex = Regex("[Pp]?([1-9][0-9]{0,8})")
         private val spendProposalRegex = Regex("^[Pp]([1-9][0-9]{0,8})[ \\t]*\\|[ \\t]*(.*)$", RegexOption.DOT_MATCHES_ALL)
+        private val milestoneRegex = Regex("^[Mm]([1-9][0-9]?)[ \\t]*\\|[ \\t]*(.*)$", RegexOption.DOT_MATCHES_ALL)
         private val keyRegex = Regex("[0-9]{1,3}\\.[$CROCKFORD]{16}")
         private val digestRegex = Regex("[0-9a-f]{64}")
         private val invisibleTypes = setOf(
@@ -80,7 +90,9 @@ sealed interface FundMemo {
                 "OUT" -> {
                     val m = spendProposalRegex.matchEntire(rest)
                     if (m != null) {
-                        Spend(slug, m.groupValues[1].toLong(), display(m.groupValues[2]))
+                        val receipt = m.groupValues[2].trimUnicode()
+                        val milestone = milestoneRegex.matchEntire(receipt)?.groupValues?.get(1)?.toInt()
+                        Spend(slug, m.groupValues[1].toLong(), display(receipt), milestone)
                     } else {
                         Spend(slug, null, display(rest))
                     }

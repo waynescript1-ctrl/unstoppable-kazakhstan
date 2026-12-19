@@ -14,6 +14,8 @@ object JournalA11y {
         val confirmations: (Int) -> String,
         val badge: (MemoBadge) -> String,
         val vote: (Boolean) -> String,
+        /** "Milestone 2" */
+        val milestone: (Int) -> String,
         val notCounted: String,
         val noMemo: String,
     )
@@ -47,6 +49,7 @@ object JournalA11y {
     private fun memoParts(line: MemoLine, words: Words): List<String> =
         listOfNotNull(line.badge?.let(words.badge)) +
             line.head?.split(" · ").orEmpty() +
+            listOfNotNull(line.milestone?.let(words.milestone)) +
             listOfNotNull(line.vote?.let(words.vote) ?: line.text?.takeIf { it.isNotEmpty() }) +
             listOfNotNull(words.notCounted.takeIf { line.notCounted })
 }

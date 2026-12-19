@@ -16,6 +16,7 @@ class JournalA11yTest {
         confirmations = { "$it confirmations" },
         badge = { it.name },
         vote = { if (it) "Yes" else "No" },
+        milestone = { "Milestone $it" },
         notCounted = "Not counted",
         noMemo = "No memo",
     )
@@ -28,6 +29,14 @@ class JournalA11yTest {
         assertEquals(
             "Donation, baspana-almaty, 7KQ2M9XD, for the shelter, Received 0.05 ZEC, 3 confirmations, 17 Dec",
             label(entry("d", "AQ1|baspana-almaty|7KQ2M9XD|for the shelter")),
+        )
+    }
+
+    @Test
+    fun milestoneSpendReadsItsMilestoneAndTheReceiptWithoutTheLabel() {
+        assertEquals(
+            "Spend, baspana-almaty, P3, Milestone 2, roof sheets, Sent 0.05 ZEC, 3 confirmations, 17 Dec",
+            label(entry("s", "AQ1|baspana-almaty|OUT|P3|M2|roof sheets", incoming = false)),
         )
     }
 

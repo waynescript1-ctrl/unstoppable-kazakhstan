@@ -2017,6 +2017,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Don</string>
     <string name="Zcash_MemoJournal_Spend">Dépense</string>
+    <string name="Zcash_MemoJournal_Milestone">Étape %1$d</string>
     <string name="Zcash_MemoJournal_Vote">Vote</string>
     <string name="Zcash_MemoJournal_Anchor">Ancre</string>
     <string name="Zcash_MemoJournal_VoteYes">Vote : oui</string>

@@ -595,6 +595,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Қайырымдылық</string>
     <string name="Zcash_MemoJournal_Spend">Шығыс</string>
+    <string name="Zcash_MemoJournal_Milestone">%1$d-кезең</string>
     <string name="Zcash_MemoJournal_Vote">Дауыс</string>
     <string name="Zcash_MemoJournal_Anchor">Зәкір</string>
     <string name="Zcash_MemoJournal_VoteYes">Дауыс: иә</string>

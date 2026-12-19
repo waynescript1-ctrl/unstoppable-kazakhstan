@@ -2024,6 +2024,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Пожертвование</string>
     <string name="Zcash_MemoJournal_Spend">Расход</string>
+    <string name="Zcash_MemoJournal_Milestone">Этап %1$d</string>
     <string name="Zcash_MemoJournal_Vote">Голос</string>
     <string name="Zcash_MemoJournal_Anchor">Якорь</string>
     <string name="Zcash_MemoJournal_VoteYes">Голос: за</string>

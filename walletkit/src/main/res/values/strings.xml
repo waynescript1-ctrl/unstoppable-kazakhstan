@@ -2367,6 +2367,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Donation</string>
     <string name="Zcash_MemoJournal_Spend">Spend</string>
+    <string name="Zcash_MemoJournal_Milestone">Milestone %1$d</string>
     <string name="Zcash_MemoJournal_Vote">Vote</string>
     <string name="Zcash_MemoJournal_Anchor">Anchor</string>
     <string name="Zcash_MemoJournal_VoteYes">Vote: yes</string>

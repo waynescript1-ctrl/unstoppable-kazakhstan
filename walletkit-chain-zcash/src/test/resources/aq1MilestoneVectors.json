@@ -1,0 +1,131 @@
+{
+ "source": "spend_memo and parse_memo of Ashyq Qor core/memo.py, milestone label read with _MILESTONE_RE of core/governance.py (fund main, 2026-12-19)",
+ "cases": [
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|M1|receipt 14, roof sheets",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "M1|receipt 14, roof sheets",
+   "milestone": 1,
+   "note": "receipt 14, roof sheets"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|M12|invoice 7",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "M12|invoice 7",
+   "milestone": 12,
+   "note": "invoice 7"
+  },
+  {
+   "memo": "AQ1|auyl-mektep|OUT|P12|M99|final payment | books",
+   "kind": "spend",
+   "slug": "auyl-mektep",
+   "proposal": 12,
+   "text": "M99|final payment | books",
+   "milestone": 99,
+   "note": "final payment | books"
+  },
+  {
+   "memo": "AQ1|auyl-mektep|OUT|P2|M2|Мектепке 40 кітап",
+   "kind": "spend",
+   "slug": "auyl-mektep",
+   "proposal": 2,
+   "text": "M2|Мектепке 40 кітап",
+   "milestone": 2,
+   "note": "Мектепке 40 кітап"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|m4 | lower-case label",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "m4 | lower-case label",
+   "milestone": 4,
+   "note": "lower-case label"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|M4\t|\ttabs around the bar",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "M4\t|\ttabs around the bar",
+   "milestone": 4,
+   "note": "tabs around the bar"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|M0|no milestone zero",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "M0|no milestone zero",
+   "milestone": null,
+   "note": "M0|no milestone zero"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|M100|three digits is no milestone",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "M100|three digits is no milestone",
+   "milestone": null,
+   "note": "M100|three digits is no milestone"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|M05|leading zero is no milestone",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "M05|leading zero is no milestone",
+   "milestone": null,
+   "note": "M05|leading zero is no milestone"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|M7",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "M7",
+   "milestone": null,
+   "note": "M7"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|M 7|space inside the label",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "M 7|space inside the label",
+   "milestone": null,
+   "note": "M 7|space inside the label"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|M2|no proposal, so no milestone",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": null,
+   "text": "M2|no proposal, so no milestone",
+   "milestone": null,
+   "note": "M2|no proposal, so no milestone"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|receipt naming M2| later",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "receipt naming M2| later",
+   "milestone": null,
+   "note": "receipt naming M2| later"
+  },
+  {
+   "memo": "AQ1|baspana-almaty|OUT|P3|M2|",
+   "kind": "spend",
+   "slug": "baspana-almaty",
+   "proposal": 3,
+   "text": "M2|",
+   "milestone": 2,
+   "note": ""
+  }
+ ]
+}

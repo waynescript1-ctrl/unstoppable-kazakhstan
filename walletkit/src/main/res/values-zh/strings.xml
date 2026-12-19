@@ -2013,6 +2013,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">捐赠</string>
     <string name="Zcash_MemoJournal_Spend">支出</string>
+    <string name="Zcash_MemoJournal_Milestone">第 %1$d 阶段</string>
     <string name="Zcash_MemoJournal_Vote">投票</string>
     <string name="Zcash_MemoJournal_Anchor">锚定</string>
     <string name="Zcash_MemoJournal_VoteYes">投票：赞成</string>

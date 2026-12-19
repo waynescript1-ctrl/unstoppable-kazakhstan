@@ -2003,6 +2003,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">اهدا</string>
     <string name="Zcash_MemoJournal_Spend">هزینه</string>
+    <string name="Zcash_MemoJournal_Milestone">مرحله %1$d</string>
     <string name="Zcash_MemoJournal_Vote">رأی</string>
     <string name="Zcash_MemoJournal_Anchor">لنگر</string>
     <string name="Zcash_MemoJournal_VoteYes">رأی: بله</string>

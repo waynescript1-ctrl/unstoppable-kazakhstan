@@ -2020,6 +2020,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Doação</string>
     <string name="Zcash_MemoJournal_Spend">Gasto</string>
+    <string name="Zcash_MemoJournal_Milestone">Etapa %1$d</string>
     <string name="Zcash_MemoJournal_Vote">Voto</string>
     <string name="Zcash_MemoJournal_Anchor">Âncora</string>
     <string name="Zcash_MemoJournal_VoteYes">Voto: sim</string>

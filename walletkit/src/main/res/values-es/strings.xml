@@ -2015,6 +2015,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_Donation">Donación</string>
     <string name="Zcash_MemoJournal_Spend">Gasto</string>
+    <string name="Zcash_MemoJournal_Milestone">Hito %1$d</string>
     <string name="Zcash_MemoJournal_Vote">Voto</string>
     <string name="Zcash_MemoJournal_Anchor">Ancla</string>
     <string name="Zcash_MemoJournal_VoteYes">Voto: sí</string>
