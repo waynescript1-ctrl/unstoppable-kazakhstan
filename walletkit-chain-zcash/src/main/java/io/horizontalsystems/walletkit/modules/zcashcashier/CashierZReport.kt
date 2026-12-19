@@ -70,7 +70,12 @@ data class CashierSummary(
     val unmatchedZec: BigDecimal,
     /** The day's paid orders against the payments the viewing key sees ([CashierReconcile]). */
     val reconciliation: CashierReconciliation = CashierReconciliation(),
+    /** When the day's first and last orders were issued; null on a day without orders. */
+    val hours: CashierShiftHours? = null,
 )
+
+/** A Z-report ready to share: the CSV and its [CashierZReport.recordsLine] for the share text. */
+data class ZReportExport(val csv: String, val records: String)
 
 /**
  * The end-of-day report: every order of the day with what was received for it, then every
@@ -86,6 +91,10 @@ object CashierZReport {
     )
 
     fun fileName(shop: String, date: LocalDate) = "z-report-$shop-$date.csv"
+
+    /** How many records [build] writes for [book] after the header, orders and unmatched payments apart. */
+    fun recordsLine(book: CashierBook): String =
+        "records: ${book.orders.size + book.unmatched.size} (orders: ${book.orders.size}, unmatched: ${book.unmatched.size})"
 
     fun build(book: CashierBook): String = buildString {
         appendRecord(HEADER)
@@ -133,7 +142,11 @@ object CashierZReport {
         "",
     )
 
-    fun summary(book: CashierBook, reconciliation: CashierReconciliation = CashierReconciliation()): CashierSummary {
+    fun summary(
+        book: CashierBook,
+        reconciliation: CashierReconciliation = CashierReconciliation(),
+        hours: CashierShiftHours? = null,
+    ): CashierSummary {
         val paid = book.orders.filter { it.payments.isNotEmpty() }
         return CashierSummary(
             orders = book.orders.size,
@@ -145,8 +158,16 @@ object CashierZReport {
             unmatched = book.unmatched.size,
             unmatchedZec = book.unmatched.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount },
             reconciliation = reconciliation,
+            hours = hours,
         )
     }
+
+    /**
+     * The summary the cashier screen shows for [date]: the figures of [book], its reconciliation
+     * against [entries], and the times of the first and last orders of [ledger] issued that day.
+     */
+    fun daySummary(book: CashierBook, ledger: CashierLedger, entries: List<MemoJournalEntry>, date: LocalDate, zone: ZoneId): CashierSummary =
+        summary(book, CashierReconcile.of(book, entries, date, zone), CashierShiftHours.of(ledger.orders, date, zone))
 
     private fun status(status: OrderStatus) = when (status) {
         OrderStatus.Waiting -> "waiting"

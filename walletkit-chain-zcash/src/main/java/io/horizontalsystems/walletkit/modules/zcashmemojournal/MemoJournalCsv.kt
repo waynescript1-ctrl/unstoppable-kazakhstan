@@ -57,7 +57,11 @@ object MemoJournalCsv {
         FundMemo.Empty, null -> "none"
     }
 
-    /** [text] with a `'` in front when a spreadsheet would read it as a formula; free text goes through it. */
+    /**
+     * [text] with a `'` in front when a spreadsheet would read it as a formula; free text goes
+     * through it. A text that already starts with `'` gets one too, so removing the one leading
+     * `'` always gives the text back and `'=1` never shares a cell with `=1`.
+     */
     fun neutralize(text: String): String =
-        if (text.isNotEmpty() && text[0] in formulaStarts) "'$text" else text
+        if (text.isNotEmpty() && (text[0] in formulaStarts || text[0] == '\'')) "'$text" else text
 }

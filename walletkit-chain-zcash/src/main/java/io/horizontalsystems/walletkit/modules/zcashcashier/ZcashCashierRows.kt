@@ -82,6 +82,8 @@ internal fun DaySummary(uiState: ZcashCashierUiState, exportTitle: String, onTot
                 onClick = onExport,
             )
         }
+        // times, not amounts: shown while the totals are hidden too
+        summary.hours?.let { caption_grey(stringResource(R.string.Zcash_Cashier_ShiftHours, it.firstText, it.lastText)) }
         CashierReconcileLine(summary.reconciliation, hidden)
         uiState.exportSha256?.let { sha256 ->
             Column(

@@ -28,4 +28,11 @@ object MemoJournalExport {
 
     /** A line `sha256sum -c` checks: the hash, two spaces, the file name. */
     fun checksumLine(hex: String, fileName: String): String = "$hex  $fileName"
+
+    /**
+     * The share text of an export: its [checksumLine], then [extra] on a line of its own if given.
+     * `sha256sum -c` checks the first line and reports the second as not a checksum line.
+     */
+    fun shareText(hex: String, fileName: String, extra: String? = null): String =
+        listOfNotNull(checksumLine(hex, fileName), extra).joinToString("\n")
 }

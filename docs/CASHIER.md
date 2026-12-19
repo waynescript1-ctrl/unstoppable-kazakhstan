@@ -113,7 +113,8 @@ An eye button next to the day's summary hides the day's totals while a customer 
 screen: the paid count and the tenge and ZEC totals show `•••`, and the shift report's QR is not
 offered (it carries the totals); a tap on the mask or the eye shows them again. Shown by default;
 kept per shop in the cashier's preferences and removed with the wallet. The Z-report file and its
-hash are not affected (`CashierTotals`; tests: `CashierTotalsTest`).
+hash are not affected (`CashierTotals`; tests: `CashierTotalsTest`). The times of the day's first
+and last orders stay visible: they are times, not amounts.
 
 ## Tips
 
@@ -283,11 +284,16 @@ Order #42 · Шұбат 1 л
 1 500 ₸ · 0.006 ZEC
 Paid: 0.006 ZEC
 Transaction: a1b2c3d4…6d7e8f90
+Block: 4763011
 Mined: 19.12.2026 14:05
 ```
 
-- One *Transaction* line per payment, the id shortened to its first and last 8 characters; the
-  time is the newest payment's block time on the phone's time zone.
+- One *Transaction* line per payment, the id shortened to its first and last 8 characters, then
+  *Block* with the height of the block that mined it (the payment's height the wallet already
+  holds; no request); the time is the newest payment's block time on the phone's time zone.
+  The order's own issue and expiry heights are not on it
+  (`CashierReceiptTest.eachTransactionIsFollowedByTheBlockThatMinedIt`,
+  `CashierReceiptPrivacyTest.withTheBlockLineTheOnlyHeightsAreThoseOfThePaymentsBlocks`).
 - **Share** sends this text through the system share sheet, as the invoice link is shared;
   **Show QR** draws a QR code of the same text for the buyer's camera. Nothing is saved.
   The share sheet, the QR drawing and that nothing is saved are read from the code, not tested;
@@ -354,8 +360,13 @@ Scanning a QR into the check is not built: the link is pasted (no camera permiss
 ## Z-report
 
 The share button of the day's summary writes `z-report-<shop>-<date>.csv` with the memo journal's
-export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes as the share text
-(`<sha256>  <file>`, checked with `sha256sum -c`) and in the screen header.
+export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes in the screen
+header and as the first line of the share text, `<sha256>  <file>`. The second line counts the
+file's records after the header, `records: 12 (orders: 10, unmatched: 2)`, so an accountant sees
+at once whether the file arrived whole; a product name with a line break is one record, not two
+(`CashierZReportShareTextTest`). Saved to a file, the share text is checked with
+`shasum -a 256 -c` (or `sha256sum -c`): the file is reported `OK` and the records line as one
+improperly formatted line, exit status 0 (run by hand with macOS `shasum` and `sha256sum`).
 
 | Column | Value |
 |--------|-------|
@@ -368,11 +379,17 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 | paid_kzt_at_issue_rate | `paid_zec × rate_kzt_per_zec`, to the tiyn |
 | confirmed | `yes` when every payment is mined |
 | txids | its payments, separated by `;` |
-| product | the product it was issued for, empty for a typed amount or an unmatched row; added after `txids` so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a line break gets a `'` in front, so a spreadsheet does not read it as a formula |
+| product | the product it was issued for, empty for a typed amount or an unmatched row; added after `txids` so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front, so a spreadsheet does not read it as a formula; one starting with `'` gets one too, so removing the one leading `'` always gives the name back (`CashierZReportFuzzTest`: 3000 random names with quotes, commas, line breaks and those characters parse back as RFC 4180, one record per order, no cell starting a formula) |
 | tip_kzt | the tip included in `amount_kzt`, empty without one and for unmatched rows; the last column |
 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
 formula. The day runs from local midnight on the phone.
+
+**First and last order.** Under the day's summary the cashier shows *First order 09:12, last order
+18:40*: when the day's first and last orders were issued (not paid), by issue time, in the phone's
+time zone, HH:mm. An order issued at 23:59 belongs to its own day, one at 00:00 to the next. On a
+day without orders the line is not shown. The CSV is unchanged: each order row already has its
+`issued_at` (tests: `CashierShiftHoursTest`).
 
 **Shift report QR.** Under the day's summary, *Show QR* builds one QR code for the accountant
 (`CashierShiftQr`), as text:
@@ -382,6 +399,8 @@ formula. The day runs from local midnight on the phone.
     date: 2026-12-19
     orders: 12
     paid: 10
+    first_order: 09:12
+    last_order: 18:40
     total_kzt: 25000
     total_zec: 0.1
     csv_sha256: <64 hex digits>
@@ -389,7 +408,8 @@ formula. The day runs from local midnight on the phone.
 The figures are those of the day's summary (*paid*: orders paid and mined; the totals: what came
 in for the day's orders, at each order's rate of issue), and the hash is the SHA-256 of the
 Z-report file the export writes at that moment, so the CSV sent later can be checked against it.
-It carries no address, memo, invoice code or txid (tests: `CashierShareTest`).
+The `first_order` and `last_order` lines are left out on a day without orders.
+It carries no address, memo, invoice code or txid (tests: `CashierShareTest`, `CashierShiftHoursTest`).
 
 ### Shift reconciliation
 

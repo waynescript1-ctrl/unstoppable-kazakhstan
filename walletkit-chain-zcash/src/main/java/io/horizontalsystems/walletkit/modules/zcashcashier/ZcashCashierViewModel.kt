@@ -237,7 +237,9 @@ class ZcashCashierViewModel(
     suspend fun shiftReport(): String {
         val now = now()
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
-        return withContext(Dispatchers.Default) { CashierShiftQr.of(ledger.shop.ifEmpty { "shop" }, CashierDay.of(now, zone), book) }
+        val date = CashierDay.of(now, zone)
+        val hours = CashierShiftHours.of(ledger.orders, date, zone)
+        return withContext(Dispatchers.Default) { CashierShiftQr.of(ledger.shop.ifEmpty { "shop" }, date, book, hours) }
     }
 
     /** The tip for the next invoice, in percent: one of [CashierTip.PERCENTS]; anything else is ignored. */
@@ -344,10 +346,10 @@ class ZcashCashierViewModel(
         emitState()
     }
 
-    /** The Z-report of today, built off the main thread. */
-    suspend fun zReport(): String {
+    /** The Z-report of today with its records line, built off the main thread. */
+    suspend fun zReport(): ZReportExport {
         val book = CashierDay.book(ledger, entries, now(), zone, tipHeight)
-        return withContext(Dispatchers.Default) { CashierZReport.build(book) }
+        return withContext(Dispatchers.Default) { ZReportExport(CashierZReport.build(book), CashierZReport.recordsLine(book)) }
     }
 
     fun onExported(sha256: String) {
@@ -411,7 +413,7 @@ class ZcashCashierViewModel(
             linkCheck = checkPasted(address, book.orders),
             orders = book.orders,
             unmatched = book.unmatched,
-            summary = CashierZReport.summary(book, CashierReconcile.of(book, entries, date, zone)),
+            summary = CashierZReport.daySummary(book, ledger, entries, date, zone),
             date = date,
             zReportFileName = CashierZReport.fileName(ledger.shop.ifEmpty { "shop" }, date),
             exportSha256 = exportSha256,

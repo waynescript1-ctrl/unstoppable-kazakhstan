@@ -48,6 +48,7 @@ internal fun ReceiptCard(state: OrderState) {
         transaction = { context.getString(R.string.Zcash_Cashier_Receipt_Tx, it) },
         mined = { context.getString(R.string.Zcash_Cashier_Receipt_Mined, it) },
         tip = { context.getString(R.string.Zcash_Cashier_TipLine, it) },
+        block = { context.getString(R.string.Zcash_Cashier_Receipt_Block, it) },
     )
     val text = CashierReceipt.text(state, words, ::formatKzt, ::formatZec, ZoneId.systemDefault()) ?: return
     val shareTitle = stringResource(R.string.Button_Share)

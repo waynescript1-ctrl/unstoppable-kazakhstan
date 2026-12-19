@@ -2103,6 +2103,7 @@
     <string name="Zcash_Cashier_Receipt_Paid">Pago: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Tx">Transação: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Mined">No bloco: %1$s</string>
+    <string name="Zcash_Cashier_Receipt_Block">Bloco: %1$s</string>
     <string name="Zcash_Cashier_Receipt_Description">Para o comprador: o que foi pago, sem o endereço da loja nem o memo.</string>
     <string name="Zcash_Cashier_Receipt_ShowQr">Mostrar QR</string>
     <string name="Zcash_Cashier_Receipt_HideQr">Ocultar QR</string>
@@ -2132,6 +2133,7 @@
     <string name="Zcash_Cashier_PaidOf">%1$d de %2$d pagos</string>
     <string name="Zcash_Cashier_ZReport">Relatório Z (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 do último relatório Z</string>
+    <string name="Zcash_Cashier_ShiftHours">Primeiro pedido %1$s, último %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Nenhum pedido hoje</string>
     <string name="Zcash_Cashier_Unmatched">Pagamentos sem pedido</string>
     <string name="Zcash_Cashier_ShowInvoice">Mostrar fatura</string>

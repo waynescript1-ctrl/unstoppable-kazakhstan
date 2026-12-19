@@ -46,6 +46,28 @@ class CashierReceiptTest {
     }
 
     @Test
+    fun eachTransactionIsFollowedByTheBlockThatMinedIt() {
+        val withBlock = CashierReceipt.Words(
+            title = "Receipt",
+            order = { "Order #$it" },
+            paid = { "Paid: $it" },
+            transaction = { "Transaction: $it" },
+            mined = { "Mined: $it" },
+            block = { "Block: $it" },
+        )
+        val second = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100"
+        val later = payment(id = second).copy(minedHeight = 107L)
+        val state = CashierMatch.state(order, listOf(payment(), later), 0, tipHeight = 107)
+        val lines = CashierReceipt.text(state, withBlock, { "${it.toPlainString()} ₸" }, { "${it.toPlainString()} ZEC" }, utc)!!.lines()
+        assertEquals(
+            listOf("Transaction: a1b2c3d4…6d7e8f90", "Block: 105", "Transaction: ffeeddcc…33221100", "Block: 107"),
+            lines.filter { it.startsWith("Transaction") || it.startsWith("Block") },
+        )
+        // the line of each transaction comes right before its block
+        assertEquals(lines.indexOf("Transaction: a1b2c3d4…6d7e8f90") + 1, lines.indexOf("Block: 105"))
+    }
+
+    @Test
     fun theReceiptCarriesNoAddressNoMemoAndNoCode() {
         val receipt = text(CashierMatch.state(order, listOf(payment()), 0, tipHeight = 105))!!
         assertFalse(receipt.contains(address))
