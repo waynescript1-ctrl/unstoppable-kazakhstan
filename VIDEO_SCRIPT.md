@@ -51,15 +51,16 @@ Notes on part 3:
 
 | Time | On-screen title | Picture | Caption | Voice-over |
 |---|---|---|---|---|
-| 1:50–2:02 | Six live testnet payments | Card with six rows in gold mono type: `#7 1 000 ₸ 29e605fd… block 4763011`, `#8 300 ₸ 7001c619… paid after expiry`, `#9 200 ₸ 9ae84df8… block 4763123`, `#10 150 ₸ 370056eb…`, `#11 500 ₸ 7e40ad37… block 4763232`, `#12 400 ₸ 3bcf4a34… + 785b650a… in two parts, late`; small lines: *#7 from Unstoppable, #8 from Zingo, #9 to #12 by pasted link* and *#12: short txids from the receipt* | Android emulator, testnet | Six orders paid live on testnet; the README lists their transactions. |
+| 1:50–2:02 | Six live testnet payments | Card with six rows in gold mono type: `#7 1 000 ₸ 29e605fd… block 4763011`, `#8 300 ₸ 7001c619… paid after expiry`, `#9 200 ₸ 9ae84df8… block 4763123`, `#10 150 ₸ 370056eb…`, `#11 500 ₸ 7e40ad37… block 4763232`, `#12 400 ₸ 3bcf4a34… + 785b650a… in two parts, late`; small lines: *#7 from Unstoppable, #8 from Zingo, #9 to #12 by pasted link* | Android emulator, testnet | Six orders paid live on testnet; the README lists their transactions. |
 | 2:02–2:12 | 1420 tests, all pass | Card: `834 + 552 + 34 = 1420`, *one full run at 11a4643b7*, *243 cashier tests* | none | 1420 unit tests pass, 243 of them for the cashier, in one full run at a named commit. |
 | 2:12–2:20 | Check it in 5 minutes | Screenshot of the README block *Check it in 5 minutes* (the three commands and their expected output) | none | Check it yourself in five minutes: hash the APK, decode a memo, run the tests. |
 
-Full txids for the card's small print (from the README; order #12 has only the receipt's short forms, its full txids were not read): `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`,
+Full txids for the card's small print (from the README): `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`,
 `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`,
 `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`,
 `370056eb6f69982de8c9bcd8a1bc68fa9a04a678ace6eabbf1c423064464b370`,
-`7e40ad375106d1f64288eda489c223b5837c988e41b24256fe937d9da06e979f`.
+`7e40ad375106d1f64288eda489c223b5837c988e41b24256fe937d9da06e979f`,
+`3bcf4a341225da58f17267e5cbf624db7d2a0e157583c0ff0a3c1c012d6f94a7`, `785b650a393a7e7606a20d42115457f0bdd93644dbe20998d6ad0306fc26e5ff`.
 
 ## Part 5: privacy (2:20–2:40)
 
