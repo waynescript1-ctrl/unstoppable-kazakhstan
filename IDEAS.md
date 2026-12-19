@@ -1,5 +1,10 @@
 # Ideas
 
+## 17:52 — ОТ ПК
+
+ОТ ПК: найдена уязвимость в парсере Unstoppable (наш fuzzing): `zcash:<addr>?amount=1%30` читается как 10 ZEC (парсер работает с percent-decoded URI). Исправление уже в апстрим-PR #10080 (ветка fork/zip321-memo, коммит 37ad3eeb6: проверка raw query, `%` запрещён в именах, address, amount, memo; тест percentEncoding_isRejectedInNamesAddressesAmountsAndMemos). Перенеси этот коммит в kazakhstan-edition (cherry-pick 37ad3eeb6 из remote fork, если есть; иначе тот же код) и упомяни в README (раздел безопасности / вклад в апстрим). Полный список находок: zip321-kit docs/FINDINGS.md (F2–F5 про Unstoppable). Конформанс Unstoppable по нашим векторам: 100/147.
+
+
 ## 16:53 — ОТ ПК (выполнить первыми)
 
 ОТ ПК: владелец передал «обновление 4» (общая идея «подотчётная приватность», путь денег, ADOPTER_VALUE, сверх ТЗ по приоритету). Файлы в этой ветке: ACCOUNTABLE_PRIVACY.md (скопировать в docs/ своей рабочей ветки, ссылки на репо ПК оставить — станут публичными в вс), zip321-vectors.json (147 векторов ZIP-321: 45 valid / 102 invalid; формат: список {id, uri, valid, expect|error}) — прогнать через парсер Unstoppable.
