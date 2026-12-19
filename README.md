@@ -113,10 +113,9 @@ The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates belo
 
 So all features listed above existed before the event; the event work is in the commits after `cb3fe950b`.
 
-## Category and challenge
+## Challenge
 
-- Category: Payments, Finance & Commerce.
-- Challenge: Unstoppable Open-Source Challenge.
+- Submitted to the **Unstoppable Open-Source Challenge** only (no category). The author's main project, Ashyq Qor, is a separate submission.
 
 ## Use of AI
 
