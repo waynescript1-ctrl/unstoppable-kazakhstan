@@ -2,6 +2,7 @@ package io.horizontalsystems.walletkit.modules.receive.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -9,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.designkit.theme.ColoredTextStyle
@@ -43,7 +48,7 @@ internal fun RequestMemoFields(
         )
         when {
             memo == null -> caption_lucian(
-                modifier = Modifier.padding(horizontal = 24.dp),
+                modifier = Modifier.padding(horizontal = 24.dp).announced(),
                 text = stringResource(R.string.Balance_Receive_CampaignInvalid),
             )
 
@@ -60,7 +65,7 @@ internal fun RequestMemoFields(
         val memoBytes = ZcashRequestUri.memoBytes(memo ?: text)
         if (memoBytes > ZcashRequestUri.MAX_MEMO_BYTES) {
             caption_lucian(
-                modifier = Modifier.padding(horizontal = 24.dp),
+                modifier = Modifier.padding(horizontal = 24.dp).announced(),
                 text = stringResource(R.string.Balance_Receive_MemoTooLong, ZcashRequestUri.MAX_MEMO_BYTES),
             )
         } else {
@@ -72,13 +77,19 @@ internal fun RequestMemoFields(
     }
 }
 
+/** An error under a field is read out when it appears, without moving TalkBack's focus from the field. */
+private fun Modifier.announced() = semantics { liveRegion = LiveRegionMode.Polite }
+
 @Composable
 internal fun RequestTextField(value: String, hint: String, onValueChange: (String) -> Unit) {
     BasicTextField(
         modifier = Modifier
             .padding(horizontal = 24.dp)
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .heightIn(min = 48.dp)
+            .padding(vertical = 12.dp)
+            // the hint disappears once text is typed; TalkBack keeps naming the field by it
+            .semantics { contentDescription = hint },
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
