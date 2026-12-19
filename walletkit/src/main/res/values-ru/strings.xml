@@ -2146,11 +2146,11 @@
     <string name="Zcash_Cashier_Unmatched">Платежи без заказа</string>
     <string name="Zcash_Cashier_ShowInvoice">Показать счёт</string>
     <string name="Zcash_Cashier_Received">Получено %1$s</string>
-    <string name="Zcash_Cashier_Confirmations">оплачено · подтверждений: %1$d · блок %2$d</string>
+    <string name="Zcash_Cashier_Confirmations">оплачен · подтверждений: %1$d · блок %2$d</string>
     <string name="Zcash_Cashier_BlocksLeft">осталось блоков: около %1$d (~%2$d мин)</string>
     <string name="Zcash_Cashier_Unconfirmed">Не подтверждено</string>
-    <string name="Zcash_Cashier_Late">Оплачено после срока</string>
-    <string name="Zcash_Cashier_PaidTwice">Оплачено дважды</string>
+    <string name="Zcash_Cashier_Late">Оплачен после срока</string>
+    <string name="Zcash_Cashier_PaidTwice">Оплачен дважды</string>
     <string name="Zcash_Cashier_PaidTogether">Один платёж за несколько заказов: проверьте разбивку вручную</string>
     <string name="Zcash_Cashier_Waiting">Ожидает</string>
     <string name="Zcash_Cashier_Expired">Истёк</string>
