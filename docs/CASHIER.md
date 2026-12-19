@@ -234,7 +234,11 @@ after it appears on both days' reports with all its payments.
   and still expires, a real payment is not held back until the note is mined nor called paid in
   parts, and the note does not make the order late (tests: `CashierZeroValueNoteTest`). The 0
   share of a payment naming several orders with unknown outputs still flags the order as paid
-  together (see below).
+  together (see below). Known limit: a note of a few zatoshi is a payment. Sent with an unpaid
+  order's memo, it makes the order *Underpaid* (with a remainder link for the rest); sent next to
+  a full payment and left unmined, it keeps the order *Waiting for confirmation* until it is mined
+  or expires; mined after the expiry height, it marks the order late. Nothing is lost, the
+  cashier only waits.
 - A payment pays the order with **the same shop and code**. Codes are compared in the normalized
   form, so `7kq2-m9xd-f` pays `7KQ2M9XD`.
 - *Paid* when what came in is within half a tenge of the invoice at the rate of issue, and never
