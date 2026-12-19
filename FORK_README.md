@@ -113,7 +113,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 552 tests, `:architecture-tests:test` 34 tests; all 1420 pass, in one full run at `11a4643b7`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 554 tests, `:architecture-tests:test` 34 tests; all 1422 pass, in one full run at `86d352c83`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
 
 `walletkit`:
 
@@ -178,7 +178,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 - `CashierRateTest`: 5 tests (the price's age checked at use, not at arrival; a price dated ahead of a phone whose clock is behind; no or no positive price; a tenge rate older than 3 days)
 - `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address)
 - `CashierCannotSpendTest`: 4 tests (the cashier only on a viewing-key wallet; that account holds the key and its birthday only, is a watch account, and does not print the key)
-- `CashierLedgerStoreTest`: 8 tests (deleting a wallet removes its ledger, leftovers and voice switch, a voice switch another wallet still uses is kept, the orders are one file in `cashier/`, an account id cannot lead elsewhere, a damaged file is kept aside and reported, never replaces an earlier one, is never saved over; a good file is not damaged)
+- `CashierLedgerStoreTest`: 10 tests (deleting a wallet removes its ledger, leftovers and voice switch, a voice switch another wallet still uses is kept, the orders are one file in `cashier/`, an account id cannot lead elsewhere, a damaged file is kept aside and reported, never replaces an earlier one, is never saved over; a good file is not damaged; a save that fails is reported until a save works, and one that works is never reported)
 - `CashierNumberWordsTest`: 6 tests (0 to 999 999 999 in Kazakh, Russian and English words: 0, 1, 2, 5, 11, 21, 100, 101, 1000, 1500, 2000, 4200, 21 000, a million, the largest; Russian тысяча/тысячи/тысяч and одна/две; words only, the range)
 - `CashierVoiceTest`: 11 tests (an overpaid order said with the invoice amount, the talking cashier's sentences, rounding to the whole tenge, only Paid and mined is spoken, the invoice's amount, never zero tenge, nothing but "payment received" and the amount, the voice's language, offline voices only)
 - `CashierAnnouncerTest`: 13 tests (an order is announced once and only on a change to Paid and mined seen live: not on screen open, not before the journal is read, not while unmined, a payment that drops out, a block undone, a late payment, a top-up, overpaid, two at once, an order that comes back)
