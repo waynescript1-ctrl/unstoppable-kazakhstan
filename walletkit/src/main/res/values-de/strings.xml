@@ -2142,6 +2142,8 @@
     <string name="Zcash_Cashier_AwaitingConfirmation">Wartet auf Bestätigung</string>
     <string name="Zcash_Cashier_LedgerDamaged">Die gespeicherten Bestellungen konnten nicht gelesen werden. Ihre Datei wurde behalten, nicht gelöscht; die Bestellnummern beginnen wieder bei 1.</string>
     <string name="Zcash_Cashier_NotSaved">Bestellungen konnten auf diesem Telefon nicht gespeichert werden. Wird die App geschlossen, gehen die letzten Bestellungen verloren. Prüfen Sie den freien Speicher des Telefons.</string>
+    <string name="Zcash_Cashier_Reconcile">Bezahlte Bestellungen: %1$d (%2$s) · Zahlungen ohne Bestellung: %3$d (%4$s)</string>
+    <string name="Zcash_Cashier_ReconcileMissing">Bezahlte Bestellungen, deren Zahlung die Wallet nicht mehr sieht: %1$d. Prüfen Sie sie vor dem Tagesabschluss.</string>
     <string name="Zcash_Cashier_CheckDate">Das Datum des Telefons liegt mehr als 35 Tage nach der letzten Bestellung, daher wurden keine alten Bestellungen entfernt. Ist das Datum falsch, korrigiere es in den Einstellungen des Telefons.</string>
     <string name="Zcash_Cashier_Underpaid">Zu wenig bezahlt</string>
     <string name="Zcash_Cashier_Overpaid">Zu viel bezahlt</string>

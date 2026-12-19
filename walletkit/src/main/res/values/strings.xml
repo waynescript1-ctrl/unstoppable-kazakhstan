@@ -2489,6 +2489,8 @@
     <string name="Zcash_Cashier_AwaitingConfirmation">Waiting for confirmation</string>
     <string name="Zcash_Cashier_LedgerDamaged">Saved orders could not be read. Their file was kept, not deleted; order numbers start again from 1.</string>
     <string name="Zcash_Cashier_NotSaved">Orders could not be saved on this phone. If the app is closed, the latest orders are lost. Check the phone\'s free space.</string>
+    <string name="Zcash_Cashier_Reconcile">Paid orders: %1$d (%2$s) · Payments without an order: %3$d (%4$s)</string>
+    <string name="Zcash_Cashier_ReconcileMissing">Paid orders whose payment the wallet no longer sees: %1$d. Check them before closing the day.</string>
     <string name="Zcash_Cashier_CheckDate">The phone\'s date is more than 35 days after the last order, so no old orders were removed. If the date is wrong, correct it in the phone\'s settings.</string>
     <string name="Zcash_Cashier_Underpaid">Underpaid</string>
     <string name="Zcash_Cashier_Overpaid">Overpaid</string>

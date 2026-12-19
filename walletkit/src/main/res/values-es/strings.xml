@@ -2137,6 +2137,8 @@
     <string name="Zcash_Cashier_AwaitingConfirmation">Esperando confirmación</string>
     <string name="Zcash_Cashier_LedgerDamaged">No se pudieron leer los pedidos guardados. Su archivo se conservó, no se borró; la numeración de pedidos vuelve a empezar en 1.</string>
     <string name="Zcash_Cashier_NotSaved">No se pudieron guardar los pedidos en este teléfono. Si se cierra la app, se pierden los últimos pedidos. Comprueba el espacio libre del teléfono.</string>
+    <string name="Zcash_Cashier_Reconcile">Pedidos pagados: %1$d (%2$s) · Pagos sin pedido: %3$d (%4$s)</string>
+    <string name="Zcash_Cashier_ReconcileMissing">Pedidos pagados cuyo pago la billetera ya no ve: %1$d. Revísalos antes de cerrar el día.</string>
     <string name="Zcash_Cashier_CheckDate">La fecha del teléfono es más de 35 días posterior al último pedido, así que no se eliminaron pedidos antiguos. Si la fecha es incorrecta, corrígela en los ajustes del teléfono.</string>
     <string name="Zcash_Cashier_Underpaid">Pago insuficiente</string>
     <string name="Zcash_Cashier_Overpaid">Pago excesivo</string>

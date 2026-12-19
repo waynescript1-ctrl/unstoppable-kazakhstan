@@ -2150,6 +2150,8 @@
     <string name="Zcash_Cashier_AwaitingConfirmation">Ожидает подтверждения</string>
     <string name="Zcash_Cashier_LedgerDamaged">Сохранённые заказы не удалось прочитать. Их файл не удалён, а сохранён; нумерация заказов начинается заново с 1.</string>
     <string name="Zcash_Cashier_NotSaved">Не удалось сохранить заказы на этом телефоне. Если закрыть приложение, последние заказы пропадут. Проверьте свободное место на телефоне.</string>
+    <string name="Zcash_Cashier_Reconcile">Оплаченные заказы: %1$d (%2$s) · Платежи без заказа: %3$d (%4$s)</string>
+    <string name="Zcash_Cashier_ReconcileMissing">Оплаченные заказы, платёж которых кошелёк больше не видит: %1$d. Проверьте их перед закрытием дня.</string>
     <string name="Zcash_Cashier_CheckDate">Дата на телефоне больше чем на 35 дней позже последнего заказа, поэтому старые заказы не удалены. Если дата неверна, исправьте её в настройках телефона.</string>
     <string name="Zcash_Cashier_Underpaid">Недоплата</string>
     <string name="Zcash_Cashier_Overpaid">Переплата</string>

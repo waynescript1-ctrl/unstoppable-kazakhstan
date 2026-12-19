@@ -113,7 +113,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 554 tests, `:architecture-tests:test` 34 tests; all 1422 pass, in one full run at `86d352c83`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 558 tests, `:architecture-tests:test` 34 tests; all 1426 pass, in one full run at `189bd6ca9`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
 
 `walletkit`:
 
@@ -185,6 +185,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 - `CashierAnnounceQueueTest`: 5 tests (an announcement waits until it is said, in order, only while the order stays paid, at most 2 minutes, and is forgotten when the voice is turned off)
 - `CashierProductTest`: 8 tests (a product name trimmed, kept short and plain; products added only with a valid price and a distinct name; a tapped product issues an order at its price with its name in the label, not the memo; an item that is no valid product name issues no order; products saved with the ledger and removed; a product tampered with in the file is dropped)
 - `CashierLinkCheckTest`: 9 tests (the invoice link reads back as its order; a link to another address refused even with the order's amount and memo; the order's memo with another amount, or its code with another note, reported as changed; a link to this cashier naming no order; what is not an accepted `zcash:` link; no link without an address of the cashier's own)
+- `CashierLinkCommandTest`: 4 tests (the links of live orders #9 to #12 and the #12 remainder, four links to this cashier that are not an invoice and ten the parser refuses, read from `cashierLinkExamples.tsv`: each verdict, each amount, memo and label, and the order links equal what the cashier builds; [docs/LINK_CHECK.md](docs/LINK_CHECK.md))
 - `CashierBlockExpiryTest`: 9 tests (an order waits until the tip reaches its expiry height; moving the phone clock forward or back neither expires nor revives an order; a payment mined after the expiry height pays but is late, one mined in time is not, whatever its timestamp; an unmined payment is late only once the tip reached the height; an unknown tip keeps the order waiting; an order saved before heights were kept follows its clock time; the day keeps an order open by blocks)
 - `CashierJournalTest`: 3 tests (payments read from before the oldest order; an incoming payment read however many rows the wallet has; outgoing and older transactions not read)
 - `CashierBlocksTest`: 5 tests (the blocks a waiting invoice has left; no more than twelve after a reorg below its issue height; a settled order's confirmations; nothing counted without a tip or below the payment's block; no block line for an underpaid order or one without a height)

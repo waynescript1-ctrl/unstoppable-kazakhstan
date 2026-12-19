@@ -1,0 +1,52 @@
+package io.horizontalsystems.walletkit.modules.zcashcashier
+
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalEntry
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * The shift reconciliation of one day: counts and ZEC amounts only, never an address, a memo or
+ * a txid. [orders] paid orders of the day's book whose every payment the wallet sees, with
+ * [ordersZec] received for them that day; [other] payments received that day that pay no order,
+ * with [otherZec]; [missing] paid orders with a payment the wallet no longer sees (none expected).
+ */
+data class CashierReconciliation(
+    val orders: Int = 0,
+    val ordersZec: BigDecimal = BigDecimal.ZERO,
+    val other: Int = 0,
+    val otherZec: BigDecimal = BigDecimal.ZERO,
+    val missing: Int = 0,
+)
+
+object CashierReconcile {
+    /**
+     * [book], the day's book of [date] ([CashierDay.book]), against [entries], what the viewing key
+     * sees. A payment is the day's when it was mined between that local midnight and the next in
+     * [zone]; an unmined one is left out until it is mined. A transaction listed twice counts once.
+     * An order paid in parts (its remainder included) is one paid order.
+     */
+    fun of(book: CashierBook, entries: List<MemoJournalEntry>, date: LocalDate, zone: ZoneId): CashierReconciliation {
+        val seen = minedIncoming(entries)
+        val from = CashierDay.start(date, zone)
+        val to = CashierDay.end(date, zone)
+        val today = seen.values.filter { it.timestamp in from until to }
+        val paid = book.orders.filter { it.settled }
+        val (complete, missing) = paid.partition { state -> state.payments.all { it.txId in seen } }
+        val paidTx = complete.flatMap { state -> state.payments.map { it.txId } }.toSet()
+        val orderTx = book.orders.flatMap { state -> state.payments.map { it.txId } }.toSet()
+        val forOrders = today.filter { it.txId in paidTx }
+        val other = today.filter { it.txId !in orderTx }
+        return CashierReconciliation(complete.size, sum(forOrders), other.size, sum(other), missing.size)
+    }
+
+    // each incoming transaction once, by txid, only once mined: one listed unmined in any copy is
+    // not counted yet, as the cashier does not call it paid ([CashierMatch])
+    private fun minedIncoming(entries: List<MemoJournalEntry>): Map<String, MemoJournalEntry> =
+        entries.filter { it.incoming }
+            .groupBy { it.txId }
+            .filterValues { copies -> copies.all { it.minedHeight != null } }
+            .mapValues { (_, copies) -> copies.maxBy { it.minedHeight ?: 0L } }
+
+    private fun sum(entries: List<MemoJournalEntry>): BigDecimal = entries.fold(BigDecimal.ZERO) { acc, e -> acc + e.amount }
+}
