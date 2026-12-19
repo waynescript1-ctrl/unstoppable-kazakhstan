@@ -177,10 +177,12 @@ So all features listed above existed before the event except the cashier with a 
 
 Two changes from this fork were offered back to Unstoppable Wallet as pull requests to [horizontalsystems/unstoppable-wallet-android](https://github.com/horizontalsystems/unstoppable-wallet-android):
 
+State as `gh pr view` showed it on 19 Dec 2026. No maintainer review is recorded on either pull request yet.
+
 | PR | What it does | Status |
 |---|---|---|
-| [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) | Read ZIP-321 memo, label and message from `zcash:` payment links | open |
-| [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) | Remove the unused Zcash memo decoder | open |
+| [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) | Read ZIP-321 memo, label and message from `zcash:` payment links | open; the automated reviewer (CodeRabbit) asked for changes, a commit answering them was pushed on 19 Dec 09:21 UTC, waiting for a new review |
+| [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) | Remove the unused Zcash memo decoder | open; approved by the automated reviewer (CodeRabbit), not merged |
 
 ## Challenge
 
