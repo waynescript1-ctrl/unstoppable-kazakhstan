@@ -25,6 +25,16 @@ none asks a server.
 | Voice | the speech engine is ready with a Kazakh, Russian or English offline voice | no such voice; grey while the switch is off or the engine starts |
 | Synced | the wallet reports *Synced* | anything else |
 
+A closer clock check runs too (`CashierShiftCheck.clockOff`): while the wallet is synced and its
+newest block with a time is at most 12 blocks (about 15 minutes) below the tip, a clock more than
+10 minutes (plus a tenth of the time since that block) past the tip's estimated time, or more than
+10 minutes before any such block, turns the clock line red and shows *Phone clock is off by more
+than 10 minutes against the latest block: invoice expiry times and the day's report may be wrong*.
+With an older newest block the tip's time cannot be estimated to 10 minutes and only the 2-hour
+check above applies (tests: `CashierShiftCheckTest`). An invoice still expires by blocks, not by
+the clock; the clock decides the shown expiry time, the day an order is on, and expiry while the
+tip is unknown.
+
 The lines inform; they block nothing by themselves. What blocks an invoice stays as described
 below (no current rate, no known tip, a public address).
 
@@ -170,6 +180,14 @@ not ask for. Tests: `CashierTipTest`.
 
 Pure functions in `CashierMatch` (tests: `CashierMatchTest`, `CashierVectorsTest`). Input: the
 orders of the day and the memo journal's entries of the wallet.
+
+**A screenshot is not a payment.** An order turns *Paid* only from a note this wallet received
+with the order's memo; nothing the cashier is shown or types can mark it paid, and the order card
+always says so: *Paid appears here only when the money reaches this wallet. Do not accept a
+screenshot of a transfer.* An order's state is made in one place, `CashierMatch.state`, from the
+wallet's incoming transactions; no other code builds one, copies one with another status, or reads
+a status from text, and the ledger file keeps no status (tests: `CashierPaidOnlyByNotesTest`,
+architecture rule `CashierPaymentRulesTest`).
 
 The orders of the day (`CashierDay.book`, tests: `CashierDayTest`) are those issued that day, and
 the earlier ones the day still has business with: an order with a payment that came that day (or

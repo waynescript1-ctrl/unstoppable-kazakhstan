@@ -177,14 +177,16 @@ with this document.
 | 58 | A tip is 0, 5 or 10 % of the price and never more than a tenth of the invoice; the invoice's amount, ZEC and memo carry the total in the memo's usual shape, so the customer pays exactly what the QR asks and the matching is that of any invoice. A tip edited in the ledger file to more is dropped, the order kept. | customer (an amount not asked for), whoever edits the ledger file | `CashierTipTest.theInvoiceAndItsMemoCarryTheTotalAndTheTipIsKeptApart` *(new)*, `CashierTipTest.noTipOrAPercentNotOfferedAddsNothing` *(new)*, `CashierTipTest.aTipOfMoreThanATenthOfTheInvoiceIsNotIssued` *(new)*, `CashierTipTest.theTipIsSavedAndATipEditedInTheFileIsDropped` *(new)*. That the choice goes back to *No tip* after each invoice is ViewModel code: not covered by tests. |
 | 59 | The quiet signal (vibration and a green flash) tells only that an order was paid and mined: no amount, order or address; it is off until turned on, has its own queue, and never changes or empties the voice's. | anyone near the till | `CashierAlertsTest.theQuietSignalWorksWithoutTheVoice` *(new)*, `CashierAlertsTest.withBothOnEachWayTellsTheOrderOnceAndNeverTakesItFromTheOther` *(new)*, `CashierAlertsTest.aWayTurnedOnLaterDoesNotReplayEarlierPayments` *(new)*, `CashierAlertsTest.theQuietSignalIsOffUntilTurnedOnAndApartFromTheVoice` *(new)*. The vibration and the flash (Compose) are not covered by tests. |
 | 60 | The shop link carries only the shop's shielded address and its name: no amount, memo or message, and it is shown only after it reads back as exactly that through the wallet's parser. The shift report's QR code carries the day's counts and totals and the Z-report's SHA-256, never an address, memo, invoice code or txid. An invoice below the shop's minimum is not issued. | anyone who sees the shop link or the shift QR | `CashierShareTest.theShopLinkCarriesTheAddressAndTheNameOnly` *(new)*, `CashierShareTest.aShopLinkWithAnotherAddressAnAmountOrAMemoIsNotTheShopLink` *(new)*, `CashierShareTest.theShiftQrHasTheDaysFiguresAndTheReportsHashButNoAddressMemoCodeOrTxid` *(new)*, `CashierShareTest.noInvoiceBelowTheShopsMinimumIsIssued` *(new)*. That the screen shows the shop link only for a shielded address is ViewModel code: not covered by tests. |
+| 61 | An order turns Paid only from a note the wallet received with the order's memo: a screenshot, a typed value or the ledger file cannot mark it paid, and the order card says so. A phone clock more than 10 minutes off against a recent block is warned about on the cashier screen. | a buyer showing a fake transfer; a phone with a wrong clock | `CashierPaidOnlyByNotesTest.withoutAReceivedNoteForItTheOrderIsNeverPaid` *(new)*, `CashierPaidOnlyByNotesTest.anOrderIsPaidByAReceivedNoteWithItsMemo` *(new)*, `CashierPaymentRulesTest.anOrderIsMadePaidOnlyWhereTheWalletsReceivedNotesAreMatched` *(new, architecture)*, `CashierShiftCheckTest.aClockOffByMoreThanTenMinutesAgainstARecentBlockIsWarnedAbout` *(new)*, `CashierShiftCheckTest.theTenMinuteCheckJudgesOnlyARecentBlockOfASyncedWallet` *(new)*. The card's line and the warning shown on screen: not covered by tests. |
 
-**Count:** 60 claims. 35 are checked by unit tests in full and 23 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59 and 60: the rest of each is listed below); 2 have no unit test
+**Count:** 61 claims. 35 are checked by unit tests in full and 24 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60 and 61: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
 expiry claim (50), the swapped-link claim (51), the leftovers claim (52), the products claim (53), the receipt, address and customer
 display claims (54 to 56), the strict ZIP-321 claim (57) and the tips and quiet signal claims
-(58 and 59) and the shop link, shift QR and minimum claim (60) came with their own tests.
+(58 and 59), the shop link, shift QR and minimum claim (60) and the screenshot and clock claim
+(61) came with their own tests.
 
 ## Not covered by tests
 
@@ -241,6 +243,9 @@ They were checked by reading the code; a device run or the SDK's own tests would
   addresses; the Send screen does with the Zcash SDK (native code, not run in a JVM test).
 - **Claim 58**, the reset: `ZcashCashierViewModel.issue` sets the tip back to none after each
   invoice (ViewModel code).
+- **Claim 61**, the screen: that the order card always shows the screenshot line and the cashier
+  screen shows the clock warning is Compose code (`ZcashCashierScreen`, `ZcashCashierShift`); the
+  rule and the check behind them are tested.
 - **Claim 60**, the screen: the shop link is offered only when the address was checked shielded
   (`ZcashCashierViewModel`).
 - **Claim 59**, the device: `SignalFlash` vibrates and flashes the screen (Android and Compose
