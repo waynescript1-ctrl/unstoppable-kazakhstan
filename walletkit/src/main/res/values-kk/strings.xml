@@ -1825,4 +1825,5 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">Соңғы экспорттың SHA-256 хэші</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Науқан: %1$s</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">Бақылау таңбасы сәйкес емес</string>
 </resources>
