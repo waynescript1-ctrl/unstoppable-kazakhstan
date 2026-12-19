@@ -81,10 +81,16 @@ object CashierAmount {
         else -> check(text, rateKztPerZec)
     }
 
-    /** Whether a product at [priceKzt] can be sold with a tip of [tipPercent]: its total is valid and not below [minKzt]. */
-    // stub: [rateKztPerZec] is checked from the next commit
-    fun sellable(priceKzt: BigDecimal, tipPercent: Int, minKzt: BigDecimal?, rateKztPerZec: BigDecimal? = null): Boolean =
-        CashierTip.total(priceKzt, tipPercent)?.let { minKzt == null || it >= minKzt } == true
+    /**
+     * Whether a product at [priceKzt] can be sold with a tip of [tipPercent]: its total is valid,
+     * not below [minKzt] and, at [rateKztPerZec] when known, worth at least one zatoshi, as a typed
+     * amount must be to be issued.
+     */
+    fun sellable(priceKzt: BigDecimal, tipPercent: Int, minKzt: BigDecimal?, rateKztPerZec: BigDecimal? = null): Boolean {
+        val total = CashierTip.total(priceKzt, tipPercent) ?: return false
+        val aboveMinimum = minKzt == null || total >= minKzt
+        return aboveMinimum && (rateKztPerZec == null || zecFor(total, rateKztPerZec) != null)
+    }
 
     /** What the typed amount allows, for the line under it. */
     enum class Check { Empty, Invalid, TooSmall, BelowMinimum, Ok }
