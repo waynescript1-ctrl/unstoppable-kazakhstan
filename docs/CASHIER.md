@@ -10,6 +10,11 @@ Code: `walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/module
 Entry: Balance > ZEC of a wallet made from a viewing key > **Cashier**, the row under *Memo
 journal*. Wallets with a recovery phrase or a spending key do not have it.
 
+Using a viewing key to keep a business's books is the subject of the Zcash Community Forum
+thread "Viewing Keys for Business Accounting" (topic 56300). Other tools that take payments or
+keep accounts from a viewing key, and what each states it does:
+[COMPARISON.md](COMPARISON.md#merchant-and-accounting-tools-built-on-viewing-keys).
+
 ## Shift check
 
 At the top of the cashier screen five lines say whether the phone is ready for a shift
