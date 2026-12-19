@@ -119,6 +119,9 @@ anywhere: the Z-report leaves the phone only through the Android share sheet.
 
 ## Security
 
+Each claim of this section, with the observer it is about and the test that checks it, is in
+[THREAT_MODEL.md](THREAT_MODEL.md#cashier-with-a-viewing-key).
+
 **The cashier device cannot spend.** The Cashier entry exists only on a wallet of type
 `ZcashViewingKey`, a wallet imported from a UFVK (Manage Wallets > Watch Wallet). Such a wallet
 holds no recovery phrase and no spending key; the SDK imports it with `importAccountByUfvk`, and

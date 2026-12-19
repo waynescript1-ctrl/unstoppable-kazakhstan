@@ -1,0 +1,197 @@
+# Threat model
+
+Who sees what in the features this fork adds to Unstoppable Wallet, and which test checks each
+privacy or security claim made in [README.md](../README.md#3-zcash-integration) (section 3) and
+[docs/CASHIER.md](CASHIER.md). Upstream's own features (seed storage, PIN, Tor, the Zcash SDK)
+are outside it, except where a claim of the fork rests on them; those places say so.
+
+The rule of this document: **every claim names its test**, written as `TestClass.testMethod`.
+A claim that a JVM unit test cannot check says so in the *Check* column and is listed again under
+[Not covered by tests](#not-covered-by-tests). `PrivacyRulesTest.theThreatModelNamesOnlyTestsThatExist`
+reads this file and fails when a test it names does not exist, so the table cannot point at a
+test that was renamed or removed.
+
+Where the tests run: `walletkit` and `walletkit-chain-zcash` tests with
+`./gradlew :walletkit:testDebugUnitTest :walletkit-chain-zcash:testDebugUnitTest`;
+`PrivacyRulesTest` (rules read off the source code) with `./gradlew :architecture-tests:test`.
+
+## Observers
+
+| Observer | Who it is | What it starts with |
+|---|---|---|
+| Payer | the customer or donor who pays a request | the QR or link they were given |
+| Anyone who sees the QR | a person next to the till, a camera, a chat where the link was pasted | the QR or link |
+| Cashier with the UFVK | the person using the shop's cashier phone | the shop's Unified Full Viewing Key on that phone |
+| Phone thief | someone holding a lost or stolen phone | the phone, locked or not |
+| Holder of a published key | anyone, when a fund publishes its viewing key (Ashyq Qor does) | the fund's UFVK |
+| Network observer | Wi-Fi owner, mobile operator, ISP | the phone's traffic, TLS-encrypted |
+| lightwalletd server | the Zcash server the wallet syncs from (upstream's list; `testnet.zec.rocks` on testnet) | the wallet's sync and send requests |
+| nationalbank.kz | the National Bank of Kazakhstan's web server | the tenge rate request |
+| Price server | upstream's market data server | the price requests |
+| Other apps | apps on the same phone | what Android lets them read |
+
+## Who sees what, per feature
+
+| Feature | What it handles | Who can see it |
+|---|---|---|
+| ZIP-321 request with memo (Receive > Set Amount) | address, amount, memo, label | everyone who sees the QR or link: it is clear text. On chain, the memo is encrypted (shielded address only). |
+| AQ1 donation memo | campaign, random donor code, note | as above in the QR; after payment, the fund and every holder of the fund's key, which Ashyq Qor publishes |
+| AQ1 vote, spend and anchor memos | read by the journal only, never built by the fork | the holders of the viewing key of the account that received or sent them |
+| Memo journal | every memo of every transaction of the wallet | the phone's user; computed on the phone, nothing is sent |
+| Journal CSV export | all rows the journal shows, memo text included | the app the user picks in the share sheet, and whoever that app passes it to |
+| Tenge rate | today's date | nationalbank.kz (also the phone's IP address and the time); a network observer sees a connection to nationalbank.kz |
+| Cashier | shop name, order numbers, tenge amounts, invoice codes, rate of issue | the cashier; the customer (the QR); the holders of the shop's viewing key, once paid (the memo) |
+| Z-report | the day's orders, amounts, rates, txids | the app picked in the share sheet |
+| Watch-only requests | requests built from addresses the viewing key derives | as for any request |
+| Supply-cap check | the amount typed | the phone only |
+| Refused payment links | a `zcash:` link that breaks ZIP 321 | the phone only: nothing is prefilled |
+
+## Claims and their checks
+
+*About* names the observer the claim protects against or informs. Tests marked *(new)* were added
+with this document.
+
+### Shielded memos and requests
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 1 | A memo travels encrypted inside the shielded transaction; only the sender and the holders of the recipient's viewing or spending key can read it. | network observer, lightwalletd server, anyone reading the chain | Not covered by tests: the encryption is the Zcash SDK's. The fork's part, never putting a memo on a transparent address, is checked by `ZcashRequestUriTest.memoToTransparentAddressRejected`, `ZcashPaymentUriTest.memoToTransparentAddress_isRejected`, `ZcashUriRulesTest.memoOnEveryTransparentForm_isRejected`, `CashierA11yTest.noLinkOnATransparentAddress`. |
+| 2 | A ZIP-321 link or QR carries the address, amount, memo and label in clear text: whoever sees the QR sees them. | anyone who sees the QR | A disclosure, checked so it stays true to what the link holds: `ZcashRequestUriTest.memoOnly_matchesSpecVector`, `ZcashRequestUriTest.labelIsPercentEncoded`, `CashierA11yTest.theInvoiceLinkCarriesAmountMemoAndLabel`. |
+| 3 | A request amount above the 21 000 000 ZEC supply cannot be confirmed or built. | payer (a request no wallet can pay) | `ZcashRequestAmountTest.aboveTheSupplyCapCannotBeRequested`, `RequestConfirmTest.anAmountAboveTheSupplyCapIsRefusedAndGrey`, `ZcashUriRulesTest.buildRejectsAmountAboveSupply`. |
+| 4 | A memo over 512 bytes is refused when the request is built, counted in UTF-8 (Kazakh letters 2 bytes, emoji 4). | payer (a memo cut short) | `ZcashRequestUriTest.memoOf513BytesRejected`, `ZcashMemoBytesTest.kazakhMemoOneByteOverIsRejected`, `RequestConfirmTest.aMemoOverTheLimitOrAnInvalidCampaignIsRefused`. |
+| 5 | A Zcash viewing key builds payment requests only for Zcash; other watch accounts keep the plain address. A request needs no spending key. | — | `ReceiveRequestGateTest.zcashViewingKeyBuildsZcashRequests`, `ReceiveRequestGateTest.otherWatchAccountsKeepThePlainAddress`, `ReceiveRequestGateTest.viewingKeyGivesNoRequestOnAnotherChain`. |
+
+### AQ1 donor codes
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 6 | The donor code is 40 random bits from `SecureRandom`: 8 symbols of the 32-symbol Crockford alphabet. | holders of the fund's key (everyone, for a public fund) | `DonorCodeSourceTest.aCodeIsEightDrawsOfFiveBitsFromTheSourceGiven` *(new)*, `Aq1DonationMemoTest.donorCodeIsEightCrockfordCharacters`, `Aq1DonationMemoTest.alphabetLeavesOutConfusableLetters`. |
+| 7 | The code says nothing about the donor: it is made from the random source alone, with no time, counter, account or address in it. | holders of the fund's key | `DonorCodeSourceTest.theCodeIsTheSourcesDrawsAndNothingElse` *(new)*. |
+| 8 | The code is new for every request. | holders of the fund's key (linking two donations of one donor) | `Aq1DonationMemoTest.donorCodesUseTheWholeAlphabetAndDoNotRepeat` (2000 codes, none repeated). The dialog draws a new code each time Set Amount opens for a new request and keeps the code of a request it reopens, so the QR on screen does not change: Compose code (`AmountInputDialog`), not covered by tests. |
+| 9 | Only the donor (from the receipt) and the key holders can tie a code to a payment. | everyone else | Not covered by tests: it rests on claim 1, and on the QR not being seen by others (claim 2 and [Not protected](#what-the-fork-does-not-protect)). |
+| 10 | A memo built on Receive reads back as the same donation in the journal, so the donor finds it by the code on the receipt. | — | `Aq1DonationMemoRoundTripTest.generatedMemosParseAsTheSameDonation`, `Aq1DonationMemoRoundTripTest.displayedCodeIsFoundBySearch`, `MemoJournalTest.searchFindsDonationByCodeAsTheReceiptWritesIt`. |
+| 11 | A spend or anchor memo on an incoming payment, or a donation memo on an outgoing one, is shown as plain text and marked, not counted: a payer cannot forge a fund spend by writing its memo. | payer | `MemoDirectionTest.forgedIncomingSpendIsPlainAndMarked`, `MemoDirectionTest.forgedIncomingAnchorIsPlainAndMarked`, `MemoDirectionTest.outgoingDonationAndVoteArePlainAndMarked`. |
+
+### Memo journal and its CSV
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 12 | The memo journal is computed on the phone from the wallet's own data; nothing is uploaded. | network observer, any server | `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection` *(new)*: no file of the memo journal, the cashier or the journal's data source imports a network package or opens a connection. The data come from the SDK's local database, which the SDK fills from lightwalletd (see [Not protected](#what-the-fork-does-not-protect)). |
+| 13 | The CSV is written only when the user taps Export, and only to the app's cache. | other apps, phone thief | `PrivacyRulesTest.exportsAreWrittenOnlyByTheExportActions` *(new)*: the one function that writes an export is called from the two export actions only. `MemoJournalCsvShareTest.anExportIsOneFileInTheExportFolderOfTheCache` *(new)*, `MemoJournalCsvShareTest.aNewExportReplacesThePreviousOne` *(new)*, `MemoJournalCsvShareTest.aNameCannotLeadOutOfTheExportFolder` *(new)*. |
+| 14 | The file leaves the phone only through the Android share sheet the user picks; no other app can read the cache. | other apps | `MemoJournalCsvShareTest.theFileProviderSharesOnlyTheExportFolderAndIsNotExported` *(new)*: the file provider is not exported, grants read access per share, and covers the export folder only. Which app receives the file is the user's choice in Android's share sheet: not covered by tests. |
+| 15 | The exported bytes and their SHA-256 are the same for the same rows, so two auditors can compare exports. | holders of a published key | `MemoJournalExportTest.sameRowsGiveTheSameHashAndOneChangedByteAnother`, `MemoJournalExportTest.checksumLineIsWhatSha256sumChecks`. |
+| 16 | A memo that looks like a spreadsheet formula cannot run as one when the CSV is opened. | payer (memo text is the payer's) | `MemoJournalCsvTest.formulaLikeMemoIsNeutralized`, `MemoJournalCsvTest.fieldsWithCommaQuoteOrLineBreakAreQuoted`. |
+| 17 | Memo text, keys and addresses are never written to the log by the fork's memo, request and rate code: a log line is a fixed text and the exception. | other apps and anyone reading a bug report | `PrivacyRulesTest.memoAndRateCodeLogsOnlyFixedText` *(new)*, `CashierCannotSpendTest.theViewingKeyIsNotPrintedWhenTheAccountIs` *(new)*. |
+
+### Cashier with a viewing key
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 18 | The Cashier entry exists only on a wallet made from a Zcash viewing key; a wallet with a recovery phrase or a spending key does not have it. | cashier | `CashierCannotSpendTest.onlyAViewingKeyWalletHasTheCashier` *(new)*. |
+| 19 | The cashier phone holds the shop's UFVK and no spending key, so it cannot move money. | cashier, phone thief | `CashierCannotSpendTest.aViewingKeyAccountHoldsTheKeyAndItsBirthdayOnly` *(new)*, `CashierCannotSpendTest.aViewingKeyAccountIsAWatchAccount` *(new)*. Not covered by tests: that `ZcashAdapter` stops a send without a seed ("A Zcash viewing key cannot spend") and that the SDK cannot sign without the spending key; both need the SDK on a device. |
+| 20 | The viewing key shows everything of that account: every incoming payment with amount and memo, every outgoing payment, and the balance. | cashier, phone thief | A disclosure. The journal of a viewing-key wallet lists both directions: `MemoJournalTest.totalsSplitReceivedAndSent`, `MemoDirectionTest.spendsAndAnchorsCountOnOutgoingRowsOnly`. That the UFVK includes the outgoing viewing key is ZIP 316: not covered by tests. |
+| 21 | The viewing key does not show who paid; an invoice code is random. | cashier, holders of the shop's key | Not covered by tests for the sender (protocol property). The code: `CashierLedgerTest.aCodeIsNeverUsedTwice` and claims 6 and 7 (the cashier draws its codes with the same `Aq1DonationMemo.newDonorCode`). |
+| 22 | The code, not the order number, decides which order a payment pays; the note is never trusted. A customer cannot pay another order by writing its number. | payer | `CashierVectorsTest.ordersEndInTheStatusTheVectorsSay` (vector *the order number in the note is not trusted*), `CashierMatchTest.aPaymentNamingTheCodeInAnotherCaseOrWithTheCheckSymbolPays`. |
+| 23 | Only incoming transactions pay an order; a transaction listed twice counts once. | payer | `CashierMatchTest.aDuplicateListingIsNotPaidTwice`, `CashierVectorsTest.ordersEndInTheStatusTheVectorsSay` (vectors *an outgoing transaction pays nothing*, *the same transaction listed twice counts once*). |
+| 24 | An order is *Paid* only within half a tenge of the invoice at the rate of issue; less is *Underpaid* with what is missing shown. | payer | `CashierVectorsTest.amountsAndTolerances`, `CashierMatchTest.underpaidShowsWhatIsMissing`, `CashierMatchTest.theRateOfIssueDecidesNotTheRateOfToday`. |
+| 25 | A memo naming another shop does not pay this shop's order. | payer | `CashierMatchTest.aCodeOfThisWalletUnderAnotherShopIsTheWrongShop`, `CashierDayTest.onceTheShopIsSetAnotherSlugIsAnotherShop`. |
+| 26 | An unmined payment is shown as unconfirmed; the badge turns green only when every payment is mined. | payer (a payment that may still fail) | `CashierMatchTest.anUnminedPaymentIsPaidButNotConfirmed`, `CashierA11yTest.paidButUnconfirmed`. |
+| 27 | Without a current price no invoice is issued: a price older than 4 minutes is refused at the moment of issue. | payer, cashier (a stale rate) | `CashierRateTest.aPriceThatAgedWhileTheScreenWasOpenIsNotUsable`, `CashierRateTest.noPriceOrNoPositivePriceIsNotUsable`. |
+| 28 | The cashier's orders stay in one file of the app's private files, `cashier/<account id>.json`; no account id can place it elsewhere. | other apps | `CashierLedgerStoreTest.theLedgerIsOneFileInTheCashierFolder` *(new)*, `CashierLedgerStoreTest.anAccountIdCannotLeadOutOfTheCashierFolder` *(new)*, `PrivacyRulesTest.exportsAreWrittenOnlyByTheExportActions` *(new)* (in the journal and cashier code, files are written in two places only). That the folder given is `Context.filesDir` (private to the app) is Android code: not covered by tests. |
+| 29 | The app's files are not copied to a cloud backup. | anyone with access to the user's backups | `PrivacyRulesTest.theAppKeepsItsFilesOutOfBackups` *(new)*: `android:allowBackup="false"` (upstream's setting), and no module turns it on. |
+| 30 | A file that cannot be read is kept aside as `.damaged` and a new ledger starts, instead of being overwritten. | — (integrity) | `CashierLedgerStoreTest.aDamagedFileIsKeptAsideAndANewLedgerStarts` *(new)*, `CashierLedgerTest.aDamagedOrForeignFileIsNotRead`. |
+| 31 | The Z-report never contains memo text written by a payer, so nothing in it can start a spreadsheet formula. | payer | `CashierZReportTest.theMemoTextNeverReachesTheReport`, `CashierZReportTest.aPayersMemoShapedLikeAFormulaNeverStartsACell` *(new)*. |
+| 32 | The Z-report leaves the phone only through the share sheet. | other apps | The same writer and file provider as the journal CSV (claims 13 and 14): `PrivacyRulesTest.exportsAreWrittenOnlyByTheExportActions` *(new)*, `MemoJournalCsvShareTest.theFileProviderSharesOnlyTheExportFolderAndIsNotExported` *(new)*. The app that receives it: not covered by tests. |
+
+### Tenge rate
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 33 | The rate is requested only when KZT is the base currency and the saved rate is older than 12 hours (or dated in the future). | nationalbank.kz, network observer | `NationalBankRequestTest.noOtherCurrencyEverCallsTheBank` *(new)*, `FallbackFiatRatesTest.cachesRateForTwelveHours`, `FallbackFiatRatesTest.rateFromTheFutureIsStale`. |
+| 34 | It is one HTTPS GET to `https://nationalbank.kz/rss/get_rates.cfm?fdate=<today>`, with the date as the only parameter. | nationalbank.kz | `NationalBankRequestTest.theDateIsTheOnlyParameter` *(new)*, `NationalBankRequestTest.theDateIsTodayInAlmaty` *(new)*. While no rate is saved, a failed request is retried after 5 s, 30 s and 2 min (`MarketKitWrapper`): not covered by tests. |
+| 35 | The request carries a fixed User-Agent, not Android's default (which names the phone model and system build), follows no redirect and is not cached. | nationalbank.kz | `NationalBankRequestTest.theRequestHasAFixedUserAgentNoCacheAndNoRedirect` *(new)*. |
+| 36 | Prices still come from upstream's price server, requested in USD: that server is not told that the user counts in tenge. | price server | `FallbackFiatRatesTest.usesUsdForServerAndLeavesOtherCurrenciesAlone`. |
+| 37 | An answer that is not a rate list (too large, malformed, zero quant, zero or negative rate) sets no rate, and the last good rate stays. | nationalbank.kz, or whoever answers in its name | `FallbackFiatRatesTest.oversizedResponse_isRefused`, `FallbackFiatRatesTest.malformedRate_keepsTheOldOne`, `FallbackFiatRatesTest.zeroQuant_isMalformedAndKeepsTheOldRate`, `FallbackFiatRatesTest.savedRateOfZeroOrBelowIsNoRate`. |
+| 38 | A transaction older than 24 hours never shows a tenge value computed at today's rate. | — (a misleading figure) | `FallbackFiatRatesTest.olderHistoricalValue_isUnknownNotRecalculatedAtTodaysRate`. |
+| 39 | The rate is used for display and to price cashier invoices; the transaction itself always carries the ZEC amount. A tenge amount typed in Send is converted to ZEC at this rate. | nationalbank.kz (a wrong rate) | Not covered by tests (upstream's send and swap code). The cashier's part: claims 24 and 27. |
+| 40 | No new servers: the fork adds no backend of its own. | — | Partly: `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection` *(new)* covers the journal and the cashier. That the fork's only new network request is the National Bank one (`FallbackFiatRates.fetchFromNationalBank`) was checked by reading the fork's diff, not by a test. |
+
+### Payment links that are refused
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 41 | A `zcash:` link with a repeated parameter (`?amount=1&amount=100`, two `label=`, also when percent-encoded) is refused. | whoever wrote the link | `ZcashUriDuplicateParamsTest.duplicateAmount_isRejected`, `ZcashUriDuplicateParamsTest.duplicateLabel_isRejected`, `ZcashUriDuplicateParamsTest.zip321DuplicateAmountExample_isRejected`, `ZcashUriRulesTest.duplicateKeyWrittenWithPercentEncoding_isRejected`. |
+| 42 | An amount outside the ZIP 321 grammar or above the supply is refused: exponents, 9 decimals, sign, bare dot, non-ASCII digits, empty. | whoever wrote the link | `ZcashUriAmountTest.exponent_isRejected`, `ZcashUriAmountTest.nineDecimals_isRejected`, `ZcashUriAmountTest.signOrBareDot_isRejected`, `ZcashUriAmountTest.nonAsciiDigitsOrEmpty_isRejected`, `ZcashUriAmountTest.aboveSupply_isRejected`. |
+| 43 | A link with a `req-` parameter, several payments, two addresses or a malformed memo is refused. | whoever wrote the link | `ZcashUriRulesTest.reqParameter_isRejected`, `ZcashPaymentUriTest.unknownRequiredParameter_isRejected`, `ZcashPaymentUriTest.multiplePayments_areRejected`, `ZcashPaymentUriTest.addressInPathAndQuery_isRejected`, `ZcashPaymentUriTest.paddedOrStandardBase64Memo_isRejected`, `ZcashPaymentUriTest.nonUtf8Memo_isRejected`, `ZcashPaymentUriTest.memoOverMaxSize_isRejected`. |
+| 44 | A refused link never prefills a payment: the QR scanner and a link opened from another app get nothing from it, the send form takes no amount from it, and the address field keeps it as text, which the address check refuses. | whoever wrote the link | `RefusedPaymentLinkTest.theScannerAndAPaymentLinkGetNothingFromARefusedLink` *(new)*, `RefusedPaymentLinkTest.theSendFormTakesNoAmountFromARefusedLink` *(new)*, `RefusedPaymentLinkTest.theAddressFieldKeepsARefusedLinkAsTextNotAsItsAddress` *(new)*. |
+| 45 | Other links (`bitcoin:` and the rest) keep upstream's behaviour. | — | `ZcashUriDuplicateParamsTest.otherSchemes_keepTheirRules`, `ZcashUriAmountTest.otherSchemes_keepTheirRules`, `ZcashPaymentUriTest.otherSchemes_doNotReadMemo`. |
+| 46 | A release build always runs Zcash on mainnet: the testnet switch works in debug builds only. | anyone handing out a build | `ZcashNetworkSelectorTest.releaseBuildIgnoresSwitch`, `ZcashNetworkSelectorTest.debugBuildWithoutSwitchUsesMainnet`; also the build task `./gradlew :app:checkReleaseHasNoTestnetSwitch` (not a unit test). |
+
+**Count:** 46 claims. 34 are checked by unit tests in full and 10 in part (claims 1, 8, 14, 19,
+20, 21, 28, 32, 34 and 40: the rest of each is listed below); 2 have no unit test (claims 9 and
+39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash` and 5
+in `architecture-tests` (`PrivacyRulesTest`).
+
+## Not covered by tests
+
+These claims, or the named part of them, cannot be checked by a JVM unit test of this project.
+They were checked by reading the code; a device run or the SDK's own tests would be needed.
+
+- **Claim 1**, memo encryption: done by the Zcash SDK (librustzcash) when it builds the
+  transaction.
+- **Claim 8**, the dialog's code: a new code per new request, the same code when a request is
+  reopened (`AmountInputDialog`, Compose).
+- **Claim 9**, only the donor and the key holders tie a code to a payment: rests on claim 1 and
+  on the QR not being seen.
+- **Claims 14 and 32**, the app that receives an export: picked by the user in Android's share
+  sheet.
+- **Claim 19**, the send refusal: `ZcashAdapter.send` throws "A Zcash viewing key cannot spend"
+  without a seed, and the SDK needs the spending key to sign. Both need the SDK on a device.
+- **Claim 20**, the outgoing viewing key inside a UFVK: ZIP 316.
+- **Claim 21**, the sender stays hidden: a protocol property of shielded transactions.
+- **Claim 28**, the folder: the cashier page passes `applicationContext.filesDir`, private to the
+  app on Android.
+- **Claim 34**, the retries after 5 s, 30 s and 2 min (`MarketKitWrapper`).
+- **Claim 39**, send and swap: upstream code. Note the correction to the README: a tenge amount
+  typed in Send *is* converted at this rate; the ZEC amount it gives is what the transaction
+  carries.
+- **Claim 40**, no other new network request in the whole fork: checked by reading the diff.
+
+## What the fork does not protect
+
+- **The QR and the link are clear text.** Address, amount, memo (campaign, donor or invoice code,
+  order number and tenge amount) and label are readable by anyone who sees the screen, photographs
+  it, or reads the chat where the link was pasted. A messenger keeps that copy.
+- **A donor code seen in a QR identifies the donation.** For a fund that publishes its viewing
+  key, whoever saw a donor's QR can find that donation (amount and time) in the public journal by
+  the code. The code protects the donor from the public, not from someone who saw the QR.
+- **A viewing key reveals the whole account and cannot be revoked.** The UFVK shows every incoming
+  and outgoing payment (recipient, amount, memo, fee), the balance, and the transparent part if the
+  key has one, for the past and the future. A leaked key keeps seeing new payments to that account;
+  the only remedy is moving to a new account and a new key. This is why the cashier account must
+  be one used only for shop payments.
+- **The cashier phone shows the same address on every invoice.** `CashierInvoice.uri` uses the
+  wallet's receive address; customers who compare two invoices see the same shop address. On chain
+  the Orchard payment does not reveal it.
+- **The lightwalletd server sees the phone's IP address and timing.** It sees when the wallet syncs
+  and sends. The SDK fetches full transactions from it to read memos, so the server can learn which
+  transactions belong to the wallet. This is upstream's SDK behaviour; the fork adds no lightwalletd
+  request. Upstream's Tor setting is passed to the SDK.
+- **nationalbank.kz sees the phone's IP address and the time of the request**, and the TLS
+  fingerprint of the phone. A network observer sees a connection to nationalbank.kz (TLS hides the
+  date asked, not the host), which hints that the user counts in tenge. With upstream's Tor setting
+  on, `TorManager` routes `HttpURLConnection` traffic, this request included, through Tor; the fork
+  does not test that.
+- **nationalbank.kz is trusted for the rate.** HTTPS stops others from changing it, but the bank's
+  server (or anyone who controls it) can serve a wrong rate. A wrong rate shows wrong tenge values
+  and prices cashier invoices wrong; the cashier screen shows the ZEC amount and the rate before an
+  order is issued, and matching uses the rate fixed at issue.
+- **A phone thief with the app unlocked sees everything the wallet shows**: the journal, the
+  cashier's orders and the viewing key (Manage Wallets shows it). The cashier's ledger is plain JSON
+  in the app's private files, protected by Android's file encryption and the app's PIN (upstream),
+  not encrypted by the fork. The last export stays in the cache until the next export replaces it.
+  The thief cannot spend (claim 19).
+- **An export, once shared, is out of the app's hands.** The journal CSV holds every memo text,
+  including what payers wrote; the Z-report holds the day's sales. Whoever receives them keeps them.
+- **The payer's own wallet.** What the payer's wallet stores or sends about the payment (the memo,
+  the address, the time) is outside this fork.

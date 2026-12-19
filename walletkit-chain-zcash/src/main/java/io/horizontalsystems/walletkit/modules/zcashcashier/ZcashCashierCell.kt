@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
-import io.horizontalsystems.walletkit.entities.AccountType
 import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.uiv3.components.BoxBordered
@@ -19,7 +18,7 @@ import io.horizontalsystems.walletkit.uiv3.components.cell.hs
  */
 @Composable
 fun ZcashCashierCell(wallet: Wallet, navigation: HSNavigation) {
-    if (wallet.account.type !is AccountType.ZcashViewingKey) return
+    if (!CashierGate.isAvailable(wallet.account.type)) return
     BoxBordered(bottom = true) {
         CellPrimary(
             middle = {

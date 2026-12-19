@@ -109,7 +109,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `:walletkit-chain-zcash:testDebugUnitTest` 345 tests, `:architecture-tests:test` 25 tests; all 1164 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 803 tests, `:walletkit-chain-zcash:testDebugUnitTest` 357 tests, `:architecture-tests:test` 30 tests; all 1190 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -129,6 +129,9 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `
 - `FiatAmountSymbolTest`: 8 tests (the fiat amount typed in Send: the `0 ₸` hint, the tenge after the digits, other symbols in front, and cursor offsets that stay inside the typed digits)
 - `ZcashMemoBytesTest`: 8 tests (512-byte limit with Kazakh letters and emoji)
 - `DebugZcashTestnetBadgeTest`: 2 tests (the TESTNET label appears for Zcash only, and only with the testnet switch on)
+- `DonorCodeSourceTest`: 2 tests (a donor code is 8 draws of 5 bits from the `SecureRandom` given, and nothing else)
+- `NationalBankRequestTest`: 4 tests (the rate request: the date in Almaty as the only parameter, a fixed User-Agent, no redirect or cache, no request for another currency)
+- `RefusedPaymentLinkTest`: 3 tests (a refused `zcash:` link prefills nothing: scanner and payment links, the send amount, the address field)
 
 `walletkit-chain-zcash`:
 
@@ -155,16 +158,23 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `
 - `CashierMatchTest`: 13 tests (expiry, late and unconfirmed payments, paid twice, a duplicate listing, underpaid, the rate of issue, code normalization, a renamed shop, wrong shop, unmatched payments of the day, several orders in one transaction, order)
 - `CashierLedgerTest`: 7 tests (order numbers, no order without shop, rate or amount, unique codes, pruning, JSON round trip, a damaged file)
 - `CashierAmountTest`: 3 tests (tenge as typed: spaces, comma, two decimals, the limit)
-- `CashierZReportTest`: 5 tests (the Z-report CSV row by row, no payer text in it, same bytes and hash, the day's summary, local midnight)
+- `CashierZReportTest`: 6 tests (the Z-report CSV row by row, no payer text in it, no cell that starts a formula, same bytes and hash, the day's summary, local midnight)
 - `CashierDayTest`: 8 tests (an order issued before midnight and paid after it, an invoice open at midnight, a late payment for yesterday's order, an unmined payment for an older order, yesterday's settled orders, an unknown code, no shop name set, another shop)
 - `CashierRateTest`: 3 tests (the price's age checked at use, not at arrival; no or no positive price)
 - `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address)
+- `CashierCannotSpendTest`: 4 tests (the cashier only on a viewing-key wallet; that account holds the key and its birthday only, is a watch account, and does not print the key)
+- `CashierLedgerStoreTest`: 3 tests (the orders are one file in `cashier/`, an account id cannot lead elsewhere, a damaged file is kept aside)
+- `MemoJournalCsvShareTest`: 4 tests (an export is one file in the cache's export folder, replaces the last one, cannot leave the folder; the file provider shares that folder only and is not exported)
+
+`architecture-tests`:
+
+- `PrivacyRulesTest`: 5 tests (the memo journal and cashier open no network connection; memo, request and rate code logs fixed text only; exports are written by the two export actions only; no module allows backups; every test named in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) exists)
 
 The tenge rate loads when the app starts, not only on a manual refresh; the memo and label fields keep keyboard focus while typing; and the memo journal opened while the wallet is still starting waits for it (`JournalSourceTest`).
 
 ## Design notes
 
-- Tenge prices use the National Bank of Kazakhstan USD rate as a display fallback; sending and swapping never depend on it.
+- Tenge prices use the National Bank of Kazakhstan USD rate as a display fallback; a transaction always carries the coin amount, and a tenge amount typed in Send is converted at this rate. The rate request carries only the date and a fixed User-Agent.
 - Historical fiat values in tenge convert prices from the last 24 hours only, so an old transaction never shows a tenge value computed at today's rate.
 - The tenge rate loader retries after 5 s, 30 s and 2 min and keeps the last good rate for 12 hours. A rate list with a zero quant is refused, and the last good rate stays.
 - Tenge amounts are written as in Kazakhstan, with the sign after the number: `12 461 ₸`, `1,43 млрд ₸`. The number follows the app language (in Kazakh: decimal comma, groups split by a no-break space), and no-break spaces keep the number, the word and the sign on one line. The fiat amount typed in Send follows the same rule: `5000 ₸` as it is typed, with the cursor kept inside the digits.

@@ -14,7 +14,8 @@ internal data class MemoJournalExportFile(val uri: Uri, val fileName: String, va
 
 /** Writes the journal CSV to the app cache and builds the share sheet intent for it. */
 internal object MemoJournalCsvShare {
-    private const val DIR = "memo-journal"
+    /** The export folder in the app cache; the only folder the file provider shares. */
+    const val DIR = "memo-journal"
     private const val MIME = "text/csv"
 
     /**
@@ -22,14 +23,24 @@ internal object MemoJournalCsvShare {
      * written; the previous export (of the journal or the cashier's Z-report) is replaced.
      */
     suspend fun write(context: Context, csv: String, name: String = MemoJournalExport.fileName()): MemoJournalExportFile = withContext(Dispatchers.IO) {
-        val dir = File(context.cacheDir, DIR)
+        val (file, sha256) = writeFile(context.cacheDir, csv, name)
+        val uri = FileProvider.getUriForFile(context, context.packageName + ".memojournal.files", file)
+        MemoJournalExportFile(uri, name, sha256)
+    }
+
+    /**
+     * Writes [csv] as [name] into the export folder of [cacheDir], after removing the previous
+     * export, and returns the file and the SHA-256 of its bytes.
+     */
+    fun writeFile(cacheDir: File, csv: String, name: String): Pair<File, String> {
+        val dir = File(cacheDir, DIR)
+        val file = File(dir, name)
+        require(file.parentFile == dir && name.isNotBlank() && name != "." && name != "..") { "not a file name: $name" }
         dir.mkdirs()
         dir.listFiles()?.forEach { it.delete() }
-        val file = File(dir, name)
         val bytes = MemoJournalExport.bytes(csv)
         file.writeBytes(bytes)
-        val uri = FileProvider.getUriForFile(context, context.packageName + ".memojournal.files", file)
-        MemoJournalExportFile(uri, name, MemoJournalExport.sha256(bytes))
+        return file to MemoJournalExport.sha256(bytes)
     }
 
     /** The share sheet for [export]; its text is the checksum line, so the hash travels with the file. */

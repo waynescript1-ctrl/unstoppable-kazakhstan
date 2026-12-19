@@ -36,6 +36,18 @@ class CashierZReportTest {
     }
 
     @Test
+    fun aPayersMemoShapedLikeAFormulaNeverStartsACell() {
+        val memos = listOf(
+            "=HYPERLINK(\"https://example.com\")", "+1+1", "-2+3", "@SUM(A1)",
+            "AQ1|=cmd|7KQ2M9XD|x", "AQ1|-shop|7KQ2M9XD|x", "AQ1|dukeni-almaty|=1+1|x", "AQ1|dukeni-almaty|7KQ2M9XD|=1+1",
+        )
+        val payments = memos.mapIndexed { i, memo -> MemoJournal.entry("f$i", null, 0, BigDecimal("0.01"), listOf(memo)) }
+        val report = CashierZReport.build(CashierMatch.book(listOf(paid), payments, SHOP, ISSUED + 60, ISSUED))
+        val cells = report.split("\r\n").filter { it.isNotEmpty() }.flatMap { it.split(",") }
+        assertEquals(listOf<String>(), cells.filter { it.isNotEmpty() && it[0] in "=+-@\t\r" })
+    }
+
+    @Test
     fun theSameDayGivesTheSameBytesAndHash() {
         val a = MemoJournalExport.sha256(MemoJournalExport.bytes(CashierZReport.build(book)))
         val b = MemoJournalExport.sha256(MemoJournalExport.bytes(CashierZReport.build(book.copy())))

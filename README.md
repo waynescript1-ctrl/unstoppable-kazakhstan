@@ -26,12 +26,14 @@ A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a sho
 
 **What stays private and who can see it**
 
+Every claim below is listed with the observer it is about and the test that checks it in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), which also lists what is not covered by tests and what the fork does not protect.
+
 - A memo travels encrypted inside the shielded transaction. Only the sender and holders of the recipient's viewing key (or spending key) can read it. The Ashyq Qor fund publishes its viewing key on purpose so that anyone can audit it; a shop that keeps its key private keeps its memos private.
 - The donor code is 40 random bits from `SecureRandom`, new for every request; it says nothing about the donor. Only the donor (from the receipt) and the key holders can tie a code to a payment.
 - The memo journal is computed on the phone from the wallet's own data. Nothing is uploaded. The CSV is written to the app cache only when the user taps Export, and leaves the phone only through the Android share sheet the user picks.
 - A ZIP-321 link or QR carries the address, amount, memo and label in clear text: whoever sees the QR sees them.
 - **Cashier viewing key.** The cashier phone holds the shop's Unified Full Viewing Key and no spending key, so it cannot move money. The viewing key still shows everything of that account: every incoming payment with amount and memo, every outgoing payment (the UFVK includes the outgoing viewing key), and the balance. It does not show who paid. So the cashier account should be one used only to receive shop payments, its spending key kept by the owner on another device, and its viewing key treated as confidential. The cashier's orders stay in the app's private files; the Z-report leaves the phone only through the share sheet. Details: [docs/CASHIER.md](docs/CASHIER.md#security).
-- Tenge rate: when KZT is the base currency and the saved rate is older than 12 hours, the app sends one HTTPS GET to `https://nationalbank.kz/rss/get_rates.cfm?fdate=<today>` (only the date as a parameter) and reads the USD rate. Prices themselves still come from upstream's price server, requested in USD. The rate is used for display and to price cashier invoices; sending and swapping never depend on it. The cashier refuses a price older than 4 minutes, checked at the moment of issue.
+- Tenge rate: when KZT is the base currency and the saved rate is older than 12 hours, the app sends one HTTPS GET to `https://nationalbank.kz/rss/get_rates.cfm?fdate=<today>` (only the date as a parameter, a fixed User-Agent instead of Android's, which names the phone model) and reads the USD rate. Prices themselves still come from upstream's price server, requested in USD. The rate is used for display and to price cashier invoices; a transaction always carries the ZEC amount, and a tenge amount typed in Send is converted to ZEC at this rate. The cashier refuses a price older than 4 minutes, checked at the moment of issue.
 - No new servers: the fork adds no backend of its own.
 
 **Security: payment links that are refused**
@@ -81,7 +83,7 @@ python3 .github/scripts/check_translations.py
 Expected results (last run 19 Dec 2026, JDK 21):
 
 - `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`.
-- Unit tests: `:walletkit:testDebugUnitTest` 794, `:walletkit-chain-zcash:testDebugUnitTest` 345, `:architecture-tests:test` 25; 1164 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
+- Unit tests: `:walletkit:testDebugUnitTest` 803, `:walletkit-chain-zcash:testDebugUnitTest` 357, `:architecture-tests:test` 30; 1190 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
 - `check_translations.py`: `1846 strings checked against 10 locales` and `All strings are translated.`
 
@@ -102,7 +104,7 @@ Manual steps (what you should see):
 
 - The release APK (`build-weekend-2026-rc1`, from `0745f2dac`) predates the campaign filter, the export hash, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, donor-code search as the receipt writes it and the TalkBack labels; build from source to try them.
 - Android only. The iOS Unstoppable Wallet is not covered.
-- The cashier (added during the event, 19 Dec) is checked by JVM tests (51 tests: memo vectors, amounts, the rate's age, matching, the day around midnight, Z-report, TalkBack labels). It was run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order issued with its QR, the list of payments without an order); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
+- The cashier (added during the event, 19 Dec) is checked by JVM tests (59 tests: memo vectors, amounts, the rate's age, matching, the day around midnight, Z-report, TalkBack labels, the viewing-key gate, the ledger file). It was run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order issued with its QR, the list of payments without an order); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
 
 **Known issues**
 

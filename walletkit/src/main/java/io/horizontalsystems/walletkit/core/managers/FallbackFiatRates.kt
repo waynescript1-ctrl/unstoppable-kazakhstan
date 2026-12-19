@@ -100,16 +100,34 @@ class FallbackFiatRates(
         const val REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000L
         val supportedCodes = setOf(KZT)
 
-        /** National Bank of Kazakhstan official rate, tenge per 1 USD. */
-        fun fetchFromNationalBank(now: Long = System.currentTimeMillis()): BigDecimal {
+        /**
+         * A fixed User-Agent instead of the platform's default, which on Android names the
+         * phone model and the system build. The bank learns the date asked for and nothing else
+         * from the request itself.
+         */
+        const val NATIONAL_BANK_USER_AGENT = "Mozilla/5.0"
+
+        /** The rate list of the day of [now] in Almaty: the date is the only parameter. */
+        fun nationalBankUrl(now: Long): URL {
             val format = SimpleDateFormat("dd.MM.yyyy", Locale.US).apply { timeZone = TimeZone.getTimeZone("Asia/Almaty") }
-            val url = URL("https://nationalbank.kz/rss/get_rates.cfm?fdate=${format.format(Date(now))}")
+            return URL("https://nationalbank.kz/rss/get_rates.cfm?fdate=${format.format(Date(now))}")
+        }
+
+        /** The request for [url], not yet sent: HTTPS only, no redirect, no cache, a fixed User-Agent. */
+        fun nationalBankConnection(url: URL): HttpURLConnection {
             require(url.protocol == "https")
-            val connection = (url.openConnection() as HttpURLConnection).apply {
+            return (url.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000
                 readTimeout = 10_000
                 instanceFollowRedirects = false
+                useCaches = false
+                setRequestProperty("User-Agent", NATIONAL_BANK_USER_AGENT)
             }
+        }
+
+        /** National Bank of Kazakhstan official rate, tenge per 1 USD. */
+        fun fetchFromNationalBank(now: Long = System.currentTimeMillis()): BigDecimal {
+            val connection = nationalBankConnection(nationalBankUrl(now))
             try {
                 check(connection.responseCode == 200) { "HTTP ${connection.responseCode}" }
                 return parseNationalBankRss(readLimited(connection.inputStream.bufferedReader()), "USD")
