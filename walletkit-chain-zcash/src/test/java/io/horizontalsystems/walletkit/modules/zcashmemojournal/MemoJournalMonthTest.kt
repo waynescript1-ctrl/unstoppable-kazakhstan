@@ -7,6 +7,7 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneOffset
+import java.util.Locale
 
 class MemoJournalMonthTest {
     // Kazakhstan's time, as a fixed offset so the test does not depend on the JDK's zone data
@@ -108,6 +109,13 @@ class MemoJournalMonthTest {
         val report = report(tx("a", "2026-12-02T10:00:00Z", "1"), tx("b", "2026-12-02T10:00:01Z", "1"))
         val dates = MemoJournalMonth.csv(report, almaty).split("\r\n").drop(1).take(2).map { it.split(",")[1] }
         assertEquals(listOf("2026-12-02T15:00:00+05:00", "2026-12-02T15:00:01+05:00"), dates)
+    }
+
+    @Test
+    fun theMonthOnScreenIsItsNameInTheAppLanguageNotDigits() {
+        // TalkBack reads "2026-12" as numbers; the line shows and says the month's own name
+        assertEquals("December 2026", MemoJournalMonth.label(december, Locale.ENGLISH))
+        assertEquals("декабрь 2026", MemoJournalMonth.label(december, Locale.forLanguageTag("ru")))
     }
 
     @Test
