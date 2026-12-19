@@ -178,7 +178,7 @@ private fun Forms(
             products = uiState.products,
             sellEnabled = issueEnabled && uiState.canIssueProduct,
             // a product whose invoice (tip included) is below the shop's minimum cannot be sold
-            sellable = { CashierAmount.sellable(it, uiState.tipPercent, uiState.minKzt) },
+            sellable = { CashierAmount.sellable(it, uiState.tipPercent, uiState.minKzt, uiState.rateKztPerZec) },
             onSell = onIssue,
             onProduct = onProduct,
         )
