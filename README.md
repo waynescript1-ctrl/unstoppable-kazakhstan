@@ -1,7 +1,7 @@
 # Unstoppable Wallet — Unstoppable Kazakhstan edition
 
-> **What stays hidden:** who paid the shop or the fund. The payment is shielded Zcash, and its memo (order or campaign, donor code) travels encrypted inside it.
-> **What can be checked:** whoever holds the payee's viewing key sees every payment with its memo and the order or campaign it pays: the shop owner for the shop, and anyone for the Ashyq Qor fund, which publishes its key. A cashier phone with that key cannot spend.
+> **What stays hidden:** who paid the shop or the fund. The payment is shielded Zcash, and its memo (order or campaign, donor code) travels encrypted inside it.\
+> **What can be checked:** whoever holds the payee's viewing key sees every payment with its memo and the order or campaign it pays: the shop owner for the shop, and anyone for the Ashyq Qor fund, which publishes its key. A cashier phone with that key cannot spend.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
 An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/unstoppable-wallet-android) for the Zcash Build Weekend ([buildz.cash](https://buildz.cash)). Branch: `kazakhstan-edition`. Only our changes: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). Full feature notes, screenshots and video: [FORK_README.md](FORK_README.md). The upstream README is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
@@ -70,15 +70,25 @@ What ran: the JVM tests above; on the emulator with the testnet build and the As
 
 ## Part of a pipeline
 
-Five projects by the same author, each usable alone (repository links will be added on Sunday; names only for now):
+This fork is one of five separate projects by the same author. Each works alone and is submitted on its own. Together they follow one gift: Aigerim from Pavlodar helps an animal shelter.
 
-1. **ashyq-qor** — an open fund: donations and votes in Zcash memos (`AQ1|…`), a public viewing key, an AI brief of the fund paid in ZEC.
-2. **unstoppable-kazakhstan** (this) — the wallet: Kazakh, tenge, AQ1 requests, the memo journal and the cashier.
-3. **zingo-zns-profile** — a ZNS name with its Zcash.me check.
-4. **mor** — a file's stamp written into Zcash.
-5. **zip321-kit** — a ZIP-321 link generator and checker.
+1. Aigerim scans the shelter's QR. The link is checked before she pays (zip321-kit).
+2. **She pays in tenge, and the shop or fund sees "paid" only after the payment is in a block (this fork, Unstoppable Kazakhstan, category I).**
+3. She is sure she pays the real shelter: its name leads to its address, with a warning when that address changed (Zingo × ZNS, category II).
+4. Her gift stays hidden, the fund's books stay open, and her vote is counted (Ashyq Qor, category IV).
+5. The fund decides by rules: discussion, quorum, veto, milestone reports (ZIP 1016).
+6. Reports and receipts are sealed in Zcash (Mor, category III).
+7. Anyone buys an AI check "is the fund honest" for cents in ZEC, and the AI pays for its own model (Overpay).
 
-Links between them: the cashier's payment links can be checked with zip321-kit. The fund's AI brief can be paid from this wallet by a ZIP-321 link whose memo starts with `AQ1 BRF`: the wallet passes the memo through unchanged (`ZcashPaymentUriTest.fundBriefPaymentLink_keepsItsMemoWhole`) and does not read it as a donation. Shared code: none. The projects share formats, not code: the AQ1 memo shape and its 72 reference vectors (`aq1MemoVectors.json`, generated from the fund's parser and checked here by `Aq1ReferenceVectorsTest`), and ZIP-321.
+What this fork does today, step by step:
+
+- **Step 2.** The cashier with a viewing key turns a tenge amount into a ZIP-321 invoice at a fixed rate, and an order shows *Paid ✓* only once every payment for it is mined. Checked by JVM tests (see *Category I* above). It ran on an Android emulator with the testnet build and a fund's viewing key. A testnet payment of an invoice, end to end, is not recorded yet.
+- **Step 1.** The wallet refuses `zcash:` links that break ZIP 321 (see *Security* above), and the cashier shows a QR only when its link reads back as the order (`CashierLinkCheckTest`). The same links can be checked with zip321-kit.
+- **Step 4.** Set Amount builds AQ1 donation memos with a donor code, and the memo journal of a watch-only wallet reads the fund's payments by its public viewing key. This ran on the emulator with the fund's testnet transactions.
+- **Step 7.** The fund's AI brief can be paid from this wallet by a ZIP-321 link whose memo starts with `AQ1 BRF`. The wallet passes the memo through unchanged (`ZcashPaymentUriTest.fundBriefPaymentLink_keepsItsMemoWhole`) and does not read it as a donation.
+- Steps 3, 5 and 6 are not in this fork.
+
+The projects share formats, not code: the AQ1 memo shape and its 72 reference vectors (`aq1MemoVectors.json`, generated from the fund's parser and checked here by `Aq1ReferenceVectorsTest`), and ZIP-321. Repository links of the other projects will be added on Sunday.
 
 ## 4. Installation
 
