@@ -62,13 +62,14 @@ object CashierVoice {
 /**
  * Decides which orders to announce. It speaks only of a change it saw itself: an order it first
  * saw not settled (waiting, expired, underpaid, overpaid, or paid by a payment not mined yet) and
- * now sees *Paid* or *Overpaid* with every payment mined ([OrderState.settled]), a late payment included. An
+ * now sees *Paid* or *Overpaid* by mined payments that reach the invoice ([OrderState.settled]), a late payment included. An
  * order already settled the first time it is seen, as when the screen opens, is never announced.
  * Orders are told apart by their invoice code.
  *
- * An order is announced once while it stays settled. If it stops being settled other than by
- * turning *Overpaid* (its payment dropped out: an unmined transaction expired, or a block was
- * undone), it is watched again and announced again once it is settled again.
+ * An order is announced once while it stays settled. A second payment on top, mined or not, keeps
+ * it settled and says nothing. If it stops being settled (its payment dropped out: an unmined
+ * transaction expired, or a block was undone), also while a second payment makes it *Overpaid*,
+ * it is watched again and announced again once it is settled again.
  *
  * Nothing is watched until the ledger and the wallet's journal have both been read
  * ([dataRead]): before that an order paid long ago shows as waiting for a moment, and would
@@ -90,8 +91,6 @@ class CashierAnnouncer {
                     if (code !in done && code in seenUnsettled) newlyPaid += state
                     done += code
                 }
-                // a second payment on top, not mined yet: what was said stays true
-                state.status == OrderStatus.Overpaid -> seenUnsettled += code
                 else -> {
                     done -= code
                     seenUnsettled += code
