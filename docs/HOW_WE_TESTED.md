@@ -42,16 +42,17 @@ cashier watched a testnet viewing key.
   memo typed by hand: txid `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`. The cashier showed *Paid ✓*, block 4763011.
 - **Order #8**, 300 ₸ = 0.00097291 ZEC, paid from Zingo (another app, Wallet 2, sent through Nym
   after one Nym timeout): txid `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`. Testnet blocks came fast and the order had expired by
-  blocks; the cashier showed *Paid ✓ · Paid after expiry* and a receipt citing the txid.
+  blocks; the cashier showed *Paid ✓ · Paid after expiry* and a receipt citing the txid. Screen: [live-b7-cashier-8.png](img/live-b7-cashier-8.png).
 - **Path step 2**: Unstoppable scanned the Ashyq Qor fund's ZIP-321 QR from the gallery; the
   amount 0.002 and the memo `AQ1|auyl-mektep|115X5DVS|path live: one donation` were filled in,
   and it sent txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`. In this test setup the fund's address belongs to the same testnet
   wallet the cashier watches, so the cashier listed the payment under *Payments without an order*
   as *Memo names another shop*; it was not counted as an order.
 - **Found live, then fixed**: pasting a `zcash:` link into the recipient field of Send kept only the address, the amount and the memo were dropped (upstream behaviour), while scanning kept them. The fix came after this run: a pasted link now fills the amount and memo as a scanned one does, and a refused link fills nothing (`PastedPaymentLinkTest`). It was then checked on the emulator, see order #9.
-- **Order #9**, with the rc4 APK (`build-weekend-2026-rc4`, built from `5693d9d41`): 200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`. Its link was pasted into Send, which filled the amount and the memo; sent as txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`. The cashier showed *Paid ✓*, block 4763123.
+- **Order #9**, with the rc4 APK (`build-weekend-2026-rc4`, built from `5693d9d41`): 200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`. Its link was pasted into Send, which filled the amount and the memo; sent as txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`. The cashier showed *Paid ✓*, block 4763123. Screens: [the filled Send form](img/live-p2-paste-filled.png), [orders #7 to #9 paid](img/live-p4-paid9.png).
+- **Order #10**, with the rc4 APK: 150 ₸ = 0.00048715 ZEC, memo `AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT`. The cashier wallet issued it and its link was copied; Wallet 1 pasted it into Send, which filled the amount and the memo; Confirm, Send: txid `370056eb6f69982de8c9bcd8a1bc68fa9a04a678ace6eabbf1c423064464b370`. The cashier showed *Paid ✓* and the receipt. Recording: [video/cashier-e2e.mp4](video/cashier-e2e.mp4) (30 s, 540 px, no sound, cut from three screen recordings with the switch between wallets left out); screen: [live-p5-paid10.png](img/live-p5-paid10.png).
 
-Screens and clips of these runs are kept on the laptop, not in the repository.
+Other screens and clips of these runs are kept on the laptop, not in the repository.
 
 ## What never ran
 
