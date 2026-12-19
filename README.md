@@ -170,7 +170,7 @@ Two changes from this fork were offered back to Unstoppable Wallet as pull reque
 
 ## Challenge
 
-- Submitted to the **Unstoppable Open-Source Challenge** only (no category). The author's main project, Ashyq Qor, is a separate submission.
+- Submitted to the **Unstoppable Open-Source Challenge**, category **I Payments**. It is one of five separate entries from the same team (see Part of a pipeline); each is judged on its own.
 
 ## Existing work and AI assistance
 
