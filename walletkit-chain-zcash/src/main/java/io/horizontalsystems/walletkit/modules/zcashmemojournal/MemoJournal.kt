@@ -107,6 +107,16 @@ object CampaignShares {
     }
 }
 
+/** Transactions the journal leaves out. */
+object JournalExpiry {
+    /**
+     * Whether a transaction expired unmined, as the SDK decides: it has an expiry height (0 means
+     * none) and the chain tip reached it. It never made it into a block, so nothing moved.
+     */
+    fun expired(minedHeight: Long?, expiryHeight: Long?, tipHeight: Long?): Boolean =
+        minedHeight == null && expiryHeight != null && expiryHeight != 0L && tipHeight != null && expiryHeight <= tipHeight
+}
+
 /** Which entries the journal shows: all of them, or only those carrying a counted fund memo of one type. */
 enum class MemoJournalKind { All, Donations, Votes, Spends }
 

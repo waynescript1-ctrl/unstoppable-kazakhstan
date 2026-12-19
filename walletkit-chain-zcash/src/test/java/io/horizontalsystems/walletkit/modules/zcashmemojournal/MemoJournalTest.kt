@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.modules.zcashmemojournal
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
@@ -295,5 +296,17 @@ class MemoJournalTest {
         assertEquals("asar", CampaignSelection.toggle(null, "asar"))
         assertEquals(null, CampaignSelection.toggle("asar", "asar"))
         assertEquals("baspana-almaty", CampaignSelection.toggle("asar", "baspana-almaty"))
+    }
+
+    @Test
+    fun anUnminedTransactionPastItsExpiryHeightIsExpired() {
+        // as the SDK decides: unmined, an expiry height set (0 means none) and the chain at it
+        assertTrue(JournalExpiry.expired(minedHeight = null, expiryHeight = 120, tipHeight = 120))
+        assertTrue(JournalExpiry.expired(minedHeight = null, expiryHeight = 120, tipHeight = 500))
+        assertFalse(JournalExpiry.expired(minedHeight = null, expiryHeight = 120, tipHeight = 119))
+        assertFalse(JournalExpiry.expired(minedHeight = 110, expiryHeight = 120, tipHeight = 500))
+        assertFalse(JournalExpiry.expired(minedHeight = null, expiryHeight = 0, tipHeight = 500))
+        assertFalse(JournalExpiry.expired(minedHeight = null, expiryHeight = null, tipHeight = 500))
+        assertFalse(JournalExpiry.expired(minedHeight = null, expiryHeight = 120, tipHeight = null))
     }
 }
