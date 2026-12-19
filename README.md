@@ -4,6 +4,19 @@
 > **What can be checked:** whoever holds the payee's viewing key sees every payment with its memo and the order or campaign it pays: the shop owner for the shop, and anyone for the Ashyq Qor fund, which publishes its key. A cashier phone with that key cannot spend.\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
+## Try the cashier (2 minutes after sync)
+
+1. Download `unstoppable-kazakhstan-debug-testnet.apk` (156 MB) from [build-weekend-2026-rc3](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc3) and check its SHA-256: `502553482937105c85e09c1fe633e90588387205bf01af0b5aa0e9d176db5164`.
+2. `adb install -r unstoppable-kazakhstan-debug-testnet.apk` on an ARM phone or emulator with Android 9 or later. It runs on Zcash testnet (a ZCASH TESTNET label is shown) and holds no real funds.
+3. *Manage Wallets* > *Watch Wallet* with a testnet viewing key, for example the Ashyq Qor fund's (`infra/fund.ufvk.txt` in the [Ashyq Qor repository](https://github.com/waynescript1-ctrl/ashyq-qor), birthday 4752783). Wait until the wallet is synced.
+4. *Balance* > ZEC > *Cashier*. Type the shop name `dukeni-almaty`.
+5. Under *Products*, add `Шұбат 1 л` at price `1500` (*Add product*), then tap it: the amount shows `≈ … ZEC`, order #1 gets its QR, and *Show to customer* turns the screen to the buyer.
+6. Leave the order unpaid: it shows *Waiting*, then *Expired* 12 blocks later.
+7. Paste the order's link into *Check a payment link* with its amount changed: the warning turns red.
+8. Paying the QR from another testnet wallet should turn the order *Waiting for confirmation*, then *Paid ✓*. This end-to-end payment is not recorded yet.
+
+rc3 is commit `883b4f692`; features added after it (the remainder QR, Hide totals and later) need a build from source (section 4).
+
 An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/unstoppable-wallet-android) for the Zcash Build Weekend ([buildz.cash](https://buildz.cash)). Branch: `kazakhstan-edition`. Only our changes: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). Full feature notes, screenshots and video: [FORK_README.md](FORK_README.md). The upstream README is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md). Who can use it, what it costs and what it protects: [docs/ADOPTER_VALUE.md](docs/ADOPTER_VALUE.md).
 
 ## 1. Team
