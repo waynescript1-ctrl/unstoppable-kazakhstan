@@ -31,7 +31,8 @@ As recorded in [README.md](../README.md) and [FORK_README.md](../FORK_README.md#
 - The memo journal on the Ashyq Qor fund's testnet transactions (testnet build, the fund's
   viewing key): list, search, kind and campaign filters, CSV export and its hash.
 - The cashier with the testnet build and the fund's viewing key: sync, the rate, an order issued
-  with its QR, the list of payments without an order.
+  with its QR, an order turning *Expired*, the list of payments without an order, and the
+  Z-report export with its SHA-256.
 
 ## What never ran
 
