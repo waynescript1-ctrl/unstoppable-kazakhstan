@@ -2030,4 +2030,12 @@
     <string name="Zcash_MemoJournal_ExportHash">마지막 내보내기의 SHA-256</string>
     <string name="Zcash_MemoJournal_CampaignFilter">캠페인: %1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">검사 기호가 일치하지 않습니다</string>
+    <string name="Zcash_MemoJournal_A11yReceived">받음: %1$s</string>
+    <string name="Zcash_MemoJournal_A11ySent">보냄: %1$s</string>
+    <string name="Zcash_MemoJournal_CopyDonorCode">기부자 코드 복사</string>
+    <string name="Zcash_MemoJournal_CopyTxId">거래 ID 복사</string>
+    <string name="Zcash_MemoJournal_KindFilter">유형별 필터</string>
+    <string name="Zcash_MemoJournal_ShowCampaign">이 캠페인만 보기</string>
+    <string name="Zcash_MemoJournal_ShowAllCampaigns">모든 캠페인 보기</string>
+    <string name="Zcash_MemoJournal_ClearCampaign">캠페인 필터 해제</string>
 </resources>

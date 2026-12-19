@@ -622,6 +622,14 @@
     <string name="Zcash_MemoJournal_ExportHash">Соңғы экспорттың SHA-256 хэші</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Науқан: %1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">Бақылау таңбасы сәйкес емес</string>
+    <string name="Zcash_MemoJournal_A11yReceived">Алынды: %1$s</string>
+    <string name="Zcash_MemoJournal_A11ySent">Жіберілді: %1$s</string>
+    <string name="Zcash_MemoJournal_CopyDonorCode">Донор кодын көшіру</string>
+    <string name="Zcash_MemoJournal_CopyTxId">Транзакция ID-ін көшіру</string>
+    <string name="Zcash_MemoJournal_KindFilter">Түрі бойынша сүзу</string>
+    <string name="Zcash_MemoJournal_ShowCampaign">Тек осы науқанды көрсету</string>
+    <string name="Zcash_MemoJournal_ShowAllCampaigns">Барлық науқандарды көрсету</string>
+    <string name="Zcash_MemoJournal_ClearCampaign">Науқан сүзгісін алып тастау</string>
     <string name="CoinAnalytics_ActiveAddresses">Күнделікті белсенді мекенжайлар</string>
     <string name="CoinAnalytics_ActiveAddressesRank">Белсенді мекенжайлар рейтингі</string>
     <string name="CoinAnalytics_ActiveAddressesRank_Description">Токендер олармен транзакция жасайтын бірегей мекенжайлар саны бойынша рейтингке қойылған.</string>

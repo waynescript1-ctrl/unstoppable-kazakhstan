@@ -2042,4 +2042,12 @@
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 des letzten Exports</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Kampagne: %1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">Prüfzeichen stimmt nicht überein</string>
+    <string name="Zcash_MemoJournal_A11yReceived">Empfangen: %1$s</string>
+    <string name="Zcash_MemoJournal_A11ySent">Gesendet: %1$s</string>
+    <string name="Zcash_MemoJournal_CopyDonorCode">Spendercode kopieren</string>
+    <string name="Zcash_MemoJournal_CopyTxId">Transaktions-ID kopieren</string>
+    <string name="Zcash_MemoJournal_KindFilter">Nach Typ filtern</string>
+    <string name="Zcash_MemoJournal_ShowCampaign">Nur diese Kampagne anzeigen</string>
+    <string name="Zcash_MemoJournal_ShowAllCampaigns">Alle Kampagnen anzeigen</string>
+    <string name="Zcash_MemoJournal_ClearCampaign">Kampagnenfilter entfernen</string>
 </resources>

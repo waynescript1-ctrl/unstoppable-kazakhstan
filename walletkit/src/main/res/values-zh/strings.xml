@@ -2034,4 +2034,12 @@
     <string name="Zcash_MemoJournal_ExportHash">上次导出的 SHA-256</string>
     <string name="Zcash_MemoJournal_CampaignFilter">募捐活动：%1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">校验符号不匹配</string>
+    <string name="Zcash_MemoJournal_A11yReceived">已收到 %1$s</string>
+    <string name="Zcash_MemoJournal_A11ySent">已发送 %1$s</string>
+    <string name="Zcash_MemoJournal_CopyDonorCode">复制捐赠者代码</string>
+    <string name="Zcash_MemoJournal_CopyTxId">复制交易 ID</string>
+    <string name="Zcash_MemoJournal_KindFilter">按类型筛选</string>
+    <string name="Zcash_MemoJournal_ShowCampaign">只显示此募捐活动</string>
+    <string name="Zcash_MemoJournal_ShowAllCampaigns">显示所有募捐活动</string>
+    <string name="Zcash_MemoJournal_ClearCampaign">清除募捐活动筛选</string>
 </resources>

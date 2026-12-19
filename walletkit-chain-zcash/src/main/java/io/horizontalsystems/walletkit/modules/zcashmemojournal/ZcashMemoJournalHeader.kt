@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +22,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
@@ -60,7 +65,8 @@ private fun ExportHashLine(sha256: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
+            .heightIn(min = 48.dp)
+            .clickable(onClickLabel = stringResource(R.string.Button_Copy), role = Role.Button) {
                 TextHelper.copyText(sha256)
                 HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
             },
@@ -74,7 +80,8 @@ private fun ExportHashLine(sha256: String) {
         Icon(
             modifier = Modifier.size(20.dp),
             painter = painterResource(R.drawable.copy_24),
-            contentDescription = stringResource(R.string.Button_Copy),
+            // the row announces the copy action; the icon would repeat it
+            contentDescription = null,
             tint = ComposeAppTheme.colors.grey,
         )
     }
@@ -83,11 +90,12 @@ private fun ExportHashLine(sha256: String) {
 @Composable
 private fun TotalsLine(@StringRes countTitle: Int, count: Int, @StringRes sumTitle: Int, sum: BigDecimal) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Column {
+        // each title is read with its value: "Transactions, 4", "Total, 1.25 ZEC"
+        Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
             caption_grey(stringResource(countTitle))
             subhead1_leah(count.toString())
         }
-        Column(horizontalAlignment = Alignment.End) {
+        Column(modifier = Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.End) {
             caption_grey(stringResource(sumTitle))
             subhead1_leah(formatZec(sum))
         }
@@ -108,13 +116,23 @@ internal fun CampaignsHeader() {
 
 @Composable
 internal fun CampaignRow(campaign: CampaignTotals, selected: Boolean, onClick: () -> Unit) {
+    val action = stringResource(
+        when (JournalA11y.campaignAction(selected)) {
+            JournalA11y.CampaignAction.ShowOnly -> R.string.Zcash_MemoJournal_ShowCampaign
+            JournalA11y.CampaignAction.ShowAll -> R.string.Zcash_MemoJournal_ShowAllCampaigns
+        }
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .background(if (selected) ComposeAppTheme.colors.blade else ComposeAppTheme.colors.lawrence)
-            .clickable(onClick = onClick)
+            // one TalkBack stop: slug, count and sums, "selected" while the journal is narrowed to it
+            .clickable(onClickLabel = action, role = Role.Button, onClick = onClick)
+            .semantics { this.selected = selected }
             .padding(horizontal = 16.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             subhead2_leah(campaign.slug, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -142,13 +160,19 @@ internal fun CampaignChip(slug: String, onClear: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp)
     ) {
         Row(
             modifier = Modifier
+                // the chip keeps its look; its touch target grows to 48 dp, the height the 8 dp margins gave it
+                .minimumInteractiveComponentSize()
                 .clip(RoundedCornerShape(16.dp))
                 .background(ComposeAppTheme.colors.blade)
-                .clickable(onClick = onClear)
+                .clickable(
+                    onClickLabel = stringResource(R.string.Zcash_MemoJournal_ClearCampaign),
+                    role = Role.Button,
+                    onClick = onClear,
+                )
                 .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -161,7 +185,8 @@ internal fun CampaignChip(slug: String, onClear: () -> Unit) {
             Icon(
                 modifier = Modifier.size(16.dp),
                 painter = painterResource(R.drawable.close_24),
-                contentDescription = stringResource(R.string.Button_Reset),
+                // the chip announces "Clear campaign filter"; the icon would repeat it
+                contentDescription = null,
                 tint = ComposeAppTheme.colors.grey,
             )
         }

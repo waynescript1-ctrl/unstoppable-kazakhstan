@@ -2025,4 +2025,12 @@
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 آخرین خروجی</string>
     <string name="Zcash_MemoJournal_CampaignFilter">کمپین: %1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">نماد کنترلی مطابقت ندارد</string>
+    <string name="Zcash_MemoJournal_A11yReceived">دریافت‌شده: %1$s</string>
+    <string name="Zcash_MemoJournal_A11ySent">ارسال‌شده: %1$s</string>
+    <string name="Zcash_MemoJournal_CopyDonorCode">کپی کد اهداکننده</string>
+    <string name="Zcash_MemoJournal_CopyTxId">کپی شناسه تراکنش</string>
+    <string name="Zcash_MemoJournal_KindFilter">فیلتر بر اساس نوع</string>
+    <string name="Zcash_MemoJournal_ShowCampaign">فقط این کمپین</string>
+    <string name="Zcash_MemoJournal_ShowAllCampaigns">نمایش همه کمپین‌ها</string>
+    <string name="Zcash_MemoJournal_ClearCampaign">حذف فیلتر کمپین</string>
 </resources>

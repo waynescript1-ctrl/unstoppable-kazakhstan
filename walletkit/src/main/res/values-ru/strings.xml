@@ -2050,4 +2050,12 @@
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 последнего экспорта</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Кампания: %1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">Контрольный символ не совпадает</string>
+    <string name="Zcash_MemoJournal_A11yReceived">Получено: %1$s</string>
+    <string name="Zcash_MemoJournal_A11ySent">Отправлено: %1$s</string>
+    <string name="Zcash_MemoJournal_CopyDonorCode">Скопировать код донора</string>
+    <string name="Zcash_MemoJournal_CopyTxId">Скопировать ID транзакции</string>
+    <string name="Zcash_MemoJournal_KindFilter">Фильтр по типу</string>
+    <string name="Zcash_MemoJournal_ShowCampaign">Показать только эту кампанию</string>
+    <string name="Zcash_MemoJournal_ShowAllCampaigns">Показать все кампании</string>
+    <string name="Zcash_MemoJournal_ClearCampaign">Сбросить фильтр кампании</string>
 </resources>

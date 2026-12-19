@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.horizontalsystems.designkit.components.ButtonSize
@@ -95,7 +104,10 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
                 if (JournalLayout.of(uiState).checkSymbolHint) {
                     caption_lucian(
                         text = stringResource(R.string.Zcash_MemoJournal_CheckSymbolMismatch),
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        // read out as soon as it appears, without moving TalkBack's focus from the search field
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -152,9 +164,16 @@ private fun FilterBar(
     onExport: () -> Unit,
     exportTitle: String,
 ) {
+    val kindFilter = stringResource(R.string.Zcash_MemoJournal_KindFilter)
+    val kindTitle = stringResource(KindOption.of(uiState.kind).titleRes)
     TabsSectionButtons(
         left = {
             ButtonSecondaryToggle(
+                // TalkBack reads "Filter by type, Donations": what the button is, then its current value
+                modifier = Modifier.semantics {
+                    contentDescription = kindFilter
+                    stateDescription = kindTitle
+                },
                 select = Select(KindOption.of(uiState.kind), KindOption.entries),
                 onSelect = { onKindChange(it.kind) }
             )
@@ -166,6 +185,8 @@ private fun FilterBar(
                 icon = painterResource(R.drawable.share_24),
                 contentDescription = exportTitle,
                 enabled = uiState.rows.isNotEmpty(),
+                // the small button keeps its look; its touch target grows to 48 dp
+                modifier = Modifier.minimumInteractiveComponentSize(),
                 onClick = onExport
             )
         }
@@ -200,6 +221,17 @@ private enum class KindOption(val kind: MemoJournalKind, @StringRes val titleRes
 @Composable
 private fun EntryRow(entry: MemoJournalEntry, tipHeight: Long?) {
     val view = LocalView.current
+    val context = LocalContext.current
+    val line = EntryLine.of(entry, tipHeight)
+    val amount = formatZec(entry.amount)
+    val date = if (line.showsDate) DateHelper.getFullDate(Date(entry.timestamp * 1000)) else null
+    val label = JournalA11y.entryLabel(entry, tipHeight, amount, date, a11yWords())
+    val copyLabel = stringResource(
+        when (JournalA11y.copyAction(entry)) {
+            JournalA11y.CopyAction.DonorCode -> R.string.Zcash_MemoJournal_CopyDonorCode
+            JournalA11y.CopyAction.TxId -> R.string.Zcash_MemoJournal_CopyTxId
+        }
+    )
     // Tap or long-press copies the donor code (the transaction id when there is none)
     val copy = {
         TextHelper.copyText(MemoJournal.copyValue(entry))
@@ -209,22 +241,26 @@ private fun EntryRow(entry: MemoJournalEntry, tipHeight: Long?) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = copy, onLongClick = copy)
+            .combinedClickable(onClick = copy, onLongClick = copy, onClickLabel = copyLabel, onLongClickLabel = copyLabel)
+            // one TalkBack stop that reads the whole row as a sentence
+            .clearAndSetSemantics {
+                contentDescription = label
+                // the actions are set here too, so they stay whatever the order of the modifiers
+                onClick(label = copyLabel) { copy(); true }
+                onLongClick(label = copyLabel) { copy(); true }
+            }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        val line = EntryLine.of(entry, tipHeight)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            subhead1_leah((if (line.incoming) "+" else "-") + formatZec(entry.amount))
+            subhead1_leah((if (line.incoming) "+" else "-") + amount)
             val confirmations = line.confirmations
             subhead2_grey(
                 if (confirmations == null) stringResource(R.string.Zcash_MemoJournal_Pending)
-                else LocalContext.current.resources.getQuantityString(R.plurals.Zcash_MemoJournal_Confirmations, confirmations, confirmations)
+                else context.resources.getQuantityString(R.plurals.Zcash_MemoJournal_Confirmations, confirmations, confirmations)
             )
         }
-        if (line.showsDate) {
-            caption_grey(DateHelper.getFullDate(Date(entry.timestamp * 1000)))
-        }
+        date?.let { caption_grey(it) }
         if (line.showsNoMemo) {
             subhead2_grey(stringResource(R.string.Zcash_MemoJournal_NoMemo))
         }
@@ -258,6 +294,22 @@ private fun MemoView(memo: JournalMemo) {
             caption_grey(stringResource(R.string.Zcash_MemoJournal_NotCounted))
         }
     }
+}
+
+/** The words of [JournalA11y] in the app's language. */
+@Composable
+private fun a11yWords(): JournalA11y.Words {
+    val resources = LocalContext.current.resources
+    return JournalA11y.Words(
+        received = { resources.getString(R.string.Zcash_MemoJournal_A11yReceived, it) },
+        sent = { resources.getString(R.string.Zcash_MemoJournal_A11ySent, it) },
+        pending = resources.getString(R.string.Zcash_MemoJournal_Pending),
+        confirmations = { resources.getQuantityString(R.plurals.Zcash_MemoJournal_Confirmations, it, it) },
+        badge = { resources.getString(it.titleRes) },
+        vote = { resources.getString(if (it) R.string.Zcash_MemoJournal_VoteYes else R.string.Zcash_MemoJournal_VoteNo) },
+        notCounted = resources.getString(R.string.Zcash_MemoJournal_NotCounted),
+        noMemo = resources.getString(R.string.Zcash_MemoJournal_NoMemo),
+    )
 }
 
 private val MemoBadge.titleRes: Int
