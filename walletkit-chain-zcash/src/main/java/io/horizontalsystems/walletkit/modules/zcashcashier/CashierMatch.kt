@@ -226,6 +226,11 @@ object CashierMatch {
     // reading, so it would move from one reading to the next: the cashier takes no time instead
     private fun blockTime(entry: MemoJournalEntry): Long = if (entry.minedHeight == null) 0 else entry.timestamp
 
+    // a transaction listed twice (a rescan, a reorg between two readings) counts once, and the
+    // copy kept does not depend on the listing's order: an unmined copy wins, so a payment that
+    // may have dropped out is never called mined; else the copy in the highest block
     private fun distinctIncoming(entries: List<MemoJournalEntry>): List<MemoJournalEntry> =
-        entries.filter { it.incoming }.distinctBy { it.txId }
+        entries.filter { it.incoming }.groupBy { it.txId }.values.map { copies ->
+            copies.firstOrNull { it.minedHeight == null } ?: copies.maxBy { it.minedHeight ?: 0L }
+        }
 }

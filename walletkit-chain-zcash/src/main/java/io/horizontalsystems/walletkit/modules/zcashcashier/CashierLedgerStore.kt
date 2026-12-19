@@ -2,6 +2,7 @@ package io.horizontalsystems.walletkit.modules.zcashcashier
 
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The ledger of one wallet in the app's private files, `cashier/<account>.json`. Nothing of it
@@ -36,9 +37,30 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
         return ledger ?: CashierLedger()
     }
 
-    /** Writes [ledger] to a temporary file first, so a crash never leaves half a ledger. */
+    /**
+     * Writes [ledger] to a temporary file first, so a crash never leaves half a ledger. Refused
+     * (IOException) while an unreadable ledger is in the way, and once the wallet was deleted.
+     */
     fun save(ledger: CashierLedger) {
-        if (!writable) throw IOException("an unreadable ledger is in the way; not overwritten")
+        refusal()?.let { throw IOException(it) }
+        write(ledger)
+        // a save that was already writing while the wallet was deleted is undone
+        if (deleted()) {
+            file.delete()
+            throw IOException(DELETED)
+        }
+    }
+
+    private fun refusal(): String? = when {
+        !writable -> "an unreadable ledger is in the way; not overwritten"
+        // a cashier screen still open on a deleted wallet never writes its orders back
+        deleted() -> DELETED
+        else -> null
+    }
+
+    private fun deleted() = file.absolutePath in cleared
+
+    private fun write(ledger: CashierLedger) {
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, file.name + ".tmp")
         tmp.writeText(CashierLedgerJson.encode(ledger))
@@ -80,6 +102,10 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
     companion object {
         private const val DIR = "cashier"
         private const val MAX_DAMAGED = 100
+        private const val DELETED = "the wallet of this ledger was deleted"
+
+        // the ledgers of wallets deleted while the app runs: account ids are never reused
+        private val cleared: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
         /** The shop names of the ledgers left in [filesDir]. */
         fun shops(filesDir: File): Set<String> =
@@ -98,7 +124,9 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
          * the voice switch of its shop unless another wallet's ledger has the same shop.
          */
         fun clearAccount(filesDir: File, accountId: String, voice: CashierVoiceSettings) {
-            val shop = CashierLedgerStore(filesDir, accountId).deleteAll()
+            val store = CashierLedgerStore(filesDir, accountId)
+            cleared += store.file.absolutePath
+            val shop = store.deleteAll()
             if (!shop.isNullOrEmpty() && shop !in shops(filesDir)) voice.forget(shop)
         }
 

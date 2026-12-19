@@ -207,7 +207,15 @@ was ahead, then set right) stays on today's book while its invoice is open by bl
 payment for it comes. Known limit: an order paid before midnight and topped up
 after it appears on both days' reports with all its payments.
 
-- Only **incoming** transactions count. A transaction listed twice counts once (by txid).
+- Only **incoming** transactions count. A transaction listed twice counts once (by txid), and
+  which copy counts does not depend on the order of the listing: if one copy is unmined (a reorg
+  between two readings), the payment counts as unmined, so the order is not *Paid ✓*; otherwise the
+  copy in the highest block counts. The book is computed again at every reading and nothing of an
+  earlier reading is kept: a payment that a reorg takes out sends its order back to *Waiting* (or
+  *Expired*), and one sent back to the mempool to *Waiting for confirmation*
+  (tests: `CashierDetectionAdversarialTest`). Known limit: what was already done with the earlier
+  reading stays done: a "paid" already said aloud, a signal already given or a Z-report already
+  shared is not taken back.
 - The cashier reads **every** incoming transaction mined since two days before its oldest kept
   order (and every unmined one), not the memo journal's newest 1 000 rows: on a busy shop's wallet
   the outgoing and older rows would push an order's payment out, and a day's Z-report exported
@@ -459,7 +467,9 @@ anywhere: the Z-report leaves the phone only through the Android share sheet.
 When the wallet is deleted (Manage Wallets), its ledger file, a temporary file left by a crash
 and every `.damaged` copy are deleted with the wallet's Zcash data, and so are the voice, quiet signal and *Hide totals* switches of
 its shop unless another wallet's ledger uses the same shop name
-(`CashierLedgerStore.clearAccount`). A journal CSV or Z-report written to the app's cache for the
+(`CashierLedgerStore.clearAccount`). A cashier screen still open on the deleted wallet (left
+in the back stack) can no longer save: its orders are never written back
+(`CashierDetectionAdversarialTest`). A journal CSV or Z-report written to the app's cache for the
 share sheet is deleted at the next app start, not right after sharing, since the app picked in
 the share sheet may still be reading it.
 
