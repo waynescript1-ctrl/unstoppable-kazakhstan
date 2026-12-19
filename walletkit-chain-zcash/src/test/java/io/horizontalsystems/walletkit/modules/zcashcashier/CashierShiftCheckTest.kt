@@ -83,4 +83,39 @@ class CashierShiftCheckTest {
         val bad = CashierShiftCheck.Input(now, block, null, true, false, now - 3600, SpeakerState.Ready(null), false)
         assertEquals(List(5) { Mark.Bad }, CashierShiftCheck.rows(bad).map { it.mark })
     }
+
+    @Test
+    fun aClockOffByMoreThanTenMinutesAgainstARecentBlockIsWarnedAbout() {
+        // the newest block is 4 blocks (5 minutes) below the tip: the tip is about 5 minutes after it
+        val tip = block.height + 4
+        val expected = blockTime + 4 * CashierShiftCheck.BLOCK_SECONDS
+        val slack = CashierShiftCheck.CLOCK_OFF_SECONDS + 4 * CashierShiftCheck.BLOCK_SECONDS / CashierShiftCheck.CLOCK_SLACK_SHARE
+        fun off(now: Long, synced: Boolean = true, tipHeight: Long? = tip) = CashierShiftCheck.clockOff(now, block, tipHeight, synced)
+        assertFalse(off(expected))
+        assertFalse(off(expected + slack))
+        // the phone's clock set 11 minutes ahead, or 11 minutes behind the block
+        assertTrue(off(expected + slack + 1))
+        assertTrue(off(expected + 11 * 60 + 30))
+        assertTrue(off(blockTime - 11 * 60))
+        assertFalse(off(blockTime - 9 * 60))
+        // the 2-hour check alone calls such a clock plausible; the clock row is red with the warning
+        assertEquals(Mark.Ok, clock(expected + 11 * 60 + 30, tip = tip))
+        val input = CashierShiftCheck.Input(expected + 11 * 60 + 30, block, tip, false, true, expected, null, true)
+        assertEquals(Mark.Bad, CashierShiftCheck.rows(input).first { it.item == Item.Clock }.mark)
+    }
+
+    @Test
+    fun theTenMinuteCheckJudgesOnlyARecentBlockOfASyncedWallet() {
+        val shifted = blockTime + 3600
+        // not synced, the tip unknown, or the newest block more than 12 blocks below the tip: no warning
+        assertFalse(CashierShiftCheck.clockOff(shifted, block, block.height + 4, synced = false))
+        assertFalse(CashierShiftCheck.clockOff(shifted, block, null, synced = true))
+        assertFalse(CashierShiftCheck.clockOff(shifted + 1000, block, block.height + CashierShiftCheck.RECENT_BLOCKS + 1, synced = true))
+        assertTrue(CashierShiftCheck.clockOff(shifted, block, block.height + CashierShiftCheck.RECENT_BLOCKS, synced = true))
+        // no block time at all: nothing to compare with
+        assertFalse(CashierShiftCheck.clockOff(shifted, null, block.height, synced = true))
+        assertFalse(CashierShiftCheck.clockOff(shifted, Block(block.height, 0), block.height, synced = true))
+        // a clock before any block it holds is off, however old that block
+        assertTrue(CashierShiftCheck.clockOff(blockTime - 3600, block, block.height + 10_000, synced = false))
+    }
 }

@@ -2501,6 +2501,8 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">Tip %1$s · total %2$s</string>
     <string name="Zcash_Cashier_TipLine">Tip: %1$s</string>
+    <string name="Zcash_Cashier_NoScreenshots">Paid appears here only when the money reaches this wallet. Do not accept a screenshot of a transfer.</string>
+    <string name="Zcash_Cashier_ClockOff">Phone clock is off by more than 10 minutes against the latest block: invoice expiry times and the day\'s report may be wrong. Correct the date and time in the phone\'s settings.</string>
     <string name="Zcash_Cashier_Minimum">Minimum invoice (optional)</string>
     <string name="Zcash_Cashier_MinimumDescription">No invoice below it is issued. Leave empty for no minimum.</string>
     <string name="Zcash_Cashier_BelowMinimum">Below the shop\'s minimum of %1$s.</string>

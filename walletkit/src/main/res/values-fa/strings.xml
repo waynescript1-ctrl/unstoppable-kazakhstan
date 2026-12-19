@@ -2137,6 +2137,8 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">انعام %1$s · جمع %2$s</string>
     <string name="Zcash_Cashier_TipLine">انعام: %1$s</string>
+    <string name="Zcash_Cashier_NoScreenshots">«پرداخت‌شده» فقط وقتی اینجا نمایش داده می‌شود که پول به این کیف پول برسد. اسکرین‌شات انتقال را نپذیرید.</string>
+    <string name="Zcash_Cashier_ClockOff">ساعت گوشی بیش از ۱۰ دقیقه با آخرین بلاک اختلاف دارد: زمان انقضای صورت‌حساب‌ها و گزارش روز ممکن است نادرست باشد. تاریخ و ساعت را در تنظیمات گوشی اصلاح کنید.</string>
     <string name="Zcash_Cashier_Minimum">حداقل صورت‌حساب (اختیاری)</string>
     <string name="Zcash_Cashier_MinimumDescription">صورت‌حسابی کمتر از این صادر نمی‌شود. اگر حداقلی ندارید خالی بگذارید.</string>
     <string name="Zcash_Cashier_BelowMinimum">کمتر از حداقل فروشگاه: %1$s.</string>

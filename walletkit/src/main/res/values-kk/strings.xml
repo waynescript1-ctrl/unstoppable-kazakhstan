@@ -1938,6 +1938,8 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">Шайпұл %1$s · барлығы %2$s</string>
     <string name="Zcash_Cashier_TipLine">Шайпұл: %1$s</string>
+    <string name="Zcash_Cashier_NoScreenshots">«Төленді» мұнда ақша осы әмиянға түскенде ғана шығады. Аударымның скриншотын қабылдамаңыз.</string>
+    <string name="Zcash_Cashier_ClockOff">Телефон сағаты соңғы блоктан 10 минуттан артық айырмашылықта: шоттардың мерзімі мен күндік есеп қате болуы мүмкін. Телефон баптауларында күн мен уақытты түзетіңіз.</string>
     <string name="Zcash_Cashier_Minimum">Ең аз шот (міндетті емес)</string>
     <string name="Zcash_Cashier_MinimumDescription">Бұдан аз шот шығарылмайды. Ең аз сома болмаса, бос қалдырыңыз.</string>
     <string name="Zcash_Cashier_BelowMinimum">Дүкеннің ең аз сомасынан кем: %1$s.</string>
