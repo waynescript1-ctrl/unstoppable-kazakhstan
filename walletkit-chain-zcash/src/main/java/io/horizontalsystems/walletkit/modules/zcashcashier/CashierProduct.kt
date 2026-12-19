@@ -17,6 +17,9 @@ object CashierProducts {
     /** At most 40 characters of name. */
     const val MAX_NAME = 40
 
+    /** At most 3 combining marks on one letter: more pile up over the lines around the name. */
+    const val MAX_MARKS = 3
+
     /**
      * [input] as a product name: trimmed, inner runs of spaces made one; null when empty, longer
      * than [MAX_NAME], or holding a control character or one that hides or reorders text.
