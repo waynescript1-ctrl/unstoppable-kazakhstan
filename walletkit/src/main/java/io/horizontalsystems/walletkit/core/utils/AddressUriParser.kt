@@ -53,7 +53,8 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
         val pathEndIndex = schemeSpecificPart.indexOf('?').let { if (it != -1) it else schemeSpecificPart.length }
         val path = schemeSpecificPart.take(pathEndIndex)
 
-        val scheme = uri.scheme ?: return AddressUriResult.NoUri
+        // a scheme is case-insensitive (RFC 3986 3.1): `ZCASH:` from an all-uppercase QR is `zcash:`
+        val scheme = uri.scheme?.lowercase(java.util.Locale.ROOT) ?: return AddressUriResult.NoUri
 
         blockchainType?.uriScheme?.let { blockchainTypeScheme ->
             if (scheme != blockchainTypeScheme) {
@@ -255,17 +256,21 @@ class AddressUriParser(private val blockchainType: BlockchainType?, private val 
         private val zip321IndexRegex = Regex("\\.[0-9]+$")
         private const val ZCASH_MEMO_MAX_BYTES = 512
 
-        // Bidi embeddings, overrides and isolates (U+202A–U+202E, U+2066–U+2069) can show a memo's
-        // text in another order than it is sent; zero-width space, word joiner and BOM (U+200B,
-        // U+2060, U+FEFF) hide characters. A payment link's memo with one of them is refused. The
-        // joiners U+200C/U+200D and the marks U+200E/U+200F stay: Persian words and emoji need them.
-        private val hiddenControls = setOf(
-            '\u202A', '\u202B', '\u202C', '\u202D', '\u202E',
-            '\u2066', '\u2067', '\u2068', '\u2069',
-            '\u200B', '\u2060', '\uFEFF',
-        )
+        // Every format character (Unicode category Cf) is invisible or changes how text around it is
+        // shown: bidi embeddings, overrides and isolates (U+202A–U+202E, U+2066–U+2069) can show a
+        // memo in another order than it is sent; zero-width space, word joiner, invisible operators
+        // (U+2061–U+2064), BOM, soft hyphen and the tag characters (U+E0000–U+E007F, outside the
+        // 16-bit range, so the text is read by code point) hide characters. Line and paragraph
+        // separators (U+2028/2029) and the blank-looking fillers (U+115F, U+1160, U+3164, U+FFA0,
+        // U+180E) do too. A payment link's memo with one of them is refused. The joiners
+        // U+200C/U+200D and the marks U+200E/U+200F and U+061C stay: Persian words, right-to-left
+        // text and emoji need them.
+        private val allowedFormats = setOf(0x200C, 0x200D, 0x200E, 0x200F, 0x061C)
+        private val hiddenOthers = setOf(0x2028, 0x2029, 0x115F, 0x1160, 0x3164, 0xFFA0, 0x180E)
 
-        fun hasHiddenControl(text: String): Boolean = text.any { it in hiddenControls }
+        fun hasHiddenControl(text: String): Boolean = text.codePoints().anyMatch { cp ->
+            cp in hiddenOthers || (Character.getType(cp) == Character.FORMAT.toInt() && cp !in allowedFormats)
+        }
 
         fun hasUriPrefix(text: String): Boolean {
             return text.split(":").size > 1
