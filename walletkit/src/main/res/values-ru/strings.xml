@@ -2154,5 +2154,12 @@
     <string name="Zcash_Cashier_ShopNotSet">Мемо AQ1, название магазина ещё не задано</string>
     <string name="Zcash_Cashier_Announce">Озвучивать платежи</string>
     <string name="Zcash_Cashier_AnnounceDescription">Когда заказ оплачен, телефон называет сумму в тенге. Больше ничего не произносится.</string>
+    <string name="Zcash_Cashier_Tip">Чаевые</string>
+    <string name="Zcash_Cashier_TipNone">Без чаевых</string>
+    <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
+    <string name="Zcash_Cashier_TipTotal">Чаевые %1$s · итого %2$s</string>
+    <string name="Zcash_Cashier_TipLine">Чаевые: %1$s</string>
+    <string name="Zcash_Cashier_Signal">Тихий сигнал</string>
+    <string name="Zcash_Cashier_SignalDescription">Когда заказ оплачен, телефон вибрирует и экран вспыхивает зелёным — вместе с голосом или вместо него.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Не установлен ни казахский, ни русский, ни английский голос для офлайн-озвучки</string>
 </resources>

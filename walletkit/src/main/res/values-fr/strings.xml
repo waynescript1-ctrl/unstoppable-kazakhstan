@@ -2143,5 +2143,12 @@
     <string name="Zcash_Cashier_ShopNotSet">Mémo AQ1, nom de boutique pas encore saisi</string>
     <string name="Zcash_Cashier_Announce">Annoncer les paiements à voix haute</string>
     <string name="Zcash_Cashier_AnnounceDescription">Quand une commande est payée, le téléphone dit le montant en tenge. Rien d\'autre n\'est dit.</string>
+    <string name="Zcash_Cashier_Tip">Pourboire</string>
+    <string name="Zcash_Cashier_TipNone">Sans pourboire</string>
+    <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
+    <string name="Zcash_Cashier_TipTotal">Pourboire %1$s · total %2$s</string>
+    <string name="Zcash_Cashier_TipLine">Pourboire : %1$s</string>
+    <string name="Zcash_Cashier_Signal">Signal silencieux</string>
+    <string name="Zcash_Cashier_SignalDescription">Quand une commande est payée, le téléphone vibre et l\'écran clignote en vert, avec la voix ou à sa place.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Aucune voix hors ligne en kazakh, russe ou anglais n\'est installée</string>
 </resources>

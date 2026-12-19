@@ -2138,5 +2138,12 @@
     <string name="Zcash_Cashier_ShopNotSet">AQ1 备注，尚未设置商店名称</string>
     <string name="Zcash_Cashier_Announce">语音播报收款</string>
     <string name="Zcash_Cashier_AnnounceDescription">订单付款后，手机会用坚戈播报金额，不会说其他内容。</string>
+    <string name="Zcash_Cashier_Tip">小费</string>
+    <string name="Zcash_Cashier_TipNone">不加小费</string>
+    <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
+    <string name="Zcash_Cashier_TipTotal">小费 %1$s · 合计 %2$s</string>
+    <string name="Zcash_Cashier_TipLine">小费：%1$s</string>
+    <string name="Zcash_Cashier_Signal">静音提示</string>
+    <string name="Zcash_Cashier_SignalDescription">订单付款后，手机振动，屏幕闪一下绿色，可与语音同时使用或代替语音。</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">未安装可离线使用的哈萨克语、俄语或英语语音</string>
 </resources>

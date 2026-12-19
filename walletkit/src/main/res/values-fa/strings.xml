@@ -2129,5 +2129,12 @@
     <string name="Zcash_Cashier_ShopNotSet">یادداشت AQ1، نام فروشگاه هنوز تعیین نشده</string>
     <string name="Zcash_Cashier_Announce">اعلام پرداخت‌ها با صدای بلند</string>
     <string name="Zcash_Cashier_AnnounceDescription">وقتی سفارشی پرداخت شود، گوشی مبلغ را به تنگه می‌گوید. چیز دیگری گفته نمی‌شود.</string>
+    <string name="Zcash_Cashier_Tip">انعام</string>
+    <string name="Zcash_Cashier_TipNone">بدون انعام</string>
+    <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
+    <string name="Zcash_Cashier_TipTotal">انعام %1$s · جمع %2$s</string>
+    <string name="Zcash_Cashier_TipLine">انعام: %1$s</string>
+    <string name="Zcash_Cashier_Signal">علامت بی‌صدا</string>
+    <string name="Zcash_Cashier_SignalDescription">وقتی سفارشی پرداخت شود، گوشی می‌لرزد و صفحه سبز چشمک می‌زند؛ همراه با صدا یا به جای آن.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">هیچ صدای آفلاینی به زبان قزاقی، روسی یا انگلیسی نصب نشده است</string>
 </resources>

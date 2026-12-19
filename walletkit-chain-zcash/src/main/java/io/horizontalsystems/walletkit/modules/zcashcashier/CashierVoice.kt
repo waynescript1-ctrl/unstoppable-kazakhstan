@@ -141,3 +141,30 @@ class CashierAnnounceQueue {
         const val MAX_WAIT_SECONDS = 120L
     }
 }
+
+/**
+ * The two ways the cashier is told an order was paid, each with its own queue: the voice, and the
+ * quiet signal (vibration and a flash). Either, both or none may be on; telling one never takes
+ * an order off the other's queue. A way that is off keeps nothing queued, so turning it on later
+ * does not replay old payments.
+ */
+class CashierAlerts {
+    private val voice = CashierAnnounceQueue()
+    private val signal = CashierAnnounceQueue()
+
+    /** Queues [settled], the orders that just became settled, for each way that is on. */
+    fun add(settled: List<OrderState>, now: Long, voiceOn: Boolean, signalOn: Boolean) {
+        if (voiceOn) voice.add(settled, now) else voice.clear()
+        if (signalOn) signal.add(settled, now) else signal.clear()
+    }
+
+    fun toSay(orders: List<OrderState>, now: Long, voiceOn: Boolean): List<OrderState> =
+        if (voiceOn) voice.pending(orders, now) else emptyList()
+
+    fun toSignal(orders: List<OrderState>, now: Long, signalOn: Boolean): List<OrderState> =
+        if (signalOn) signal.pending(orders, now) else emptyList()
+
+    fun said(code: String) = voice.spoken(code)
+
+    fun signaled(code: String) = signal.spoken(code)
+}

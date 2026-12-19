@@ -2142,5 +2142,12 @@
     <string name="Zcash_Cashier_ShopNotSet">AQ1 notu, mağaza adı henüz girilmedi</string>
     <string name="Zcash_Cashier_Announce">Ödemeleri sesli bildir</string>
     <string name="Zcash_Cashier_AnnounceDescription">Bir sipariş ödendiğinde telefon tutarı tenge olarak söyler. Başka bir şey söylenmez.</string>
+    <string name="Zcash_Cashier_Tip">Bahşiş</string>
+    <string name="Zcash_Cashier_TipNone">Bahşiş yok</string>
+    <string name="Zcash_Cashier_TipPercent">+%%%1$d</string>
+    <string name="Zcash_Cashier_TipTotal">Bahşiş %1$s · toplam %2$s</string>
+    <string name="Zcash_Cashier_TipLine">Bahşiş: %1$s</string>
+    <string name="Zcash_Cashier_Signal">Sessiz sinyal</string>
+    <string name="Zcash_Cashier_SignalDescription">Bir sipariş ödendiğinde telefon titrer ve ekran yeşil yanıp söner; sesle birlikte ya da sesin yerine.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Çevrimdışı konuşma için Kazakça, Rusça veya İngilizce ses yüklü değil</string>
 </resources>

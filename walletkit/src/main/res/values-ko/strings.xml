@@ -2134,5 +2134,12 @@
     <string name="Zcash_Cashier_ShopNotSet">AQ1 메모, 상점 이름이 아직 없음</string>
     <string name="Zcash_Cashier_Announce">결제 음성 안내</string>
     <string name="Zcash_Cashier_AnnounceDescription">주문이 결제되면 휴대폰이 텡게 금액을 말합니다. 다른 내용은 말하지 않습니다.</string>
+    <string name="Zcash_Cashier_Tip">팁</string>
+    <string name="Zcash_Cashier_TipNone">팁 없음</string>
+    <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
+    <string name="Zcash_Cashier_TipTotal">팁 %1$s · 합계 %2$s</string>
+    <string name="Zcash_Cashier_TipLine">팁: %1$s</string>
+    <string name="Zcash_Cashier_Signal">무음 신호</string>
+    <string name="Zcash_Cashier_SignalDescription">주문이 결제되면 휴대폰이 진동하고 화면이 초록색으로 깜박입니다. 음성과 함께 또는 음성 대신 사용할 수 있습니다.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">오프라인용 카자흐어, 러시아어 또는 영어 음성이 설치되어 있지 않습니다</string>
 </resources>

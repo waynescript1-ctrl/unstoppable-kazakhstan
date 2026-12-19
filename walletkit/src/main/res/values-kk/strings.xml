@@ -1930,5 +1930,12 @@
     <string name="Zcash_Cashier_ShopNotSet">AQ1 мемосы, дүкен атауы әлі берілмеген</string>
     <string name="Zcash_Cashier_Announce">Төлемдерді дауыстап хабарлау</string>
     <string name="Zcash_Cashier_AnnounceDescription">Тапсырыс төленгенде телефон сомасын теңгемен айтады. Басқа ештеңе айтылмайды.</string>
+    <string name="Zcash_Cashier_Tip">Шайпұл</string>
+    <string name="Zcash_Cashier_TipNone">Шайпұлсыз</string>
+    <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
+    <string name="Zcash_Cashier_TipTotal">Шайпұл %1$s · барлығы %2$s</string>
+    <string name="Zcash_Cashier_TipLine">Шайпұл: %1$s</string>
+    <string name="Zcash_Cashier_Signal">Үнсіз белгі</string>
+    <string name="Zcash_Cashier_SignalDescription">Тапсырыс төленгенде телефон дірілдеп, экран жасыл болып жарқ етеді — дауыспен бірге немесе оның орнына.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Офлайн сөйлеуге арналған қазақ, орыс не ағылшын дауысы орнатылмаған</string>
 </resources>

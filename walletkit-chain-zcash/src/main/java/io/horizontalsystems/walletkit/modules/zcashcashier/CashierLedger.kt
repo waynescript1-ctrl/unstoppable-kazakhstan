@@ -30,6 +30,8 @@ data class ShopOrder(
     val issuedHeight: Long? = null,
     /** The product it was issued for, if one was tapped; it goes into the label, not the memo. */
     val item: String? = null,
+    /** The tip included in [amountKzt] ([CashierTip]); null for none. The memo carries the total. */
+    val tipKzt: BigDecimal? = null,
 ) {
     val memo: String
         get() = OrderMemo.build(shop, code, number, amountKzt)
@@ -55,7 +57,8 @@ data class CashierLedger(
      * A new order for [amountKzt] at [rateKztPerZec], numbered [nextNumber], with [code] as its
      * invoice code; null when the shop name, the amount or the rate does not allow one, or the
      * code is already taken, or when [tipHeight], the chain tip the wallet knows now, is not a
-     * block height. The order may be paid at its rate in the [EXPIRY_BLOCKS] blocks after it.
+     * block height. [amountKzt] is the whole invoice; [tipKzt], the tip included in it, is at
+     * most a tenth of it. The order may be paid at its rate in the [EXPIRY_BLOCKS] blocks after it.
      */
     fun issue(
         amountKzt: BigDecimal,
@@ -64,13 +67,15 @@ data class CashierLedger(
         now: Long,
         tipHeight: Long,
         item: String? = null,
+        tipKzt: BigDecimal? = null,
     ): Pair<CashierLedger, ShopOrder>? {
         val zec = CashierAmount.zecFor(amountKzt, rateKztPerZec)
         val valid = zec != null && Aq1DonationMemo.isCampaign(shop) && Aq1DonationMemo.isDonorCode(code) &&
             amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && orders.none { it.code == code } &&
-            tipHeight > 0 && (item == null || CashierProducts.name(item) == item)
+            tipHeight > 0 && (item == null || CashierProducts.name(item) == item) &&
+            (tipKzt == null || CashierTip.fits(tipKzt, amountKzt))
         if (!valid || zec == null) return null
-        val order = ShopOrder(nextNumber, shop, code, amountKzt, rateKztPerZec, zec, now, now + TTL_SECONDS, tipHeight, item)
+        val order = ShopOrder(nextNumber, shop, code, amountKzt, rateKztPerZec, zec, now, now + TTL_SECONDS, tipHeight, item, tipKzt)
         return copy(nextNumber = nextNumber + 1, orders = orders + order) to order
     }
 
@@ -138,6 +143,7 @@ object CashierLedgerJson {
                     addProperty("expiresAt", order.expiresAt)
                     order.issuedHeight?.let { addProperty("issuedHeight", it) }
                     order.item?.let { addProperty("item", it) }
+                    order.tipKzt?.let { addProperty("tipKzt", it.toPlainString()) }
                 }
             )
         }
@@ -167,11 +173,12 @@ object CashierLedgerJson {
                 nextNumber = root.get("nextNumber").asInt,
                 orders = root.getAsJsonArray("orders").map { element ->
                     val o = element.asJsonObject
+                    val amountKzt = BigDecimal(o.get("amountKzt").asString)
                     ShopOrder(
                         number = o.get("number").asInt,
                         shop = o.get("shop").asString,
                         code = o.get("code").asString,
-                        amountKzt = BigDecimal(o.get("amountKzt").asString),
+                        amountKzt = amountKzt,
                         rateKztPerZec = BigDecimal(o.get("rateKztPerZec").asString),
                         amountZec = BigDecimal(o.get("amountZec").asString),
                         issuedAt = o.get("issuedAt").asLong,
@@ -180,6 +187,9 @@ object CashierLedgerJson {
                         issuedHeight = o.get("issuedHeight")?.takeIf { !it.isJsonNull }?.asLong,
                         // a name edited in the file to carry control or hidden characters is dropped
                         item = o.get("item")?.takeIf { !it.isJsonNull }?.asString?.takeIf { CashierProducts.name(it) == it },
+                        // absent before tips; a tip edited in the file to more than a tenth of the order is dropped
+                        tipKzt = o.get("tipKzt")?.takeIf { !it.isJsonNull }?.asString?.toBigDecimalOrNull()
+                            ?.takeIf { CashierTip.fits(it, amountKzt) },
                     )
                 },
                 // absent in a ledger saved before products were kept; a damaged product is dropped

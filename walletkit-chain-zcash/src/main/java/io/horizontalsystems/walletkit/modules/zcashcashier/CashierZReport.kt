@@ -76,6 +76,8 @@ object CashierZReport {
     val HEADER = listOf(
         "row", "order", "shop", "code", "issued_at", "status", "amount_kzt", "rate_kzt_per_zec",
         "expected_zec", "paid_zec", "paid_kzt_at_issue_rate", "confirmed", "txids", "product",
+        // the tip included in amount_kzt, added last so the earlier columns keep their place
+        "tip_kzt",
     )
 
     fun fileName(shop: String, date: LocalDate) = "z-report-$shop-$date.csv"
@@ -104,6 +106,7 @@ object CashierZReport {
             state.payments.joinToString(";") { it.txId },
             // the one field a person typed: made harmless if it starts like a formula
             MemoJournalCsv.neutralize(order.item.orEmpty()),
+            order.tipKzt?.let { OrderMemo.plainKzt(it) }.orEmpty(),
         )
     }
 
@@ -121,6 +124,7 @@ object CashierZReport {
         "",
         yesNo(payment.confirmed),
         payment.txId,
+        "",
         "",
     )
 

@@ -93,12 +93,9 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
     var customerView by rememberSaveable { mutableStateOf(false) }
     // only the current order, and only while it waits with a verified link or has settled
     val display = CashierCustomerDisplay.of(uiState.current, uiState.currentUri)
-    if (customerView && display != null) {
-        CustomerDisplayScreen(display) { customerView = false }
-        return
-    }
-
-    HSScaffold(
+    // the quiet signal plays over whichever of the two screens is shown
+    SignalFlash(uiState.toSignal, viewModel::onSignaled) {
+        if (customerView && display != null) CustomerDisplayScreen(display) { customerView = false } else HSScaffold(
         title = DebugZcashTestnetBadge.titled(stringResource(R.string.Zcash_Cashier_Title)),
         onBack = navigation::removeLastOrNull,
     ) {
@@ -124,7 +121,9 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
                     onIssue = onIssue,
                     onShopChange = viewModel::onShopChange,
                     onAmountChange = viewModel::onAmountChange,
+                    onTipChange = viewModel::onTipChange,
                     onAnnounceChange = viewModel::onAnnounceChange,
+                    onSignalChange = viewModel::onSignalChange,
                     onProduct = viewModel::onProduct,
                     onRefresh = viewModel::onRefreshRates,
                 )
@@ -140,7 +139,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
             onLinkCheckChange = viewModel::onLinkCheckChange,
             onCustomerView = { customerView = true }.takeIf { display != null },
         )
-    }
+    } }
 }
 
 /** The issue form for a typed amount, then the product list. */
@@ -152,7 +151,9 @@ private fun Forms(
     onIssue: (CashierProduct?) -> Unit,
     onShopChange: (String) -> Unit,
     onAmountChange: (String) -> Unit,
+    onTipChange: (Int) -> Unit,
     onAnnounceChange: (Boolean) -> Unit,
+    onSignalChange: (Boolean) -> Unit,
     onProduct: (ProductAction) -> Boolean,
     onRefresh: () -> Unit,
 ) {
@@ -162,8 +163,10 @@ private fun Forms(
             uiState = uiState,
             onShopChange = onShopChange,
             onAmountChange = onAmountChange,
+            onTipChange = onTipChange,
             voiceState = voiceState,
             onAnnounceChange = onAnnounceChange,
+            onSignalChange = onSignalChange,
             issueEnabled = issueEnabled && uiState.canIssue,
             onIssue = { onIssue(null) },
             onRefresh = onRefresh,
@@ -228,8 +231,10 @@ private fun IssueForm(
     uiState: ZcashCashierUiState,
     onShopChange: (String) -> Unit,
     onAmountChange: (String) -> Unit,
+    onTipChange: (Int) -> Unit,
     voiceState: SpeakerState?,
     onAnnounceChange: (Boolean) -> Unit,
+    onSignalChange: (Boolean) -> Unit,
     issueEnabled: Boolean,
     onIssue: () -> Unit,
     onRefresh: () -> Unit,
@@ -280,6 +285,8 @@ private fun IssueForm(
             trailing = { subhead1_leah(TENGE) },
         )
         RateSourceLine(uiState.priceTime, uiState.rateLoadedAtMs, uiState.canRefresh, onRefresh)
+        // before the QR: the tip goes into this invoice's amount, for a typed amount or a product
+        TipRow(uiState.tipPercent, uiState.tipKzt, uiState.totalKzt, onTipChange)
         HSButton(
             modifier = Modifier.fillMaxWidth(),
             title = stringResource(R.string.Zcash_Cashier_Issue, uiState.nextNumber),
@@ -287,6 +294,7 @@ private fun IssueForm(
             onClick = onIssue,
         )
         AnnounceSwitch(uiState.announce, voiceState, onAnnounceChange)
+        SignalSwitch(uiState.signal, onSignalChange)
     }
 }
 
@@ -340,6 +348,7 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean,
     ) {
         subhead1_leah(stringResource(R.string.Zcash_Cashier_Order, order.number) + " · " + formatKzt(order.amountKzt))
         subhead2_grey(listOfNotNull(order.item, formatZec(order.amountZec)).joinToString(" · "))
+        order.tipKzt?.let { caption_grey(stringResource(R.string.Zcash_Cashier_TipLine, formatKzt(it))) }
         StatusLine(state, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         // paid and mined: the buyer's receipt (no address, no memo), before the link of the invoice
         ReceiptCard(state)

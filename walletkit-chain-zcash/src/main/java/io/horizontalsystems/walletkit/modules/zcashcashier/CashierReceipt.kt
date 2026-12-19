@@ -23,6 +23,8 @@ object CashierReceipt {
         val transaction: (String) -> String,
         /** "Mined: 19.12.2026 14:05" */
         val mined: (String) -> String,
+        /** "Tip: 150 ₸" for an amount already formatted; the line is left out when null */
+        val tip: ((String) -> String)? = null,
     )
 
     private const val TX_END = 8
@@ -54,6 +56,7 @@ object CashierReceipt {
             "${words.title} · ${order.shop}",
             listOfNotNull(words.order(order.number), order.item).joinToString(" · "),
             "${kzt(order.amountKzt)} · ${zec(order.amountZec)}",
+        ) + listOfNotNull(order.tipKzt?.let { tip -> words.tip?.invoke(kzt(tip)) }) + listOf(
             words.paid(zec(state.paid)),
         ) + state.payments.map { it.txId }.distinct().map { words.transaction(shortTxId(it)) } +
             listOfNotNull(minedAt?.let { words.mined(TIME.format(Instant.ofEpochSecond(it).atZone(zone))) })

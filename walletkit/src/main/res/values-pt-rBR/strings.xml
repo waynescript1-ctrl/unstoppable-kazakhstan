@@ -2146,5 +2146,12 @@
     <string name="Zcash_Cashier_ShopNotSet">Memo AQ1, nome da loja ainda não definido</string>
     <string name="Zcash_Cashier_Announce">Anunciar pagamentos em voz alta</string>
     <string name="Zcash_Cashier_AnnounceDescription">Quando um pedido é pago, o telefone diz o valor em tenge. Nada mais é dito.</string>
+    <string name="Zcash_Cashier_Tip">Gorjeta</string>
+    <string name="Zcash_Cashier_TipNone">Sem gorjeta</string>
+    <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
+    <string name="Zcash_Cashier_TipTotal">Gorjeta %1$s · total %2$s</string>
+    <string name="Zcash_Cashier_TipLine">Gorjeta: %1$s</string>
+    <string name="Zcash_Cashier_Signal">Sinal silencioso</string>
+    <string name="Zcash_Cashier_SignalDescription">Quando um pedido é pago, o telefone vibra e a tela pisca em verde, junto com a voz ou no lugar dela.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Nenhuma voz offline em cazaque, russo ou inglês está instalada</string>
 </resources>

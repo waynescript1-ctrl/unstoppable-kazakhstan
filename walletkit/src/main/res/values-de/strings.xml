@@ -2146,5 +2146,12 @@
     <string name="Zcash_Cashier_ShopNotSet">AQ1-Memo, noch kein Geschäftsname festgelegt</string>
     <string name="Zcash_Cashier_Announce">Zahlungen laut ansagen</string>
     <string name="Zcash_Cashier_AnnounceDescription">Wenn eine Bestellung bezahlt ist, sagt das Telefon den Betrag in Tenge an. Sonst wird nichts gesagt.</string>
+    <string name="Zcash_Cashier_Tip">Trinkgeld</string>
+    <string name="Zcash_Cashier_TipNone">Kein Trinkgeld</string>
+    <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
+    <string name="Zcash_Cashier_TipTotal">Trinkgeld %1$s · gesamt %2$s</string>
+    <string name="Zcash_Cashier_TipLine">Trinkgeld: %1$s</string>
+    <string name="Zcash_Cashier_Signal">Stilles Signal</string>
+    <string name="Zcash_Cashier_SignalDescription">Wenn eine Bestellung bezahlt ist, vibriert das Telefon und der Bildschirm blinkt grün, zusammen mit der Stimme oder statt ihrer.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Keine kasachische, russische oder englische Offline-Stimme installiert</string>
 </resources>

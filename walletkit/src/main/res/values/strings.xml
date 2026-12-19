@@ -2493,5 +2493,12 @@
     <string name="Zcash_Cashier_ShopNotSet">AQ1 memo, no shop name set yet</string>
     <string name="Zcash_Cashier_Announce">Announce payments aloud</string>
     <string name="Zcash_Cashier_AnnounceDescription">When an order is paid, the phone says the amount in tenge. Nothing else is said.</string>
+    <string name="Zcash_Cashier_Tip">Tip</string>
+    <string name="Zcash_Cashier_TipNone">No tip</string>
+    <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
+    <string name="Zcash_Cashier_TipTotal">Tip %1$s · total %2$s</string>
+    <string name="Zcash_Cashier_TipLine">Tip: %1$s</string>
+    <string name="Zcash_Cashier_Signal">Quiet signal</string>
+    <string name="Zcash_Cashier_SignalDescription">When an order is paid, the phone vibrates and the screen flashes green, with the voice or instead of it.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">No Kazakh, Russian or English voice is installed for offline speech</string>
 </resources>

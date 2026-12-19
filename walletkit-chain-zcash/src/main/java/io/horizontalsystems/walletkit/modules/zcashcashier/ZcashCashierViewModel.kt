@@ -31,6 +31,10 @@ data class ZcashCashierUiState(
     val shopValid: Boolean,
     val amountText: String,
     val amountKzt: BigDecimal?,
+    /** The tip chosen for the next invoice, in percent (0: none), and that invoice's tip and total for the typed amount. */
+    val tipPercent: Int,
+    val tipKzt: BigDecimal?,
+    val totalKzt: BigDecimal?,
     val rateKztPerZec: BigDecimal?,
     /** When the last price was priced (epoch seconds) and the tenge rate loaded (epoch ms): what the rate line tells. */
     val priceTime: Long?,
@@ -64,6 +68,9 @@ data class ZcashCashierUiState(
     val announce: Boolean,
     /** Orders that settled while this screen watched and are not said yet; empty when the voice is off. */
     val toAnnounce: List<OrderState>,
+    /** The quiet signal (vibration and a flash) is on, and the orders it has not signalled yet. */
+    val signal: Boolean,
+    val toSignal: List<OrderState>,
     /** The shop's product list; a tap on one issues its order. */
     val products: List<CashierProduct>,
     /** Orders can be issued now (shop, rate and block height known), for the typed amount or a product. */
@@ -103,6 +110,7 @@ class ZcashCashierViewModel(
     private var ledger = CashierLedger()
     private var shopInput = ""
     private var amountText = ""
+    private var tipPercent = 0
     private var linkCheckText = ""
     private var price: CoinPrice? = null
     private var entries = emptyList<MemoJournalEntry>()
@@ -124,7 +132,7 @@ class ZcashCashierViewModel(
     // order paid long ago would look as if it had just turned Paid
     private var entriesLoaded = false
     private val announcer = CashierAnnouncer()
-    private val announceQueue = CashierAnnounceQueue()
+    private val alerts = CashierAlerts()
 
     init {
         viewModelScope.launch {
@@ -193,25 +201,36 @@ class ZcashCashierViewModel(
         emitState()
     }
 
+    /** The tip for the next invoice, in percent: one of [CashierTip.PERCENTS]; anything else is ignored. */
+    fun onTipChange(percent: Int) {
+        if (percent in CashierTip.PERCENTS) tipPercent = percent
+        emitState()
+    }
+
     /**
      * Issues the next order at the current rate, for [product] when one was tapped (its price, its
      * name in the label) or else for the amount typed; false when it cannot.
      */
     suspend fun issue(product: CashierProduct? = null): Boolean = mutex.withLock {
         if (!loaded || addressShielded != true) return false
-        val amount = product?.priceKzt ?: CashierAmount.parseKzt(amountText) ?: return false
+        val base = product?.priceKzt ?: CashierAmount.parseKzt(amountText) ?: return false
+        // the invoice is for the price and the tip together; the memo names that total
+        val amount = CashierTip.total(base, tipPercent) ?: return false
+        val tip = CashierTip.of(base, tipPercent)
         val currentRate = usableRate(price, now()) ?: return false
         // the invoice's time is counted in blocks from the tip known now; without one, no invoice
         val height = adapter.memoJournal.tipHeight ?: return false
         var issued: Pair<CashierLedger, ShopOrder>? = null
         // a new random code; retried in the unlikely case it is already taken
         repeat(CODE_ATTEMPTS) {
-            if (issued == null) issued = ledger.issue(amount, currentRate, Aq1DonationMemo.newDonorCode(), now(), height, product?.name)
+            if (issued == null) issued = ledger.issue(amount, currentRate, Aq1DonationMemo.newDonorCode(), now(), height, product?.name, tip)
         }
         val (next, order) = issued ?: return false
         ledger = next
         currentNumber = order.number
         if (product == null) amountText = ""
+        // a tip is chosen for one customer: the next invoice starts without one
+        tipPercent = 0
         save()
         emitState()
         true
@@ -242,7 +261,18 @@ class ZcashCashierViewModel(
 
     /** The order with invoice [code] was said aloud (or cannot be said on this phone). */
     fun onAnnounced(code: String) {
-        announceQueue.spoken(code)
+        alerts.said(code)
+        emitState()
+    }
+
+    fun onSignalChange(on: Boolean) {
+        voiceSettings.setSignal(ledger.shop, on)
+        emitState()
+    }
+
+    /** The phone vibrated and the screen flashed for the order with invoice [code]. */
+    fun onSignaled(code: String) {
+        alerts.signaled(code)
         emitState()
     }
 
@@ -295,13 +325,15 @@ class ZcashCashierViewModel(
     override fun createState(): ZcashCashierUiState {
         val now = now()
         val amount = CashierAmount.parseKzt(amountText)
+        val total = amount?.let { CashierTip.total(it, tipPercent) }
         val currentRate = usableRate(price, now)
-        val preview = if (amount != null && currentRate != null) CashierAmount.zecFor(amount, currentRate) else null
+        val preview = if (total != null && currentRate != null) CashierAmount.zecFor(total, currentRate) else null
         val shopValid = Aq1DonationMemo.isCampaign(ledger.shop) && Aq1DonationMemo.normalizeCampaign(shopInput) == ledger.shop
         val date = CashierDay.of(now, zone)
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
         val announce = voiceSettings.isOn(ledger.shop)
+        val signal = voiceSettings.isSignalOn(ledger.shop)
         val address = adapter.receiveAddress
         // a public address gets no invoice, nor does an unknown tip (an invoice's time is in blocks)
         val issuable = addressShielded == true && tipHeight != null
@@ -309,12 +341,15 @@ class ZcashCashierViewModel(
         // createState runs on the main thread with every new state, so each change is seen once;
         // what settled stays queued until the screen reports it said, even if no screen listens now
         val settledNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
-        if (announce) announceQueue.add(settledNow, now) else announceQueue.clear()
+        alerts.add(settledNow, now, voiceOn = announce, signalOn = signal)
         return ZcashCashierUiState(
             shopInput = shopInput,
             shopValid = shopValid,
             amountText = amountText,
             amountKzt = amount,
+            tipPercent = tipPercent,
+            tipKzt = amount?.let { CashierTip.of(it, tipPercent) },
+            totalKzt = total,
             rateKztPerZec = currentRate,
             priceTime = price?.timestamp,
             rateLoadedAtMs = App.marketKit.fallbackRateLoadedAt(KZT),
@@ -341,7 +376,9 @@ class ZcashCashierViewModel(
             zReportFileName = CashierZReport.fileName(ledger.shop.ifEmpty { "shop" }, date),
             exportSha256 = exportSha256,
             announce = announce,
-            toAnnounce = if (announce) announceQueue.pending(book.orders, now) else emptyList(),
+            toAnnounce = alerts.toSay(book.orders, now, announce),
+            signal = signal,
+            toSignal = alerts.toSignal(book.orders, now, signal),
             addressPublic = addressShielded == false,
             ledgerDamaged = ledgerDamaged,
             clockAhead = clockAhead,
