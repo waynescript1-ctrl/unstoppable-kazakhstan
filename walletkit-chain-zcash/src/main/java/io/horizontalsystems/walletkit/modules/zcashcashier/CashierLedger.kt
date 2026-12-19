@@ -5,6 +5,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
+import io.horizontalsystems.walletkit.core.utils.ZcashRequestUri
 import java.math.BigDecimal
 
 /**
@@ -72,13 +73,16 @@ data class CashierLedger(
     ): Pair<CashierLedger, ShopOrder>? {
         val zec = CashierAmount.zecFor(amountKzt, rateKztPerZec)
         val valid = zec != null && Aq1DonationMemo.isCampaign(shop) && Aq1DonationMemo.isDonorCode(code) &&
-            amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && orders.none { it.code == code } &&
+            amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && canNumber(code) &&
             tipHeight > 0 && (item == null || CashierProducts.name(item) == item) &&
             (tipKzt == null || CashierTip.fits(tipKzt, amountKzt)) && meetsMinimum(amountKzt)
         if (!valid || zec == null) return null
         val order = ShopOrder(nextNumber, shop, code, amountKzt, rateKztPerZec, zec, now, now + TTL_SECONDS, tipHeight, item, tipKzt)
         return copy(nextNumber = nextNumber + 1, orders = orders + order) to order
     }
+
+    // a next number the memo can carry (the counter stops at MAX_NUMBER) and a code not yet taken
+    private fun canNumber(code: String): Boolean = nextNumber in 1..MAX_NUMBER && orders.none { it.code == code }
 
     /** Whether an invoice of [amountKzt] (the total, tip included) is not below the shop's minimum. */
     fun meetsMinimum(amountKzt: BigDecimal): Boolean = minKzt == null || amountKzt >= minKzt
@@ -125,6 +129,9 @@ data class CashierLedger(
          * that would prune the newest order prunes nothing.
          */
         const val CLOCK_JUMP_SECONDS = KEEP_SECONDS
+
+        /** The largest order number: nine digits, as the memo's note carries it. */
+        const val MAX_NUMBER = 999_999_999
     }
 }
 
@@ -177,30 +184,15 @@ object CashierLedgerJson {
         if (root.get("version").asInt != VERSION) {
             null
         } else {
+            val orders = root.getAsJsonArray("orders").map { order(it.asJsonObject) }
+                .filter(::isConsistent)
+                .distinctBy { it.number }
+                .distinctBy { it.shop to it.code }
             CashierLedger(
                 shop = root.get("shop").asString,
-                nextNumber = root.get("nextNumber").asInt,
-                orders = root.getAsJsonArray("orders").map { element ->
-                    val o = element.asJsonObject
-                    val amountKzt = BigDecimal(o.get("amountKzt").asString)
-                    ShopOrder(
-                        number = o.get("number").asInt,
-                        shop = o.get("shop").asString,
-                        code = o.get("code").asString,
-                        amountKzt = amountKzt,
-                        rateKztPerZec = BigDecimal(o.get("rateKztPerZec").asString),
-                        amountZec = BigDecimal(o.get("amountZec").asString),
-                        issuedAt = o.get("issuedAt").asLong,
-                        expiresAt = o.get("expiresAt").asLong,
-                        // absent in a ledger saved before heights were kept
-                        issuedHeight = o.get("issuedHeight")?.takeIf { !it.isJsonNull }?.asLong,
-                        // a name edited in the file to carry control or hidden characters is dropped
-                        item = o.get("item")?.takeIf { !it.isJsonNull }?.asString?.takeIf { CashierProducts.name(it) == it },
-                        // absent before tips; a tip edited in the file to more than a tenth of the order is dropped
-                        tipKzt = o.get("tipKzt")?.takeIf { !it.isJsonNull }?.asString?.toBigDecimalOrNull()
-                            ?.takeIf { CashierTip.fits(it, amountKzt) },
-                    )
-                },
+                // never below the orders kept, so no order number is given twice
+                nextNumber = maxOf(root.get("nextNumber").asInt, (orders.maxOfOrNull { it.number } ?: 0) + 1, 1),
+                orders = orders,
                 // absent in a ledger saved before products were kept; a damaged product is dropped
                 // alone, never the orders with it
                 products = (root.get("products") as? JsonArray)?.mapNotNull(::product).orEmpty()
@@ -212,6 +204,43 @@ object CashierLedgerJson {
     } catch (e: RuntimeException) {
         // a damaged or foreign file is not read; the caller starts a new ledger
         null
+    }
+
+    private fun order(o: JsonObject): ShopOrder {
+        val amountKzt = BigDecimal(o.get("amountKzt").asString)
+        return ShopOrder(
+            number = o.get("number").asInt,
+            shop = o.get("shop").asString,
+            code = o.get("code").asString,
+            amountKzt = amountKzt,
+            rateKztPerZec = BigDecimal(o.get("rateKztPerZec").asString),
+            amountZec = BigDecimal(o.get("amountZec").asString),
+            issuedAt = o.get("issuedAt").asLong,
+            expiresAt = o.get("expiresAt").asLong,
+            // absent in a ledger saved before heights were kept
+            issuedHeight = o.get("issuedHeight")?.takeIf { !it.isJsonNull }?.asLong,
+            // a name edited in the file to carry control or hidden characters is dropped
+            item = o.get("item")?.takeIf { !it.isJsonNull }?.asString?.takeIf { CashierProducts.name(it) == it },
+            // absent before tips; a tip edited in the file to more than a tenth of the order is dropped
+            tipKzt = o.get("tipKzt")?.takeIf { !it.isJsonNull }?.asString?.toBigDecimalOrNull()
+                ?.takeIf { CashierTip.fits(it, amountKzt) },
+        )
+    }
+
+    /**
+     * Whether [order], as read from the file, could have been issued by [CashierLedger.issue]: a
+     * number and a memo it can build, a positive rate and tenge amount within the limit, and a ZEC
+     * amount that is a valid ZIP-321 amount within one zatoshi of the tenge at the rate (ledgers
+     * written before rounding up rounded to the nearest zatoshi).
+     */
+    private fun isConsistent(order: ShopOrder): Boolean {
+        val rate = order.rateKztPerZec
+        val zec = order.amountZec
+        return order.number in 1..CashierLedger.MAX_NUMBER && Aq1DonationMemo.isCampaign(order.shop) &&
+            Aq1DonationMemo.isDonorCode(order.code) && rate.signum() > 0 &&
+            order.amountKzt.signum() > 0 && order.amountKzt <= CashierAmount.MAX_KZT &&
+            zec.signum() > 0 && ZcashRequestUri.isValidAmount(zec) &&
+            (zec.multiply(rate) - order.amountKzt).abs() <= rate.multiply(CashierAmount.ZATOSHI)
     }
 
     @Suppress("SwallowedException", "TooGenericExceptionCaught")

@@ -24,7 +24,8 @@ object CashierDay {
      * unmined), or when nothing has paid it yet and its invoice was still open at midnight: an
      * order issued at 23:55 and paid at 00:02 is paid today, never an "unknown order". A payment
      * for an order of the ledger that is on another day's book is not listed as unmatched. An
-     * unpaid order still open by blocks at [tipHeight] stays on the book whatever the clock says.
+     * unpaid order still open by blocks at [tipHeight] stays on the book whatever the clock says,
+     * even one dated after today (issued while the clock was ahead, then set right).
      */
     fun book(ledger: CashierLedger, entries: List<MemoJournalEntry>, now: Long, zone: ZoneId, tipHeight: Long? = null): CashierBook {
         val date = of(now, zone)
@@ -35,8 +36,10 @@ object CashierDay {
             val own = payments[order.shop to order.code].orEmpty()
             when {
                 order.issuedAt in from until to -> true
-                order.issuedAt >= to -> false
                 own.any { !it.confirmed || it.timestamp >= from } -> true
+                // dated after today: issued while the clock was ahead, then set right; today's
+                // business only while still open by blocks (a payment for it is seen above)
+                order.issuedAt >= to -> own.isEmpty() && stillOpen(order, tipHeight)
                 else -> own.isEmpty() && (order.expiresAt > from || stillOpen(order, tipHeight))
             }
         }
