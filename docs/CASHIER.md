@@ -100,6 +100,14 @@ invoice, it is shown only after it reads back, through the wallet's own parser, 
 address and name with no amount, memo or message, and only for a shielded address and a valid
 shop name (`CashierShopLink`; tests: `CashierShareTest`).
 
+## Hide totals
+
+An eye button next to the day's summary hides the day's totals while a customer may see the
+screen: the paid count and the tenge and ZEC totals show `•••`, and the shift report's QR is not
+offered (it carries the totals); a tap on the mask or the eye shows them again. Shown by default;
+kept per shop in the cashier's preferences and removed with the wallet. The Z-report file and its
+hash are not affected (`CashierTotals`; tests: `CashierTotalsTest`).
+
 ## Tips
 
 Before the invoice is issued the cashier can add a tip: *No tip*, *+5%* or *+10%* above the Issue
@@ -194,7 +202,9 @@ the earlier ones the day still has business with: an order with a payment that c
 is still unmined), and an unpaid order whose invoice was still open at local midnight. An order
 issued at 23:55 and paid at 00:02 is paid on the new day, with its QR still on screen; it is never
 an "unknown order". A payment for an order of the ledger that belongs to another day's book is not
-listed as a payment without an order. Known limit: an order paid before midnight and topped up
+listed as a payment without an order. An order dated after today (issued while the phone's clock
+was ahead, then set right) stays on today's book while its invoice is open by blocks or once a
+payment for it comes. Known limit: an order paid before midnight and topped up
 after it appears on both days' reports with all its payments.
 
 - Only **incoming** transactions count. A transaction listed twice counts once (by txid).
@@ -436,11 +446,18 @@ screen says to check the date (`CashierLedgerTest.aClockThatJumpedFarAheadDropsN
 already there, so an earlier one is never replaced) and a new ledger starts; the cashier screen
 then says in red that the saved orders could not be read, that their file was kept, and that
 numbering starts again from 1. If the file cannot be moved aside, nothing is saved over it.
+An order in a readable file that the app could not have issued is dropped alone, never read as
+it is: a ZEC amount of zero, below zero or not worth its tenge at its rate (beyond one zatoshi),
+a rate or tenge amount out of range, a shop, code or number no memo can carry, or a second order
+with a number or code already taken. Otherwise a dust payment with its memo could settle it, or
+it could not be drawn. The order counter read from the file is never below the highest order
+kept plus one, so no number is handed out twice; it stops at 999 999 999, the nine digits the
+memo's note carries (tests: `CashierAdversarialTest`).
 Nothing is sent
 anywhere: the Z-report leaves the phone only through the Android share sheet.
 
 When the wallet is deleted (Manage Wallets), its ledger file, a temporary file left by a crash
-and every `.damaged` copy are deleted with the wallet's Zcash data, and so is the voice switch of
+and every `.damaged` copy are deleted with the wallet's Zcash data, and so are the voice, quiet signal and *Hide totals* switches of
 its shop unless another wallet's ledger uses the same shop name
 (`CashierLedgerStore.clearAccount`). A journal CSV or Z-report written to the app's cache for the
 share sheet is deleted at the next app start, not right after sharing, since the app picked in
