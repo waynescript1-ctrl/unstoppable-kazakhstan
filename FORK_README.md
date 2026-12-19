@@ -109,7 +109,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 829 tests, `:walletkit-chain-zcash:testDebugUnitTest` 534 tests, `:architecture-tests:test` 31 tests; all 1394 pass. The totals are from the latest run of each module (`walletkit` at `bea56c548`, the others with Hide totals and the adversarial tests); the per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 829, 534 and 31. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 546 tests, `:architecture-tests:test` 31 tests; all 1411 pass, in one full run at `5693d9d41`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 546 and 31. The fork's own test classes:
 
 `walletkit`:
 

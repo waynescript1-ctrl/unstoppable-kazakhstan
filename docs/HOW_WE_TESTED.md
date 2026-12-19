@@ -7,13 +7,12 @@ names its test; this page says how far those tests reach.
 
 | Module | Command | Last full run |
 |--------|---------|---------------|
-| `walletkit` | `./gradlew :walletkit:testDebugUnitTest` | 829 tests, all pass |
-| `walletkit-chain-zcash` | `./gradlew :walletkit-chain-zcash:testDebugUnitTest` | 534 tests, all pass |
+| `walletkit` | `./gradlew :walletkit:testDebugUnitTest` | 834 tests, all pass |
+| `walletkit-chain-zcash` | `./gradlew :walletkit-chain-zcash:testDebugUnitTest` | 546 tests, all pass |
 | `architecture-tests` | `./gradlew :architecture-tests:test` | 31 tests, all pass |
 
-The last full run of each module (19 Dec 2026, JDK 21) gave 1394 tests, none failing, with
-`detekt` clean and every string translated: `walletkit` at commit `bea56c548` (strict ZIP-321
-links), `walletkit-chain-zcash` and `architecture-tests` with the tips and the quiet signal.
+The last full run (19 Dec 2026, JDK 21), of all three modules at commit `5693d9d41`, gave 1411
+tests, none failing, with `detekt` clean and every string translated.
 
 What the unit tests reach: everything the cashier decides (memo, amounts, rate age, matching,
 expiry by blocks, the Z-report bytes, the receipt text, what the customer display carries, the
