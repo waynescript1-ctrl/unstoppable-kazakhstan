@@ -2050,4 +2050,36 @@
     <string name="Zcash_MemoJournal_ShowCampaign">Nur diese Kampagne anzeigen</string>
     <string name="Zcash_MemoJournal_ShowAllCampaigns">Alle Kampagnen anzeigen</string>
     <string name="Zcash_MemoJournal_ClearCampaign">Kampagnenfilter entfernen</string>
+    <string name="Zcash_Cashier_Title">Kasse</string>
+    <string name="Zcash_Cashier_Subtitle">Rechnungen in Tenge</string>
+    <string name="Zcash_Cashier_ShopHint">Name des Geschäfts</string>
+    <string name="Zcash_Cashier_ShopDescription">Lateinische Buchstaben, Ziffern und Bindestriche, z. B. dukeni-almaty. Steht im Memo jeder Rechnung.</string>
+    <string name="Zcash_Cashier_ShopInvalid">1 bis 48 Zeichen: a-z, 0-9 und Bindestriche, nicht am Anfang oder Ende</string>
+    <string name="Zcash_Cashier_AmountHint">Betrag in Tenge</string>
+    <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
+    <string name="Zcash_Cashier_RateUnavailable">Tenge-Kurs nicht verfügbar. Eine Rechnung braucht einen aktuellen Kurs.</string>
+    <string name="Zcash_Cashier_Issue">Bestellung #%1$d ausstellen</string>
+    <string name="Zcash_Cashier_Order">Bestellung #%1$d</string>
+    <string name="Zcash_Cashier_NoLink">Diese Adresse kann kein Memo tragen</string>
+    <string name="Zcash_Cashier_QrDescription">Zahlungs-QR-Code der Bestellung #%1$d</string>
+    <string name="Zcash_Cashier_InvoiceCode">Rechnungscode %1$s</string>
+    <string name="Zcash_Cashier_Today">Heute, %1$s</string>
+    <string name="Zcash_Cashier_PaidOf">%1$d von %2$d bezahlt</string>
+    <string name="Zcash_Cashier_ZReport">Z-Bericht (CSV)</string>
+    <string name="Zcash_Cashier_ZReportHash">SHA-256 des letzten Z-Berichts</string>
+    <string name="Zcash_Cashier_NoOrders">Heute keine Bestellungen</string>
+    <string name="Zcash_Cashier_Unmatched">Zahlungen ohne Bestellung</string>
+    <string name="Zcash_Cashier_ShowInvoice">Rechnung anzeigen</string>
+    <string name="Zcash_Cashier_Received">Erhalten: %1$s</string>
+    <string name="Zcash_Cashier_Unconfirmed">Unbestätigt</string>
+    <string name="Zcash_Cashier_Late">Nach Ablauf bezahlt</string>
+    <string name="Zcash_Cashier_PaidTwice">Zweimal bezahlt</string>
+    <string name="Zcash_Cashier_Waiting">Wartet</string>
+    <string name="Zcash_Cashier_Expired">Abgelaufen</string>
+    <string name="Zcash_Cashier_Paid">Bezahlt</string>
+    <string name="Zcash_Cashier_Underpaid">Zu wenig bezahlt</string>
+    <string name="Zcash_Cashier_Overpaid">Zu viel bezahlt</string>
+    <string name="Zcash_Cashier_UnknownOrder">Keine Bestellung mit diesem Code</string>
+    <string name="Zcash_Cashier_WrongShop">Memo nennt ein anderes Geschäft</string>
+    <string name="Zcash_Cashier_NoOrderMemo">Kein Bestell-Memo</string>
 </resources>

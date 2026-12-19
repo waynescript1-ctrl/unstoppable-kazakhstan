@@ -2046,4 +2046,36 @@
     <string name="Zcash_MemoJournal_ShowCampaign">Yalnızca bu kampanyayı göster</string>
     <string name="Zcash_MemoJournal_ShowAllCampaigns">Tüm kampanyaları göster</string>
     <string name="Zcash_MemoJournal_ClearCampaign">Kampanya filtresini temizle</string>
+    <string name="Zcash_Cashier_Title">Kasa</string>
+    <string name="Zcash_Cashier_Subtitle">Tenge faturaları</string>
+    <string name="Zcash_Cashier_ShopHint">Mağaza adı</string>
+    <string name="Zcash_Cashier_ShopDescription">Latin harfleri, rakamlar ve tireler, ör. dukeni-almaty. Her faturanın notuna yazılır.</string>
+    <string name="Zcash_Cashier_ShopInvalid">1 ile 48 karakter: a-z, 0-9 ve tire, başta veya sonda olamaz</string>
+    <string name="Zcash_Cashier_AmountHint">Tenge tutarı</string>
+    <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
+    <string name="Zcash_Cashier_RateUnavailable">Tenge kuru alınamadı. Fatura için güncel kur gerekir.</string>
+    <string name="Zcash_Cashier_Issue">#%1$d siparişini oluştur</string>
+    <string name="Zcash_Cashier_Order">Sipariş #%1$d</string>
+    <string name="Zcash_Cashier_NoLink">Bu adres not taşıyamaz</string>
+    <string name="Zcash_Cashier_QrDescription">#%1$d siparişinin ödeme QR kodu</string>
+    <string name="Zcash_Cashier_InvoiceCode">Fatura kodu %1$s</string>
+    <string name="Zcash_Cashier_Today">Bugün, %1$s</string>
+    <string name="Zcash_Cashier_PaidOf">%2$d siparişten %1$d ödendi</string>
+    <string name="Zcash_Cashier_ZReport">Z raporu (CSV)</string>
+    <string name="Zcash_Cashier_ZReportHash">Son Z raporunun SHA-256 değeri</string>
+    <string name="Zcash_Cashier_NoOrders">Bugün sipariş yok</string>
+    <string name="Zcash_Cashier_Unmatched">Siparişsiz ödemeler</string>
+    <string name="Zcash_Cashier_ShowInvoice">Faturayı göster</string>
+    <string name="Zcash_Cashier_Received">Alınan: %1$s</string>
+    <string name="Zcash_Cashier_Unconfirmed">Onaylanmadı</string>
+    <string name="Zcash_Cashier_Late">Süresi dolduktan sonra ödendi</string>
+    <string name="Zcash_Cashier_PaidTwice">İki kez ödendi</string>
+    <string name="Zcash_Cashier_Waiting">Bekliyor</string>
+    <string name="Zcash_Cashier_Expired">Süresi doldu</string>
+    <string name="Zcash_Cashier_Paid">Ödendi</string>
+    <string name="Zcash_Cashier_Underpaid">Eksik ödeme</string>
+    <string name="Zcash_Cashier_Overpaid">Fazla ödeme</string>
+    <string name="Zcash_Cashier_UnknownOrder">Bu kodla sipariş yok</string>
+    <string name="Zcash_Cashier_WrongShop">Not başka bir mağazayı gösteriyor</string>
+    <string name="Zcash_Cashier_NoOrderMemo">Sipariş notu yok</string>
 </resources>

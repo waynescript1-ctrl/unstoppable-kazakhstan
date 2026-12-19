@@ -2058,4 +2058,36 @@
     <string name="Zcash_MemoJournal_ShowCampaign">Показать только эту кампанию</string>
     <string name="Zcash_MemoJournal_ShowAllCampaigns">Показать все кампании</string>
     <string name="Zcash_MemoJournal_ClearCampaign">Сбросить фильтр кампании</string>
+    <string name="Zcash_Cashier_Title">Касса</string>
+    <string name="Zcash_Cashier_Subtitle">Счета в тенге</string>
+    <string name="Zcash_Cashier_ShopHint">Название магазина</string>
+    <string name="Zcash_Cashier_ShopDescription">Латинские буквы, цифры и дефисы, например dukeni-almaty. Попадает в мемо каждого счёта.</string>
+    <string name="Zcash_Cashier_ShopInvalid">От 1 до 48 символов: a-z, 0-9 и дефисы, не первым и не последним</string>
+    <string name="Zcash_Cashier_AmountHint">Сумма в тенге</string>
+    <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
+    <string name="Zcash_Cashier_RateUnavailable">Курс тенге недоступен. Для счёта нужен текущий курс.</string>
+    <string name="Zcash_Cashier_Issue">Выставить заказ №%1$d</string>
+    <string name="Zcash_Cashier_Order">Заказ №%1$d</string>
+    <string name="Zcash_Cashier_NoLink">Этот адрес не может нести мемо</string>
+    <string name="Zcash_Cashier_QrDescription">QR-код оплаты заказа №%1$d</string>
+    <string name="Zcash_Cashier_InvoiceCode">Код счёта %1$s</string>
+    <string name="Zcash_Cashier_Today">Сегодня, %1$s</string>
+    <string name="Zcash_Cashier_PaidOf">Оплачено %1$d из %2$d</string>
+    <string name="Zcash_Cashier_ZReport">Z-отчёт (CSV)</string>
+    <string name="Zcash_Cashier_ZReportHash">SHA-256 последнего Z-отчёта</string>
+    <string name="Zcash_Cashier_NoOrders">Сегодня заказов нет</string>
+    <string name="Zcash_Cashier_Unmatched">Платежи без заказа</string>
+    <string name="Zcash_Cashier_ShowInvoice">Показать счёт</string>
+    <string name="Zcash_Cashier_Received">Получено %1$s</string>
+    <string name="Zcash_Cashier_Unconfirmed">Не подтверждено</string>
+    <string name="Zcash_Cashier_Late">Оплачено после срока</string>
+    <string name="Zcash_Cashier_PaidTwice">Оплачено дважды</string>
+    <string name="Zcash_Cashier_Waiting">Ожидает</string>
+    <string name="Zcash_Cashier_Expired">Истёк</string>
+    <string name="Zcash_Cashier_Paid">Оплачен</string>
+    <string name="Zcash_Cashier_Underpaid">Недоплата</string>
+    <string name="Zcash_Cashier_Overpaid">Переплата</string>
+    <string name="Zcash_Cashier_UnknownOrder">Нет заказа с этим кодом</string>
+    <string name="Zcash_Cashier_WrongShop">Мемо называет другой магазин</string>
+    <string name="Zcash_Cashier_NoOrderMemo">Нет мемо заказа</string>
 </resources>

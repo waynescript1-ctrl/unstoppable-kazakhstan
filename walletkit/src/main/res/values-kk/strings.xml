@@ -1834,4 +1834,36 @@
     <string name="ManageCoins_title">Монеталар менеджері</string>
     <string name="NotAvailable">жоқ</string>
     <string name="Wallet_Title">Әмиян</string>
+    <string name="Zcash_Cashier_Title">Касса</string>
+    <string name="Zcash_Cashier_Subtitle">Теңгедегі шоттар</string>
+    <string name="Zcash_Cashier_ShopHint">Дүкен атауы</string>
+    <string name="Zcash_Cashier_ShopDescription">Латын әріптері, цифрлар мен дефистер, мысалы dukeni-almaty. Әр шоттың мемосына жазылады.</string>
+    <string name="Zcash_Cashier_ShopInvalid">1-ден 48-ге дейін таңба: a-z, 0-9 және дефис, басында не соңында емес</string>
+    <string name="Zcash_Cashier_AmountHint">Теңгедегі сома</string>
+    <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
+    <string name="Zcash_Cashier_RateUnavailable">Теңге бағамы қолжетімсіз. Шотқа ағымдағы бағам керек.</string>
+    <string name="Zcash_Cashier_Issue">№%1$d тапсырысты шығару</string>
+    <string name="Zcash_Cashier_Order">№%1$d тапсырыс</string>
+    <string name="Zcash_Cashier_NoLink">Бұл мекенжай мемо тасымайды</string>
+    <string name="Zcash_Cashier_QrDescription">№%1$d тапсырыстың төлем QR коды</string>
+    <string name="Zcash_Cashier_InvoiceCode">Шот коды %1$s</string>
+    <string name="Zcash_Cashier_Today">Бүгін, %1$s</string>
+    <string name="Zcash_Cashier_PaidOf">%2$d ішінен %1$d төленді</string>
+    <string name="Zcash_Cashier_ZReport">Z-есеп (CSV)</string>
+    <string name="Zcash_Cashier_ZReportHash">Соңғы Z-есептің SHA-256 хэші</string>
+    <string name="Zcash_Cashier_NoOrders">Бүгін тапсырыс жоқ</string>
+    <string name="Zcash_Cashier_Unmatched">Тапсырыссыз төлемдер</string>
+    <string name="Zcash_Cashier_ShowInvoice">Шотты көрсету</string>
+    <string name="Zcash_Cashier_Received">Алынды %1$s</string>
+    <string name="Zcash_Cashier_Unconfirmed">Расталмаған</string>
+    <string name="Zcash_Cashier_Late">Мерзімнен кейін төленді</string>
+    <string name="Zcash_Cashier_PaidTwice">Екі рет төленді</string>
+    <string name="Zcash_Cashier_Waiting">Күтуде</string>
+    <string name="Zcash_Cashier_Expired">Мерзімі өтті</string>
+    <string name="Zcash_Cashier_Paid">Төленді</string>
+    <string name="Zcash_Cashier_Underpaid">Кем төленді</string>
+    <string name="Zcash_Cashier_Overpaid">Артық төленді</string>
+    <string name="Zcash_Cashier_UnknownOrder">Бұл кодпен тапсырыс жоқ</string>
+    <string name="Zcash_Cashier_WrongShop">Мемода басқа дүкен көрсетілген</string>
+    <string name="Zcash_Cashier_NoOrderMemo">Тапсырыс мемосы жоқ</string>
 </resources>

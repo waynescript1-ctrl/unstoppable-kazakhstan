@@ -2033,4 +2033,36 @@
     <string name="Zcash_MemoJournal_ShowCampaign">فقط این کمپین</string>
     <string name="Zcash_MemoJournal_ShowAllCampaigns">نمایش همه کمپین‌ها</string>
     <string name="Zcash_MemoJournal_ClearCampaign">حذف فیلتر کمپین</string>
+    <string name="Zcash_Cashier_Title">صندوق</string>
+    <string name="Zcash_Cashier_Subtitle">صورت‌حساب‌های تنگه</string>
+    <string name="Zcash_Cashier_ShopHint">نام فروشگاه</string>
+    <string name="Zcash_Cashier_ShopDescription">حروف لاتین، رقم و خط تیره، مثلاً dukeni-almaty. در یادداشت هر صورت‌حساب می‌آید.</string>
+    <string name="Zcash_Cashier_ShopInvalid">۱ تا ۴۸ نویسه: a-z، 0-9 و خط تیره، نه در ابتدا یا انتها</string>
+    <string name="Zcash_Cashier_AmountHint">مبلغ به تنگه</string>
+    <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
+    <string name="Zcash_Cashier_RateUnavailable">نرخ تنگه در دسترس نیست. صورت‌حساب به نرخ کنونی نیاز دارد.</string>
+    <string name="Zcash_Cashier_Issue">صدور سفارش #%1$d</string>
+    <string name="Zcash_Cashier_Order">سفارش #%1$d</string>
+    <string name="Zcash_Cashier_NoLink">این آدرس نمی‌تواند یادداشت داشته باشد</string>
+    <string name="Zcash_Cashier_QrDescription">کد QR پرداخت سفارش #%1$d</string>
+    <string name="Zcash_Cashier_InvoiceCode">کد صورت‌حساب %1$s</string>
+    <string name="Zcash_Cashier_Today">امروز، %1$s</string>
+    <string name="Zcash_Cashier_PaidOf">%1$d از %2$d پرداخت شده</string>
+    <string name="Zcash_Cashier_ZReport">گزارش Z (CSV)</string>
+    <string name="Zcash_Cashier_ZReportHash">SHA-256 آخرین گزارش Z</string>
+    <string name="Zcash_Cashier_NoOrders">امروز سفارشی نیست</string>
+    <string name="Zcash_Cashier_Unmatched">پرداخت‌های بدون سفارش</string>
+    <string name="Zcash_Cashier_ShowInvoice">نمایش صورت‌حساب</string>
+    <string name="Zcash_Cashier_Received">دریافت شد: %1$s</string>
+    <string name="Zcash_Cashier_Unconfirmed">تأییدنشده</string>
+    <string name="Zcash_Cashier_Late">پرداخت پس از انقضا</string>
+    <string name="Zcash_Cashier_PaidTwice">دو بار پرداخت شده</string>
+    <string name="Zcash_Cashier_Waiting">در انتظار</string>
+    <string name="Zcash_Cashier_Expired">منقضی شده</string>
+    <string name="Zcash_Cashier_Paid">پرداخت شده</string>
+    <string name="Zcash_Cashier_Underpaid">کم‌پرداخت</string>
+    <string name="Zcash_Cashier_Overpaid">بیش‌پرداخت</string>
+    <string name="Zcash_Cashier_UnknownOrder">سفارشی با این کد نیست</string>
+    <string name="Zcash_Cashier_WrongShop">یادداشت فروشگاه دیگری را نام می‌برد</string>
+    <string name="Zcash_Cashier_NoOrderMemo">بدون یادداشت سفارش</string>
 </resources>

@@ -2050,4 +2050,36 @@
     <string name="Zcash_MemoJournal_ShowCampaign">Mostrar só esta campanha</string>
     <string name="Zcash_MemoJournal_ShowAllCampaigns">Mostrar todas as campanhas</string>
     <string name="Zcash_MemoJournal_ClearCampaign">Limpar filtro de campanha</string>
+    <string name="Zcash_Cashier_Title">Caixa</string>
+    <string name="Zcash_Cashier_Subtitle">Faturas em tenge</string>
+    <string name="Zcash_Cashier_ShopHint">Nome da loja</string>
+    <string name="Zcash_Cashier_ShopDescription">Letras latinas, dígitos e hífens, ex.: dukeni-almaty. Vai no memo de cada fatura.</string>
+    <string name="Zcash_Cashier_ShopInvalid">De 1 a 48 caracteres: a-z, 0-9 e hífens, não no início nem no fim</string>
+    <string name="Zcash_Cashier_AmountHint">Valor em tenge</string>
+    <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
+    <string name="Zcash_Cashier_RateUnavailable">Cotação do tenge indisponível. Uma fatura precisa de uma cotação atual.</string>
+    <string name="Zcash_Cashier_Issue">Emitir pedido #%1$d</string>
+    <string name="Zcash_Cashier_Order">Pedido #%1$d</string>
+    <string name="Zcash_Cashier_NoLink">Este endereço não aceita memo</string>
+    <string name="Zcash_Cashier_QrDescription">QR code de pagamento do pedido #%1$d</string>
+    <string name="Zcash_Cashier_InvoiceCode">Código da fatura %1$s</string>
+    <string name="Zcash_Cashier_Today">Hoje, %1$s</string>
+    <string name="Zcash_Cashier_PaidOf">%1$d de %2$d pagos</string>
+    <string name="Zcash_Cashier_ZReport">Relatório Z (CSV)</string>
+    <string name="Zcash_Cashier_ZReportHash">SHA-256 do último relatório Z</string>
+    <string name="Zcash_Cashier_NoOrders">Nenhum pedido hoje</string>
+    <string name="Zcash_Cashier_Unmatched">Pagamentos sem pedido</string>
+    <string name="Zcash_Cashier_ShowInvoice">Mostrar fatura</string>
+    <string name="Zcash_Cashier_Received">Recebido: %1$s</string>
+    <string name="Zcash_Cashier_Unconfirmed">Não confirmado</string>
+    <string name="Zcash_Cashier_Late">Pago após o vencimento</string>
+    <string name="Zcash_Cashier_PaidTwice">Pago duas vezes</string>
+    <string name="Zcash_Cashier_Waiting">Aguardando</string>
+    <string name="Zcash_Cashier_Expired">Vencido</string>
+    <string name="Zcash_Cashier_Paid">Pago</string>
+    <string name="Zcash_Cashier_Underpaid">Pago a menos</string>
+    <string name="Zcash_Cashier_Overpaid">Pago a mais</string>
+    <string name="Zcash_Cashier_UnknownOrder">Nenhum pedido com este código</string>
+    <string name="Zcash_Cashier_WrongShop">O memo cita outra loja</string>
+    <string name="Zcash_Cashier_NoOrderMemo">Sem memo de pedido</string>
 </resources>
