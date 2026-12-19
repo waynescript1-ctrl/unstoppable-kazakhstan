@@ -38,8 +38,12 @@ class CashierA11yTest {
 
     @Test
     fun paidTwiceLateAndWhatCameIn() {
-        val state = CashierMatch.state(order, listOf(payment("a"), payment("b", time = 1000)), 2000)
+        // the payment that paid the invoice came after it expired (at 900): late
+        val state = CashierMatch.state(order, listOf(payment("a", time = 950), payment("b", time = 1000)), 2000)
         assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Overpaid, late, paid twice, received 0.04 ZEC", label(state))
+        // paid on time, the late second payment is only extra: not read as late
+        val extraLate = CashierMatch.state(order, listOf(payment("a"), payment("b", time = 1000)), 2000)
+        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Overpaid, paid twice, received 0.04 ZEC", label(extraLate))
     }
 
     @Test

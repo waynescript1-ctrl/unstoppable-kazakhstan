@@ -107,8 +107,14 @@ class CashierZReportTest {
         assertEquals(OrderStatus.Overpaid, book.orders.first { it.order.number == 1 }.status)
         assertTrue(book.orders.first { it.order.number == 1 }.settled)
         assertEquals(1, CashierZReport.summary(book).paidOrders)
-        // one of the two still unmined: not yet counted
-        val half = listOf(twice[0], MemoJournal.entry("tx2", null, ISSUED + 40, BigDecimal("0.02"), listOf(paid.memo)))
+        // the second still unmined: the mined first one already paid the invoice, the second is extra
+        val extraUnmined = listOf(twice[0], MemoJournal.entry("tx2", null, ISSUED + 40, BigDecimal("0.02"), listOf(paid.memo)))
+        assertEquals(1, CashierZReport.summary(CashierMatch.book(listOf(paid, waiting), extraUnmined, SHOP, ISSUED + 60, ISSUED)).paidOrders)
+        // two halves, one still unmined: the mined payments do not reach the invoice, not yet counted
+        val half = listOf(
+            MemoJournal.entry("tx1", 100, ISSUED + 30, BigDecimal("0.01"), listOf(paid.memo)),
+            MemoJournal.entry("tx2", null, ISSUED + 40, BigDecimal("0.01"), listOf(paid.memo)),
+        )
         assertEquals(0, CashierZReport.summary(CashierMatch.book(listOf(paid, waiting), half, SHOP, ISSUED + 60, ISSUED)).paidOrders)
     }
 

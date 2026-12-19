@@ -12,10 +12,12 @@ object CashierRefund {
     /**
      * What came in above the invoice, in ZEC, for an order that is *Overpaid* with every payment
      * mined; null otherwise (not overpaid, not mined yet, or paid together with other orders, where
-     * the split is a guess to check by hand first).
+     * the split is a guess to check by hand first). An extra payment not mined yet may still drop
+     * out, so there is no amount to send back until it is mined, even once the order is settled.
      */
     fun extra(state: OrderState): BigDecimal? =
         state.takeIf { it.status == OrderStatus.Overpaid && it.settled && !it.paidTogether }
+            ?.takeIf { s -> s.payments.all { it.confirmed } }
             ?.let { (it.paid - it.order.amountZec).takeIf { extra -> extra.signum() > 0 } }
             ?.stripTrailingZeros()
 }

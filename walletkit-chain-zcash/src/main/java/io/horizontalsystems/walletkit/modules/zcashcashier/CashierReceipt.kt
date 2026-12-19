@@ -34,8 +34,8 @@ object CashierReceipt {
     private val TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 
     /**
-     * Only an order that may be handed over has a receipt: paid in full (or more) with every
-     * payment mined. One paid together with other orders has none: how that payment splits is a
+     * Only an order that may be handed over has a receipt: paid in full (or more) by mined
+     * payments ([OrderState.settled]); it lists the mined payments only. One paid together with other orders has none: how that payment splits is a
      * guess the cashier checks by hand first.
      */
     fun available(state: OrderState): Boolean = state.settled && !state.paidTogether
@@ -54,14 +54,16 @@ object CashierReceipt {
     ): String? {
         if (!available(state)) return null
         val order = state.order
-        val minedAt = state.payments.maxOf { it.timestamp }.takeIf { it > 0 }
+        // an extra note not mined yet may still drop out: the receipt states only what is mined
+        val mined = state.payments.filter { it.confirmed }
+        val minedAt = mined.maxOf { it.timestamp }.takeIf { it > 0 }
         val lines = listOf(
             "${words.title} · ${order.shop}",
             listOfNotNull(words.order(order.number), order.item).joinToString(" · "),
             "${kzt(order.amountKzt)} · ${zec(order.amountZec)}",
         ) + listOfNotNull(order.tipKzt?.let { tip -> words.tip?.invoke(kzt(tip)) }) + listOf(
-            words.paid(zec(state.paid)),
-        ) + state.payments.distinctBy { it.txId }.flatMap { transactionLines(it, words) } +
+            words.paid(zec(mined.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount })),
+        ) + mined.distinctBy { it.txId }.flatMap { transactionLines(it, words) } +
             listOfNotNull(minedAt?.let { words.mined(TIME.format(Instant.ofEpochSecond(it).atZone(zone))) })
         return lines.joinToString("\n")
     }
