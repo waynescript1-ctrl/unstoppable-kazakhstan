@@ -1,0 +1,69 @@
+# Event page check: Category I Payments and the Unstoppable challenge
+
+Each idea, resource and criterion listed on the event pages for Category I (Payments) and the
+Unstoppable challenge, with this fork's verdict: *Done*, *Partly*, *Not done* or *Not
+applicable*. The proof is a test class, a screenshot, a txid or a document of this repository;
+*Why* says in one line what the verdict rests on. *Not done* means not built here, and nothing
+more.
+
+## Category I Payments: ideas
+
+| Item | Verdict | Proof | Why |
+|---|---|---|---|
+| Business accounting from a viewing key (income, expenses, balance) | Partly | memo journal CSV with its SHA-256 ([`MemoJournalCsvTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashmemojournal/MemoJournalCsvTest.kt), [`MemoJournalExportTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashmemojournal/MemoJournalExportTest.kt)); daily Z-report ([`CashierZReportTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierZReportTest.kt)); shift reconciliation ([`CashierReconcileTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierReconcileTest.kt)); monthly report: in, out and balance change ([`MemoJournalMonthTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashmemojournal/MemoJournalMonthTest.kt)) | Income, expenses and the balance change of a month exist in ZEC only: the app keeps no tenge rate for past dates. No cost basis or tax report. |
+| Payment reconciliation | Done | [`CashierMatchTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierMatchTest.kt), [`CashierPaidOnlyByNotesTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierPaidOnlyByNotesTest.kt), [`CashierReconcileTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierReconcileTest.kt); live orders #7 to #12 with txids ([HOW_WE_TESTED.md](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)) | Each payment is matched to its order by its memo; the day's paid orders are checked against the day's payments. |
+| Refund management | Partly | [`CashierRefundTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierRefundTest.kt); [CASHIER.md](CASHIER.md#customer-display-fee-and-refunds) | The cashier computes and shows the extra amount of an overpaid order; it is sent back by hand from the shop's spending wallet, since the cashier phone cannot spend. Not seen on a device. |
+| Payroll (tenge to ZEC) | Not done |  | Not built. |
+| Merchant checkout for businesses in Kazakhstan | Done | [`CashierAmountTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierAmountTest.kt), [`CashierLinkCheckTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierLinkCheckTest.kt), [`CashierRateSourceTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierRateSourceTest.kt); live orders ([HOW_WE_TESTED.md](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026), [live-p5-paid10.png](img/live-p5-paid10.png)) | A cashier inside the wallet: an amount in tenge, a ZIP-321 QR, *Paid ✓* once mined. |
+| Treasury management (FROST) | Not done |  | Not built in this wallet. |
+| Subscription management | Not done |  | Not built. |
+| Merchant discovery | Not done |  | Not built. The shop link is a QR for a sign or social media, not a directory of shops. |
+
+## Category I Payments: resources
+
+| Item | Verdict | Proof | Why |
+|---|---|---|---|
+| CipherPay | Done (compared) | [COMPARISON.md](COMPARISON.md#merchant-and-accounting-tools-built-on-viewing-keys) | What its README states, next to what this fork has and lacks; we did not run it. |
+| ZecLedger (viewing-key accounting) | Done (compared) | [COMPARISON.md](COMPARISON.md#merchant-and-accounting-tools-built-on-viewing-keys) | As above; the memo journal's monthly report is the nearest feature here. |
+| BTCPay Server Zcash plugin | Done (compared) | [COMPARISON.md](COMPARISON.md#merchant-and-accounting-tools-built-on-viewing-keys) | As above. |
+| librustzcash | Not applicable | README section 3 (*SDK*) | Used only inside the Zcash Android SDK, not directly. |
+| ZingoLib | Partly | order #8 paid from Zingo, txid `7001c619…` ([HOW_WE_TESTED.md](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)) | A payment between two wallets on testnet, not an integration of ZingoLib. |
+| Zcash wallet SDK (Kotlin) | Done | README section 3 (*SDK*): `zcash-android-sdk`, pinned in `gradle/libs.versions.toml` | Upstream's Zcash support, which every feature of the fork uses. |
+| ZIP-321 | Done | [`Zip321ConformanceTest`](../walletkit/src/test/java/io/horizontalsystems/walletkit/core/utils/Zip321ConformanceTest.kt), [`Zip321StrictTest`](../walletkit/src/test/java/io/horizontalsystems/walletkit/core/utils/Zip321StrictTest.kt); [ZIP321_MUST.md](ZIP321_MUST.md) | Invoices are ZIP-321 links; the wallet's parser refuses what a MUST forbids. |
+| Zcash testnet | Done | [HOW_WE_TESTED.md](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026) | Orders #7 to #12 paid on testnet, with txids. |
+| Forum thread *Viewing Keys for Business Accounting* | Partly | [CASHIER.md](CASHIER.md) | Named by title and topic number, without a link; we did not read it. |
+| Ecosystem discussion thread | Not applicable |  | Questions for grant candidates, not a feature. |
+| Konclave | Not applicable |  | Treasury is not part of this wallet. |
+
+## Unstoppable challenge
+
+| Item | Verdict | Proof | Why |
+|---|---|---|---|
+| Build your own wallet (fork, brand, features) | Done | README *4. Installation*: release `build-weekend-2026-rc4` and the APK's SHA-256 | A fork of Unstoppable Wallet Android with its own build and features. |
+| Universal claim links (Zillions, Vizor, Zodl) | Not done | [COMPARISON.md](COMPARISON.md) | Not built; another team's Prepaid Links pull request is listed there for comparison. |
+| Merchant payments (accept ZEC, invoices) | Done | [CASHIER.md](CASHIER.md), [CASHIER_SCREEN.md](CASHIER_SCREEN.md) | See *Merchant checkout* above. |
+| Privacy features | Partly | [WHO_LEARNS_WHAT.md](WHO_LEARNS_WHAT.md), [THREAT_MODEL.md](THREAT_MODEL.md), [`CashierCannotSpendTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierCannotSpendTest.kt), [`PrivacyRulesTest`](../architecture-tests/src/test/kotlin/io/horizontalsystems/architecture/PrivacyRulesTest.kt), [`CashierNetworkSurfaceTest`](../architecture-tests/src/test/kotlin/io/horizontalsystems/architecture/CashierNetworkSurfaceTest.kt) | The cashier holds no spending key and its code names no host; the fork adds no network privacy of its own (upstream's Tor setting applies, as THREAT_MODEL says). |
+| Wallet for Kazakhstan (Kazakh, tenge, payments) | Done | every string has a Kazakh translation (`.github/scripts/check_translations.py`); [`CashierRateSourceTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierRateSourceTest.kt); order #11 paid with the app in Kazakh ([live-k4-paid11-kk.png](img/live-k4-paid11-kk.png)) | Kazakh interface, tenge prices at the National Bank rate, a live payment with the app in Kazakh. |
+| Coinholder voting (snapshot-weighted, no locking) | Not done |  | Not built. The memo journal counts AQ1 vote memos, which is not snapshot-weighted voting. |
+| Resource: Unstoppable Android | Done | this repository | The fork's base. |
+| Resource: Unstoppable iOS | Not applicable | README *7. Project Limitations* | Android only. |
+| Resource: developer guides (AGENTS.md) | Done | `.github/scripts/check_translations.py`, `config/detekt/detekt.yml`, `architecture-tests` | New strings come in every locale; Detekt and the architecture tests run before a merge. |
+| Resource: wallet SDKs | Done | *Zcash wallet SDK* above |  |
+| Resource: ZIP-321 | Done | *ZIP-321* above |  |
+| Resource: claim-link implementations | Not done |  | No claim links. |
+| Resource: voting references (Vizor, Zodl Voting) | Not done |  | No voting. |
+| Resource: testnet | Done | *Zcash testnet* above |  |
+
+## Criteria and submission template
+
+| Item | Verdict | Proof | Why |
+|---|---|---|---|
+| Functionality | Done (emulator) | [HOW_WE_TESTED.md](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026), [30 s recording](video/cashier-e2e.mp4) | Live testnet payments with txids on an Android emulator; not on a phone. |
+| Use of Zcash | Done | [`Zip321ConformanceTest`](../walletkit/src/test/java/io/horizontalsystems/walletkit/core/utils/Zip321ConformanceTest.kt), [`CashierPaidOnlyByNotesTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierPaidOnlyByNotesTest.kt), [`CashierCannotSpendTest`](../walletkit-chain-zcash/src/test/java/io/horizontalsystems/walletkit/modules/zcashcashier/CashierCannotSpendTest.kt) | ZIP-321 requests, shielded memos, a cashier made from a viewing key, testnet. |
+| Usefulness and creativity | Done | [SHOP_GUIDE.md](SHOP_GUIDE.md), [CASHIER.md](CASHIER.md#talking-cashier) | A shop cashier in tenge with a Z-report and a talking cashier (the voice not yet heard on a device). |
+| Privacy and security | Done | [THREAT_MODEL.md](THREAT_MODEL.md), [CLAIMS_AUDIT.md](CLAIMS_AUDIT.md) | Every privacy claim names its test or says it has none. |
+| Code and documentation | Done | README *6. Testing*, `scripts/verify-from-clone.sh` | JVM tests per module and a script that checks a fresh clone. |
+| Template sections 1 to 7 | Done | README *1. Team* to *7. Project Limitations* |  |
+| Before and during the event, AI use, license | Done | README *Before and during the event*, *Existing work and AI assistance*, *License and credits* |  |
+| Video of at most 3 minutes | Partly | [30 s](video/cashier-e2e.mp4) and [25 s](video/cashier-e2e-kk.mp4) clips | Two short clips without sound; the full video is not in the repository. |
+| GitHub link and commit hash | Not applicable here |  | Given in the submission form, not in this repository. |
