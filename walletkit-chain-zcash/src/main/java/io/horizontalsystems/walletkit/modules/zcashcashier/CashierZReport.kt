@@ -74,6 +74,9 @@ data class CashierSummary(
     val hours: CashierShiftHours? = null,
 )
 
+/** A Z-report ready to share: the CSV and its [CashierZReport.recordsLine] for the share text. */
+data class ZReportExport(val csv: String, val records: String)
+
 /**
  * The end-of-day report: every order of the day with what was received for it, then every
  * payment that matched no order. CSV as the memo journal writes it (RFC 4180, CRLF), exported

@@ -346,10 +346,10 @@ class ZcashCashierViewModel(
         emitState()
     }
 
-    /** The Z-report of today, built off the main thread. */
-    suspend fun zReport(): String {
+    /** The Z-report of today with its records line, built off the main thread. */
+    suspend fun zReport(): ZReportExport {
         val book = CashierDay.book(ledger, entries, now(), zone, tipHeight)
-        return withContext(Dispatchers.Default) { CashierZReport.build(book) }
+        return withContext(Dispatchers.Default) { ZReportExport(CashierZReport.build(book), CashierZReport.recordsLine(book)) }
     }
 
     fun onExported(sha256: String) {

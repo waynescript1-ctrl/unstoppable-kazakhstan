@@ -438,10 +438,10 @@ private val AMOUNT_ERRORS = setOf(CashierAmount.Check.Invalid, CashierAmount.Che
 private const val CURRENT_INVOICE_ITEM = 2
 
 /** Writes and shares the Z-report; returns the SHA-256 of the file, or null when it could not be written. */
-private suspend fun exportZReport(context: Context, view: View, csv: String, fileName: String, title: String): String? =
+private suspend fun exportZReport(context: Context, view: View, report: ZReportExport, fileName: String, title: String): String? =
     try {
-        val export = MemoJournalCsvShare.write(context, csv, fileName)
-        context.startActivity(MemoJournalCsvShare.chooser(export, title))
+        val export = MemoJournalCsvShare.write(context, report.csv, fileName)
+        context.startActivity(MemoJournalCsvShare.chooser(export, title, report.records))
         export.sha256
     } catch (_: IOException) {
         HudHelper.showErrorMessage(view, R.string.Zcash_MemoJournal_ExportFailed)
