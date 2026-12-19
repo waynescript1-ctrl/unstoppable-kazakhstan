@@ -73,7 +73,7 @@ data class CashierLedger(
     ): Pair<CashierLedger, ShopOrder>? {
         val zec = CashierAmount.zecFor(amountKzt, rateKztPerZec)
         val valid = zec != null && Aq1DonationMemo.isCampaign(shop) && Aq1DonationMemo.isDonorCode(code) &&
-            amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && canNumber(code) &&
+            amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && CashierAmount.isTiyn(amountKzt) && canNumber(code) &&
             tipHeight > 0 && (item == null || CashierProducts.name(item) == item) &&
             (tipKzt == null || CashierTip.fits(tipKzt, amountKzt)) && meetsMinimum(amountKzt)
         if (!valid || zec == null) return null

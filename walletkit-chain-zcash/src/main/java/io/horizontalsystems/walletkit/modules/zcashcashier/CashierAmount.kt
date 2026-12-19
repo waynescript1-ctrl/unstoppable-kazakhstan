@@ -31,6 +31,9 @@ object CashierAmount {
             ?.takeIf { it.signum() > 0 && it <= MAX_KZT }
     }
 
+    /** Whether [kzt] is whole tiyn: at most two decimals once trailing zeros are dropped, as a typed amount. */
+    fun isTiyn(kzt: BigDecimal): Boolean = kzt.stripTrailingZeros().scale() <= 2
+
     /**
      * [kzt] in ZEC at [rateKztPerZec] (tenge for one ZEC), rounded up to the next zatoshi, so the
      * shop is never paid less than it asked because of rounding; null when the rate is not

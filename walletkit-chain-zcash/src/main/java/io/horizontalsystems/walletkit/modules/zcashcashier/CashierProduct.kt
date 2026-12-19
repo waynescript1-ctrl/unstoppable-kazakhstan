@@ -29,7 +29,8 @@ object CashierProducts {
 
     /** Whether [product], as read from the saved file, could have been added. */
     fun isValid(product: CashierProduct): Boolean =
-        name(product.name) == product.name && product.priceKzt.signum() > 0 && product.priceKzt <= CashierAmount.MAX_KZT
+        name(product.name) == product.name && product.priceKzt.signum() > 0 && product.priceKzt <= CashierAmount.MAX_KZT &&
+            CashierAmount.isTiyn(product.priceKzt)
 
     /** [products] with a product named [nameInput] at [priceText] tenge added; null when either is not valid, the name is taken or the list is full. */
     fun add(products: List<CashierProduct>, nameInput: String, priceText: String): List<CashierProduct>? {
