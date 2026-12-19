@@ -105,7 +105,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `:walletkit-chain-zcash:testDebugUnitTest` 271 tests, `:architecture-tests:test` 25 tests; all 1084 pass. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `:walletkit-chain-zcash:testDebugUnitTest` 273 tests, `:architecture-tests:test` 25 tests; all 1086 pass. The fork's own test classes:
 
 `walletkit`:
 
@@ -140,6 +140,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 788 tests, `
 - `MemoJournalExportTest`: 7 tests (exported bytes and SHA-256, vectors checked against Python's `hashlib`)
 - `Aq1VectorsTest`: 3 tests (every test vector of `docs/AQ1.md`)
 - `Aq1ReferenceVectorsTest`: 4 tests (the 72 shared vectors of the fund's reference parser, also checked by the Zingo fork)
+- `DonorCodeQueryVectorsTest`: 2 tests (the 46 shared donor-search vectors, also checked by the Zingo fork)
 - `Aq1DonationMemoRoundTripTest`: 3 tests (memos built on Receive read back by the journal parser)
 - `ZcashNetworkSelectorTest`: 3 tests (testnet only in a debug build with the switch on; mainnet otherwise, and release builds ignore the switch)
 
@@ -184,10 +185,10 @@ Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and sp
 - **Several AQ1 memos in one transaction.** The row lists every memo with its own badge. Its amount counts once, under the campaign of its first fund memo, so the campaign sums add up to the journal totals; the CSV `campaign` column names every campaign of the row, separated by `;`.
 - **Parity with the fund's parser.** `FundMemoParityTest` checks AQ1 edge cases (leading and trailing NUL bytes, control and non-ASCII whitespace around donor codes, vote and anchor fields) against the results of the fund's reference Python parser. The same 72 reference vectors, written from that parser by `scripts/aq1-vectors/generate.py` of the Zingo fork, are checked by the Kotlin parser of this fork (`Aq1ReferenceVectorsTest`) and the TypeScript parser of the Zingo fork; for the one vector whose slug ends in a newline (`fund\n`) the Kotlin parser applies the slug rule of `docs/AQ1.md` and reads plain text, and the test names that vector.
 - **CSV export.** The share button writes the visible rows to `memo-journal-<date>.csv` in the app cache and opens the Android share sheet. Columns: `txid, date, direction, amount_zec, type, campaign, donor_code, memo`; `campaign` lists every campaign of the row, separated by `;`; `date` is ISO 8601 UTC, `direction` is `in` or `out`, `type` is donation, vote, spend, anchor, text, none or other (a fund memo on the wrong direction). The file follows RFC 4180: CRLF line ends, fields with a comma, quote or line break quoted, quotes doubled. A memo that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading `'`, so a spreadsheet never runs it as a formula. The file starts with a UTF-8 BOM, so spreadsheet apps read Kazakh and Russian text correctly.
-- **Find my donation.** The search takes the donor code as the receipt writes it (`E90Q-WA2D-Q`), typed or pasted: case, spaces and dashes do not matter, the check symbol may be left out, `I`, `L` and `O` read as `1`, `1` and `0`, and a group of four is enough. The donation rows of that code, and the donor's votes, stay in the list. When the check symbol does not match the code, a red line under the filter bar says "Check symbol does not match".
+- **Find my donation.** The search takes the donor code as the receipt writes it (`E90Q-WA2D-Q`), typed or pasted: case, spaces and dashes do not matter, the check symbol may be left out, `I`, `L` and `O` read as `1`, `1` and `0`, and a group of four is enough. The donation rows of that code, and the donor's votes, stay in the list. When the check symbol does not match the code, a red line under the filter bar says "Check symbol does not match". The same 46 donor-search vectors (`donorSearchVectors.json`) are checked by both forks.
 - **Tap to copy.** A tap or long press on a row copies its donor code (the txid when the row has none) and shows "Copied".
 
-Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoDirection` rule, `MemoJournal` filter and totals with `CampaignShares`, `DonorCodeQuery`, `MemoJournalCsv`, `MemoJournalExport` hash, `JournalLayout`, view model, screen). Tests (`:walletkit-chain-zcash:testDebugUnitTest`): `FundMemoTest`, `FundMemoParityTest`, `MemoJournalTest`, `DonorCodeQueryTest`, `MemoJournalOutputValuesTest`, `JournalSourceTest`, `JournalLayoutTest`, `MemoDirectionTest`, `MemoJournalCsvTest`, `MemoJournalExportTest`, `Aq1VectorsTest`, `Aq1ReferenceVectorsTest`, `Aq1DonationMemoRoundTripTest`; counts in [Tests](#tests).
+Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoDirection` rule, `MemoJournal` filter and totals with `CampaignShares`, `DonorCodeQuery`, `MemoJournalCsv`, `MemoJournalExport` hash, `JournalLayout`, view model, screen). Tests (`:walletkit-chain-zcash:testDebugUnitTest`): `FundMemoTest`, `FundMemoParityTest`, `MemoJournalTest`, `DonorCodeQueryTest`, `MemoJournalOutputValuesTest`, `JournalSourceTest`, `JournalLayoutTest`, `MemoDirectionTest`, `MemoJournalCsvTest`, `MemoJournalExportTest`, `Aq1VectorsTest`, `Aq1ReferenceVectorsTest`, `DonorCodeQueryVectorsTest`, `Aq1DonationMemoRoundTripTest`; counts in [Tests](#tests).
 
 Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–19 and both recordings): the four incoming payments and, since the direction rule, the two outgoing transactions of the fund's 17 Dec test run appear with their memos and badges; the exported CSV holds the same six rows.
 
