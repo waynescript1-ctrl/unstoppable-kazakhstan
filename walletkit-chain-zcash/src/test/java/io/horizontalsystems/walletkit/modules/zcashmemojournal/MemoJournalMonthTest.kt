@@ -7,6 +7,7 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneOffset
+import java.util.Locale
 
 class MemoJournalMonthTest {
     // Kazakhstan's time, as a fixed offset so the test does not depend on the JDK's zone data
@@ -53,8 +54,8 @@ class MemoJournalMonthTest {
         assertEquals(0, BigDecimal("-0.2").compareTo(report.change))
         assertEquals(
             "month,date,txid,direction,amount_zec\r\n" +
-                "2026-12,2026-12-02T15:00+05:00,a,in,0.5\r\n" +
-                "2026-12,2026-12-05T15:00+05:00,b,out,0.7\r\n" +
+                "2026-12,2026-12-02T15:00:00+05:00,a,in,0.5\r\n" +
+                "2026-12,2026-12-05T15:00:00+05:00,b,out,0.7\r\n" +
                 "2026-12,,,total_in,0.5\r\n" +
                 "2026-12,,,total_out,0.7\r\n" +
                 "2026-12,,,change,-0.2\r\n",
@@ -100,6 +101,24 @@ class MemoJournalMonthTest {
         val csv = MemoJournalMonth.csv(report, almaty)
         assertFalse(csv, csv.contains("AQ1"))
         assertFalse(csv, csv.contains("dukeni"))
+    }
+
+    @Test
+    fun everyDateCarriesItsSecondsSoAllRowsShareOneFormat() {
+        // a block mined on the minute is written with ":00", like every other row
+        val report = report(tx("a", "2026-12-02T10:00:00Z", "1"), tx("b", "2026-12-02T10:00:01Z", "1"))
+        val dates = MemoJournalMonth.csv(report, almaty).split("\r\n").drop(1).take(2).map { it.split(",")[1] }
+        assertEquals(listOf("2026-12-02T15:00:00+05:00", "2026-12-02T15:00:01+05:00"), dates)
+    }
+
+    @Test
+    fun theMonthOnScreenIsItsNameInTheAppLanguageNotDigits() {
+        // TalkBack reads "2026-12" as numbers; the line shows and says the month's own name
+        assertEquals("December 2026", MemoJournalMonth.label(december, Locale.ENGLISH))
+        assertEquals("декабрь 2026", MemoJournalMonth.label(december, Locale.forLanguageTag("ru")))
+        // the phone's own pattern, and the plain one when java.time cannot read it
+        assertEquals("2026 December", MemoJournalMonth.label(december, Locale.ENGLISH, "yyyy MMMM"))
+        assertEquals("December 2026", MemoJournalMonth.label(december, Locale.ENGLISH, "U"))
     }
 
     @Test

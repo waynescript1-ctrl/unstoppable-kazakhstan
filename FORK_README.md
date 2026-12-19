@@ -113,7 +113,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 577 tests, `:architecture-tests:test` 34 tests; all 1445 pass, in one full run at `57b3135c3`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 552 and 34. The fork's own test classes:
+Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 579 tests, `:architecture-tests:test` 34 tests; all 1447 pass, in one full run at `4c61920e2`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 834, 579 and 34. The fork's own test classes:
 
 `walletkit`:
 
@@ -153,7 +153,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 - `MemoDirectionTest`: 10 tests (direction rule, outgoing and to-self amounts)
 - `MemoJournalCsvTest`: 11 tests (columns, RFC 4180 quoting, formula guard)
 - `MemoJournalExportTest`: 8 tests (exported bytes and SHA-256, vectors checked against Python's `hashlib`)
-- `MemoJournalMonthTest`: 9 tests (the monthly report: an empty month, incoming only, incoming and outgoing with a negative change, the month from local midnight to local midnight, a transaction listed twice counted once, an unmined one left out, rows oldest first with no memo in the file, the file name, no month after the current one)
+- `MemoJournalMonthTest`: 11 tests (the monthly report: an empty month, incoming only, incoming and outgoing with a negative change, the month from local midnight to local midnight, a transaction listed twice counted once, an unmined one left out, rows oldest first with no memo in the file, the file name, no month after the current one, every date with its seconds, the month shown by its name in the app language)
 - `Aq1VectorsTest`: 3 tests (every test vector of `docs/AQ1.md`)
 - `Aq1ReferenceVectorsTest`: 4 tests (the 72 shared vectors of the fund's reference parser, also checked by the Zingo fork)
 - `Aq1MilestoneVectorsTest`: 3 tests (14 milestone spends of `aq1MilestoneVectors.json`, results from the fund's `core/memo.py` and `core/governance.py`; labels that are no milestone; the journal line)
@@ -181,7 +181,7 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `
 - `CashierRateTest`: 5 tests (the price's age checked at use, not at arrival; a price dated ahead of a phone whose clock is behind; no or no positive price; a tenge rate older than 3 days)
 - `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address)
 - `CashierCannotSpendTest`: 4 tests (the cashier only on a viewing-key wallet; that account holds the key and its birthday only, is a watch account, and does not print the key)
-- `CashierLedgerStoreTest`: 10 tests (deleting a wallet removes its ledger, leftovers and voice switch, a voice switch another wallet still uses is kept, the orders are one file in `cashier/`, an account id cannot lead elsewhere, a damaged file is kept aside and reported, never replaces an earlier one, is never saved over; a good file is not damaged; a save that fails is reported until a save works, and one that works is never reported)
+- `CashierLedgerStoreTest`: 12 tests (deleting a wallet removes its ledger, leftovers and voice switch, a voice switch another wallet still uses is kept, the orders are one file in `cashier/`, an account id cannot lead elsewhere, a damaged file is kept aside and reported, never replaces an earlier one, is never saved over; a good file is not damaged; a save that fails is reported until a save works, and one that works is never reported; a ledger left only in its temporary file is read back, a half-written one is not)
 - `CashierNumberWordsTest`: 6 tests (0 to 999 999 999 in Kazakh, Russian and English words: 0, 1, 2, 5, 11, 21, 100, 101, 1000, 1500, 2000, 4200, 21 000, a million, the largest; Russian тысяча/тысячи/тысяч and одна/две; words only, the range)
 - `CashierVoiceTest`: 11 tests (an overpaid order said with the invoice amount, the talking cashier's sentences, rounding to the whole tenge, only Paid and mined is spoken, the invoice's amount, never zero tenge, nothing but "payment received" and the amount, the voice's language, offline voices only)
 - `CashierAnnouncerTest`: 13 tests (an order is announced once and only on a change to Paid and mined seen live: not on screen open, not before the journal is read, not while unmined, a payment that drops out, a block undone, a late payment, a top-up, overpaid, two at once, an order that comes back)
@@ -240,7 +240,7 @@ A wallet created from a Unified Full Viewing Key shows a **Memo journal** row on
 
 **Export CSV** writes the visible rows and computes SHA-256 of the exact bytes written. The share sheet text is the `sha256sum` line of the file, and the journal header shows the hash of the last export (tap copies it), so two exports of the same rows can be compared by hash.
 
-**Monthly report** (the line under the totals) picks a month with its arrows, up to the current one, and exports that month as CSV with its SHA-256, the same way: one record per mined transaction of the month (local date with its offset, txid, direction, amount in ZEC), each once, then the total in, the total out and the balance change. The month runs from local midnight on its first day to the next month's, in the phone's time zone. It reads every transaction of the month, not only the journal's newest 1000 rows. The file holds no memo text and no tenge amounts: the app keeps no tenge rate for past dates, and the report fetches none.
+**Monthly report** (the line under the totals) picks a month with its arrows (shown and read aloud by its name in the app language), up to the current one, and exports that month as CSV with its SHA-256, the same way: one record per mined transaction of the month (local date and time with seconds and its offset, txid, direction, amount in ZEC), each once, then the total in, the total out and the balance change. The month runs from local midnight on its first day to the next month's, in the phone's time zone. It reads every transaction of the month, not only the journal's newest 1000 rows. The file holds no memo text and no tenge amounts: the app keeps no tenge rate for past dates, and the report fetches none.
 
 The wallet that watches the journal also issues the requests: Receive of a watch-only Zcash wallet has Set Amount with the Fund campaign field, since a ZIP-321 request is built from a receive address and needs no spending key.
 
