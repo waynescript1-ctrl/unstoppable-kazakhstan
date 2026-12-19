@@ -1868,4 +1868,7 @@
     <string name="Zcash_Cashier_WrongShop">Мемода басқа дүкен көрсетілген</string>
     <string name="Zcash_Cashier_NoOrderMemo">Тапсырыс мемосы жоқ</string>
     <string name="Zcash_Cashier_ShopNotSet">AQ1 мемосы, дүкен атауы әлі берілмеген</string>
+    <string name="Zcash_Cashier_Announce">Төлемдерді дауыстап хабарлау</string>
+    <string name="Zcash_Cashier_AnnounceDescription">Тапсырыс төленгенде телефон сомасын теңгемен айтады. Басқа ештеңе айтылмайды.</string>
+    <string name="Zcash_Cashier_AnnounceNoVoice">Офлайн сөйлеуге арналған қазақ, орыс не ағылшын дауысы орнатылмаған</string>
 </resources>

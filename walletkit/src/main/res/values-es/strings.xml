@@ -2079,4 +2079,7 @@
     <string name="Zcash_Cashier_WrongShop">El memo nombra otra tienda</string>
     <string name="Zcash_Cashier_NoOrderMemo">Sin memo de pedido</string>
     <string name="Zcash_Cashier_ShopNotSet">Memo AQ1, aún sin nombre de tienda</string>
+    <string name="Zcash_Cashier_Announce">Anunciar pagos en voz alta</string>
+    <string name="Zcash_Cashier_AnnounceDescription">Cuando se paga un pedido, el teléfono dice el importe en tenge. No dice nada más.</string>
+    <string name="Zcash_Cashier_AnnounceNoVoice">No hay ninguna voz sin conexión en kazajo, ruso o inglés instalada</string>
 </resources>

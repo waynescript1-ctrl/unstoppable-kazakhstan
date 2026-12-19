@@ -2080,4 +2080,7 @@
     <string name="Zcash_Cashier_WrongShop">Not başka bir mağazayı gösteriyor</string>
     <string name="Zcash_Cashier_NoOrderMemo">Sipariş notu yok</string>
     <string name="Zcash_Cashier_ShopNotSet">AQ1 notu, mağaza adı henüz girilmedi</string>
+    <string name="Zcash_Cashier_Announce">Ödemeleri sesli bildir</string>
+    <string name="Zcash_Cashier_AnnounceDescription">Bir sipariş ödendiğinde telefon tutarı tenge olarak söyler. Başka bir şey söylenmez.</string>
+    <string name="Zcash_Cashier_AnnounceNoVoice">Çevrimdışı konuşma için Kazakça, Rusça veya İngilizce ses yüklü değil</string>
 </resources>

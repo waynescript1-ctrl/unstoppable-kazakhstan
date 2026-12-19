@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,8 +19,10 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +39,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
@@ -50,6 +55,7 @@ import io.horizontalsystems.designkit.components.HSInput
 import io.horizontalsystems.designkit.components.InputState
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.DebugZcashTestnetBadge
 import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
 import io.horizontalsystems.walletkit.helpers.HudHelper
@@ -57,12 +63,15 @@ import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalCsvShare
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.formatZec
 import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
+import io.horizontalsystems.walletkit.ui.compose.components.HsSwitch
+import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
 import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -78,6 +87,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val listState = rememberLazyListState()
+    val voiceState = cashierVoice(uiState.announce, viewModel.paidNow)
 
     HSScaffold(
         title = DebugZcashTestnetBadge.titled(stringResource(R.string.Zcash_Cashier_Title)),
@@ -91,6 +101,8 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
                     uiState = uiState,
                     onShopChange = viewModel::onShopChange,
                     onAmountChange = viewModel::onAmountChange,
+                    voiceState = voiceState,
+                    onAnnounceChange = viewModel::onAnnounceChange,
                     issueEnabled = issueEnabled && uiState.canIssue,
                     onIssue = {
                         issueEnabled = false
@@ -166,6 +178,8 @@ private fun IssueForm(
     uiState: ZcashCashierUiState,
     onShopChange: (String) -> Unit,
     onAmountChange: (String) -> Unit,
+    voiceState: SpeakerState?,
+    onAnnounceChange: (Boolean) -> Unit,
     issueEnabled: Boolean,
     onIssue: () -> Unit,
 ) {
@@ -200,6 +214,30 @@ private fun IssueForm(
             enabled = issueEnabled,
             onClick = onIssue,
         )
+        AnnounceSwitch(uiState.announce, voiceState, onAnnounceChange)
+    }
+}
+
+/** "Announce payments aloud", and a note when the phone has no voice the cashier can use. */
+@Composable
+private fun AnnounceSwitch(on: Boolean, voiceState: SpeakerState?, onChange: (Boolean) -> Unit) {
+    val noVoice = on && voiceState is SpeakerState.Ready && voiceState.language == null
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            body_leah(stringResource(R.string.Zcash_Cashier_Announce))
+            if (noVoice) {
+                caption_lucian(stringResource(R.string.Zcash_Cashier_AnnounceNoVoice))
+            } else {
+                caption_grey(stringResource(R.string.Zcash_Cashier_AnnounceDescription))
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        HsSwitch(checked = on, onCheckedChange = null)
     }
 }
 
@@ -280,6 +318,17 @@ private fun InvoiceQr(uri: String, description: String) {
             contentScale = ContentScale.FillWidth,
         )
     }
+}
+
+/** The speech engine, only while this screen is open and the switch is on; null when off. */
+@Composable
+private fun cashierVoice(on: Boolean, paidNow: Flow<OrderState>): SpeakerState? {
+    if (!on) return null
+    val speaker = rememberCashierSpeaker(App.languageManager.currentLanguage)
+    LaunchedEffect(speaker) {
+        paidNow.collect(speaker::announce)
+    }
+    return speaker.state
 }
 
 // the form, the divider, then the invoice just issued

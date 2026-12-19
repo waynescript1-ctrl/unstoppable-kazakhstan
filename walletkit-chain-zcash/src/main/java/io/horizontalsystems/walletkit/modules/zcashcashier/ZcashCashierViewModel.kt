@@ -11,6 +11,9 @@ import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournalEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -41,6 +44,7 @@ data class ZcashCashierUiState(
     val date: LocalDate,
     val zReportFileName: String,
     val exportSha256: String?,
+    val announce: Boolean,
 )
 
 /**
@@ -52,6 +56,7 @@ class ZcashCashierViewModel(
     private val adapter: ZcashAdapter,
     private val coinUid: String,
     private val store: CashierLedgerStore,
+    private val voiceSettings: CashierVoiceSettings,
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModelUiState<ZcashCashierUiState>() {
     private val mutex = Mutex()
@@ -69,6 +74,15 @@ class ZcashCashierViewModel(
     // nothing is written before the saved ledger is read: an early save would overwrite it
     private var loaded = false
 
+    // the voice listens only once the ledger and the journal were both read: before that, an
+    // order paid long ago would look as if it had just turned Paid
+    private var entriesLoaded = false
+    private val announcer = CashierAnnouncer()
+    private val _paidNow = MutableSharedFlow<OrderState>(extraBufferCapacity = ANNOUNCE_BUFFER)
+
+    /** Orders that turned Paid while this screen watched, when the voice is on; never replayed. */
+    val paidNow: SharedFlow<OrderState> = _paidNow.asSharedFlow()
+
     init {
         viewModelScope.launch {
             ledger = withContext(Dispatchers.IO) {
@@ -85,6 +99,7 @@ class ZcashCashierViewModel(
                 .debounce(300)
                 .collect {
                     entries = withContext(Dispatchers.Default) { adapter.memoJournal.entries() }
+                    entriesLoaded = true
                     emitState()
                 }
         }
@@ -144,6 +159,11 @@ class ZcashCashierViewModel(
         true
     }
 
+    fun onAnnounceChange(on: Boolean) {
+        voiceSettings.set(ledger.shop, on)
+        emitState()
+    }
+
     fun onOrderTap(number: Int) {
         currentNumber = number
         emitState()
@@ -181,6 +201,10 @@ class ZcashCashierViewModel(
         val date = CashierDay.of(now, zone)
         val book = CashierDay.book(ledger, entries, now, zone)
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
+        val announce = voiceSettings.isOn(ledger.shop)
+        // createState runs on the main thread with every new state, so each change is seen once
+        val paidNow = announcer.onOrders(book.orders, dataRead = loaded && entriesLoaded)
+        if (announce) paidNow.forEach { _paidNow.tryEmit(it) }
         return ZcashCashierUiState(
             shopInput = shopInput,
             shopValid = shopValid,
@@ -198,20 +222,20 @@ class ZcashCashierViewModel(
             date = date,
             zReportFileName = CashierZReport.fileName(ledger.shop.ifEmpty { "shop" }, date),
             exportSha256 = exportSha256,
+            announce = announce,
         )
     }
-
-    private fun now(): Long = System.currentTimeMillis() / 1000
 
     class Factory(
         private val adapter: ZcashAdapter,
         private val coinUid: String,
         private val filesDir: File,
         private val accountId: String,
+        private val voiceSettings: CashierVoiceSettings,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            ZcashCashierViewModel(adapter, coinUid, CashierLedgerStore(filesDir, accountId)) as T
+            ZcashCashierViewModel(adapter, coinUid, CashierLedgerStore(filesDir, accountId), voiceSettings) as T
     }
 
     private companion object {
@@ -219,5 +243,8 @@ class ZcashCashierViewModel(
         const val TAG = "zcash-cashier"
         const val TICK_MS = 15_000L
         const val CODE_ATTEMPTS = 3
+        const val ANNOUNCE_BUFFER = 8
     }
 }
+
+private fun now(): Long = System.currentTimeMillis() / 1000

@@ -2072,4 +2072,7 @@
     <string name="Zcash_Cashier_WrongShop">메모에 다른 상점이 적혀 있음</string>
     <string name="Zcash_Cashier_NoOrderMemo">주문 메모 없음</string>
     <string name="Zcash_Cashier_ShopNotSet">AQ1 메모, 상점 이름이 아직 없음</string>
+    <string name="Zcash_Cashier_Announce">결제 음성 안내</string>
+    <string name="Zcash_Cashier_AnnounceDescription">주문이 결제되면 휴대폰이 텡게 금액을 말합니다. 다른 내용은 말하지 않습니다.</string>
+    <string name="Zcash_Cashier_AnnounceNoVoice">오프라인용 카자흐어, 러시아어 또는 영어 음성이 설치되어 있지 않습니다</string>
 </resources>

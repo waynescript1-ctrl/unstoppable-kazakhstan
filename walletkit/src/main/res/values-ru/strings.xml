@@ -2092,4 +2092,7 @@
     <string name="Zcash_Cashier_WrongShop">Мемо называет другой магазин</string>
     <string name="Zcash_Cashier_NoOrderMemo">Нет мемо заказа</string>
     <string name="Zcash_Cashier_ShopNotSet">Мемо AQ1, название магазина ещё не задано</string>
+    <string name="Zcash_Cashier_Announce">Озвучивать платежи</string>
+    <string name="Zcash_Cashier_AnnounceDescription">Когда заказ оплачен, телефон называет сумму в тенге. Больше ничего не произносится.</string>
+    <string name="Zcash_Cashier_AnnounceNoVoice">Не установлен казахский, русский или английский голос для офлайн-озвучки</string>
 </resources>

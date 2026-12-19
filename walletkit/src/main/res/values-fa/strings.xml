@@ -2067,4 +2067,7 @@
     <string name="Zcash_Cashier_WrongShop">یادداشت فروشگاه دیگری را نام می‌برد</string>
     <string name="Zcash_Cashier_NoOrderMemo">بدون یادداشت سفارش</string>
     <string name="Zcash_Cashier_ShopNotSet">یادداشت AQ1، نام فروشگاه هنوز تعیین نشده</string>
+    <string name="Zcash_Cashier_Announce">اعلام پرداخت‌ها با صدای بلند</string>
+    <string name="Zcash_Cashier_AnnounceDescription">وقتی سفارشی پرداخت شود، گوشی مبلغ را به تنگه می‌گوید. چیز دیگری گفته نمی‌شود.</string>
+    <string name="Zcash_Cashier_AnnounceNoVoice">هیچ صدای آفلاینی به زبان قزاقی، روسی یا انگلیسی نصب نشده است</string>
 </resources>

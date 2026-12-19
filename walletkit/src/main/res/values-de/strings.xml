@@ -2084,4 +2084,7 @@
     <string name="Zcash_Cashier_WrongShop">Memo nennt ein anderes Geschäft</string>
     <string name="Zcash_Cashier_NoOrderMemo">Kein Bestell-Memo</string>
     <string name="Zcash_Cashier_ShopNotSet">AQ1-Memo, noch kein Geschäftsname festgelegt</string>
+    <string name="Zcash_Cashier_Announce">Zahlungen laut ansagen</string>
+    <string name="Zcash_Cashier_AnnounceDescription">Wenn eine Bestellung bezahlt ist, sagt das Telefon den Betrag in Tenge an. Sonst wird nichts gesagt.</string>
+    <string name="Zcash_Cashier_AnnounceNoVoice">Keine kasachische, russische oder englische Offline-Stimme installiert</string>
 </resources>

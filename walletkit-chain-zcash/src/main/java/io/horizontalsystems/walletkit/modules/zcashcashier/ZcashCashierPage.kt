@@ -32,13 +32,15 @@ data class ZcashCashierPage(val input: Input) : HSPage() {
         val lookup = { App.adapterManager.getAdapterForWallet<ZcashAdapter>(input.wallet) }
         val sources = remember(input.wallet) { JournalSources.of(App.adapterManager.adaptersReadyFlow, lookup) }
         val source by sources.collectAsState(initial = JournalSources.current(lookup))
-        val filesDir = LocalContext.current.applicationContext.filesDir
+        val appContext = LocalContext.current.applicationContext
+        val filesDir = appContext.filesDir
+        val voiceSettings = remember(appContext) { CashierVoicePrefs(appContext) }
         when (val current = source) {
             JournalSource.Waiting -> WaitingForAdapter(navigation)
             is JournalSource.Ready -> {
                 val viewModel = viewModel<ZcashCashierViewModel>(
                     key = "cashier-${System.identityHashCode(current.adapter)}",
-                    factory = ZcashCashierViewModel.Factory(current.adapter, input.wallet.coin.uid, filesDir, input.wallet.account.id),
+                    factory = ZcashCashierViewModel.Factory(current.adapter, input.wallet.coin.uid, filesDir, input.wallet.account.id, voiceSettings),
                 )
                 ZcashCashierScreen(navigation, viewModel)
             }

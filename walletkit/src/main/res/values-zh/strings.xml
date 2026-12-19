@@ -2076,4 +2076,7 @@
     <string name="Zcash_Cashier_WrongShop">备注指向其他商店</string>
     <string name="Zcash_Cashier_NoOrderMemo">没有订单备注</string>
     <string name="Zcash_Cashier_ShopNotSet">AQ1 备注，尚未设置商店名称</string>
+    <string name="Zcash_Cashier_Announce">语音播报收款</string>
+    <string name="Zcash_Cashier_AnnounceDescription">订单付款后，手机会用坚戈播报金额，不会说其他内容。</string>
+    <string name="Zcash_Cashier_AnnounceNoVoice">未安装可离线使用的哈萨克语、俄语或英语语音</string>
 </resources>
