@@ -177,7 +177,8 @@ private fun Forms(
         ProductList(
             products = uiState.products,
             sellEnabled = issueEnabled && uiState.canIssueProduct,
-            // a product whose invoice (tip included) is below the shop's minimum cannot be sold
+            // a product whose invoice (tip included) is below the shop's minimum, or worth less than
+            // one zatoshi at the rate, cannot be sold
             sellable = { CashierAmount.sellable(it, uiState.tipPercent, uiState.minKzt, uiState.rateKztPerZec) },
             onSell = onIssue,
             onProduct = onProduct,
