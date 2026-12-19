@@ -62,7 +62,8 @@ Why this shape and not a new `ORDER|…` prefix:
   says *Donation*: the journal names the AQ1 shape, not the purpose.
 - The code, not the order number, is the match key. Order numbers are small and guessable; the
   code is 40 random bits, so a customer cannot pay "order 41" by typing a number, and two
-  cashiers' phones of the same shop cannot collide by accident. The note is for people and is
+  cashiers' phones of the same shop are unlikely to draw the same code (about 1 in 10^12 per
+  pair of orders; one phone never reuses a code, `CashierLedgerTest.aCodeIsNeverUsedTwice`). The note is for people and is
   never trusted (a vector checks that a note naming order 1 pays the order whose code it carries).
 
 `OrderMemo.build` / `OrderMemo.parse` are the builder and parser; the vectors are in
@@ -493,7 +494,8 @@ the shop's invoices:
   includes the outgoing viewing key;
 - the balance, and the transparent part of the account if the key has a transparent component.
 
-It does not reveal who paid: shielded senders stay hidden, and an invoice code is random.
+It does not reveal who paid: shielded senders stay hidden (a Zcash property, not tested by this
+fork), and an invoice code is random.
 
 **Who should hold it.** Give the cashier phone the UFVK of an account used **only for receiving
 shop payments**. The owner keeps the spending key (recovery phrase) on a separate device, ideally
@@ -514,7 +516,9 @@ one, so a normal viewing key always passes.
 
 **What the customer sees.** The QR and link carry the shop's address, the ZEC amount, the memo
 (shop, code, order number, tenge amount) and a label in clear text. They are meant for the paying
-customer; anyone who photographs the screen sees the same.
+customer; anyone who photographs the screen sees the same. The memo in the link is base64url, readable by
+anyone who has the link; it is encrypted only inside the transaction on chain. Party by party:
+[WHO_LEARNS_WHAT.md](WHO_LEARNS_WHAT.md).
 
 ## Not covered
 
@@ -534,6 +538,6 @@ customer; anyone who photographs the screen sees the same.
   a physical device is recorded.
 - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a scanned one does; on the emulator it had kept only the address (upstream behaviour). With the rc4 APK, pasting order #9's link filled both and the order turned *Paid ✓* (txid `9ae84df8…`, block 4763123). A link the strict parser refuses still fills nothing (`PastedPaymentLinkTest`). Changing the recipient from the send screen itself still takes only the address of a link.
 - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers.
-  Their codes never collide in practice (40 random bits), but each Z-report covers only its own
+  A code shared by both is unlikely (40 random bits) but not excluded, and each Z-report covers only its own
   phone's orders.
 - Refunds are not part of the cashier: a refund needs the spending key.
