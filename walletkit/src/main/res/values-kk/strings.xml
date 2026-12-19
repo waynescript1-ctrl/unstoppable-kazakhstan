@@ -1938,6 +1938,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">Шайпұл %1$s · барлығы %2$s</string>
     <string name="Zcash_Cashier_TipLine">Шайпұл: %1$s</string>
+    <string name="Zcash_Cashier_Minimum">Ең аз шот (міндетті емес)</string>
+    <string name="Zcash_Cashier_MinimumDescription">Бұдан аз шот шығарылмайды. Ең аз сома болмаса, бос қалдырыңыз.</string>
+    <string name="Zcash_Cashier_BelowMinimum">Дүкеннің ең аз сомасынан кем: %1$s.</string>
+    <string name="Zcash_Cashier_ShopLink">Дүкен сілтемесі</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">Тек дүкеннің мекенжайы мен атауы, сомасыз және мемосыз: әлеуметтік желілерге немесе маңдайшаға. Соманы төлеуші енгізеді; мұндай төлем тапсырысқа байланбайды және тапсырыссыз төлемдер тізіміне түседі.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">%1$s сілтемесінің QR-коды</string>
+    <string name="Zcash_Cashier_ShiftQr">Ауысым есебінің QR-коды</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">Бухгалтерге: күні, тапсырыстар, төленген тапсырыстар, жиындар және бүгінгі Z-есептің SHA-256 хэші. Мекенжай, мемо және шот кодтары жоқ.</string>
     <string name="Zcash_Cashier_Signal">Үнсіз белгі</string>
     <string name="Zcash_Cashier_SignalDescription">Тапсырыс төленгенде телефон дірілдеп, экран жасыл болып жарқ етеді — дауыспен бірге немесе оның орнына.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Офлайн сөйлеуге арналған қазақ, орыс не ағылшын дауысы орнатылмаған</string>

@@ -2154,6 +2154,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">Gorjeta %1$s · total %2$s</string>
     <string name="Zcash_Cashier_TipLine">Gorjeta: %1$s</string>
+    <string name="Zcash_Cashier_Minimum">Cobrança mínima (opcional)</string>
+    <string name="Zcash_Cashier_MinimumDescription">Nenhuma cobrança abaixo disso é emitida. Deixe vazio para não ter mínimo.</string>
+    <string name="Zcash_Cashier_BelowMinimum">Abaixo do mínimo da loja de %1$s.</string>
+    <string name="Zcash_Cashier_ShopLink">Link da loja</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">Só o endereço e o nome da loja, sem valor e sem memo: para redes sociais ou uma placa. O pagador digita o valor; esse pagamento não tem pedido e aparece nos pagamentos sem pedido.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">Código QR do link de %1$s</string>
+    <string name="Zcash_Cashier_ShiftQr">Relatório do turno em QR</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">Para o contador: data, pedidos, pedidos pagos, totais e o SHA-256 do relatório Z de hoje. Sem endereços, memos ou códigos de cobrança.</string>
     <string name="Zcash_Cashier_Signal">Sinal silencioso</string>
     <string name="Zcash_Cashier_SignalDescription">Quando um pedido é pago, o telefone vibra e a tela pisca em verde, junto com a voz ou no lugar dela.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Nenhuma voz offline em cazaque, russo ou inglês está instalada</string>

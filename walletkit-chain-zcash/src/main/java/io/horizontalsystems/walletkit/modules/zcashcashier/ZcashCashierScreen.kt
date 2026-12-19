@@ -76,6 +76,7 @@ import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.coroutines.launch
 import java.io.IOException
+import java.math.BigDecimal
 
 @Composable
 internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashierViewModel) {
@@ -83,7 +84,6 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
     val context = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
-    val exportTitle = stringResource(R.string.Zcash_Cashier_ZReport)
     // local state, not the ViewModel's: a second tap in the same frame cannot issue a second order
     var issueEnabled by remember { mutableStateOf(true) }
     val focusManager = LocalFocusManager.current
@@ -93,7 +93,6 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
     var customerView by rememberSaveable { mutableStateOf(false) }
     // only the current order, and only while it waits with a verified link or has settled
     val display = CashierCustomerDisplay.of(uiState.current, uiState.currentUri)
-    // the quiet signal plays over whichever of the two screens is shown
     SignalFlash(uiState.toSignal, viewModel::onSignaled) {
         if (customerView && display != null) CustomerDisplayScreen(display) { customerView = false } else HSScaffold(
         title = DebugZcashTestnetBadge.titled(stringResource(R.string.Zcash_Cashier_Title)),
@@ -121,6 +120,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
                     onIssue = onIssue,
                     onShopChange = viewModel::onShopChange,
                     onAmountChange = viewModel::onAmountChange,
+                    onMinimumChange = viewModel::onMinimumChange,
                     onTipChange = viewModel::onTipChange,
                     onAnnounceChange = viewModel::onAnnounceChange,
                     onSignalChange = viewModel::onSignalChange,
@@ -128,8 +128,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
                     onRefresh = viewModel::onRefreshRates,
                 )
             },
-            exportTitle = exportTitle,
-            onExport = {
+            onExport = { exportTitle ->
                 scope.launch {
                     exportZReport(context, view, viewModel.zReport(), uiState.zReportFileName, exportTitle)
                         ?.let(viewModel::onExported)
@@ -138,6 +137,7 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
             onOrderTap = viewModel::onOrderTap,
             onLinkCheckChange = viewModel::onLinkCheckChange,
             onCustomerView = { customerView = true }.takeIf { display != null },
+            onShiftQr = viewModel::shiftReport,
         )
     } }
 }
@@ -151,6 +151,7 @@ private fun Forms(
     onIssue: (CashierProduct?) -> Unit,
     onShopChange: (String) -> Unit,
     onAmountChange: (String) -> Unit,
+    onMinimumChange: (String) -> Unit,
     onTipChange: (Int) -> Unit,
     onAnnounceChange: (Boolean) -> Unit,
     onSignalChange: (Boolean) -> Unit,
@@ -163,6 +164,7 @@ private fun Forms(
             uiState = uiState,
             onShopChange = onShopChange,
             onAmountChange = onAmountChange,
+            onMinimumChange = onMinimumChange,
             onTipChange = onTipChange,
             voiceState = voiceState,
             onAnnounceChange = onAnnounceChange,
@@ -174,6 +176,8 @@ private fun Forms(
         ProductList(
             products = uiState.products,
             sellEnabled = issueEnabled && uiState.canIssueProduct,
+            // a product whose invoice (tip included) is below the shop's minimum cannot be sold
+            sellable = { CashierAmount.sellable(it, uiState.tipPercent, uiState.minKzt) },
             onSell = onIssue,
             onProduct = onProduct,
         )
@@ -185,11 +189,11 @@ private fun CashierList(
     uiState: ZcashCashierUiState,
     listState: LazyListState,
     form: @Composable () -> Unit,
-    exportTitle: String,
-    onExport: () -> Unit,
+    onExport: (title: String) -> Unit,
     onOrderTap: (Int) -> Unit,
     onLinkCheckChange: (String) -> Unit,
     onCustomerView: (() -> Unit)?,
+    onShiftQr: suspend () -> String,
 ) {
     LazyColumn(state = listState) {
         item { form() }
@@ -199,8 +203,16 @@ private fun CashierList(
         }
         item { HsDivider() }
         item { LinkCheck(uiState.linkCheckText, uiState.linkCheck, onLinkCheckChange) }
+        uiState.shopLink?.let { link ->
+            item { HsDivider() }
+            item { ShopLinkCard(link, uiState.shopInput) }
+        }
         item { HsDivider() }
-        item { DaySummary(uiState, exportTitle, onExport) }
+        item {
+            val exportTitle = stringResource(R.string.Zcash_Cashier_ZReport)
+            DaySummary(uiState, exportTitle) { onExport(exportTitle) }
+        }
+        item { ShiftQrCard(uiState.summary, onShiftQr) }
         item { HsDivider() }
         if (uiState.orders.isEmpty()) {
             item {
@@ -231,6 +243,7 @@ private fun IssueForm(
     uiState: ZcashCashierUiState,
     onShopChange: (String) -> Unit,
     onAmountChange: (String) -> Unit,
+    onMinimumChange: (String) -> Unit,
     onTipChange: (Int) -> Unit,
     voiceState: SpeakerState?,
     onAnnounceChange: (Boolean) -> Unit,
@@ -275,6 +288,7 @@ private fun IssueForm(
             description = stringResource(if (shopError) R.string.Zcash_Cashier_ShopInvalid else R.string.Zcash_Cashier_ShopDescription),
             singleLine = true,
         )
+        MinimumField(uiState.minimumText, uiState.minimumInvalid, onMinimumChange)
         HSInput(
             value = uiState.amountText,
             onValueChange = onAmountChange,
@@ -330,6 +344,8 @@ private fun amountDescription(uiState: ZcashCashierUiState): String {
         // a typed amount that cannot be an invoice says why, whatever else is missing
         uiState.amountCheck == CashierAmount.Check.Invalid -> stringResource(R.string.Zcash_Cashier_AmountInvalid)
         uiState.amountCheck == CashierAmount.Check.TooSmall -> stringResource(R.string.Zcash_Cashier_AmountTooSmall)
+        uiState.amountCheck == CashierAmount.Check.BelowMinimum ->
+            stringResource(R.string.Zcash_Cashier_BelowMinimum, formatKzt(uiState.minKzt ?: BigDecimal.ZERO))
         rate == null -> stringResource(R.string.Zcash_Cashier_RateUnavailable)
         // an invoice counts its time in blocks: without the chain height none is issued
         !uiState.heightKnown -> stringResource(R.string.Zcash_Cashier_NoHeight)
@@ -427,7 +443,7 @@ private suspend fun showNewInvoice(focusManager: FocusManager, keyboard: Softwar
     listState.animateScrollToItem(CURRENT_INVOICE_ITEM)
 }
 
-private val AMOUNT_ERRORS = setOf(CashierAmount.Check.Invalid, CashierAmount.Check.TooSmall)
+private val AMOUNT_ERRORS = setOf(CashierAmount.Check.Invalid, CashierAmount.Check.TooSmall, CashierAmount.Check.BelowMinimum)
 
 // the form, the divider, then the invoice just issued
 private const val CURRENT_INVOICE_ITEM = 2

@@ -2151,6 +2151,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d %%</string>
     <string name="Zcash_Cashier_TipTotal">Pourboire %1$s · total %2$s</string>
     <string name="Zcash_Cashier_TipLine">Pourboire : %1$s</string>
+    <string name="Zcash_Cashier_Minimum">Facture minimale (facultatif)</string>
+    <string name="Zcash_Cashier_MinimumDescription">Aucune facture n\'est émise en dessous. Laissez vide pour aucun minimum.</string>
+    <string name="Zcash_Cashier_BelowMinimum">En dessous du minimum de la boutique : %1$s.</string>
+    <string name="Zcash_Cashier_ShopLink">Lien de la boutique</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">Seulement l\'adresse et le nom de la boutique, sans montant ni mémo : pour les réseaux sociaux ou une enseigne. Le payeur saisit le montant ; ce paiement n\'a pas de commande et figure parmi les paiements sans commande.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">Code QR du lien de %1$s</string>
+    <string name="Zcash_Cashier_ShiftQr">Rapport de service en QR</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">Pour le comptable : date, commandes, commandes payées, totaux et le SHA-256 du rapport Z du jour. Aucune adresse, aucun mémo ni code de facture.</string>
     <string name="Zcash_Cashier_Signal">Signal silencieux</string>
     <string name="Zcash_Cashier_SignalDescription">Quand une commande est payée, le téléphone vibre et l\'écran clignote en vert, avec la voix ou à sa place.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Aucune voix hors ligne en kazakh, russe ou anglais n\'est installée</string>

@@ -2150,6 +2150,14 @@
     <string name="Zcash_Cashier_TipPercent">+%%%1$d</string>
     <string name="Zcash_Cashier_TipTotal">Bahşiş %1$s · toplam %2$s</string>
     <string name="Zcash_Cashier_TipLine">Bahşiş: %1$s</string>
+    <string name="Zcash_Cashier_Minimum">En düşük fatura (isteğe bağlı)</string>
+    <string name="Zcash_Cashier_MinimumDescription">Bunun altında fatura kesilmez. En düşük tutar yoksa boş bırakın.</string>
+    <string name="Zcash_Cashier_BelowMinimum">Mağazanın en düşük tutarı olan %1$s altında.</string>
+    <string name="Zcash_Cashier_ShopLink">Mağaza bağlantısı</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">Yalnızca mağazanın adresi ve adı, tutar ve not olmadan: sosyal medya ya da tabela için. Tutarı ödeyen girer; böyle bir ödemenin siparişi yoktur ve siparişsiz ödemelerde listelenir.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">%1$s bağlantısının QR kodu</string>
+    <string name="Zcash_Cashier_ShiftQr">Vardiya raporu QR</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">Muhasebeci için: tarih, siparişler, ödenen siparişler, toplamlar ve bugünkü Z raporunun SHA-256 değeri. Adres, not veya fatura kodu yok.</string>
     <string name="Zcash_Cashier_Signal">Sessiz sinyal</string>
     <string name="Zcash_Cashier_SignalDescription">Bir sipariş ödendiğinde telefon titrer ve ekran yeşil yanıp söner; sesle birlikte ya da sesin yerine.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">Çevrimdışı konuşma için Kazakça, Rusça veya İngilizce ses yüklü değil</string>

@@ -87,7 +87,8 @@ internal fun SignalSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
 }
 
 /**
- * Plays the quiet signal for each order in [toSignal], one after the other: a short vibration
+ * Plays the quiet signal for each order in [toSignal], one after the other, over whichever cashier
+ * screen is shown (the cashier or the customer display): a short vibration
  * and one green flash over [content] (a single soft flash, never a strobe), then reports it to
  * [onSignal].
  * Nothing else is shown or said: no amount, no order.

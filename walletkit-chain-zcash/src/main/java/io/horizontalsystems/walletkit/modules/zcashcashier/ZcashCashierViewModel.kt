@@ -30,11 +30,10 @@ data class ZcashCashierUiState(
     val shopInput: String,
     val shopValid: Boolean,
     val amountText: String,
-    val amountKzt: BigDecimal?,
-    /** The tip chosen for the next invoice, in percent (0: none), and that invoice's tip and total for the typed amount. */
+    /** The tip chosen for the next invoice, in percent (0: none). */
     val tipPercent: Int,
-    val tipKzt: BigDecimal?,
-    val totalKzt: BigDecimal?,
+    /** The typed amount with that tip, its ZEC at the current rate and what the line under it says. */
+    val typed: CashierAmount.Preview,
     val rateKztPerZec: BigDecimal?,
     /** When the last price was priced (epoch seconds) and the tenge rate loaded (epoch ms): what the rate line tells. */
     val priceTime: Long?,
@@ -48,11 +47,6 @@ data class ZcashCashierUiState(
     val synced: Boolean,
     /** The wallet knows the chain tip: an invoice counts its time in blocks from it. */
     val heightKnown: Boolean,
-    val previewZec: BigDecimal?,
-    /** [previewZec] was rounded up to the next zatoshi: worth a little more than the tenge typed. */
-    val previewRoundedUp: Boolean,
-    /** What the typed amount allows at the current rate: the line under the amount tells why there is no invoice. */
-    val amountCheck: CashierAmount.Check,
     val nextNumber: Int,
     val canIssue: Boolean,
     val current: OrderState?,
@@ -75,6 +69,12 @@ data class ZcashCashierUiState(
     /** The quiet signal (vibration and a flash) is on, and the orders it has not signalled yet. */
     val signal: Boolean,
     val toSignal: List<OrderState>,
+    /** The shop's minimum invoice as typed, the minimum kept (null: none), and whether the typed one is no valid amount. */
+    val minimumText: String,
+    val minKzt: BigDecimal?,
+    val minimumInvalid: Boolean,
+    /** The shop's own link (address and name, no amount, no memo), only once it read back as exactly that. */
+    val shopLink: String?,
     /** The shop's product list; a tap on one issues its order. */
     val products: List<CashierProduct>,
     /** Orders can be issued now (shop, rate and block height known), for the typed amount or a product. */
@@ -85,7 +85,18 @@ data class ZcashCashierUiState(
     val ledgerDamaged: Boolean,
     /** The phone's date is far past the newest order: no old order was dropped; the date may be wrong. */
     val clockAhead: Boolean,
-)
+) {
+    val amountKzt: BigDecimal? get() = typed.amountKzt
+    val tipKzt: BigDecimal? get() = typed.tipKzt
+    val totalKzt: BigDecimal? get() = typed.totalKzt
+    val previewZec: BigDecimal? get() = typed.zec
+
+    /** [previewZec] was rounded up to the next zatoshi: worth a little more than the tenge typed. */
+    val previewRoundedUp: Boolean get() = typed.roundedUp
+
+    /** What the typed amount allows at the current rate: the line under the amount tells why there is no invoice. */
+    val amountCheck: CashierAmount.Check get() = typed.check
+}
 
 /** What the cashier does to the product list. */
 sealed interface ProductAction {
@@ -115,6 +126,7 @@ class ZcashCashierViewModel(
     private var shopInput = ""
     private var amountText = ""
     private var tipPercent = 0
+    private var minimumText = ""
     private var linkCheckText = ""
     private var price: CoinPrice? = null
     private var entries = emptyList<MemoJournalEntry>()
@@ -149,6 +161,7 @@ class ZcashCashierViewModel(
             clockAhead = saved.clockLooksAhead(now())
             ledger = saved.pruneAt(now())
             shopInput = ledger.shop
+            minimumText = ledger.minKzt?.let { OrderMemo.plainKzt(it) }.orEmpty()
             ledgerDamaged = store.damaged
             loaded = true
             currentNumber = ledger.orders.lastOrNull()?.takeIf { CashierDay.of(it.issuedAt, zone) == CashierDay.of(now(), zone) }?.number
@@ -203,6 +216,24 @@ class ZcashCashierViewModel(
     fun onAmountChange(value: String) {
         amountText = value
         emitState()
+    }
+
+    /** The shop's minimum invoice as typed: kept once it is blank (no minimum) or a valid amount. */
+    fun onMinimumChange(value: String) {
+        if (!loaded) return
+        minimumText = value
+        ledger.withMinimum(value)?.takeIf { it.minKzt != ledger.minKzt }?.let {
+            ledger = it
+            save()
+        }
+        emitState()
+    }
+
+    /** The day's figures and the Z-report's hash for the accountant's QR code, built off the main thread. */
+    suspend fun shiftReport(): String {
+        val now = now()
+        val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
+        return withContext(Dispatchers.Default) { CashierShiftQr.of(ledger.shop.ifEmpty { "shop" }, CashierDay.of(now, zone), book) }
     }
 
     /** The tip for the next invoice, in percent: one of [CashierTip.PERCENTS]; anything else is ignored. */
@@ -329,7 +360,7 @@ class ZcashCashierViewModel(
     override fun createState(): ZcashCashierUiState {
         val now = now()
         val currentRate = usableRate(price, now)
-        val typed = CashierAmount.preview(amountText, tipPercent, currentRate)
+        val typed = CashierAmount.preview(amountText, tipPercent, currentRate, ledger.minKzt)
         val shopValid = Aq1DonationMemo.isCampaign(ledger.shop) && Aq1DonationMemo.normalizeCampaign(shopInput) == ledger.shop
         val date = CashierDay.of(now, zone)
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
@@ -348,10 +379,8 @@ class ZcashCashierViewModel(
             shopInput = shopInput,
             shopValid = shopValid,
             amountText = amountText,
-            amountKzt = typed.amountKzt,
             tipPercent = tipPercent,
-            tipKzt = typed.tipKzt,
-            totalKzt = typed.totalKzt,
+            typed = typed,
             rateKztPerZec = currentRate,
             priceTime = price?.timestamp,
             rateLoadedAtMs = App.marketKit.fallbackRateLoadedAt(KZT),
@@ -361,11 +390,12 @@ class ZcashCashierViewModel(
             tengeRateUsable = App.marketKit.fiatRateUsable(KZT),
             synced = adapter.balanceState == AdapterState.Synced,
             heightKnown = tipHeight != null,
-            previewZec = typed.zec,
-            previewRoundedUp = typed.roundedUp,
-            amountCheck = typed.check,
             nextNumber = ledger.nextNumber,
-            canIssue = issuable && shopValid && typed.zec != null,
+            canIssue = issuable && shopValid && typed.zec != null && typed.check == CashierAmount.Check.Ok,
+            minimumText = minimumText,
+            minKzt = ledger.minKzt,
+            minimumInvalid = minimumText.isNotBlank() && CashierAmount.parseKzt(minimumText) == null,
+            shopLink = if (addressShielded == true && shopValid) CashierShopLink.uri(address, ledger.shop) else null,
             products = ledger.products,
             canIssueProduct = issuable && shopValid && currentRate != null,
             current = current,

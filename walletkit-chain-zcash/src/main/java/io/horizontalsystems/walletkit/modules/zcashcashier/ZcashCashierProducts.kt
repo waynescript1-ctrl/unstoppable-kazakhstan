@@ -27,6 +27,7 @@ import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
+import java.math.BigDecimal
 
 /**
  * The shop's product list under the issue form: a tap on a product issues its order at its price,
@@ -37,6 +38,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 internal fun ProductList(
     products: List<CashierProduct>,
     sellEnabled: Boolean,
+    sellable: (BigDecimal) -> Boolean,
     onSell: (CashierProduct) -> Unit,
     onProduct: (ProductAction) -> Boolean,
 ) {
@@ -49,7 +51,7 @@ internal fun ProductList(
         body_leah(stringResource(R.string.Zcash_Cashier_Products))
         caption_grey(stringResource(R.string.Zcash_Cashier_ProductsDescription))
         products.forEach { product ->
-            ProductRow(product, sellEnabled, { onSell(product) }, { onProduct(ProductAction.Remove(product.name)) })
+            ProductRow(product, sellEnabled && sellable(product.priceKzt), { onSell(product) }, { onProduct(ProductAction.Remove(product.name)) })
         }
         if (products.size < CashierProducts.MAX) AddProduct(onProduct)
     }

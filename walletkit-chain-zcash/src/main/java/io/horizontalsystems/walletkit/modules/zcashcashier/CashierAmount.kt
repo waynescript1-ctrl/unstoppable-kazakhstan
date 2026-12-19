@@ -59,23 +59,31 @@ object CashierAmount {
 
     /**
      * [text] with a tip of [tipPercent] at [rateKztPerZec] (null while there is no usable rate).
-     * An amount whose tip would pass [MAX_KZT] is [Check.Invalid]; the check is that of the total.
+     * An amount whose tip would pass [MAX_KZT] is [Check.Invalid], one below the shop's [minKzt]
+     * [Check.BelowMinimum]; the check is that of the total.
      */
-    fun preview(text: String, tipPercent: Int, rateKztPerZec: BigDecimal?): Preview {
+    fun preview(text: String, tipPercent: Int, rateKztPerZec: BigDecimal?, minKzt: BigDecimal? = null): Preview {
         val amount = parseKzt(text)
         val total = amount?.let { CashierTip.total(it, tipPercent) }
         val zec = if (total != null && rateKztPerZec != null) zecFor(total, rateKztPerZec) else null
-        val check = when {
-            amount != null && total == null -> Check.Invalid
-            total != null && rateKztPerZec != null && zec == null -> Check.TooSmall
-            else -> check(text, rateKztPerZec)
-        }
         val roundedUp = zec != null && total != null && rateKztPerZec != null && roundedUp(total, rateKztPerZec, zec)
-        return Preview(amount, amount?.let { CashierTip.of(it, tipPercent) }, total, zec, roundedUp, check)
+        return Preview(amount, amount?.let { CashierTip.of(it, tipPercent) }, total, zec, roundedUp, checkOf(text, total, rateKztPerZec, minKzt))
     }
 
+    // the check of the total: past the limit with its tip, below the shop's minimum, else that of the text
+    private fun checkOf(text: String, total: BigDecimal?, rateKztPerZec: BigDecimal?, minKzt: BigDecimal?): Check = when {
+        parseKzt(text) != null && total == null -> Check.Invalid
+        total != null && minKzt != null && total < minKzt -> Check.BelowMinimum
+        total != null && rateKztPerZec != null && zecFor(total, rateKztPerZec) == null -> Check.TooSmall
+        else -> check(text, rateKztPerZec)
+    }
+
+    /** Whether a product at [priceKzt] can be sold with a tip of [tipPercent]: its total is valid and not below [minKzt]. */
+    fun sellable(priceKzt: BigDecimal, tipPercent: Int, minKzt: BigDecimal?): Boolean =
+        CashierTip.total(priceKzt, tipPercent)?.let { minKzt == null || it >= minKzt } == true
+
     /** What the typed amount allows, for the line under it. */
-    enum class Check { Empty, Invalid, TooSmall, Ok }
+    enum class Check { Empty, Invalid, TooSmall, BelowMinimum, Ok }
 
     /**
      * [text] as typed, at [rateKztPerZec] when known: [Check.Invalid] for anything [parseKzt]

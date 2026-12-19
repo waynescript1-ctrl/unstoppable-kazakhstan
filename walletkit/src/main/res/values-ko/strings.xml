@@ -2142,6 +2142,14 @@
     <string name="Zcash_Cashier_TipPercent">+%1$d%%</string>
     <string name="Zcash_Cashier_TipTotal">팁 %1$s · 합계 %2$s</string>
     <string name="Zcash_Cashier_TipLine">팁: %1$s</string>
+    <string name="Zcash_Cashier_Minimum">최소 청구 금액 (선택)</string>
+    <string name="Zcash_Cashier_MinimumDescription">이보다 적은 청구서는 발행되지 않습니다. 최소 금액이 없으면 비워 두세요.</string>
+    <string name="Zcash_Cashier_BelowMinimum">상점 최소 금액 %1$s 미만입니다.</string>
+    <string name="Zcash_Cashier_ShopLink">상점 링크</string>
+    <string name="Zcash_Cashier_ShopLinkDescription">상점 주소와 이름만 있고 금액과 메모는 없습니다: 소셜 미디어나 간판용입니다. 금액은 지불자가 입력하며, 이런 결제는 주문이 없어 주문 없는 결제에 표시됩니다.</string>
+    <string name="Zcash_Cashier_ShopLinkQr">%1$s 링크의 QR 코드</string>
+    <string name="Zcash_Cashier_ShiftQr">교대 보고서 QR</string>
+    <string name="Zcash_Cashier_ShiftQrDescription">회계 담당자용: 날짜, 주문, 결제된 주문, 합계, 오늘 Z 보고서의 SHA-256. 주소, 메모, 청구 코드는 없습니다.</string>
     <string name="Zcash_Cashier_Signal">무음 신호</string>
     <string name="Zcash_Cashier_SignalDescription">주문이 결제되면 휴대폰이 진동하고 화면이 초록색으로 깜박입니다. 음성과 함께 또는 음성 대신 사용할 수 있습니다.</string>
     <string name="Zcash_Cashier_AnnounceNoVoice">오프라인용 카자흐어, 러시아어 또는 영어 음성이 설치되어 있지 않습니다</string>

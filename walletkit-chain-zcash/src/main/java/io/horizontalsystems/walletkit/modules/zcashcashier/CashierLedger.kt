@@ -45,13 +45,14 @@ data class ShopOrder(
  * The cashier's book of one watch-only wallet: the shop's name as the memo carries it, the
  * number the next order gets, and the orders issued. Orders keep the shop they were issued for,
  * so renaming the shop does not break the matching of older orders. [products] is the shop's
- * short product list.
+ * short product list. [minKzt] is the smallest invoice the shop issues (null: no minimum).
  */
 data class CashierLedger(
     val shop: String = "",
     val nextNumber: Int = 1,
     val orders: List<ShopOrder> = emptyList(),
     val products: List<CashierProduct> = emptyList(),
+    val minKzt: BigDecimal? = null,
 ) {
     /**
      * A new order for [amountKzt] at [rateKztPerZec], numbered [nextNumber], with [code] as its
@@ -73,11 +74,18 @@ data class CashierLedger(
         val valid = zec != null && Aq1DonationMemo.isCampaign(shop) && Aq1DonationMemo.isDonorCode(code) &&
             amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && orders.none { it.code == code } &&
             tipHeight > 0 && (item == null || CashierProducts.name(item) == item) &&
-            (tipKzt == null || CashierTip.fits(tipKzt, amountKzt))
+            (tipKzt == null || CashierTip.fits(tipKzt, amountKzt)) && meetsMinimum(amountKzt)
         if (!valid || zec == null) return null
         val order = ShopOrder(nextNumber, shop, code, amountKzt, rateKztPerZec, zec, now, now + TTL_SECONDS, tipHeight, item, tipKzt)
         return copy(nextNumber = nextNumber + 1, orders = orders + order) to order
     }
+
+    /** Whether an invoice of [amountKzt] (the total, tip included) is not below the shop's minimum. */
+    fun meetsMinimum(amountKzt: BigDecimal): Boolean = minKzt == null || amountKzt >= minKzt
+
+    /** The ledger with the minimum typed as [text]; blank turns it off; null when [text] is no valid amount. */
+    fun withMinimum(text: String): CashierLedger? =
+        if (text.isBlank()) copy(minKzt = null) else CashierAmount.parseKzt(text)?.let { copy(minKzt = it) }
 
     /** The ledger without orders issued before [cutoff]; the order counter keeps counting. */
     fun prune(cutoff: Long): CashierLedger = copy(orders = orders.filter { it.issuedAt >= cutoff })
@@ -158,6 +166,7 @@ object CashierLedgerJson {
             )
         }
         root.add("products", products)
+        ledger.minKzt?.let { root.addProperty("minKzt", it.toPlainString()) }
         return root.toString()
     }
 
@@ -196,6 +205,8 @@ object CashierLedgerJson {
                 // alone, never the orders with it
                 products = (root.get("products") as? JsonArray)?.mapNotNull(::product).orEmpty()
                     .filter { CashierProducts.isValid(it) },
+                // absent before minimums; one that is no valid amount is dropped (no minimum)
+                minKzt = root.get("minKzt")?.takeIf { !it.isJsonNull }?.asString?.let { CashierAmount.parseKzt(it) },
             )
         }
     } catch (e: RuntimeException) {
