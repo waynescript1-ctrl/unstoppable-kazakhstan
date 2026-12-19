@@ -2026,6 +2026,7 @@
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 آخرین خروجی</string>
     <string name="Zcash_MemoJournal_MonthReport">گزارش ماهانه</string>
     <string name="Zcash_MemoJournal_MonthReportDescription">ورودی، خروجی و تغییر موجودی ماه به ZEC، فقط تراکنش‌های استخراج‌شده، به‌صورت CSV با SHA-256 آن. بدون یادداشت و بدون تنگه: برنامه نرخ تنگهٔ تاریخ‌های گذشته را نگه نمی‌دارد.</string>
+    <string name="Zcash_MemoJournal_MonthReportHash">SHA-256 گزارش %1$s</string>
     <string name="Zcash_MemoJournal_MonthReportExport">خروجی گرفتن از گزارش ماهانه</string>
     <string name="Zcash_MemoJournal_PreviousMonth">ماه قبل</string>
     <string name="Zcash_MemoJournal_NextMonth">ماه بعد</string>

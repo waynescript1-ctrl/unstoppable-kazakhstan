@@ -25,6 +25,7 @@ data class ZcashMemoJournalUiState(
     val campaign: String? = null,
     val reportMonth: YearMonth = YearMonth.now(),
     val reportCanGoNext: Boolean = false,
+    val monthExportSha256: String? = null,
 )
 
 class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUiState<ZcashMemoJournalUiState>() {
@@ -35,6 +36,7 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
     private var exportSha256: String? = null
     private var campaign: String? = null
     private var reportMonth = YearMonth.now(ZoneId.systemDefault())
+    private var monthExport: MonthExportHash? = null
 
     init {
         viewModelScope.launch {
@@ -74,14 +76,24 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         emitState()
     }
 
-    /** The monthly report of the chosen month as CSV and its file name, built off the main thread. */
-    suspend fun monthCsv(): Pair<String, String> {
+    /** The monthly report of the chosen month as CSV with its month and file name, built off the main thread. */
+    suspend fun monthCsv(): MonthReportCsv {
         val month = reportMonth
         val zone = ZoneId.systemDefault()
         return withContext(Dispatchers.Default) {
             val report = MemoJournalMonth.report(adapter.memoJournal.monthEntries(month, zone), month, zone)
-            MemoJournalMonth.csv(report, zone) to MemoJournalMonth.fileName(month)
+            MonthReportCsv(month, MemoJournalMonth.csv(report, zone), MemoJournalMonth.fileName(month))
         }
+    }
+
+    /**
+     * Keeps the hash of the month report just exported, shown under the report line for [month];
+     * it is also the last export, as the header has always shown.
+     */
+    fun onMonthExported(month: YearMonth, sha256: String) {
+        monthExport = MonthExportHash(month, sha256)
+        exportSha256 = sha256
+        emitState()
     }
 
     /** Keeps the hash of the file just exported, shown in the header so two exports can be compared. */
@@ -111,6 +123,7 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         return ZcashMemoJournalUiState(
             rows, MemoJournal.totals(rows), MemoJournal.campaignTotals(rows), all.size, tipHeight, query, kind,
             exportSha256, campaign, reportMonth, reportMonth < YearMonth.now(ZoneId.systemDefault()),
+            monthExport?.forMonth(reportMonth),
         )
     }
 

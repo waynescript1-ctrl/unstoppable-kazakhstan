@@ -2035,6 +2035,7 @@
     <string name="Zcash_MemoJournal_ExportHash">上次导出的 SHA-256</string>
     <string name="Zcash_MemoJournal_MonthReport">月度报告</string>
     <string name="Zcash_MemoJournal_MonthReportDescription">本月的收入、支出和余额变化（ZEC），仅含已上链的交易，以 CSV 及其 SHA-256 导出。不含备忘录和坚戈：应用不保存过去日期的坚戈汇率。</string>
+    <string name="Zcash_MemoJournal_MonthReportHash">%1$s 报告的 SHA-256</string>
     <string name="Zcash_MemoJournal_MonthReportExport">导出月度报告</string>
     <string name="Zcash_MemoJournal_PreviousMonth">上个月</string>
     <string name="Zcash_MemoJournal_NextMonth">下个月</string>
