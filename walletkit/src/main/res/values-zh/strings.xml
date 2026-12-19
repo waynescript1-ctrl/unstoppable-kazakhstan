@@ -2077,6 +2077,7 @@
     <string name="Zcash_Cashier_Unconfirmed">未确认</string>
     <string name="Zcash_Cashier_Late">过期后付款</string>
     <string name="Zcash_Cashier_PaidTwice">重复付款</string>
+    <string name="Zcash_Cashier_PaidTogether">一笔付款对应多个订单：请手动核对分配</string>
     <string name="Zcash_Cashier_Waiting">等待中</string>
     <string name="Zcash_Cashier_Expired">已过期</string>
     <string name="Zcash_Cashier_Paid">已付款</string>

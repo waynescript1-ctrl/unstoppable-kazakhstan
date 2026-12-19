@@ -2082,6 +2082,7 @@
     <string name="Zcash_Cashier_Unconfirmed">Non confirmé</string>
     <string name="Zcash_Cashier_Late">Payé après expiration</string>
     <string name="Zcash_Cashier_PaidTwice">Payé deux fois</string>
+    <string name="Zcash_Cashier_PaidTogether">Un paiement pour plusieurs commandes : vérifiez la répartition à la main</string>
     <string name="Zcash_Cashier_Waiting">En attente</string>
     <string name="Zcash_Cashier_Expired">Expirée</string>
     <string name="Zcash_Cashier_Paid">Payée</string>

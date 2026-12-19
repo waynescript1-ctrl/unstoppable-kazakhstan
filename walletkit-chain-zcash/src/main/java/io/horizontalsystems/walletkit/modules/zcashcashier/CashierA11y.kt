@@ -16,6 +16,8 @@ object CashierA11y {
         val paidTwice: String,
         /** "Received 0.05 ZEC" for an amount already formatted. */
         val received: (String) -> String,
+        /** "Paid together with other orders: check by hand" */
+        val paidTogether: String = "",
     )
 
     /**
@@ -30,6 +32,7 @@ object CashierA11y {
                 words.unconfirmed.takeIf { state.payments.isNotEmpty() && !state.confirmed && !state.awaitingConfirmation },
                 words.late.takeIf { state.late },
                 words.paidTwice.takeIf { state.paidTwice },
+                words.paidTogether.takeIf { state.paidTogether && it.isNotEmpty() },
                 words.received(paid).takeIf { state.status == OrderStatus.Underpaid || state.status == OrderStatus.Overpaid },
             )
         return parts.joinToString(", ")

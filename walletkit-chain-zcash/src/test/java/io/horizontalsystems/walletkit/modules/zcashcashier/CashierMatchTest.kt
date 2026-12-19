@@ -118,6 +118,29 @@ class CashierMatchTest {
     }
 
     @Test
+    fun aPaymentForTwoOrdersWithUnknownOutputsIsFlaggedAndNeverShowsTheSecondAsUnderpaid() {
+        val second = order.copy(number = 2, code = "05VA0QHP", amountKzt = BigDecimal("2500"), amountZec = BigDecimal("0.01"))
+        val entry = MemoJournal.entry("a", 100, ISSUED, BigDecimal("0.03"), listOf(order.memo, second.memo))
+        val book = CashierMatch.book(listOf(order, second), listOf(entry), SHOP, ISSUED + 60, ISSUED)
+        val first = book.orders.first { it.order.number == 1 }
+        val other = book.orders.first { it.order.number == 2 }
+        assertEquals(OrderStatus.Overpaid, first.status)
+        assertTrue(first.paidTogether)
+        // not "Underpaid, 0 received": it waits, flagged, for the cashier to check
+        assertEquals(OrderStatus.Waiting, other.status)
+        assertTrue(other.paidTogether)
+        assertEquals(0, BigDecimal.ZERO.compareTo(other.paid))
+    }
+
+    @Test
+    fun aPaymentForTwoOrdersWithKnownOutputsIsSplitAndNotFlagged() {
+        val second = order.copy(number = 2, code = "05VA0QHP", amountKzt = BigDecimal("2500"), amountZec = BigDecimal("0.01"))
+        val entry = MemoJournal.entry("a", 100, ISSUED, BigDecimal("0.03"), listOf(order.memo, second.memo), memoValues = listOf(BigDecimal("0.02"), BigDecimal("0.01")))
+        val book = CashierMatch.book(listOf(order, second), listOf(entry), SHOP, ISSUED + 60, ISSUED)
+        assertTrue(book.orders.all { it.status == OrderStatus.Paid && !it.paidTogether })
+    }
+
+    @Test
     fun ordersComeNewestFirst() {
         val orders = (1..3).map { order.copy(number = it, code = "7KQ2M9X$it") }
         assertEquals(listOf(3, 2, 1), CashierMatch.book(orders, emptyList(), SHOP, ISSUED, ISSUED).orders.map { it.order.number })

@@ -2081,6 +2081,7 @@
     <string name="Zcash_Cashier_Unconfirmed">Onaylanmadı</string>
     <string name="Zcash_Cashier_Late">Süresi dolduktan sonra ödendi</string>
     <string name="Zcash_Cashier_PaidTwice">İki kez ödendi</string>
+    <string name="Zcash_Cashier_PaidTogether">Birden çok sipariş için tek ödeme: dağılımı elle kontrol edin</string>
     <string name="Zcash_Cashier_Waiting">Bekliyor</string>
     <string name="Zcash_Cashier_Expired">Süresi doldu</string>
     <string name="Zcash_Cashier_Paid">Ödendi</string>

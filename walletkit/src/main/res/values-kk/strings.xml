@@ -1869,6 +1869,7 @@
     <string name="Zcash_Cashier_Unconfirmed">Расталмаған</string>
     <string name="Zcash_Cashier_Late">Мерзімнен кейін төленді</string>
     <string name="Zcash_Cashier_PaidTwice">Екі рет төленді</string>
+    <string name="Zcash_Cashier_PaidTogether">Бірнеше тапсырысқа бір төлем: бөлінуін қолмен тексеріңіз</string>
     <string name="Zcash_Cashier_Waiting">Күтуде</string>
     <string name="Zcash_Cashier_Expired">Мерзімі өтті</string>
     <string name="Zcash_Cashier_Paid">Төленді</string>

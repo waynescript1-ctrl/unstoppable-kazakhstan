@@ -18,6 +18,11 @@ data class OrderPayment(
     val confirmed: Boolean,
     val timestamp: Long,
     val minedHeight: Long? = null,
+    /**
+     * The transaction named several orders and the value of each one's output is not known: the
+     * first order took its whole amount, the others got 0. Either is a guess the cashier must check.
+     */
+    val shared: Boolean = false,
 )
 
 enum class OrderStatus {
@@ -51,6 +56,9 @@ data class OrderState(
 ) {
     val confirmed: Boolean get() = payments.isNotEmpty() && payments.all { it.confirmed }
     val paidTwice: Boolean get() = payments.size > 1
+
+    /** A payment of it also named other orders, and how it splits among them is not known. */
+    val paidTogether: Boolean get() = payments.any { it.shared }
 
     /**
      * At least the invoice received (Paid or Overpaid) and every payment mined: only now may the
@@ -121,7 +129,7 @@ object CashierMatch {
                     index == 0 -> entry.amount
                     else -> BigDecimal.ZERO
                 }
-                OrderPayment(entry.txId, shop, code, amount, entry.minedHeight != null, blockTime(entry), entry.minedHeight)
+                OrderPayment(entry.txId, shop, code, amount, entry.minedHeight != null, blockTime(entry), entry.minedHeight, shared = keys.size > 1 && !split)
             }
         }
 
@@ -178,8 +186,10 @@ object CashierMatch {
         val paid = payments.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
         val tolerance = CashierAmount.tolerance(order.rateKztPerZec)
         val difference = paid - order.amountZec
+        // the 0 a shared payment leaves to an order is no payment: not "Underpaid, 0 received"
+        val counted = payments.filterNot { it.shared && it.amount.signum() == 0 }
         val status = when {
-            payments.isEmpty() -> if (isExpired(order, now, tipHeight)) OrderStatus.Expired else OrderStatus.Waiting
+            counted.isEmpty() -> if (isExpired(order, now, tipHeight)) OrderStatus.Expired else OrderStatus.Waiting
             difference.abs() <= tolerance -> OrderStatus.Paid
             difference.signum() < 0 -> OrderStatus.Underpaid
             else -> OrderStatus.Overpaid

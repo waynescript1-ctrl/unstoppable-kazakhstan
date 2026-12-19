@@ -2068,6 +2068,7 @@
     <string name="Zcash_Cashier_Unconfirmed">تأییدنشده</string>
     <string name="Zcash_Cashier_Late">پرداخت پس از انقضا</string>
     <string name="Zcash_Cashier_PaidTwice">دو بار پرداخت شده</string>
+    <string name="Zcash_Cashier_PaidTogether">یک پرداخت برای چند سفارش: تقسیم آن را دستی بررسی کنید</string>
     <string name="Zcash_Cashier_Waiting">در انتظار</string>
     <string name="Zcash_Cashier_Expired">منقضی شده</string>
     <string name="Zcash_Cashier_Paid">پرداخت شده</string>

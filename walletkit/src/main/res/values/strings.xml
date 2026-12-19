@@ -2432,6 +2432,7 @@
     <string name="Zcash_Cashier_Unconfirmed">Unconfirmed</string>
     <string name="Zcash_Cashier_Late">Paid after expiry</string>
     <string name="Zcash_Cashier_PaidTwice">Paid twice</string>
+    <string name="Zcash_Cashier_PaidTogether">One payment for several orders: check the split by hand</string>
     <string name="Zcash_Cashier_Waiting">Waiting</string>
     <string name="Zcash_Cashier_Expired">Expired</string>
     <string name="Zcash_Cashier_Paid">Paid</string>

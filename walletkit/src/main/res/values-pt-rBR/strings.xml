@@ -2085,6 +2085,7 @@
     <string name="Zcash_Cashier_Unconfirmed">Não confirmado</string>
     <string name="Zcash_Cashier_Late">Pago após o vencimento</string>
     <string name="Zcash_Cashier_PaidTwice">Pago duas vezes</string>
+    <string name="Zcash_Cashier_PaidTogether">Um pagamento para vários pedidos: confira a divisão manualmente</string>
     <string name="Zcash_Cashier_Waiting">Aguardando</string>
     <string name="Zcash_Cashier_Expired">Vencido</string>
     <string name="Zcash_Cashier_Paid">Pago</string>

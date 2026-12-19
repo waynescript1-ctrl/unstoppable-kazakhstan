@@ -2073,6 +2073,7 @@
     <string name="Zcash_Cashier_Unconfirmed">미확인</string>
     <string name="Zcash_Cashier_Late">만료 후 결제됨</string>
     <string name="Zcash_Cashier_PaidTwice">두 번 결제됨</string>
+    <string name="Zcash_Cashier_PaidTogether">여러 주문에 대한 한 번의 결제: 나눔을 직접 확인하세요</string>
     <string name="Zcash_Cashier_Waiting">대기 중</string>
     <string name="Zcash_Cashier_Expired">만료됨</string>
     <string name="Zcash_Cashier_Paid">결제됨</string>

@@ -124,8 +124,13 @@ after it appears on both days' reports with all its payments.
 - One transaction that names several orders gives each order the value of its own outputs when
   the SDK knows them; otherwise the first order takes the whole amount. Today the wallet's
   journal source does not pass output values yet (`ZcashMemoJournalSource` calls
-  `MemoJournal.entry` without `memoValues`), so on a device the first order always takes it; the
-  split is covered by unit tests only.
+  `MemoJournal.entry` without `memoValues`: the SDK lists a transaction's memos, not which
+  output's value each belongs to), so on a device the first order always takes it; the split is
+  covered by unit tests only. **One invoice, one transaction** is the rule to give customers.
+  When it is broken, every order of that transaction is marked *One payment for several orders:
+  check the split by hand*, and an order left with 0 of it stays *Waiting* (or *Expired*) instead
+  of showing *Underpaid, received 0*
+  (`CashierMatchTest.aPaymentForTwoOrdersWithUnknownOutputsIsFlaggedAndNeverShowsTheSecondAsUnderpaid`).
 
 ## Swapped QR codes and links
 

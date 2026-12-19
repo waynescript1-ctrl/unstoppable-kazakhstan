@@ -2093,6 +2093,7 @@
     <string name="Zcash_Cashier_Unconfirmed">Не подтверждено</string>
     <string name="Zcash_Cashier_Late">Оплачено после срока</string>
     <string name="Zcash_Cashier_PaidTwice">Оплачено дважды</string>
+    <string name="Zcash_Cashier_PaidTogether">Один платёж за несколько заказов: проверьте разбивку вручную</string>
     <string name="Zcash_Cashier_Waiting">Ожидает</string>
     <string name="Zcash_Cashier_Expired">Истёк</string>
     <string name="Zcash_Cashier_Paid">Оплачен</string>
