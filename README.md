@@ -16,6 +16,8 @@ python3 -c "import base64,sys;m=sys.argv[1];print(base64.urlsafe_b64decode(m+'='
 # AQ1|dukeni-almaty|VHCV4E44|#10 150 KZT   (order #10's memo, readable in its link; encrypted only on chain)
 ./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests 'io.horizontalsystems.walletkit.modules.zcashcashier.*'
 # BUILD SUCCESSFUL; 245 cashier tests in walletkit-chain-zcash/build/test-results/testDebugUnitTest/ (needs JDK 21 and the Android SDK)
+./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests '*CashierLinkCommandTest'
+# 4 tests pass: the links of live orders #9 to #12, the #12 remainder link and 14 links that must not pass (docs/LINK_CHECK.md)
 ```
 3. Read: [What is proven / what is not](#what-is-proven--what-is-not) · [Who learns what](docs/WHO_LEARNS_WHAT.md) · [Claims audit](docs/CLAIMS_AUDIT.md) (every factual sentence with its test, txid or limit).
 4. Run a shop with it: [one-page shop guide](docs/SHOP_GUIDE.md) in Kazakh, Russian and English (setup, a sale, end of day, underpaid, overpaid, late, a stranger's link).
@@ -202,8 +204,6 @@ Expected results (last run 19 Dec 2026, JDK 21):
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
 - `check_translations.py`: `1939 strings checked against 10 locales` and `All strings are translated.`
 - ZIP-321 conformance: `Zip321ConformanceTest` (7 tests, counted in the 834 above) runs all 147 vectors of zip321-kit (`walletkit/src/test/resources/zip321-vectors.json`, copied unchanged from the `ideas` branch at `65ff5b623`) through `AddressUriParser`. **127 agree** (accepted with the same address, amount, memo, label and message, or refused). **8 are refused on purpose**: 4 multi-payment links, 2 with `req-asset`, 2 whose memo is not UTF-8 text. **11 invalid only because of the address** (checksum, receivers, network) pass the URI parser; such addresses are checked later on the Send screen by the Zcash SDK, which this JVM test does not run. **1 is a mismatch**: a memo to a `tutest1` address (a draft encoding of a transparent-only Unified Address that the parser does not know as transparent) is accepted by the URI parser. Zcash links are read by `Zip321Parser` from the text as written: no percent escape in the address, a parameter name, `amount` or `memo`; names compared without case; no empty address, `zcash://` or `#`; an address only in base58 or one-case bech32, never Sprout (`zc`, `zt`); canonical memo; strict UTF-8 in `label` and `message` (more cases in `Zip321StrictTest`). One deviation on purpose: the two names Unstoppable's own Receive screen writes into a Zcash amount link, `blockchain_uid=zcash` and `token_uid=native`, are accepted once each with exactly these values and ignored, so links shared from store builds still pay; any other value, and every other name with `_`, is refused. The test lists every vector outside the first group, so any change in the parser's answer to a vector fails it.
-
-**ZIP 321 MUST violations: 17 → 0**: the 17 vectors, the MUST each broke and the test that refuses it are in [docs/ZIP321_MUST.md](docs/ZIP321_MUST.md).
 
 Manual steps for each feature (what you should see): [FORK_README.md](FORK_README.md#how-to-try-each-feature).
 
