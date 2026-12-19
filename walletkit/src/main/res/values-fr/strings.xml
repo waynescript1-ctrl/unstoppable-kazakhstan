@@ -2058,6 +2058,14 @@
     <string name="Zcash_Cashier_RateUnavailable">Taux du tenge indisponible. Une facture exige un taux actuel.</string>
     <string name="Zcash_Cashier_NoHeight">En attente de la hauteur de bloc. Le délai d\'une facture se compte en blocs.</string>
     <string name="Zcash_Cashier_Issue">Émettre la commande n° %1$d</string>
+    <string name="Zcash_Cashier_Products">Produits</string>
+    <string name="Zcash_Cashier_ProductsDescription">Touchez un produit pour émettre sa commande à son prix. Son nom va dans le libellé de la demande de paiement, affiché par le portefeuille du client, pas dans le mémo.</string>
+    <string name="Zcash_Cashier_ProductSell">Émettre une commande</string>
+    <string name="Zcash_Cashier_ProductRemove">Retirer</string>
+    <string name="Zcash_Cashier_ProductName">Nom du produit</string>
+    <string name="Zcash_Cashier_ProductPrice">Prix</string>
+    <string name="Zcash_Cashier_ProductAdd">Ajouter un produit</string>
+    <string name="Zcash_Cashier_ProductInvalid">Non ajouté : il faut un nom de 40 caractères au plus, absent de la liste, et un prix de 0,01 à 100 000 000 ₸.</string>
     <string name="Zcash_Cashier_Order">Commande n° %1$d</string>
     <string name="Zcash_Cashier_NoLink">Cette adresse ne peut pas porter de mémo</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Le lien de cette facture ne correspond pas à cette commande et à l\'adresse de ce portefeuille ; il n\'est donc pas affiché.</string>

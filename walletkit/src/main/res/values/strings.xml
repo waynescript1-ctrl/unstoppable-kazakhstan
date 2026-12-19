@@ -2408,6 +2408,14 @@
     <string name="Zcash_Cashier_RateUnavailable">Tenge rate not available. An invoice needs a current rate.</string>
     <string name="Zcash_Cashier_NoHeight">Waiting for the block height. An invoice\'s time is counted in blocks.</string>
     <string name="Zcash_Cashier_Issue">Issue order #%1$d</string>
+    <string name="Zcash_Cashier_Products">Products</string>
+    <string name="Zcash_Cashier_ProductsDescription">Tap a product to issue its order at its price. Its name goes into the payment request\'s label, which the customer\'s wallet shows, not into the memo.</string>
+    <string name="Zcash_Cashier_ProductSell">Issue an order</string>
+    <string name="Zcash_Cashier_ProductRemove">Remove</string>
+    <string name="Zcash_Cashier_ProductName">Product name</string>
+    <string name="Zcash_Cashier_ProductPrice">Price</string>
+    <string name="Zcash_Cashier_ProductAdd">Add product</string>
+    <string name="Zcash_Cashier_ProductInvalid">Not added: give a name of up to 40 characters not already on the list, and a price from 0.01 to 100 000 000 ₸.</string>
     <string name="Zcash_Cashier_Order">Order #%1$d</string>
     <string name="Zcash_Cashier_NoLink">This address cannot carry a memo</string>
     <string name="Zcash_Cashier_LinkCheckFailed">This invoice\'s link did not read back as this order paid to this wallet, so it is not shown.</string>

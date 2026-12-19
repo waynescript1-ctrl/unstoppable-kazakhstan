@@ -2053,6 +2053,14 @@
     <string name="Zcash_Cashier_RateUnavailable">坚戈汇率不可用。开具账单需要当前汇率。</string>
     <string name="Zcash_Cashier_NoHeight">正在等待区块高度。账单的期限按区块计算。</string>
     <string name="Zcash_Cashier_Issue">开具订单 #%1$d</string>
+    <string name="Zcash_Cashier_Products">商品</string>
+    <string name="Zcash_Cashier_ProductsDescription">点按商品即可按其价格开出订单。商品名写入付款请求的标签（顾客钱包会显示），而不是备注。</string>
+    <string name="Zcash_Cashier_ProductSell">开出订单</string>
+    <string name="Zcash_Cashier_ProductRemove">移除</string>
+    <string name="Zcash_Cashier_ProductName">商品名称</string>
+    <string name="Zcash_Cashier_ProductPrice">价格</string>
+    <string name="Zcash_Cashier_ProductAdd">添加商品</string>
+    <string name="Zcash_Cashier_ProductInvalid">未添加：需要不超过 40 个字符且不在列表中的名称，以及 0.01 至 100 000 000 ₸ 的价格。</string>
     <string name="Zcash_Cashier_Order">订单 #%1$d</string>
     <string name="Zcash_Cashier_NoLink">此地址不能携带备注</string>
     <string name="Zcash_Cashier_LinkCheckFailed">此账单的链接与该订单和本钱包地址不符，因此不予显示。</string>

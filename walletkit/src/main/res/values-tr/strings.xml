@@ -2057,6 +2057,14 @@
     <string name="Zcash_Cashier_RateUnavailable">Tenge kuru alınamadı. Fatura için güncel kur gerekir.</string>
     <string name="Zcash_Cashier_NoHeight">Blok yüksekliği bekleniyor. Faturanın süresi blok olarak sayılır.</string>
     <string name="Zcash_Cashier_Issue">#%1$d siparişini oluştur</string>
+    <string name="Zcash_Cashier_Products">Ürünler</string>
+    <string name="Zcash_Cashier_ProductsDescription">Bir ürüne dokunarak onun fiyatıyla sipariş kesin. Adı nota değil, müşterinin cüzdanının gösterdiği ödeme isteği etiketine yazılır.</string>
+    <string name="Zcash_Cashier_ProductSell">Sipariş kes</string>
+    <string name="Zcash_Cashier_ProductRemove">Kaldır</string>
+    <string name="Zcash_Cashier_ProductName">Ürün adı</string>
+    <string name="Zcash_Cashier_ProductPrice">Fiyat</string>
+    <string name="Zcash_Cashier_ProductAdd">Ürün ekle</string>
+    <string name="Zcash_Cashier_ProductInvalid">Eklenmedi: listede olmayan, en çok 40 karakterlik bir ad ve 0,01 ile 100 000 000 ₸ arasında bir fiyat girin.</string>
     <string name="Zcash_Cashier_Order">Sipariş #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Bu adres not taşıyamaz</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Bu faturanın bağlantısı bu siparişle ve bu cüzdanın adresiyle eşleşmedi, bu yüzden gösterilmiyor.</string>

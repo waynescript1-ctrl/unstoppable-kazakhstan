@@ -1845,6 +1845,14 @@
     <string name="Zcash_Cashier_RateUnavailable">Теңге бағамы қолжетімсіз. Шотқа ағымдағы бағам керек.</string>
     <string name="Zcash_Cashier_NoHeight">Блок биіктігі күтілуде. Шоттың мерзімі блокпен есептеледі.</string>
     <string name="Zcash_Cashier_Issue">№%1$d тапсырысқа шот шығару</string>
+    <string name="Zcash_Cashier_Products">Тауарлар</string>
+    <string name="Zcash_Cashier_ProductsDescription">Тауарды басып, оның бағасымен тапсырыс шығарыңыз. Атауы мемоға емес, сатып алушының әмияны көрсететін төлем сұрауының белгісіне жазылады.</string>
+    <string name="Zcash_Cashier_ProductSell">Тапсырыс шығару</string>
+    <string name="Zcash_Cashier_ProductRemove">Жою</string>
+    <string name="Zcash_Cashier_ProductName">Тауар атауы</string>
+    <string name="Zcash_Cashier_ProductPrice">Бағасы</string>
+    <string name="Zcash_Cashier_ProductAdd">Тауар қосу</string>
+    <string name="Zcash_Cashier_ProductInvalid">Қосылмады: тізімде жоқ, 40 таңбаға дейінгі атау және 0,01-ден 100 000 000 ₸-ге дейінгі баға керек.</string>
     <string name="Zcash_Cashier_Order">№%1$d тапсырыс</string>
     <string name="Zcash_Cashier_NoLink">Бұл мекенжайға мемо қосуға болмайды</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Бұл шоттың сілтемесі әмиян мекенжайы мен тапсырысқа тексеруден өтпеді, сондықтан көрсетілмейді.</string>

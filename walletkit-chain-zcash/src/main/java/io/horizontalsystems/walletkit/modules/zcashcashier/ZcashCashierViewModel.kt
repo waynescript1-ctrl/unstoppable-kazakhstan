@@ -52,17 +52,29 @@ data class ZcashCashierUiState(
     val announce: Boolean,
     /** Orders that settled while this screen watched and are not said yet; empty when the voice is off. */
     val toAnnounce: List<OrderState>,
+    /** The shop's product list; a tap on one issues its order. */
+    val products: List<CashierProduct>,
+    /** Orders can be issued now (shop, rate and block height known), for the typed amount or a product. */
+    val canIssueProduct: Boolean,
     /** The saved ledger could not be read: it was kept aside and numbering started again. */
     val ledgerDamaged: Boolean,
     /** The phone's date is far past the newest order: no old order was dropped; the date may be wrong. */
     val clockAhead: Boolean,
 )
 
+/** What the cashier does to the product list. */
+sealed interface ProductAction {
+    data class Add(val name: String, val priceText: String) : ProductAction
+    data class Remove(val name: String) : ProductAction
+}
+
 /**
  * The cashier of a watch-only Zcash wallet: issues tenge invoices as ZIP-321 requests with an
  * invoice memo, and matches the wallet's incoming transactions to them. It reads the memo
  * journal of the wallet and never asks for a spending key: the wallet has none.
  */
+// one screen's ViewModel: each user action is its own entry point
+@Suppress("TooManyFunctions")
 class ZcashCashierViewModel(
     private val adapter: ZcashAdapter,
     private val coinUid: String,
@@ -153,25 +165,46 @@ class ZcashCashierViewModel(
         emitState()
     }
 
-    /** Issues the next order for the amount typed at the current rate; false when it cannot. */
-    suspend fun issue(): Boolean = mutex.withLock {
+    /**
+     * Issues the next order at the current rate, for [product] when one was tapped (its price, its
+     * name in the label) or else for the amount typed; false when it cannot.
+     */
+    suspend fun issue(product: CashierProduct? = null): Boolean = mutex.withLock {
         if (!loaded) return false
-        val amount = CashierAmount.parseKzt(amountText) ?: return false
+        val amount = product?.priceKzt ?: CashierAmount.parseKzt(amountText) ?: return false
         val currentRate = usableRate(price, now()) ?: return false
         // the invoice's time is counted in blocks from the tip known now; without one, no invoice
         val height = adapter.memoJournal.tipHeight ?: return false
         var issued: Pair<CashierLedger, ShopOrder>? = null
         // a new random code; retried in the unlikely case it is already taken
         repeat(CODE_ATTEMPTS) {
-            if (issued == null) issued = ledger.issue(amount, currentRate, Aq1DonationMemo.newDonorCode(), now(), height)
+            if (issued == null) issued = ledger.issue(amount, currentRate, Aq1DonationMemo.newDonorCode(), now(), height, product?.name)
         }
         val (next, order) = issued ?: return false
         ledger = next
         currentNumber = order.number
-        amountText = ""
+        if (product == null) amountText = ""
         save()
         emitState()
         true
+    }
+
+    /** Adds or removes a product; false when an added one is not valid (name, price, a name taken, a full list). */
+    fun onProduct(action: ProductAction): Boolean {
+        val next = if (!loaded) {
+            null
+        } else {
+            when (action) {
+                is ProductAction.Add -> ledger.withProduct(action.name, action.priceText)
+                is ProductAction.Remove -> ledger.withoutProduct(action.name)
+            }
+        }
+        if (next != null) {
+            ledger = next
+            save()
+            emitState()
+        }
+        return next != null
     }
 
     fun onAnnounceChange(on: Boolean) {
@@ -244,6 +277,8 @@ class ZcashCashierViewModel(
             previewZec = preview,
             nextNumber = ledger.nextNumber,
             canIssue = shopValid && preview != null && tipHeight != null,
+            products = ledger.products,
+            canIssueProduct = shopValid && currentRate != null && tipHeight != null,
             current = current,
             currentUri = link?.uri,
             currentLinkFailed = link?.failed == true,

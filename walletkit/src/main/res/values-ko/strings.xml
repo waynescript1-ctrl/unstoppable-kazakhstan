@@ -2049,6 +2049,14 @@
     <string name="Zcash_Cashier_RateUnavailable">텡게 환율을 사용할 수 없습니다. 청구서에는 현재 환율이 필요합니다.</string>
     <string name="Zcash_Cashier_NoHeight">블록 높이를 기다리는 중입니다. 청구서 기한은 블록 단위로 계산됩니다.</string>
     <string name="Zcash_Cashier_Issue">주문 #%1$d 발행</string>
+    <string name="Zcash_Cashier_Products">상품</string>
+    <string name="Zcash_Cashier_ProductsDescription">상품을 누르면 그 가격으로 주문이 발행됩니다. 상품명은 메모가 아니라 고객 지갑에 표시되는 결제 요청 라벨에 들어갑니다.</string>
+    <string name="Zcash_Cashier_ProductSell">주문 발행</string>
+    <string name="Zcash_Cashier_ProductRemove">삭제</string>
+    <string name="Zcash_Cashier_ProductName">상품명</string>
+    <string name="Zcash_Cashier_ProductPrice">가격</string>
+    <string name="Zcash_Cashier_ProductAdd">상품 추가</string>
+    <string name="Zcash_Cashier_ProductInvalid">추가되지 않음: 목록에 없는 40자 이하의 이름과 0.01~100 000 000 ₸의 가격이 필요합니다.</string>
     <string name="Zcash_Cashier_Order">주문 #%1$d</string>
     <string name="Zcash_Cashier_NoLink">이 주소에는 메모를 넣을 수 없습니다</string>
     <string name="Zcash_Cashier_LinkCheckFailed">이 청구서의 링크가 이 주문 및 이 지갑 주소와 일치하지 않아 표시하지 않습니다.</string>

@@ -2061,6 +2061,14 @@
     <string name="Zcash_Cashier_RateUnavailable">Cotação do tenge indisponível. Uma fatura precisa de uma cotação atual.</string>
     <string name="Zcash_Cashier_NoHeight">Aguardando a altura do bloco. O prazo da fatura é contado em blocos.</string>
     <string name="Zcash_Cashier_Issue">Emitir pedido #%1$d</string>
+    <string name="Zcash_Cashier_Products">Produtos</string>
+    <string name="Zcash_Cashier_ProductsDescription">Toque em um produto para emitir o pedido pelo preço dele. O nome vai no rótulo da solicitação de pagamento, mostrado pela carteira do cliente, não no memo.</string>
+    <string name="Zcash_Cashier_ProductSell">Emitir um pedido</string>
+    <string name="Zcash_Cashier_ProductRemove">Remover</string>
+    <string name="Zcash_Cashier_ProductName">Nome do produto</string>
+    <string name="Zcash_Cashier_ProductPrice">Preço</string>
+    <string name="Zcash_Cashier_ProductAdd">Adicionar produto</string>
+    <string name="Zcash_Cashier_ProductInvalid">Não adicionado: informe um nome de até 40 caracteres que ainda não esteja na lista e um preço de 0,01 a 100 000 000 ₸.</string>
     <string name="Zcash_Cashier_Order">Pedido #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Este endereço não aceita memo</string>
     <string name="Zcash_Cashier_LinkCheckFailed">O link desta fatura não corresponde a este pedido e ao endereço desta carteira, por isso não é mostrado.</string>

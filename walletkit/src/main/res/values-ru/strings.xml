@@ -2069,6 +2069,14 @@
     <string name="Zcash_Cashier_RateUnavailable">Курс тенге недоступен. Для счёта нужен текущий курс.</string>
     <string name="Zcash_Cashier_NoHeight">Ждём высоту блока. Срок счёта считается в блоках.</string>
     <string name="Zcash_Cashier_Issue">Выставить счёт №%1$d</string>
+    <string name="Zcash_Cashier_Products">Товары</string>
+    <string name="Zcash_Cashier_ProductsDescription">Нажмите на товар, чтобы выставить заказ по его цене. Название попадёт в подпись запроса на оплату, которую видит кошелёк покупателя, а не в мемо.</string>
+    <string name="Zcash_Cashier_ProductSell">Выставить заказ</string>
+    <string name="Zcash_Cashier_ProductRemove">Удалить</string>
+    <string name="Zcash_Cashier_ProductName">Название товара</string>
+    <string name="Zcash_Cashier_ProductPrice">Цена</string>
+    <string name="Zcash_Cashier_ProductAdd">Добавить товар</string>
+    <string name="Zcash_Cashier_ProductInvalid">Не добавлено: нужно название до 40 символов, которого ещё нет в списке, и цена от 0,01 до 100 000 000 ₸.</string>
     <string name="Zcash_Cashier_Order">Заказ №%1$d</string>
     <string name="Zcash_Cashier_NoLink">К этому адресу нельзя приложить мемо</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Ссылка этого счёта не прошла проверку на адрес кошелька и заказ, поэтому не показана.</string>

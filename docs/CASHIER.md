@@ -40,6 +40,18 @@ Why this shape and not a new `ORDER|…` prefix:
 `OrderMemo.build` / `OrderMemo.parse` are the builder and parser; the vectors are in
 `walletkit-chain-zcash/src/test/resources/cashierVectors.json`.
 
+## Products
+
+Under the issue form the cashier keeps a short product list (up to 20): a name (1 to 40
+characters, no control characters and none that hide or reorder text) and a price in tenge
+(as typed amounts: 0.01 to 100 000 000 ₸). A tap on a product issues the next order at its price,
+exactly as typing the amount and pressing *Issue* does. The product's name goes into the payment
+request's **label** (`dukeni-almaty #42 · Шұбат 1 л`), which the customer's wallet shows, and is
+kept with the order for the cashier's list; it never goes into the **memo**, so the invoice memo
+and its matching are unchanged. The list is kept in the ledger file (`products`), and removed
+with the *Remove* button next to each product (`CashierProducts`, tests: `CashierProductTest`).
+The Z-report does not list the product (its columns are unchanged).
+
 ## Amounts and the rate
 
 - The cashier types tenge (up to 100 000 000 ₸, two decimals, `,` or `.`).

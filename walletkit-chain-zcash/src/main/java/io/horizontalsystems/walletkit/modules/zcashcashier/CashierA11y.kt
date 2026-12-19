@@ -27,7 +27,7 @@ object CashierA11y {
      * confirmation*, never *Paid*.
      */
     fun orderLabel(state: OrderState, kzt: String, zec: String, paid: String, words: Words): String {
-        val parts = listOf(words.order(state.order.number), kzt, zec, statusWord(state, words)) +
+        val parts = listOfNotNull(words.order(state.order.number), state.order.item, kzt, zec, statusWord(state, words)) +
             listOfNotNull(
                 words.unconfirmed.takeIf { state.payments.isNotEmpty() && !state.confirmed && !state.awaitingConfirmation },
                 words.late.takeIf { state.late },

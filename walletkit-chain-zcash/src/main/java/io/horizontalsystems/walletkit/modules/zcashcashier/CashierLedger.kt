@@ -27,6 +27,8 @@ data class ShopOrder(
     val issuedAt: Long,
     val expiresAt: Long,
     val issuedHeight: Long? = null,
+    /** The product it was issued for, if one was tapped; it goes into the label, not the memo. */
+    val item: String? = null,
 ) {
     val memo: String
         get() = OrderMemo.build(shop, code, number, amountKzt)
@@ -39,12 +41,14 @@ data class ShopOrder(
 /**
  * The cashier's book of one watch-only wallet: the shop's name as the memo carries it, the
  * number the next order gets, and the orders issued. Orders keep the shop they were issued for,
- * so renaming the shop does not break the matching of older orders.
+ * so renaming the shop does not break the matching of older orders. [products] is the shop's
+ * short product list.
  */
 data class CashierLedger(
     val shop: String = "",
     val nextNumber: Int = 1,
     val orders: List<ShopOrder> = emptyList(),
+    val products: List<CashierProduct> = emptyList(),
 ) {
     /**
      * A new order for [amountKzt] at [rateKztPerZec], numbered [nextNumber], with [code] as its
@@ -52,13 +56,20 @@ data class CashierLedger(
      * code is already taken, or when [tipHeight], the chain tip the wallet knows now, is not a
      * block height. The order may be paid at its rate in the [EXPIRY_BLOCKS] blocks after it.
      */
-    fun issue(amountKzt: BigDecimal, rateKztPerZec: BigDecimal, code: String, now: Long, tipHeight: Long): Pair<CashierLedger, ShopOrder>? {
+    fun issue(
+        amountKzt: BigDecimal,
+        rateKztPerZec: BigDecimal,
+        code: String,
+        now: Long,
+        tipHeight: Long,
+        item: String? = null,
+    ): Pair<CashierLedger, ShopOrder>? {
         val zec = CashierAmount.zecFor(amountKzt, rateKztPerZec)
         val valid = zec != null && Aq1DonationMemo.isCampaign(shop) && Aq1DonationMemo.isDonorCode(code) &&
             amountKzt.signum() > 0 && amountKzt <= CashierAmount.MAX_KZT && orders.none { it.code == code } &&
-            tipHeight > 0
+            tipHeight > 0 && (item == null || CashierProducts.name(item) == item)
         if (!valid || zec == null) return null
-        val order = ShopOrder(nextNumber, shop, code, amountKzt, rateKztPerZec, zec, now, now + TTL_SECONDS, tipHeight)
+        val order = ShopOrder(nextNumber, shop, code, amountKzt, rateKztPerZec, zec, now, now + TTL_SECONDS, tipHeight, item)
         return copy(nextNumber = nextNumber + 1, orders = orders + order) to order
     }
 
@@ -73,6 +84,13 @@ data class CashierLedger(
 
     /** The ledger as it is kept at [now]: orders older than [KEEP_SECONDS] dropped, unless [clockLooksAhead]. */
     fun pruneAt(now: Long): CashierLedger = if (clockLooksAhead(now)) this else prune(now - KEEP_SECONDS)
+
+    /** The ledger with a product added; null when the name or price is not valid, the name is taken or the list is full. */
+    fun withProduct(name: String, priceText: String): CashierLedger? =
+        CashierProducts.add(products, name, priceText)?.let { copy(products = it) }
+
+    /** The ledger without the product named [name]. */
+    fun withoutProduct(name: String): CashierLedger = copy(products = products.filterNot { it.name == name })
 
     /** The shop as typed, in the form the memo needs. */
     fun withShop(input: String): CashierLedger = copy(shop = Aq1DonationMemo.normalizeCampaign(input))
@@ -114,10 +132,21 @@ object CashierLedgerJson {
                     addProperty("issuedAt", order.issuedAt)
                     addProperty("expiresAt", order.expiresAt)
                     order.issuedHeight?.let { addProperty("issuedHeight", it) }
+                    order.item?.let { addProperty("item", it) }
                 }
             )
         }
         root.add("orders", orders)
+        val products = JsonArray()
+        ledger.products.forEach { product ->
+            products.add(
+                JsonObject().apply {
+                    addProperty("name", product.name)
+                    addProperty("priceKzt", product.priceKzt.toPlainString())
+                }
+            )
+        }
+        root.add("products", products)
         return root.toString()
     }
 
@@ -144,8 +173,14 @@ object CashierLedgerJson {
                         expiresAt = o.get("expiresAt").asLong,
                         // absent in a ledger saved before heights were kept
                         issuedHeight = o.get("issuedHeight")?.takeIf { !it.isJsonNull }?.asLong,
+                        item = o.get("item")?.takeIf { !it.isJsonNull }?.asString,
                     )
                 },
+                // absent in a ledger saved before products were kept
+                products = root.getAsJsonArray("products")?.map { element ->
+                    val p = element.asJsonObject
+                    CashierProduct(p.get("name").asString, BigDecimal(p.get("priceKzt").asString))
+                }.orEmpty().filter { CashierProducts.isValid(it) },
             )
         }
     } catch (e: RuntimeException) {

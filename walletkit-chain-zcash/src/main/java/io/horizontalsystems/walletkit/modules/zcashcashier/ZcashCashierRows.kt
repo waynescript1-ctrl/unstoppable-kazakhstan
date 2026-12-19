@@ -114,7 +114,7 @@ internal fun OrderRow(state: OrderState, selected: Boolean, onTap: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             subhead1_leah(stringResource(R.string.Zcash_Cashier_Order, order.number) + " · " + kzt)
-            caption_grey(zec)
+            caption_grey(listOfNotNull(order.item, zec).joinToString(" · "))
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             StatusLine(state)

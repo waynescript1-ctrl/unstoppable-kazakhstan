@@ -2061,6 +2061,14 @@
     <string name="Zcash_Cashier_RateUnavailable">Tenge-Kurs nicht verfügbar. Eine Rechnung braucht einen aktuellen Kurs.</string>
     <string name="Zcash_Cashier_NoHeight">Warte auf die Blockhöhe. Die Frist einer Rechnung zählt in Blöcken.</string>
     <string name="Zcash_Cashier_Issue">Bestellung #%1$d ausstellen</string>
+    <string name="Zcash_Cashier_Products">Produkte</string>
+    <string name="Zcash_Cashier_ProductsDescription">Tippe auf ein Produkt, um eine Bestellung zu seinem Preis auszustellen. Sein Name steht im Label der Zahlungsanforderung, das die Wallet des Kunden zeigt, nicht im Memo.</string>
+    <string name="Zcash_Cashier_ProductSell">Bestellung ausstellen</string>
+    <string name="Zcash_Cashier_ProductRemove">Entfernen</string>
+    <string name="Zcash_Cashier_ProductName">Produktname</string>
+    <string name="Zcash_Cashier_ProductPrice">Preis</string>
+    <string name="Zcash_Cashier_ProductAdd">Produkt hinzufügen</string>
+    <string name="Zcash_Cashier_ProductInvalid">Nicht hinzugefügt: nötig sind ein Name mit bis zu 40 Zeichen, der noch nicht in der Liste steht, und ein Preis von 0,01 bis 100 000 000 ₸.</string>
     <string name="Zcash_Cashier_Order">Bestellung #%1$d</string>
     <string name="Zcash_Cashier_NoLink">Diese Adresse kann kein Memo tragen</string>
     <string name="Zcash_Cashier_LinkCheckFailed">Der Link dieser Rechnung passt nicht zu dieser Bestellung und der Adresse dieser Wallet und wird daher nicht angezeigt.</string>

@@ -96,28 +96,31 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
             uiState = uiState,
             listState = listState,
             form = {
-                IssueForm(
+                // the typed amount, or a tapped product: one issue at a time either way
+                val onIssue: (CashierProduct?) -> Unit = { product ->
+                    issueEnabled = false
+                    scope.launch {
+                        try {
+                            if (viewModel.issue(product)) {
+                                // the keyboard would cover the new invoice's QR code
+                                focusManager.clearFocus()
+                                keyboard?.hide()
+                                listState.animateScrollToItem(CURRENT_INVOICE_ITEM)
+                            }
+                        } finally {
+                            issueEnabled = true
+                        }
+                    }
+                }
+                Forms(
                     uiState = uiState,
+                    voiceState = voiceState,
+                    issueEnabled = issueEnabled,
+                    onIssue = onIssue,
                     onShopChange = viewModel::onShopChange,
                     onAmountChange = viewModel::onAmountChange,
-                    voiceState = voiceState,
                     onAnnounceChange = viewModel::onAnnounceChange,
-                    issueEnabled = issueEnabled && uiState.canIssue,
-                    onIssue = {
-                        issueEnabled = false
-                        scope.launch {
-                            try {
-                                if (viewModel.issue()) {
-                                    // the keyboard would cover the new invoice's QR code
-                                    focusManager.clearFocus()
-                                    keyboard?.hide()
-                                    listState.animateScrollToItem(CURRENT_INVOICE_ITEM)
-                                }
-                            } finally {
-                                issueEnabled = true
-                            }
-                        }
-                    },
+                    onProduct = viewModel::onProduct,
                 )
             },
             exportTitle = exportTitle,
@@ -129,6 +132,37 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
             },
             onOrderTap = viewModel::onOrderTap,
             onLinkCheckChange = viewModel::onLinkCheckChange,
+        )
+    }
+}
+
+/** The issue form for a typed amount, then the product list. */
+@Composable
+private fun Forms(
+    uiState: ZcashCashierUiState,
+    voiceState: SpeakerState?,
+    issueEnabled: Boolean,
+    onIssue: (CashierProduct?) -> Unit,
+    onShopChange: (String) -> Unit,
+    onAmountChange: (String) -> Unit,
+    onAnnounceChange: (Boolean) -> Unit,
+    onProduct: (ProductAction) -> Boolean,
+) {
+    Column {
+        IssueForm(
+            uiState = uiState,
+            onShopChange = onShopChange,
+            onAmountChange = onAmountChange,
+            voiceState = voiceState,
+            onAnnounceChange = onAnnounceChange,
+            issueEnabled = issueEnabled && uiState.canIssue,
+            onIssue = { onIssue(null) },
+        )
+        ProductList(
+            products = uiState.products,
+            sellEnabled = issueEnabled && uiState.canIssueProduct,
+            onSell = onIssue,
+            onProduct = onProduct,
         )
     }
 }
@@ -286,7 +320,7 @@ private fun CurrentInvoice(state: OrderState, uri: String?, linkFailed: Boolean)
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         subhead1_leah(stringResource(R.string.Zcash_Cashier_Order, order.number) + " · " + formatKzt(order.amountKzt))
-        subhead2_grey(formatZec(order.amountZec))
+        subhead2_grey(listOfNotNull(order.item, formatZec(order.amountZec)).joinToString(" · "))
         StatusLine(state, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         if (uri == null) {
             caption_lucian(

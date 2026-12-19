@@ -150,12 +150,18 @@ with this document.
 |---|---|---|---|
 | 52 | Deleting a wallet deletes the cashier's files of it (the ledger, a crash's temporary file, every `.damaged` copy) and the voice switch of its shop when no other wallet's ledger uses that shop name. Exported CSV files (journal and Z-report) left in the app's cache are deleted at the next app start. | whoever gets the phone after the wallet was deleted | `CashierLedgerStoreTest.deletingAWalletRemovesItsLedgerItsLeftoversAndItsVoiceSwitch` *(new)*, `CashierLedgerStoreTest.theVoiceSwitchOfAShopAnotherWalletStillUsesIsKept` *(new)*, `MemoJournalCsvShareTest.exportsLeftFromAnEarlierRunAreDeletedAtStart` *(new)*. That the app calls them (`ZcashChainPlugin.clearAccountData` when an account is deleted, `ZcashChainPlugin.onAppStart`) is app code: not covered by tests. An export stays in the cache until the next start, while the receiving app may read it. |
 
-**Count:** 52 claims. 33 are checked by unit tests in full and 17 in part (claims 1, 8, 14, 19,
+### Cashier products
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 53 | A product's name goes only into the payment request's label and the order kept on the phone, never into the memo; the memo and the matching are those of a typed amount. A name is at most 40 characters with no control character and none that hides or reorders text; a product read from a tampered ledger file with an invalid name or price is dropped. | customer (a misleading label), whoever edits the ledger file | `CashierProductTest.aTappedProductIssuesAnOrderAtItsPriceWithItsNameInTheLabelNotTheMemo` *(new)*, `CashierProductTest.aProductNameIsTrimmedAndKeptShortAndPlain` *(new)*, `CashierProductTest.anOrderWithAnItemThatIsNoValidProductNameIsNotIssued` *(new)*, `CashierProductTest.aProductTamperedInTheFileIsDropped` *(new)*, `CashierProductTest.productsAreAddedWithAValidPriceAndADistinctName` *(new)*. The label is clear text in the QR and link, like the rest of the request (see *What the fork does not protect*). |
+
+**Count:** 53 claims. 34 are checked by unit tests in full and 17 in part (claims 1, 8, 14, 19,
 20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51 and 52: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
-expiry claim (50), the swapped-link claim (51) and the leftovers claim (52) came with their own
-tests.
+expiry claim (50), the swapped-link claim (51), the leftovers claim (52) and the products claim (53) came
+with their own tests.
 
 ## Not covered by tests
 
