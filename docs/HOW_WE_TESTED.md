@@ -34,14 +34,32 @@ As recorded in [README.md](../README.md) and [FORK_README.md](../FORK_README.md#
   with its QR, an order turning *Expired*, the list of payments without an order, and the
   Z-report export with its SHA-256.
 
+## Live testnet payments (emulator, 19 Dec 2026)
+
+The build on the emulator (debug, testnet, installed 19 Dec 14:50), on an ARM emulator; the
+cashier watched a testnet viewing key.
+
+- **Order #7**, 1 000 ₸ = 0.00323821 ZEC, paid from Unstoppable (Wallet 1) on the same emulator,
+  memo typed by hand: txid `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`. The cashier showed *Paid ✓*, block 4763011.
+- **Order #8**, 300 ₸ = 0.00097291 ZEC, paid from Zingo (another app, Wallet 2, sent through Nym
+  after one Nym timeout): txid `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`. Testnet blocks came fast and the order had expired by
+  blocks; the cashier showed *Paid ✓ · Paid after expiry* and a receipt citing the txid.
+- **Path step 2**: Unstoppable scanned the Ashyq Qor fund's ZIP-321 QR from the gallery; the
+  amount 0.002 and the memo `AQ1|auyl-mektep|115X5DVS|path live: one donation` were filled in,
+  and it sent txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`. In this test setup the fund's address belongs to the same testnet
+  wallet the cashier watches, so the cashier listed the payment under *Payments without an order*
+  as *Memo names another shop*; it was not counted as an order.
+- **Found live**: Pasting a `zcash:` link into the *Address* field of Send keeps only the address: the amount and the memo are dropped (upstream behaviour). Scanning the QR, with the camera or from the gallery, keeps them. A customer who pastes a cashier link must type the amount and the memo by hand, or the payment will not match the order.
+
+Screens and clips of these runs are kept on the laptop, not in the repository.
+
 ## What never ran
 
-- **A live testnet payment of a cashier invoice, end to end**: pay the QR from another wallet →
-  *Waiting for confirmation* → *Paid ✓* → its Z-report row. No txid of such a payment is recorded.
-  The receipt, the refund note and the confirmation count follow from that payment and were
-  therefore not seen on a device either.
-- The features added on 19 Dec after the emulator run (rate source line, shift check, public
-  address notice, receipt, customer display, fee hint, block line) were not run on the emulator.
+- The Z-report rows of the two paid orders above were not recorded; the refund note (an
+  overpaid order) was not seen on a device. No payment between two physical phones.
+- Of the features added on 19 Dec, only the receipt and the *Paid after expiry* mark were seen
+  in the live run; the rate source line, shift check, public address notice, customer display,
+  fee hint and block line were not checked on the emulator.
 - The talking cashier has not been heard on a device; TalkBack reading was not run on a device.
 - The midnight carry-over of an open order, a clock that jumped ahead, and a chain reorg were
   run only as unit tests.

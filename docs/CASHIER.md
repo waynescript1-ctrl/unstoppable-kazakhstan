@@ -522,9 +522,15 @@ customer; anyone who photographs the screen sees the same.
   an order is announced are unit-tested, the `TextToSpeech` calls are not.
 - On 19 Dec 2026 the cashier ran on an Android emulator with the testnet build and a fund's
   viewing key: sync, the rate, orders issued with their QR, an order turning *Expired*, payments
-  without an order, and the Z-report export with its SHA-256. A testnet payment of an invoice,
-  end to end (pay the QR → *Paid ✓* → Z-report row), is not recorded yet. No run on a physical
-  device is recorded.
+  without an order, and the Z-report export with its SHA-256. Later that day, with the build on
+  the emulator (installed 19 Dec 14:50), two invoices were paid on testnet: order #7 from
+  Unstoppable (txid `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`, *Paid ✓*, block 4763011) and order #8 from Zingo (txid
+  `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`, mined after the order had expired by blocks: *Paid ✓ · Paid after expiry*, with a
+  receipt citing the txid). A donation to the fund whose address belongs to the same testnet
+  wallet (txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`) was listed under *Payments without an order* as *Memo names another
+  shop*, not counted as an order. The Z-report rows of these orders were not recorded. No run on
+  a physical device is recorded.
+- Known limit (upstream Send screen): Pasting a `zcash:` link into the *Address* field of Send keeps only the address: the amount and the memo are dropped. Scanning the QR, with the camera or from the gallery, keeps them. A customer who pastes a cashier link must type the amount and the memo by hand, or the payment will not match the order.
 - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers.
   Their codes never collide in practice (40 random bits), but each Z-report covers only its own
   phone's orders.
