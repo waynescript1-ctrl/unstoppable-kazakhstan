@@ -43,9 +43,10 @@ enum class OrderStatus {
 }
 
 /**
- * An order with what was received for it. [paid] adds up every payment; [confirmed] when every
- * payment is mined; [late] when a payment came after the invoice expired, so its rate was
- * stale (see [CashierMatch.isLate]); [paidTwice] when more than one transaction paid it.
+ * An order with what was received for it. [paid] adds up every payment; [confirmed] when the
+ * payments that decide it are mined; [late] when a payment that decides it came after the invoice
+ * expired, so its rate was stale (see [CashierMatch.isLate]); [paidTwice] when more than one
+ * transaction paid it.
  */
 data class OrderState(
     val order: ShopOrder,
@@ -54,7 +55,15 @@ data class OrderState(
     val payments: List<OrderPayment>,
     val late: Boolean = false,
 ) {
-    val confirmed: Boolean get() = payments.isNotEmpty() && payments.all { it.confirmed }
+    /**
+     * The payments that decide the order are mined: once the mined ones alone reach the invoice
+     * ([coveredByMined]), those; otherwise every payment. A note still unmined next to mined
+     * payments that already paid the invoice is extra and cannot hold the order back.
+     */
+    val confirmed: Boolean get() = payments.isNotEmpty() && (coveredByMined || payments.all { it.confirmed })
+
+    /** The mined payments alone reach the invoice, within the tolerance of its rate of issue. */
+    val coveredByMined: Boolean get() = CashierMatch.covering(order, payments) != null
     /** More than one transaction paid it, and together they paid too much. */
     val paidTwice: Boolean get() = payments.size > 1 && status == OrderStatus.Overpaid
 
@@ -203,7 +212,23 @@ object CashierMatch {
             difference.signum() < 0 -> OrderStatus.Underpaid
             else -> OrderStatus.Overpaid
         }
-        return OrderState(order, status, paid, received, late = received.any { isLate(order, it, tipHeight) })
+        // once the mined payments reach the invoice, only they decide lateness: what came after is extra
+        val deciding = covering(order, received) ?: received
+        return OrderState(order, status, paid, received, late = deciding.any { isLate(order, it, tipHeight) })
+    }
+
+    /**
+     * The mined [payments] of [order] in block order, up to the one with which they reach the
+     * invoice (within the tolerance of its rate of issue); null while the mined payments do not
+     * reach it. Payments mined in the same block go by block time, then txid.
+     */
+    fun covering(order: ShopOrder, payments: List<OrderPayment>): List<OrderPayment>? {
+        val target = order.amountZec - CashierAmount.tolerance(order.rateKztPerZec)
+        val mined = payments.filter { it.confirmed }
+            .sortedWith(compareBy<OrderPayment>({ it.minedHeight ?: 0L }, { it.timestamp }, { it.txId }))
+        val sums = mined.runningFold(BigDecimal.ZERO) { acc, payment -> acc + payment.amount }.drop(1)
+        val count = sums.indexOfFirst { it >= target } + 1
+        return if (count > 0) mined.take(count) else null
     }
 
     /**

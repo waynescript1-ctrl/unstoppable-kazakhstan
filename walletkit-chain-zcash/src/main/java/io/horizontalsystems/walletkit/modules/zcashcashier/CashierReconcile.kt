@@ -32,8 +32,9 @@ object CashierReconcile {
         val to = CashierDay.end(date, zone)
         val today = seen.values.filter { it.timestamp in from until to }
         val paid = book.orders.filter { it.settled }
-        val (complete, missing) = paid.partition { state -> state.payments.all { it.txId in seen } }
-        val paidTx = complete.flatMap { state -> state.payments.map { it.txId } }.toSet()
+        // an extra note still unmined next to the mined payments that paid an order is not counted yet
+        val (complete, missing) = paid.partition { state -> state.payments.filter { it.confirmed }.all { it.txId in seen } }
+        val paidTx = complete.flatMap { state -> state.payments.filter { it.confirmed }.map { it.txId } }.toSet()
         val orderTx = book.orders.flatMap { state -> state.payments.map { it.txId } }.toSet()
         val forOrders = today.filter { it.txId in paidTx }
         val other = today.filter { it.txId !in orderTx }
