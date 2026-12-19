@@ -31,6 +31,9 @@ object CashierAmount {
             ?.takeIf { it.signum() > 0 && it <= MAX_KZT }
     }
 
+    /** Whether [kzt] is whole tiyn: at most two decimals once trailing zeros are dropped, as a typed amount. */
+    fun isTiyn(kzt: BigDecimal): Boolean = kzt.stripTrailingZeros().scale() <= 2
+
     /**
      * [kzt] in ZEC at [rateKztPerZec] (tenge for one ZEC), rounded up to the next zatoshi, so the
      * shop is never paid less than it asked because of rounding; null when the rate is not
@@ -78,9 +81,16 @@ object CashierAmount {
         else -> check(text, rateKztPerZec)
     }
 
-    /** Whether a product at [priceKzt] can be sold with a tip of [tipPercent]: its total is valid and not below [minKzt]. */
-    fun sellable(priceKzt: BigDecimal, tipPercent: Int, minKzt: BigDecimal?): Boolean =
-        CashierTip.total(priceKzt, tipPercent)?.let { minKzt == null || it >= minKzt } == true
+    /**
+     * Whether a product at [priceKzt] can be sold with a tip of [tipPercent]: its total is valid,
+     * not below [minKzt] and, at [rateKztPerZec] when known, worth at least one zatoshi, as a typed
+     * amount must be to be issued.
+     */
+    fun sellable(priceKzt: BigDecimal, tipPercent: Int, minKzt: BigDecimal?, rateKztPerZec: BigDecimal? = null): Boolean {
+        val total = CashierTip.total(priceKzt, tipPercent) ?: return false
+        val aboveMinimum = minKzt == null || total >= minKzt
+        return aboveMinimum && (rateKztPerZec == null || zecFor(total, rateKztPerZec) != null)
+    }
 
     /** What the typed amount allows, for the line under it. */
     enum class Check { Empty, Invalid, TooSmall, BelowMinimum, Ok }

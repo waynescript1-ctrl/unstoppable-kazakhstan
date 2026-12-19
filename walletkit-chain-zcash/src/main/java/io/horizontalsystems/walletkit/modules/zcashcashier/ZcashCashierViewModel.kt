@@ -36,7 +36,7 @@ data class ZcashCashierUiState(
     /** When the last price was priced (epoch seconds) and the tenge rate loaded (epoch ms): what the rate line tells. */
     val priceTime: Long?,
     val rateLoadedAtMs: Long?,
-    /** A refresh of the price may be asked now: at most one every [ZcashCashierViewModel.REFRESH_SECONDS]. */
+    /** A refresh of the price may be asked now: at most one every [CashierRefresh.SECONDS]. */
     val canRefresh: Boolean,
     /** What the shift check reads: the chain tip, the newest block with a time, the tenge rate, the sync. */
     val tipHeight: Long?,
@@ -326,11 +326,11 @@ class ZcashCashierViewModel(
     /**
      * Asks for a new price through the wallet's usual path (`MarketKitWrapper.refreshCoinPrices`:
      * the price server, and the National Bank only when its saved rate is older than 12 hours).
-     * No other server is asked; a tap within [REFRESH_SECONDS] of the last one does nothing.
+     * No other server is asked; a tap within [CashierRefresh.SECONDS] of the last one does nothing.
      */
     fun onRefreshRates() {
         val now = now()
-        if (now - refreshedAt in 0 until REFRESH_SECONDS) return
+        if (!CashierRefresh.allowed(now, refreshedAt)) return
         refreshedAt = now
         viewModelScope.launch(Dispatchers.IO) { App.marketKit.refreshCoinPrices(KZT) }
         emitState()
@@ -391,7 +391,7 @@ class ZcashCashierViewModel(
             rateKztPerZec = currentRate,
             priceTime = price?.timestamp,
             rateLoadedAtMs = App.marketKit.fallbackRateLoadedAt(KZT),
-            canRefresh = now - refreshedAt !in 0 until REFRESH_SECONDS,
+            canRefresh = CashierRefresh.allowed(now, refreshedAt),
             tipHeight = tipHeight,
             newestBlock = newestBlock,
             tengeRateUsable = App.marketKit.fiatRateUsable(KZT),
@@ -464,8 +464,6 @@ class ZcashCashierViewModel(
     }
 
     companion object {
-        /** The shortest time between two refreshes the cashier asks for. */
-        const val REFRESH_SECONDS = 30L
         private const val KZT = "KZT"
         private const val TAG = "zcash-cashier"
         private const val TICK_MS = 15_000L
