@@ -17,7 +17,7 @@ Proven, each by the test or recorded run named:
 - The same day gives the same Z-report bytes and SHA-256, no memo text reaches it, and no cell starts a spreadsheet formula (`CashierZReportTest`).
 - The memo journal and the cashier open no network connection, and memo and rate code log only fixed text (`PrivacyRulesTest`).
 - Release builds ignore the testnet switch (`./gradlew :app:checkReleaseHasNoTestnetSwitch`).
-- Two live testnet payments of cashier invoices, with the build on the emulator (ARM, debug, testnet, installed 19 Dec 14:50): order #7 (1 000 ₸ = 0.00323821 ZEC) paid from Unstoppable, txid `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`, turned *Paid ✓* in block 4763011; order #8 (300 ₸ = 0.00097291 ZEC) paid from Zingo, txid `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`, turned *Paid ✓ · Paid after expiry* with a receipt citing the txid ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)).
+- Three live testnet payments of cashier invoices on the ARM emulator. With the build installed 19 Dec 14:50 (debug, testnet): order #7 (1 000 ₸ = 0.00323821 ZEC) paid from Unstoppable, txid `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`, turned *Paid ✓* in block 4763011; order #8 (300 ₸ = 0.00097291 ZEC) paid from Zingo, txid `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`, turned *Paid ✓ · Paid after expiry* with a receipt citing the txid. With the rc4 APK, order #9 (200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`) was paid with the rc4 APK by pasting its link into Send, which filled the amount and the memo: txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`, *Paid ✓* in block 4763123 ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)).
 - On an ARM emulator with the testnet build and the fund's viewing key: sync, the rate, an order issued with its QR, the order turning *Expired*, and the Z-report export with its SHA-256 ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#emulator-runs-arm-emulator-debug-build)).
 
 Not proven:
@@ -25,7 +25,7 @@ Not proven:
 - The Z-report rows of the two paid orders were not recorded; the payments were made on an emulator, not between two phones.
 - Not run on a physical phone; the talking cashier has not been heard on a device.
 - Keep-screen-on, the remainder QR and the bilingual customer display are not covered by tests as drawn on screen: only the text they carry is (`CashierCustomerDisplayTest`, `CashierRemainderTest`); Compose drawing is not unit-tested.
-- Of the features added on 19 Dec, only the receipt and the *Paid after expiry* mark were seen on the emulator (live run above); the rest (rate source line, shift check, customer display and later) were not checked there.
+- Of the features added on 19 Dec, only the receipt, the *Paid after expiry* mark and the pasted-link fill were seen on the emulator (live run above); the rest (rate source line, shift check, customer display and later) were not checked there.
 - Addresses inside a link are checked by the Zcash SDK on the Send screen, which the JVM tests do not run (11 zip321-kit vectors whose address is written correctly but is not a valid address of the right network pass the URI parser).
 
 ### How to verify our claims
@@ -51,7 +51,7 @@ shasum -a 256 unstoppable-kazakhstan-debug-testnet.apk                          
 5. Under *Products*, add `Шұбат 1 л` at price `1500` (*Add product*), then tap it: the amount shows `≈ … ZEC`, order #1 gets its QR, and *Show to customer* turns the screen to the buyer.
 6. Leave the order unpaid: it shows *Waiting*, then *Expired* 12 blocks later.
 7. Paste the order's link into *Check a payment link* with its amount changed: the warning turns red.
-8. Pay the QR from another testnet wallet by scanning it or pasting its link into Send: the order turns *Waiting for confirmation*, then *Paid ✓*. This was done on the emulator for orders #7 and #8 (txids in *What is proven*).
+8. Pay the QR from another testnet wallet by scanning it or pasting its link into Send: the order turns *Waiting for confirmation*, then *Paid ✓*. This was done on the emulator for orders #7, #8 and #9; #9 by pasting its link (txids in *What is proven*).
 
 rc4 is commit `5693d9d41` (156 485 069 bytes); it holds everything this README describes up to that commit, the pasted-link fix included.
 
@@ -117,7 +117,7 @@ Code paths are under `walletkit-chain-zcash/src/main/java/io/horizontalsystems/w
 | Z-report | Cashier: share icon of the day's summary → `z-report-<shop>-<date>.csv` and its SHA-256 | `CashierZReport.kt`, `modules/zcashmemojournal/MemoJournalCsvShare.kt` | `CashierZReportTest`, `MemoJournalCsvShareTest` |
 | The cashier cannot spend | only a wallet made from a viewing key has the Cashier entry | `CashierGate.kt` | `CashierCannotSpendTest` |
 
-What ran: the JVM tests above; on the emulator with the testnet build and the Ashyq Qor fund's viewing key, sync, the rate, orders issued with their QR, an order turning *Expired*, the list of payments without an order, and the Z-report export with its SHA-256 (19 Dec 2026). Live testnet payments on the emulator: order #7 paid from Unstoppable (`29e605fd…`, *Paid ✓*, block 4763011) and order #8 paid from Zingo after it had expired by blocks (`7001c619…`, *Paid ✓ · Paid after expiry*, receipt); details in [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026). The Z-report rows of these orders were not recorded. Block-height expiry and the link check are covered by unit tests only.
+What ran: the JVM tests above; on the emulator with the testnet build and the Ashyq Qor fund's viewing key, sync, the rate, orders issued with their QR, an order turning *Expired*, the list of payments without an order, and the Z-report export with its SHA-256 (19 Dec 2026). Live testnet payments on the emulator: order #7 paid from Unstoppable (`29e605fd…`, *Paid ✓*, block 4763011) and order #8 paid from Zingo after it had expired by blocks (`7001c619…`, *Paid ✓ · Paid after expiry*, receipt), and with the rc4 APK order #9 paid by pasting its link into Send (`9ae84df8…`, *Paid ✓*, block 4763123); details in [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026). The Z-report rows of these orders were not recorded. Block-height expiry and the link check are covered by unit tests only.
 
 ## Part of a pipeline
 
@@ -231,7 +231,7 @@ Manual steps (what you should see):
 **Known issues**
 
 - Verified on the Android emulator (debug build; screenshots and recordings in [FORK_README.md](FORK_README.md#screenshots-android-emulator-debug-build-empty-wallet)): Kazakh interface, tenge, payment and donation requests, a request from a watch-only wallet, the supply cap, and the memo journal (list, search, kind filter, campaign filter, CSV export and its hash, tap to copy) on the fund's testnet transactions. Covered by unit tests only, not by a recorded emulator run: TalkBack reading, leaving out expired transactions, the check-symbol hint of donor search.
-- Fixed after the live run: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a scanned one does; on the emulator it had kept only the address (upstream behaviour). A link the strict parser refuses still fills nothing (`PastedPaymentLinkTest`). Changing the recipient from the send screen itself still takes only the address of a link.
+- Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a scanned one does; on the emulator it had kept only the address (upstream behaviour). With the rc4 APK, pasting order #9's link filled both and the order turned *Paid ✓* (txid `9ae84df8…`, block 4763123). A link the strict parser refuses still fills nothing (`PastedPaymentLinkTest`). Changing the recipient from the send screen itself still takes only the address of a link.
 - The memo journal reads the newest 1000 transactions (`MemoJournal.MAX_ENTRIES`).
 - Tenge prices depend on the National Bank of Kazakhstan rate; if it cannot be loaded, or the last rate was loaded more than 3 days ago, prices in ₸ are missing, a note under the balance says so and the cashier issues no tenge invoice.
 - The testnet switch exists only in debug builds; the published APKs are debug-signed.
