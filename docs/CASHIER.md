@@ -177,7 +177,8 @@ not ask for. Tests: `CashierTipTest`.
   current invoice shows no QR, link, Copy or Share until the height is known (it says it waits
   for the block height). Once the tip is known, blocks decide again. A payment is still judged by
   its block once mined, and never called late while the tip is unknown. Orders saved before heights were
-  kept (no `issuedHeight` in the file) keep the old 15-minute clock rule. The clock still decides
+  kept (no `issuedHeight` in the file) keep the old 15-minute clock rule, lateness included: a
+  payment mined with a block time after `expiresAt` is late (`CashierLegacyOrderLateTest`). The clock still decides
   which day's book an order is on (the day runs from local midnight on the phone), and an unpaid
   order still open by blocks stays on today's book whatever the clock says.
 - **Blocks on the order row** (`CashierBlocks`): a waiting order says *blocks left: about 7
@@ -229,6 +230,16 @@ after it appears on both days' reports with all its payments.
   the outgoing and older rows would push an order's payment out, and a day's Z-report exported
   again later would change (`CashierJournal`, tests: `CashierJournalTest`). The memo journal
   screen keeps its 1 000-row limit.
+- A note of **0 ZEC** with an order's memo is no payment of it. The memo is on the QR, and such
+  a note costs only a fee to send; it changes nothing: the order is not *Underpaid, 0 received*
+  and still expires, a real payment is not held back until the note is mined nor called paid in
+  parts, and the note does not make the order late (tests: `CashierZeroValueNoteTest`). The 0
+  share of a payment naming several orders with unknown outputs still flags the order as paid
+  together (see below). Known limit: a note of a few zatoshi is a payment. Sent with an unpaid
+  order's memo, it makes the order *Underpaid* (with a remainder link for the rest); sent next to
+  a full payment and left unmined, it keeps the order *Waiting for confirmation* until it is mined
+  or expires; mined after the expiry height, it marks the order late. Nothing is lost, the
+  cashier only waits.
 - A payment pays the order with **the same shop and code**. Codes are compared in the normalized
   form, so `7kq2-m9xd-f` pays `7KQ2M9XD`.
 - *Paid* when what came in is within half a tenge of the invoice at the rate of issue, and never
@@ -349,7 +360,17 @@ chat, sends the customer's money elsewhere. Two checks (`CashierLinkCheck`, test
   - *this wallet's address is not ready yet, so the link cannot be checked* while the wallet has
     not given its address yet: still refused, only not called another address
     (`CashierLinkCheckTest.withoutAnAddressOfItsOwnTheCashierPassesNoLink`);
-  - only an exact match says *order #n as issued*.
+  - only an exact match says *order #n as issued*; a link asking exactly what an *Underpaid*
+    order still misses, with that order's memo, says *the remainder of order #n* (see the
+    remainder above).
+
+  What is compared is the address, the amount and the memo; the label and the message are text
+  for people and change nothing that is paid, so they are not compared. The same invoice written
+  another way ZIP-321 allows still passes (an amount with leading or trailing zeros, parameter
+  names in capitals, the address in an `address=` parameter, the memo padded with NULs to the
+  whole 512-byte field); the order's code with any other memo text (a trailing space, another
+  note, the shop in capitals) is a changed invoice; a parameter given twice, a ninth decimal, a
+  line break or a space inside the link makes it no link (`CashierLinkEdgeTest`).
 
 Limits: the cashier's own address is the wallet's receive address, which is the same on every
 invoice, so an older link of this wallet passes; only the orders kept on the phone (35 days) can
