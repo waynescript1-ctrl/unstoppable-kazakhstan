@@ -2038,4 +2038,5 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 du dernier export</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Campagne : %1$s</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">Le symbole de contrôle ne correspond pas</string>
 </resources>

@@ -621,6 +621,7 @@
     <string name="Send_DialogMemoHint">Жазба</string>
     <string name="Zcash_MemoJournal_ExportHash">Соңғы экспорттың SHA-256 хэші</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Науқан: %1$s</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">Бақылау таңбасы сәйкес емес</string>
     <string name="CoinAnalytics_ActiveAddresses">Күнделікті белсенді мекенжайлар</string>
     <string name="CoinAnalytics_ActiveAddressesRank">Белсенді мекенжайлар рейтингі</string>
     <string name="CoinAnalytics_ActiveAddressesRank_Description">Токендер олармен транзакция жасайтын бірегей мекенжайлар саны бойынша рейтингке қойылған.</string>

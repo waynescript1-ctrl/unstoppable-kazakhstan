@@ -48,6 +48,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.ButtonSecondaryToggl
 import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
 import io.horizontalsystems.walletkit.ui.compose.components.ListEmptyView
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
+import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
 import io.horizontalsystems.walletkit.ui.compose.components.captionSB_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
@@ -91,6 +92,14 @@ internal fun ZcashMemoJournalScreen(navigation: HSNavigation, viewModel: ZcashMe
                     exportTitle = exportTitle,
                 )
                 HsDivider()
+                if (JournalLayout.of(uiState).checkSymbolHint) {
+                    caption_lucian(
+                        text = stringResource(R.string.Zcash_MemoJournal_CheckSymbolMismatch),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 JournalList(uiState, viewModel::onCampaignTap, viewModel::onCampaignClear)
             }
             BottomSearchBar(

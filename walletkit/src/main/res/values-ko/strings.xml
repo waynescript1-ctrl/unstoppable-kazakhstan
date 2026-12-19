@@ -2029,4 +2029,5 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">마지막 내보내기의 SHA-256</string>
     <string name="Zcash_MemoJournal_CampaignFilter">캠페인: %1$s</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">검사 기호가 일치하지 않습니다</string>
 </resources>

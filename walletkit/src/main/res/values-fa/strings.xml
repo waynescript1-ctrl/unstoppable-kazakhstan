@@ -2024,4 +2024,5 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 آخرین خروجی</string>
     <string name="Zcash_MemoJournal_CampaignFilter">کمپین: %1$s</string>
+    <string name="Zcash_MemoJournal_CheckSymbolMismatch">نماد کنترلی مطابقت ندارد</string>
 </resources>
