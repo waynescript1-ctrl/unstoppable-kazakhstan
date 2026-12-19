@@ -29,7 +29,8 @@ class CashierZReportShareTextTest {
         var count = 0
         csv.forEachIndexed { i, c ->
             if (c == '"') quoted = !quoted
-            if (!quoted && c == '\n' && i > 0 && csv[i - 1] == '\r') count++
+            val endsRecord = c == '\n' && i > 0 && csv[i - 1] == '\r'
+            if (!quoted && endsRecord) count++
         }
         return count - 1
     }
