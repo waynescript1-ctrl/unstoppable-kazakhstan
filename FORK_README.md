@@ -11,25 +11,27 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 | Feature | Why for Kazakhstan |
 |---|---|
 | Kazakh interface for the whole app: all 1812 strings in `values-kk`, language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
-| Tenge (KZT, ₸) as base currency, with the National Bank of Kazakhstan rate as a fallback | A shop or a donor thinks in tenge, not dollars. |
-| Zcash payment request on Receive: amount, memo (up to 512 bytes, live byte counter) and label, encoded as a ZIP-321 link and QR | A shop or a fund can issue "pay 0.05 ZEC, memo = order number" and match the shielded payment by memo. |
+| Tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as a fallback | A shop or a donor thinks in tenge, not dollars. |
+| Zcash payment request on Receive: amount (up to the 21 000 000 ZEC supply), memo (up to 512 bytes, live byte counter) and label, encoded as a ZIP-321 link and QR; Confirm stays grey for a request that cannot be built | A shop or a fund can issue "pay 0.05 ZEC, memo = order number" and match the shielded payment by memo. |
 | Fund campaign field in the payment request: builds an AQ1 donation memo with a fresh donor code | A donor gives to a named campaign and later finds the gift in the fund's public journal by a code that says nothing about them. |
-| Memo journal for watch-only Zcash wallets: all memos, filter by kind, totals per campaign, CSV export, tap to copy | Anyone with the fund's public viewing key checks what came in and what went out, without trusting the fund's own report. |
+| Memo journal for watch-only Zcash wallets: all memos, search by memo text, txid or the donor code as the receipt writes it, filter by kind, totals per campaign, CSV export, tap to copy | Anyone with the fund's public viewing key checks what came in and what went out, without trusting the fund's own report. |
 | Donation requests from a watch-only Zcash wallet: Set Amount, memo, Fund campaign and label on Receive of a wallet that holds only the Unified Full Viewing Key | A fund keeps its spending key offline and still issues campaign requests from the phone that watches the donations arrive. |
 | Memo journal campaign rows: count, received and spent of each campaign; a tap narrows the journal to that campaign, a chip clears it | A donor, a volunteer or an auditor sees one campaign's money in and out on one screen. |
 | SHA-256 of every journal CSV export, in the journal header and as the share text (`sha256sum` line) | Two auditors who export the same rows compare one hash instead of two spreadsheets. |
+| AQ1 parser checked against the 72 shared vectors of the fund's reference parser and the 46 shared donor-search vectors, also checked by the Zingo fork | The fund, this wallet and the Zingo fork read every memo and every donor code the same way. |
+| TalkBack support in the memo journal and Set Amount: each row read as one sentence, errors announced, 48 dp touch targets | Donors and auditors who use a screen reader check the same journal. |
 
 The memo is the point for the Ashyq Qor fund: donations carry `AQ1|<campaign>|<donor_code>` (format in the Ashyq Qor `CONTRACT.md`), and the fund's page produces the same ZIP-321 link. A donor can scan it with this wallet or paste the link, and the memo reaches the fund unchanged. Any shop can use the same flow with its own order number.
 
 ## How to try each feature
 
-Build: `./gradlew :app:assembleBaseDebug` (run it from a path without non-ASCII characters).
+Build: `./gradlew :app:assembleBaseDebug` (see [Build](#build)).
 
 1. **Kazakh:** Settings > Appearance > Language > Қазақша. Every screen switches to Kazakh: balance, send, receive, swap, market, WalletConnect, settings, security and backup.
 2. **Tenge:** Settings > Appearance > Base Currency > KZT. Prices appear in ₸ after the first rate download (needs internet).
-3. **Payment request:** Balance > ZEC > Receive > Shielded > Set Amount. Enter amount, memo, optional label > Confirm. The QR and the Copy/Share link become `zcash:<address>?amount=...&memo=...&label=...` (memo base64url as ZIP-321 requires). A transparent address asks for the label only (no memos there).
+3. **Payment request:** Balance > ZEC > Receive > Shielded > Set Amount. Enter amount, memo, optional label > Confirm. The QR and the Copy/Share link become `zcash:<address>?amount=...&memo=...&label=...` (memo base64url as ZIP-321 requires). A transparent address asks for the label only (no memos there). Above 21 000 000 ZEC the Confirm button stays grey.
 4. **Donation request:** in the same dialog type a campaign, for example `baspana-almaty`. The dialog shows the new donor code (`E90Q-WA2D-Q` style) and the memo becomes `AQ1|baspana-almaty|E90QWA2D|<note>`; the byte counter counts the whole memo.
-5. **Memo journal:** build with `-PzcashTestnet=true`, add a watch-only Zcash wallet from the public fund viewing key (`infra/fund.ufvk.txt` in the Ashyq Qor repository, birthday 4752783), then Balance > ZEC > Memo journal. Tap the kind button to cycle All, Donations, Votes and Spends; the share button exports CSV; a tap on a row copies its donor code, or the txid when it has none.
+5. **Memo journal:** build with `-PzcashTestnet=true`, add a watch-only Zcash wallet from the public fund viewing key (`infra/fund.ufvk.txt` in the Ashyq Qor repository, birthday 4752783), then Balance > ZEC > Memo journal. Type a donor code in the search field (`E90Q-WA2D-Q`, or one group of four); tap the kind button to cycle All, Donations, Votes and Spends; the share button exports CSV; a tap on a row copies its donor code, or the txid when it has none.
 6. **Donation request from a watch-only wallet:** add a Watch Wallet from a Unified Full Viewing Key (Manage Wallets, then Watch Wallet), open ZEC > Receive Address > Set Amount. Enter a Fund campaign (for example `baspana-almaty`): the memo becomes `AQ1|baspana-almaty|<donor code>|<note>` and the donor code is shown under the field. Other watch wallets show the plain address as before.
 7. **Campaign filter:** in the Memo journal, tap a row under "By campaign". The list, the totals and the CSV export keep only that campaign, incoming and outgoing; tap the row again or the chip above the list to clear it. With the Spends filter a campaign row counts the spends shown and reads only "Spent …", with no "0 ZEC" received beside it.
 8. **Export hash:** in the Memo journal, tap the share icon. The share text is `<sha256>  memo-journal-<date>.csv`, and the journal header shows "SHA-256 of the last export" with the first and last 8 digits; tap it to copy all 64. `sha256sum -c` on a computer checks the received file against that line.
@@ -59,7 +61,7 @@ Memo journal, debug build with `-PzcashTestnet=true`, watch-only wallet from the
 | Search "QMG4": one donor's donation and vote, 0.0601 ZEC | [14](docs/kazakhstan-edition/14_memo_journal_search.png) |
 | Screen recording, 30 s | [memo-journal-emulator.mp4](docs/kazakhstan-edition/video/memo-journal-emulator.mp4) |
 
-Journal tools and the donation request, same debug testnet build on the Android emulator, filmed on 18 Dec 2026; the journal now lists the fund's outgoing transactions as well:
+Journal tools and the donation request, same debug testnet build on the Android emulator, filmed on 18 Dec 2026; the journal lists the fund's outgoing transactions as well:
 
 | Screen | File |
 |---|---|
@@ -78,7 +80,7 @@ Journal tools and the donation request, same debug testnet build on the Android 
 | 19 Dec: export share sheet with `memo-journal-2026-12-18.csv`; behind it the header with "SHA-256 of the last export" `f1a8281b…f7281293`, the same hash as screen 25 for the same rows | [38](docs/kazakhstan-edition/38_memo_journal_export_sheet_hash.png) |
 | Screen recording, 28 s: All, Donations, Votes, Spends, All | [journal-tools-emulator.mp4](docs/kazakhstan-edition/video/journal-tools-emulator.mp4) |
 
-Kazakh interface, same debug testnet build on the Android emulator, filmed on 19 Dec 2026 after the full translation; screens 26–33 showed English before it:
+Kazakh interface, same debug testnet build on the Android emulator, filmed on 19 Dec 2026 with the full translation:
 
 | Screen | File |
 |---|---|
@@ -146,13 +148,13 @@ Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 794 tests, `
 - `Aq1DonationMemoRoundTripTest`: 3 tests (memos built on Receive read back by the journal parser)
 - `ZcashNetworkSelectorTest`: 3 tests (testnet only in a debug build with the switch on; mainnet otherwise, and release builds ignore the switch)
 
-Three behaviours were settled during the emulator runs: the tenge rate loads when the app starts, not only on a manual refresh; the memo and label fields keep keyboard focus while typing; and the memo journal opened while the wallet is still starting waits for it (`JournalSourceTest`).
+The tenge rate loads when the app starts, not only on a manual refresh; the memo and label fields keep keyboard focus while typing; and the memo journal opened while the wallet is still starting waits for it (`JournalSourceTest`).
 
 ## Design notes
 
 - Tenge prices use the National Bank of Kazakhstan USD rate as a display fallback; sending and swapping never depend on it.
 - Historical fiat values in tenge convert prices from the last 24 hours only, so an old transaction never shows a tenge value computed at today's rate.
-- The tenge rate loader retries after 5 s, 30 s and 2 min and keeps the last good rate for 12 hours.
+- The tenge rate loader retries after 5 s, 30 s and 2 min and keeps the last good rate for 12 hours. A rate list with a zero quant is refused, and the last good rate stays.
 - Tenge amounts are written as in Kazakhstan, with the sign after the number: `12 461 ₸`, `1,43 млрд ₸`. The number follows the app language (in Kazakh: decimal comma, groups split by a no-break space), and no-break spaces keep the number, the word and the sign on one line. The fiat amount typed in Send follows the same rule: `5000 ₸` as it is typed, with the cursor kept inside the digits.
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver: from NU8, ZIP 219 closes Sapling deposits, and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal reads the newest 1000 transactions, incoming and outgoing (`MemoJournal.MAX_ENTRIES`).
@@ -171,29 +173,29 @@ Code: `walletkit/.../core/utils/` (`ZcashRequestUri`, `Aq1DonationMemo`, `Reques
 
 ## Memo journal (watch-only Zcash)
 
-A wallet created from a Unified Full Viewing Key shows a **Memo journal** row on the ZEC balance page. The screen lists the wallet's shielded transactions, incoming and outgoing, with amount, date, confirmations and **all** memos (upstream kept only the first memo of a transaction). A search field filters by memo text, donor code or txid, and a switch keeps all rows, donations, votes or spends; the header shows the count and the sum of the rows currently visible, received and sent apart.
+A wallet created from a Unified Full Viewing Key shows a **Memo journal** row on the ZEC balance page. The screen lists the wallet's shielded transactions, incoming and outgoing, with amount, date, confirmations and **all** memos (upstream kept only the first memo of a transaction); transactions that expired unmined are left out. A search field filters by memo text, donor code or txid, and a switch keeps all rows, donations, votes or spends; the header shows the count and the sum of the rows currently visible, received and sent apart. The search stays in place when the wallet reloads or the app process is restored.
 
 **By campaign** lists each AQ1 campaign among the visible rows: how many of them it has, what it received and what it spent, each amount shown only when it is not zero. A tap on a campaign narrows the journal to it (rows of both directions, together with the switch and the search); a chip above the list names the campaign and clears it.
 
-**Export CSV** writes the visible rows (RFC 4180, UTF-8 with BOM, formula-like memos neutralized) and computes SHA-256 of the exact bytes written. The share sheet text is the `sha256sum` line of the file, and the journal header shows the hash of the last export (tap copies it), so two exports of the same rows can be compared by hash.
+**Export CSV** writes the visible rows and computes SHA-256 of the exact bytes written. The share sheet text is the `sha256sum` line of the file, and the journal header shows the hash of the last export (tap copies it), so two exports of the same rows can be compared by hash.
 
 The wallet that watches the journal also issues the requests: Receive of a watch-only Zcash wallet has Set Amount with the Fund campaign field, since a ZIP-321 request is built from a receive address and needs no spending key.
 
-Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and spend variants of `docs/ZIP_DRAFT_PUBLIC_FUND_MEMOS.md`, summed up in [`docs/AQ1.md`](docs/AQ1.md)) get a badge (Donation, Vote, Anchor, Spend) with the parsed fields; any other memo is shown as plain text. The parser follows the reading rules of the draft: tolerant to case, spaces and `I/L/O` in donor codes, optional check symbol, 512-byte limit, invisible and control characters removed for display. Empty, broken or oversize memos never crash it.
+Memos in the Ashyq Qor format (`AQ1|slug|CODE|note`, and the vote, anchor and spend variants of the Ashyq Qor draft `docs/ZIP_DRAFT_PUBLIC_FUND_MEMOS.md`, summed up in [`docs/AQ1.md`](docs/AQ1.md)) get a badge (Donation, Vote, Anchor, Spend) with the parsed fields; any other memo is shown as plain text. The parser follows the reading rules of the draft: tolerant to case, spaces and `I/L/O` in donor codes, optional check symbol, 512-byte limit, invisible and control characters removed for display. Empty, broken or oversize memos never crash it.
 
 - **Direction rule.** Anyone can send the fund a transaction with any memo, but only the spending key creates an outgoing one. So donations and votes count on incoming rows only, spends and proposal anchors on outgoing rows only. A fund memo on the other direction counts as nothing: the row shows its text as plain text with the note "Not counted: wrong direction". An outgoing row's amount is everything that left the account, fee included; a transaction the account sends only to itself (an anchor) counts as its fee.
 - **Kind filter.** One button cycles All, Donations, Votes and Spends. It combines with the search, and the totals, the campaign rows and the CSV export follow the rows on screen.
-- **Campaign totals.** A "By campaign" block groups the visible rows by AQ1 slug: the rows shown, the sum received and, when the fund spent from the campaign, "Spent" with the outgoing sum. Campaigns are sorted by the sum received, then the sum spent.
+- **Campaign totals.** Campaigns in "By campaign" are sorted by the sum received, then the sum spent.
 - **Several AQ1 memos in one transaction.** The row lists every memo with its own badge. Its amount counts once, under the campaign of its first fund memo, so the campaign sums add up to the journal totals; the CSV `campaign` column names every campaign of the row, separated by `;`.
 - **Parity with the fund's parser.** `FundMemoParityTest` checks AQ1 edge cases (leading and trailing NUL bytes, control and non-ASCII whitespace around donor codes, vote and anchor fields) against the results of the fund's reference Python parser. The same 72 reference vectors, written from that parser by `scripts/aq1-vectors/generate.py` of the Zingo fork, are checked by the Kotlin parser of this fork (`Aq1ReferenceVectorsTest`) and the TypeScript parser of the Zingo fork; for the one vector whose slug ends in a newline (`fund\n`) the Kotlin parser applies the slug rule of `docs/AQ1.md` and reads plain text, and the test names that vector.
-- **CSV export.** The share button writes the visible rows to `memo-journal-<date>.csv` in the app cache and opens the Android share sheet. Columns: `txid, date, direction, amount_zec, type, campaign, donor_code, memo`; `campaign` lists every campaign of the row, separated by `;`; `date` is ISO 8601 UTC, `direction` is `in` or `out`, `type` is donation, vote, spend, anchor, text, none or other (a fund memo on the wrong direction). The file follows RFC 4180: CRLF line ends, fields with a comma, quote or line break quoted, quotes doubled. A memo that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading `'`, so a spreadsheet never runs it as a formula. The file starts with a UTF-8 BOM, so spreadsheet apps read Kazakh and Russian text correctly.
+- **CSV export.** The share button writes the visible rows to `memo-journal-<date>.csv` in the app cache and opens the Android share sheet. Columns: `txid, date, direction, amount_zec, type, campaign, donor_code, memo`; `date` is ISO 8601 UTC, `direction` is `in` or `out`, `type` is donation, vote, spend, anchor, text, none or other (a fund memo on the wrong direction). The file follows RFC 4180: CRLF line ends, fields with a comma, quote or line break quoted, quotes doubled. A memo that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading `'`, so a spreadsheet never runs it as a formula. The file starts with a UTF-8 BOM, so spreadsheet apps read Kazakh and Russian text correctly.
 - **Find my donation.** The search takes the donor code as the receipt writes it (`E90Q-WA2D-Q`), typed or pasted: case, spaces and dashes do not matter, the check symbol may be left out, `I`, `L` and `O` read as `1`, `1` and `0`, and a group of four is enough. The donation rows of that code, and the donor's votes, stay in the list. When the check symbol does not match the code, a red line under the filter bar says "Check symbol does not match". The same 46 donor-search vectors (`donorSearchVectors.json`) are checked by both forks.
 - **Tap to copy.** A tap or long press on a row copies its donor code (the txid when the row has none) and shows "Copied".
 - **Accessibility.** TalkBack reads each journal row as one sentence ("Donation, baspana-almaty, 7KQ2M9XD, Received 0.05 ZEC, 3 confirmations") with its copy action named, campaign rows say whether they are selected, the type filter names itself and its value, the check symbol hint and the errors of Set Amount are read out as they appear, and small controls keep 48 dp touch targets.
 
 Code: `walletkit-chain-zcash/.../modules/zcashmemojournal/` (`FundMemo` parser, `MemoDirection` rule, `MemoJournal` filter and totals with `CampaignShares`, `DonorCodeQuery`, `JournalA11y`, `MemoJournalCsv`, `MemoJournalExport` hash, `JournalLayout`, view model, screen). Tests (`:walletkit-chain-zcash:testDebugUnitTest`): `FundMemoTest`, `FundMemoParityTest`, `MemoJournalTest`, `DonorCodeQueryTest`, `JournalA11yTest`, `MemoJournalOutputValuesTest`, `JournalSourceTest`, `JournalLayoutTest`, `MemoDirectionTest`, `MemoJournalCsvTest`, `MemoJournalExportTest`, `Aq1VectorsTest`, `Aq1ReferenceVectorsTest`, `DonorCodeQueryVectorsTest`, `Aq1DonationMemoRoundTripTest`; counts in [Tests](#tests).
 
-Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–19 and both recordings): the four incoming payments and, since the direction rule, the two outgoing transactions of the fund's 17 Dec test run appear with their memos and badges; the exported CSV holds the same six rows.
+Checked on the Android emulator with a debug testnet build and the public Ashyq Qor fund key (screenshots 11–19 and both recordings): the four incoming payments and the two outgoing transactions of the fund's 17 Dec test run appear with their memos and badges; the exported CSV holds the same six rows.
 
 ## Build
 
@@ -207,14 +209,14 @@ JDK 17 or newer and the Android SDK are needed (the last test run, with JDK 21, 
 
 ## Branches for upstream pull requests
 
-Each `pr2/*` branch is cut from upstream `develop` at `7427c0698` (18 Dec 2026) and holds one part of this fork, ready to be proposed to upstream as its own pull request. Each builds on its own and passes `detekt`, `:architecture-tests:test`, the unit tests of `walletkit` and `walletkit-chain-zcash`, and `check_translations.py`. Any two of them merge cleanly apart from the new strings each appends to the end of the same `strings.xml` files. `night/pr2-all` merges the four `pr2/*` branches on `develop` and passes `detekt`, all unit tests and the build; the Kazakh strings of the other three pull requests land with whichever of them merges last (`adc8fb7ed`, and `c61d47ad3` for the donor code hint).
+Each `pr2/*` branch is cut from upstream `develop` at `7427c0698` (18 Dec 2026) and holds one part of this fork, ready to be proposed to upstream as its own pull request. Each builds on its own and passes `detekt`, `:architecture-tests:test`, the unit tests of `walletkit` and `walletkit-chain-zcash`, and `check_translations.py`. Each appends its new strings to the end of the same `strings.xml` files. `night/pr2-all` (`6115100f9`) merges the four `pr2/*` branches on `develop` and passes `detekt`, all unit tests and the build; the Kazakh strings of the other three pull requests land with whichever of them merges last (`adc8fb7ed`, and `c61d47ad3` for the donor code hint).
 
-| Branch | Commits | What it adds to upstream |
-|---|---|---|
-| `pr2/memo-journal` | 5 | every memo of a Zcash transaction; the AQ1 fund memo parser with its direction rule and the 72 shared vectors (`docs/AQ1.md`); the memo journal of watch-only Zcash wallets: kind filter, campaign rows and filter, CSV export with SHA-256, tap to copy; search by the donor code as the receipt writes it, with a hint for a wrong check symbol |
-| `pr2/zcash-request` | 2 | `zcash:` links read as ZIP 321 defines them (memo, label, message, duplicate parameters, amount grammar and cap, `req-`); Set Amount on Receive of a Zcash wallet with amount rules, memo byte counter, label and AQ1 donation memo, also for a watch-only Zcash wallet; the Confirm button greys out for a request that cannot be built |
-| `pr2/tenge` | 3 | KZT as base currency with the National Bank of Kazakhstan rate as a fallback, retries and the rate notice under the balance; tenge amounts written with the sign after the number; the same in the fiat amount typed in Send |
-| `pr2/kazakh-locale` | 2 | the Kazakh translation of every string, and Kazakh in the language list with its flag |
+| Branch | Head | Commits | What it adds to upstream |
+|---|---|---|---|
+| `pr2/memo-journal` | `b7380c7d9` | 6 | every memo of a Zcash transaction; the AQ1 fund memo parser with its direction rule and the 72 shared vectors (`docs/AQ1.md`); the memo journal of watch-only Zcash wallets: kind filter, campaign rows and filter, CSV export with SHA-256, tap to copy; search by the donor code as the receipt writes it, with a hint for a wrong check symbol; expired transactions left out |
+| `pr2/zcash-request` | `da19e0f04` | 2 | `zcash:` links read as ZIP 321 defines them (memo, label, message, duplicate parameters, amount grammar and cap, `req-`); Set Amount on Receive of a Zcash wallet with amount rules, memo byte counter, label and AQ1 donation memo, also for a watch-only Zcash wallet; the Confirm button greys out for a request that cannot be built |
+| `pr2/tenge` | `7ec82954d` | 4 | KZT as base currency with the National Bank of Kazakhstan rate as a fallback, retries and the rate notice under the balance; tenge amounts written with the sign after the number; the same in the fiat amount typed in Send; a rate list with a zero quant refused |
+| `pr2/kazakh-locale` | `e5bd7e2d2` | 2 | the Kazakh translation of every string, and Kazakh in the language list with its flag |
 
 The debug-only Zcash testnet switch stays in `kazakhstan-edition`. The `pr/memo-journal`, `pr/kazakh-locale` and `pr/debug-testnet` branches and the single-commit `zcash-uri-duplicate-params` and `zcash-uri-amount-strict` are earlier drafts, which the `pr2/*` set replaces. `zcash-remove-dead-memo-decoder` stays a separate one-commit cleanup.
 
