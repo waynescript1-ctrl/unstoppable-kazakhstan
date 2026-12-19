@@ -1,11 +1,14 @@
 package io.horizontalsystems.walletkit.modules.zcashcashier
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 import java.math.BigDecimal
 
 /**
@@ -45,7 +48,56 @@ class CashierLedgerStoreTest {
         val filesDir = tmp.newFolder("files")
         File(filesDir, "cashier").mkdirs()
         File(filesDir, "cashier/account-1.json").writeText("{")
-        assertEquals(CashierLedger(), CashierLedgerStore(filesDir, "account-1").load())
+        val store = CashierLedgerStore(filesDir, "account-1")
+        assertEquals(CashierLedger(), store.load())
+        // the screen tells the cashier instead of starting again at order 1 in silence
+        assertTrue(store.damaged)
         assertEquals(listOf("cashier${File.separator}account-1.json.damaged"), filesUnder(filesDir))
+    }
+
+    @Test
+    fun aGoodOrMissingLedgerIsNotDamaged() {
+        val filesDir = tmp.newFolder("files")
+        val store = CashierLedgerStore(filesDir, "account-1")
+        assertEquals(CashierLedger(), store.load())
+        assertFalse(store.damaged)
+        store.save(ledger)
+        val again = CashierLedgerStore(filesDir, "account-1")
+        assertEquals(ledger, again.load())
+        assertFalse(again.damaged)
+    }
+
+    @Test
+    fun aDamagedFileNeverReplacesAnEarlierOne() {
+        val filesDir = tmp.newFolder("files")
+        val dir = File(filesDir, "cashier").apply { mkdirs() }
+        File(dir, "account-1.json.damaged").writeText("first")
+        File(dir, "account-1.json").writeText("second")
+        val store = CashierLedgerStore(filesDir, "account-1")
+        assertEquals(CashierLedger(), store.load())
+        assertTrue(store.damaged)
+        assertEquals("first", File(dir, "account-1.json.damaged").readText())
+        assertEquals("second", File(dir, "account-1.json.damaged-2").readText())
+        // the new ledger is saved under the usual name; both damaged files stay
+        store.save(ledger)
+        assertEquals(
+            listOf("account-1.json", "account-1.json.damaged", "account-1.json.damaged-2"),
+            dir.list()!!.sorted(),
+        )
+    }
+
+    @Test
+    fun aDamagedFileThatCannotBeMovedAsideIsNeverOverwritten() {
+        val filesDir = tmp.newFolder("files")
+        val dir = File(filesDir, "cashier").apply { mkdirs() }
+        // every name for a damaged file is taken
+        File(dir, "account-1.json.damaged").writeText("x")
+        (2..100).forEach { File(dir, "account-1.json.damaged-$it").writeText("x") }
+        File(dir, "account-1.json").writeText("{")
+        val store = CashierLedgerStore(filesDir, "account-1")
+        assertEquals(CashierLedger(), store.load())
+        assertTrue(store.damaged)
+        assertThrows(IOException::class.java) { store.save(ledger) }
+        assertEquals("{", File(dir, "account-1.json").readText())
     }
 }

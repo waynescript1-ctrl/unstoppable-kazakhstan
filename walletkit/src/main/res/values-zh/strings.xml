@@ -2071,6 +2071,7 @@
     <string name="Zcash_Cashier_Expired">已过期</string>
     <string name="Zcash_Cashier_Paid">已付款</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">等待确认</string>
+    <string name="Zcash_Cashier_LedgerDamaged">无法读取已保存的订单。其文件已保留，未被删除；订单编号从 1 重新开始。</string>
     <string name="Zcash_Cashier_Underpaid">少付</string>
     <string name="Zcash_Cashier_Overpaid">多付</string>
     <string name="Zcash_Cashier_UnknownOrder">没有此代码的订单</string>

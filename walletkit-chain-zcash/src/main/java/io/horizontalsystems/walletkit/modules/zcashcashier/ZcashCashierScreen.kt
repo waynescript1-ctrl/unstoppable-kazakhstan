@@ -190,6 +190,13 @@ private fun IssueForm(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (uiState.ledgerDamaged) {
+            // never silent: the numbers start again at 1 and the earlier orders are not listed
+            caption_lucian(
+                text = stringResource(R.string.Zcash_Cashier_LedgerDamaged),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         HSInput(
             value = uiState.shopInput,
             onValueChange = onShopChange,

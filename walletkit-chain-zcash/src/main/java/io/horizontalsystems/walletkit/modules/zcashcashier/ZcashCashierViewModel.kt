@@ -44,6 +44,8 @@ data class ZcashCashierUiState(
     val announce: Boolean,
     /** Orders that settled while this screen watched and are not said yet; empty when the voice is off. */
     val toAnnounce: List<OrderState>,
+    /** The saved ledger could not be read: it was kept aside and numbering started again. */
+    val ledgerDamaged: Boolean,
 )
 
 /**
@@ -72,6 +74,7 @@ class ZcashCashierViewModel(
 
     // nothing is written before the saved ledger is read: an early save would overwrite it
     private var loaded = false
+    private var ledgerDamaged = false
 
     // the voice listens only once the ledger and the journal were both read: before that, an
     // order paid long ago would look as if it had just turned Paid
@@ -85,6 +88,7 @@ class ZcashCashierViewModel(
                 store.load().prune(now() - CashierLedger.KEEP_SECONDS)
             }
             shopInput = ledger.shop
+            ledgerDamaged = store.damaged
             loaded = true
             currentNumber = ledger.orders.lastOrNull()?.takeIf { CashierDay.of(it.issuedAt, zone) == CashierDay.of(now(), zone) }?.number
             emitState()
@@ -229,6 +233,7 @@ class ZcashCashierViewModel(
             exportSha256 = exportSha256,
             announce = announce,
             toAnnounce = if (announce) announceQueue.pending(book.orders, now) else emptyList(),
+            ledgerDamaged = ledgerDamaged,
         )
     }
 

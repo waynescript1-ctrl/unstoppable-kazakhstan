@@ -2062,6 +2062,7 @@
     <string name="Zcash_Cashier_Expired">منقضی شده</string>
     <string name="Zcash_Cashier_Paid">پرداخت شده</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">در انتظار تأیید</string>
+    <string name="Zcash_Cashier_LedgerDamaged">سفارش‌های ذخیره‌شده خوانده نشدند. فایل آن‌ها حذف نشد و نگه داشته شد؛ شماره‌گذاری سفارش‌ها دوباره از ۱ شروع می‌شود.</string>
     <string name="Zcash_Cashier_Underpaid">کم‌پرداخت</string>
     <string name="Zcash_Cashier_Overpaid">بیش‌پرداخت</string>
     <string name="Zcash_Cashier_UnknownOrder">سفارشی با این کد نیست</string>

@@ -2074,6 +2074,7 @@
     <string name="Zcash_Cashier_Expired">Vencido</string>
     <string name="Zcash_Cashier_Paid">Pagado</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Esperando confirmación</string>
+    <string name="Zcash_Cashier_LedgerDamaged">No se pudieron leer los pedidos guardados. Su archivo se conservó, no se borró; la numeración de pedidos vuelve a empezar en 1.</string>
     <string name="Zcash_Cashier_Underpaid">Pago insuficiente</string>
     <string name="Zcash_Cashier_Overpaid">Pago excesivo</string>
     <string name="Zcash_Cashier_UnknownOrder">Ningún pedido con este código</string>

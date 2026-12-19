@@ -2079,6 +2079,7 @@
     <string name="Zcash_Cashier_Expired">Abgelaufen</string>
     <string name="Zcash_Cashier_Paid">Bezahlt</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Wartet auf Bestätigung</string>
+    <string name="Zcash_Cashier_LedgerDamaged">Die gespeicherten Bestellungen konnten nicht gelesen werden. Ihre Datei wurde behalten, nicht gelöscht; die Bestellnummern beginnen wieder bei 1.</string>
     <string name="Zcash_Cashier_Underpaid">Zu wenig bezahlt</string>
     <string name="Zcash_Cashier_Overpaid">Zu viel bezahlt</string>
     <string name="Zcash_Cashier_UnknownOrder">Keine Bestellung mit diesem Code</string>

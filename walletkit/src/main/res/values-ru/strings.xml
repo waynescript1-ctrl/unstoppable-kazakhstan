@@ -2087,6 +2087,7 @@
     <string name="Zcash_Cashier_Expired">Истёк</string>
     <string name="Zcash_Cashier_Paid">Оплачен</string>
     <string name="Zcash_Cashier_AwaitingConfirmation">Ожидает подтверждения</string>
+    <string name="Zcash_Cashier_LedgerDamaged">Сохранённые заказы не удалось прочитать. Их файл не удалён, а сохранён; нумерация заказов начинается заново с 1.</string>
     <string name="Zcash_Cashier_Underpaid">Недоплата</string>
     <string name="Zcash_Cashier_Overpaid">Переплата</string>
     <string name="Zcash_Cashier_UnknownOrder">Нет заказа с этим кодом</string>
