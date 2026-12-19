@@ -21,7 +21,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | docs/COMPARISON.md | 7 | 2 | 1 | 0 | 1 | 11 |
 | All | 263 | 88 | 44 | 27 | 15 | 437 |
 
-## Changed in this audit (37)
+## Changed in this audit (38)
 
 - README: the memo is encrypted on chain by the Zcash SDK (not tested by this fork), and the payment link or QR shows it in clear text; links WHO_LEARNS_WHAT.md.
 - README: *cannot spend* now cites `CashierCannotSpendTest`.
@@ -60,6 +60,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 - README, CASHIER, HOW_WE_TESTED: order #12's full txids replace the receipt's short forms (read later in the sender's transaction details).
 - COMPARISON: the ZecWaiter and ZecDesk columns now come from each project's own README (read with `gh api`), not the submission text; cells that said *Not stated* while the README states it (ZecWaiter's ZEC/KZT rate from CoinGecko, its viewing-key server, its txid on testnet, its kitchen screen and chat in Kazakh; ZecDesk's server, its wallet, invoice expiry, ZIP-321 tests) now repeat what it says, marked as their claim. Prepaid Links: fiat amounts and link keys kept only on the phone added.
 - README, FORK_README, COMPARISON: Kazakh strings 1939 of 1939 (two cashier strings added); `check_translations.py` prints 1939.
+- README, FORK_README, HOW_WE_TESTED, VIDEO_SCRIPT, UPSTREAM_PR_DRAFT: last full run now at `86d352c83`: 834 + 554 + 34 = 1422 tests, 245 of them for the cashier (two new `CashierLedgerStoreTest` tests, now 10).
 
 ## [README.md](../README.md)
 
@@ -146,14 +147,14 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 185 | - Release builds are always mainnet. No API keys or `.env` files are needed. | `ZcashNetworkSelectorTest.releaseBuildIgnoresSwitch`, `:app:checkReleaseHasNoTestnetSwitch` | proven by test |
 | 198 | - `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`. | the command named in the line | checked by command |
 | 200 | - Optional, from scratch: `scripts/verify-from-clone.sh [--offline] [--keep] [URL [BRANCH]]` clones the repository (default: this fork, `kazakhstan-edition`) into a new … | the command named in the line | checked by command |
-| 201 | - Unit tests: `:walletkit:testDebugUnitTest` 834, `:walletkit-chain-zcash:testDebugUnitTest` 552, `:architecture-tests:test` 34; 1420 tests, all pass (one full run at … | full run at `11a4643b7` (JUnit XML) | checked by command |
+| 201 | - Unit tests: `:walletkit:testDebugUnitTest` 834, `:walletkit-chain-zcash:testDebugUnitTest` 554, `:architecture-tests:test` 34; 1422 tests, all pass (one full run at … | full run at `86d352c83` (JUnit XML) | checked by command |
 | 202 | - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`. | build log; rc4 APK | checked by command |
 | 203 | - `check_translations.py`: `1939 strings checked against 10 locales` and `All strings are translated.` | the command named in the line | checked by command |
 | 204 | - ZIP-321 conformance: `Zip321ConformanceTest` (7 tests, counted in the 834 above) runs all 147 vectors of zip321-kit … | `Zip321ConformanceTest`, `Zip321StrictTest` | proven by test |
 | 206 | **ZIP 321 MUST violations: 17 → 0**: the 17 vectors, the MUST each broke and the test that refuses it are in docs/ZIP321_MUST.md. | docs/ZIP321_MUST.md (each vector names its test) | proven by test |
 | 214 | - The release APK `build-weekend-2026-rc4` is built from `5693d9d41`; commits after it are only in a build from source. The rc1 APK predates the cashier. | GitHub release page, SHA-256 in README | states a limit |
 | 215 | - Android only. The iOS Unstoppable Wallet is not covered. | not shown | states a limit |
-| 216 | - The cashier (added during the event, 19 Dec) is checked by JVM tests (243 tests in 36 classes under `walletkit-chain-zcash/src/test/.../zcashcashier/`, counted by … | emulator run (HOW_WE_TESTED.md) | states a limit |
+| 216 | - The cashier (added during the event, 19 Dec) is checked by JVM tests (245 tests in 36 classes under `walletkit-chain-zcash/src/test/.../zcashcashier/`, counted by … | emulator run (HOW_WE_TESTED.md) | states a limit |
 | 220 | - Verified on the Android emulator (debug build; screenshots and recordings in FORK_README.md): Kazakh interface, tenge, payment and donation requests, a request from a … | emulator run (HOW_WE_TESTED.md) | states a limit |
 | 221 | - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a … | `PastedPaymentLinkTest` | states a limit |
 | 222 | - The memo journal reads the newest 1000 transactions (`MemoJournal.MAX_ENTRIES`). | `MemoJournalTest` | states a limit |
@@ -242,7 +243,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 106 | **The cashier, 19 Dec 2026 (30 s, no sound):** docs/video/cashier-e2e.mp4: with the rc4 APK on the emulator the cashier issues order #10 (150 ₸), Wallet 1 pastes its … | txid 370056eb…; docs/video/cashier-e2e-kk.mp4, docs/video/cashier-e2e.mp4 | proven live |
 | 108 | **The older overview video, recorded 18 Dec 2026, before the cashier existed (93 s):** it shows the Kazakh interface, tenge, payment and donation requests and the memo … | `git log` of the video file (ae8689aae, 18 Dec) | checked by command |
 | 112 | Watch the 93-second video, with subtitles in English, Kazakh and Russian. Phone screens in it are recordings of the debug build on the Android emulator. | docs/kazakhstan-edition/video/unstoppable-kazakhstan-edition.mp4 | proven live |
-| 116 | Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 552 tests, `:architecture-tests:test` 34 tests; … | full run at `11a4643b7` (JUnit XML) | checked by command |
+| 116 | Last run on 19 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 834 tests, `:walletkit-chain-zcash:testDebugUnitTest` 554 tests, `:architecture-tests:test` 34 tests; … | full run at `86d352c83` (JUnit XML) | checked by command |
 | 120 | - `ZcashRequestUriTest`: 10 tests (ZIP-321 request building, memo encoding, byte limit, unreserved label characters) | `ZcashRequestUriTest` | proven by test |
 | 121 | - `ZcashPaymentUriTest`: 20 tests | `ZcashPaymentUriTest` | proven by test |
 | 122 | - `ZcashUriDuplicateParamsTest` (5), `ZcashUriAmountTest` (10), `ZcashUriRulesTest` (10): `zcash:` link rules of ZIP 321 (duplicate parameters, amount grammar and 21 000 … | `ZcashUriAmountTest`, `ZcashUriDuplicateParamsTest`, `ZcashUriRulesTest` | proven by test |
@@ -301,7 +302,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 178 | - `CashierRateTest`: 5 tests (the price's age checked at use, not at arrival; a price dated ahead of a phone whose clock is behind; no or no positive price; a tenge rate … | `CashierRateTest` | proven by test |
 | 179 | - `CashierA11yTest`: 5 tests (what TalkBack reads for an order; the invoice link with amount, memo and label; no link on a transparent address) | `CashierA11yTest` | proven by test |
 | 180 | - `CashierCannotSpendTest`: 4 tests (the cashier only on a viewing-key wallet; that account holds the key and its birthday only, is a watch account, and does not print … | `CashierCannotSpendTest` | proven by test |
-| 181 | - `CashierLedgerStoreTest`: 8 tests (deleting a wallet removes its ledger, leftovers and voice switch, a voice switch another wallet still uses is kept, the orders are … | `CashierLedgerStoreTest` | proven by test |
+| 181 | - `CashierLedgerStoreTest`: 10 tests (deleting a wallet removes its ledger, leftovers and voice switch, a voice switch another wallet still uses is kept, the orders are … | `CashierLedgerStoreTest` | proven by test |
 | 182 | - `CashierNumberWordsTest`: 6 tests (0 to 999 999 999 in Kazakh, Russian and English words: 0, 1, 2, 5, 11, 21, 100, 101, 1000, 1500, 2000, 4200, 21 000, a million, the … | `CashierNumberWordsTest` | proven by test |
 | 183 | - `CashierVoiceTest`: 11 tests (an overpaid order said with the invoice amount, the talking cashier's sentences, rounding to the whole tenge, only Paid and mined is … | `CashierVoiceTest` | proven by test |
 | 184 | - `CashierAnnouncerTest`: 13 tests (an order is announced once and only on a change to Paid and mined seen live: not on screen open, not before the journal is read, not … | `CashierAnnouncerTest` | proven by test |
@@ -484,9 +485,9 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | Line | Claim | Where shown | Status |
 |---|---|---|---|
 | 10 | \| `walletkit` \| `./gradlew :walletkit:testDebugUnitTest` \| 834 tests, all pass \| | the command named in the line | checked by command |
-| 11 | \| `walletkit-chain-zcash` \| `./gradlew :walletkit-chain-zcash:testDebugUnitTest` \| 552 tests, all pass \| | the command named in the line | checked by command |
+| 11 | \| `walletkit-chain-zcash` \| `./gradlew :walletkit-chain-zcash:testDebugUnitTest` \| 554 tests, all pass \| | the command named in the line | checked by command |
 | 12 | \| `architecture-tests` \| `./gradlew :architecture-tests:test` \| 34 tests, all pass \| | the command named in the line | checked by command |
-| 14 | The last full run (19 Dec 2026, JDK 21), of all three modules at commit `11a4643b7`, gave 1420 tests, none failing, with `detekt` clean and every string translated. | full run at `11a4643b7` (JUnit XML) | checked by command |
+| 14 | The last full run (19 Dec 2026, JDK 21), of all three modules at commit `86d352c83`, gave 1422 tests, none failing, with `detekt` clean and every string translated. | full run at `86d352c83` (JUnit XML) | checked by command |
 | 17 | What the unit tests reach: everything the cashier decides (memo, amounts, rate age, matching, expiry by blocks, the Z-report bytes, the receipt text, what the customer … | `PrivacyRulesTest` | proven by test |
 | 26 | The emulator is the AVD `wl_demo`: Android 14 (API 34), Google APIs, `arm64-v8a` system image (`abi.type = arm64-v8a` in its `config.ini`), on an Apple-silicon Mac. | emulator run (HOW_WE_TESTED.md) | proven live |
 | 30 | - Kazakh interface, tenge after the number, payment and donation requests, a request from a watch-only wallet, the supply cap, refused payment links. | screenshots in FORK_README | proven live |
