@@ -1028,13 +1028,16 @@ class ZcashAdapter(
         }
 
         suspend fun estimateBirthdayDate(context: Context, height: Long) = try {
-            val instant = SdkSynchronizer.estimateBirthdayDate(
-                context = context,
-                height = BlockHeight.new(height),
-                network = ZcashNetworkSelector.network
-            )
-
-            Date(instant.toEpochMilliseconds())
+            val network = ZcashNetworkSelector.network
+            val newestCheckpoint = BlockHeight.ofLatestCheckpoint(context, network).value
+            ZcashBlockDate.estimate(height, newestCheckpoint) { checkpointHeight ->
+                val instant = SdkSynchronizer.estimateBirthdayDate(
+                    context = context,
+                    height = BlockHeight.new(checkpointHeight),
+                    network = network
+                )
+                Date(instant.toEpochMilliseconds())
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
