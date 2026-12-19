@@ -543,6 +543,9 @@ payment came in and how much, so the cashier does not have to look at the screen
   `TextToSpeech` calls are not tested). Nothing is said while
   another screen is in front; what settled meanwhile is said on return (see *Not lost, not late*).
   Closing the cashier ends its watch: an order paid while it is closed is not announced.
+  Nothing of the watch is saved, so after the app restarts (or the cashier is opened again) an
+  order said before is not said twice, one still queued when the cashier closed is not said
+  later, and one still unmined is said once when it is mined (`CashierAnnouncerRestartTest`).
 
 ### Quiet signal
 
