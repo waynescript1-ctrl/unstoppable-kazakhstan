@@ -32,6 +32,14 @@ A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a sho
 - Tenge rate: when KZT is the base currency and the saved rate is older than 12 hours, the app sends one HTTPS GET to `https://nationalbank.kz/rss/get_rates.cfm?fdate=<today>` (only the date as a parameter) and reads the USD rate. Prices themselves still come from upstream's price server, requested in USD. The rate is used for display only; sending and swapping never depend on it.
 - No new servers: the fork adds no backend of its own.
 
+**Security: payment links that are refused**
+
+A `zcash:` link or QR that does not follow ZIP 321 is refused (`AddressUriResult.WrongUri`) instead of prefilling a different payment than the one the payee asked for:
+
+- **Repeated parameter.** `?amount=1&amount=100` or two `label=` are refused, as in the ZIP 321 example; the wallet does not pick one of them. Tests: `ZcashUriDuplicateParamsTest` (5).
+- **Amount outside the ZIP 321 grammar.** Only `1*DIGIT [ "." 1*8DIGIT ]` up to 21 000 000 ZEC is accepted: `1e3`, `0.123456789` (9 decimals), `+1`, `.5`, `5.`, non-ASCII digits such as Arabic-Indic `١`, an empty amount and amounts above the supply are refused. Tests: `ZcashUriAmountTest` (10), `ZcashRequestAmountTest`, `ZcashUriRulesTest`.
+- Other links (`bitcoin:` and the rest) keep upstream's behaviour.
+
 ## 4. Installation
 
 **Option A: APK from the release.** [build-weekend-2026-rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (pre-release, debug-signed, Android 9+). It has `unstoppable-kazakhstan-debug.apk` (mainnet) and `unstoppable-kazakhstan-debug-testnet.apk` (Zcash testnet); their SHA-256 values are published in the release notes. Install with `adb install -r <file>.apk`. This build was made on 18 Dec 2026 from `0745f2dac`; features added after it (see section 7) need a build from source.
