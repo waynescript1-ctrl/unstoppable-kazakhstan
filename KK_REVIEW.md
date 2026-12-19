@@ -48,26 +48,26 @@ Glossary used: әмиян = wallet, қалпына келтіру фразасы
 
 Full file: walletkit/src/main/res/values-kk/strings.xml (578 strings).
 
-## Memo journal (Zcash watch-only) / Memo журналы: 14 new strings to review
+## Memo journal (Zcash watch-only) / Мемо журналы: 14 new strings to review
 
 | Key | English | Қазақша |
 |---|---|---|
-| Zcash_MemoJournal_Title | Memo journal | Memo журналы |
-| Zcash_MemoJournal_Subtitle | All memos | Барлық memo |
-| Zcash_MemoJournal_Transactions | Incoming transactions | Кіріс транзакциялар |
-| Zcash_MemoJournal_Total | Total received | Барлығы алынды |
+| Zcash_MemoJournal_Title | Memo journal | Мемо журналы |
+| Zcash_MemoJournal_Subtitle | All memos | Барлық мемо |
+| Zcash_MemoJournal_Transactions | Incoming transactions | Кіріс транзакциялары |
+| Zcash_MemoJournal_Total | Total received | Барлығы алынғаны |
 | Zcash_MemoJournal_Empty | No incoming transactions yet. The journal fills as the wallet syncs. | Кіріс транзакциялар әзірге жоқ. Журнал синхрондау барысында толады. |
-| Zcash_MemoJournal_NoMemo | No memo | Memo жоқ |
+| Zcash_MemoJournal_NoMemo | No memo | Мемо жоқ |
 | Zcash_MemoJournal_Pending | Pending | Күтілуде |
 | Zcash_MemoJournal_Confirmations | %1$d confirmations | Растаулар: %1$d |
 | Zcash_MemoJournal_Donation | Donation | Қайырымдылық |
 | Zcash_MemoJournal_Spend | Spend | Шығыс |
 | Zcash_MemoJournal_Vote | Vote | Дауыс |
 | Zcash_MemoJournal_Anchor | Anchor | Зәкір |
-| Zcash_MemoJournal_VoteYes / VoteNo | Vote: yes / Vote: no | Дауыс: иә / Дауыс: қарсы |
+| Zcash_MemoJournal_VoteYes / VoteNo | Vote: yes / Vote: no | Дауыс: жақтап / Дауыс: қарсы |
 | ActivationRequired_DialogTitle | Activate Token | Токенді белсендіру |
 | Deposit_Title | Receive %s | %s қабылдау |
 | Search_NotFounded | No results found | Ештеңе табылмады |
 | SyncError | Sync error. Try again. | Синхрондау қатесі. Қайталап көріңіз. |
 | Balance_Zcash_Shielded | Shielded | Қорғалған |
-| Send_DialogMemoHint | Memo | Жазба |
+| Send_DialogMemoHint | Memo | Мемо |

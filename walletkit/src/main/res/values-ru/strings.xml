@@ -341,11 +341,11 @@
     <string name="Balance_Receive_Label">Метка</string>
     <string name="Balance_Receive_LabelHint">Метка (необязательно)</string>
     <string name="Balance_Receive_MemoBytes">%1$d / %2$d байт</string>
-    <string name="Balance_Receive_MemoTooLong">Memo длиннее %1$d байт</string>
+    <string name="Balance_Receive_MemoTooLong">Мемо длиннее %1$d байт</string>
     <string name="Balance_Receive_CampaignHint">Кампания фонда (необязательно)</string>
     <string name="Balance_Receive_CampaignInvalid">Кампания: строчные латинские буквы, цифры и дефис</string>
     <string name="Balance_Receive_NoteHint">Заметка для фонда</string>
-    <string name="Balance_Receive_DonorCode">Код донора %1$s: по нему донор найдёт этот платёж в журнале memo фонда</string>
+    <string name="Balance_Receive_DonorCode">Код донора %1$s: по нему донор найдёт этот платёж в журнале мемо фонда</string>
     <string name="Balance_FiatRateUnavailable">Курс тенге недоступен: цены в ₸ появятся после его загрузки</string>
     <string name="Balance_Receive_Memo">Memo(Tag)</string>
     <string name="Balance_Error_InvalidQrCode">Не удалось распознать</string>
@@ -2009,12 +2009,12 @@
     <string name="Send_PhishingAddress_ChangeAddress">Изменить адрес</string>
     <string name="SettingsSecurity_PhishingCheck_Description">Проверяет адреса перед отправкой в сетях EVM, Tron, NEAR, Stellar, XRP и Solana.</string>
     <string name="Send_Address_Error_ZcashSaplingDepositsClosed">Адреса Sapling больше не принимают новые средства. Попросите у получателя единый адрес (Unified Address).</string>
-    <string name="Zcash_MemoJournal_Title">Журнал memo</string>
-    <string name="Zcash_MemoJournal_Subtitle">Все memo</string>
+    <string name="Zcash_MemoJournal_Title">Журнал мемо</string>
+    <string name="Zcash_MemoJournal_Subtitle">Все мемо</string>
     <string name="Zcash_MemoJournal_Transactions">Входящие транзакции</string>
     <string name="Zcash_MemoJournal_Total">Всего получено</string>
     <string name="Zcash_MemoJournal_Empty">Входящих транзакций пока нет. Журнал заполняется по мере синхронизации.</string>
-    <string name="Zcash_MemoJournal_NoMemo">Без memo</string>
+    <string name="Zcash_MemoJournal_NoMemo">Без мемо</string>
     <string name="Zcash_MemoJournal_Pending">Ожидает</string>
     <plurals name="Zcash_MemoJournal_Confirmations">
         <item quantity="one">%1$d подтверждение</item>
@@ -2047,7 +2047,7 @@
         <item quantity="other">%1$d транзакции</item>
     </plurals>
     <string name="Balance_Zcash_Shielded">Защищённый</string>
-    <string name="Send_DialogMemoHint">Memo</string>
+    <string name="Send_DialogMemoHint">Мемо</string>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 последнего экспорта</string>
     <string name="Zcash_MemoJournal_CampaignFilter">Кампания: %1$s</string>
     <string name="Zcash_MemoJournal_CheckSymbolMismatch">Контрольный символ не совпадает</string>
@@ -2067,9 +2067,9 @@
     <string name="Zcash_Cashier_AmountHint">Сумма в тенге</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Курс тенге недоступен. Для счёта нужен текущий курс.</string>
-    <string name="Zcash_Cashier_Issue">Выставить заказ №%1$d</string>
+    <string name="Zcash_Cashier_Issue">Выставить счёт №%1$d</string>
     <string name="Zcash_Cashier_Order">Заказ №%1$d</string>
-    <string name="Zcash_Cashier_NoLink">Этот адрес не может нести мемо</string>
+    <string name="Zcash_Cashier_NoLink">К этому адресу нельзя приложить мемо</string>
     <string name="Zcash_Cashier_QrDescription">QR-код оплаты заказа №%1$d</string>
     <string name="Zcash_Cashier_InvoiceCode">Код счёта %1$s</string>
     <string name="Zcash_Cashier_Today">Сегодня, %1$s</string>
@@ -2091,10 +2091,10 @@
     <string name="Zcash_Cashier_Underpaid">Недоплата</string>
     <string name="Zcash_Cashier_Overpaid">Переплата</string>
     <string name="Zcash_Cashier_UnknownOrder">Нет заказа с этим кодом</string>
-    <string name="Zcash_Cashier_WrongShop">Мемо называет другой магазин</string>
+    <string name="Zcash_Cashier_WrongShop">В мемо указан другой магазин</string>
     <string name="Zcash_Cashier_NoOrderMemo">Нет мемо заказа</string>
     <string name="Zcash_Cashier_ShopNotSet">Мемо AQ1, название магазина ещё не задано</string>
     <string name="Zcash_Cashier_Announce">Озвучивать платежи</string>
     <string name="Zcash_Cashier_AnnounceDescription">Когда заказ оплачен, телефон называет сумму в тенге. Больше ничего не произносится.</string>
-    <string name="Zcash_Cashier_AnnounceNoVoice">Не установлен казахский, русский или английский голос для офлайн-озвучки</string>
+    <string name="Zcash_Cashier_AnnounceNoVoice">Не установлен ни казахский, ни русский, ни английский голос для офлайн-озвучки</string>
 </resources>
