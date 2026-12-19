@@ -10,7 +10,7 @@ An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/uns
 
 A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a shop or a charity fund match a shielded payment to an order or a campaign without publishing who paid. This fork adds that to Unstoppable Wallet for shoppers, shops, donors and the auditors of a public fund (the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund). It works on top of the wallet's existing Zcash support: the payee issues a ZIP-321 request with a memo, the payer's wallet carries the memo inside the shielded transaction, and a watch-only wallet that holds the payee's viewing key reads the memos back into a journal.
 
-- **Kazakh and tenge.** The whole interface in Kazakh (1844 of 1844 strings); tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as the source of the conversion.
+- **Kazakh and tenge.** The whole interface in Kazakh (1846 of 1846 strings); tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as the source of the conversion.
 - **ZIP-321 request with memo.** Receive > Set Amount on a shielded Zcash address takes an amount (capped at 21 000 000 ZEC), a memo (512-byte counter) and a label and builds a `zcash:` link and QR.
 - **AQ1 fund memos.** A "Fund campaign" field builds the memo `AQ1|<campaign>|<donor code>|<note>` with a fresh random donor code (format: [docs/AQ1.md](docs/AQ1.md)). A watch-only Zcash wallet can issue the same requests.
 - **Memo journal** of a watch-only Zcash wallet: every memo of every shielded transaction, AQ1 badges (Donation, Vote, Spend, Anchor), search by memo text, txid or the donor code as the receipt writes it, kind filter, totals per campaign with a campaign filter, CSV export with its SHA-256.
@@ -21,7 +21,7 @@ A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a sho
 - **SDK.** The app's Zcash support is upstream's: `zcash-android-sdk` from `horizontalsystems/zodl-android-wallet-sdk`, commit `c611f90700` (`zcashSdk` in [gradle/libs.versions.toml](gradle/libs.versions.toml); branch `hs/nu8-on-8.3.0`, built by JitPack). The fork did not change the SDK version.
 - **ZIP-321.** Request links are built and read as ZIP 321 defines them: `amount`, `memo` (unpadded base64url), `label`, `message`, duplicate parameters refused, `req-` parameters, the amount grammar and the supply cap (`ZcashRequestUri`, `AddressUriParser` in `walletkit/.../core/utils/`).
 - **Shielded memos.** The memo journal reads all memos of a transaction from the SDK (upstream kept only the first) and parses AQ1 memos (`walletkit-chain-zcash/.../modules/zcashmemojournal/`). Receive addresses of Zcash wallets are unified addresses with the Orchard receiver; a memo is only offered for shielded addresses.
-- **AQ1.** `AQ1|campaign|DONORCODE|note` plus the vote, spend and anchor variants of the Ashyq Qor draft, summed up in [docs/AQ1.md](docs/AQ1.md). The parser is checked against the 72 reference vectors and 46 donor-search vectors shared with the fund and the Zingo fork.
+- **AQ1.** `AQ1|campaign|DONORCODE|note` plus the vote, spend and anchor variants of the Ashyq Qor draft, summed up in [docs/AQ1.md](docs/AQ1.md); a spend on milestone n of a proposal (`OUT|P<id>|M<n>|receipt`) shows *Milestone n* in the memo journal, checked against 14 cases taken from the fund's own code (`aq1MilestoneVectors.json`). The parser is checked against the 72 reference vectors and 46 donor-search vectors shared with the fund and the Zingo fork.
 - **Testnet.** Debug builds started with `-PzcashTestnet=true` run Zcash on testnet (lightwalletd `testnet.zec.rocks:443`) and show a ZCASH TESTNET label; release builds ignore the switch (`ZcashNetworkSelector`, `./gradlew :app:checkReleaseHasNoTestnetSwitch`).
 
 **What stays private and who can see it**
@@ -31,7 +31,7 @@ A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a sho
 - The memo journal is computed on the phone from the wallet's own data. Nothing is uploaded. The CSV is written to the app cache only when the user taps Export, and leaves the phone only through the Android share sheet the user picks.
 - A ZIP-321 link or QR carries the address, amount, memo and label in clear text: whoever sees the QR sees them.
 - **Cashier viewing key.** The cashier phone holds the shop's Unified Full Viewing Key and no spending key, so it cannot move money. The viewing key still shows everything of that account: every incoming payment with amount and memo, every outgoing payment (the UFVK includes the outgoing viewing key), and the balance. It does not show who paid. So the cashier account should be one used only to receive shop payments, its spending key kept by the owner on another device, and its viewing key treated as confidential. The cashier's orders stay in the app's private files; the Z-report leaves the phone only through the share sheet. Details: [docs/CASHIER.md](docs/CASHIER.md#security).
-- Tenge rate: when KZT is the base currency and the saved rate is older than 12 hours, the app sends one HTTPS GET to `https://nationalbank.kz/rss/get_rates.cfm?fdate=<today>` (only the date as a parameter) and reads the USD rate. Prices themselves still come from upstream's price server, requested in USD. The rate is used for display only; sending and swapping never depend on it.
+- Tenge rate: when KZT is the base currency and the saved rate is older than 12 hours, the app sends one HTTPS GET to `https://nationalbank.kz/rss/get_rates.cfm?fdate=<today>` (only the date as a parameter) and reads the USD rate. Prices themselves still come from upstream's price server, requested in USD. The rate is used for display and to price cashier invoices; sending and swapping never depend on it. The cashier refuses a price older than 4 minutes, checked at the moment of issue.
 - No new servers: the fork adds no backend of its own.
 
 **Security: payment links that are refused**
@@ -81,9 +81,9 @@ python3 .github/scripts/check_translations.py
 Expected results (last run 19 Dec 2026, JDK 21):
 
 - `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`.
-- Unit tests: `:walletkit:testDebugUnitTest` 794, `:walletkit-chain-zcash:testDebugUnitTest` 330, `:architecture-tests:test` 25; 1149 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
+- Unit tests: `:walletkit:testDebugUnitTest` 794, `:walletkit-chain-zcash:testDebugUnitTest` 345, `:architecture-tests:test` 25; 1164 tests, all pass. The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
-- `check_translations.py`: `1844 strings checked against 10 locales` and `All strings are translated.`
+- `check_translations.py`: `1846 strings checked against 10 locales` and `All strings are translated.`
 
 Manual steps (what you should see):
 
@@ -100,10 +100,10 @@ Manual steps (what you should see):
 
 **Incomplete features**
 
-- The upstream pull requests are prepared as `pr2/*` branches (see [FORK_README.md](FORK_README.md#branches-for-upstream-pull-requests)) but not opened yet.
+- Upstream pull requests opened from this work, both open (not merged) on 19 Dec: [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) (read ZIP-321 memo, label and message from `zcash:` links) and [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) (remove the unused Zcash memo decoder).
 - The release APK (`build-weekend-2026-rc1`, from `0745f2dac`) predates the campaign filter, the export hash, requests from a watch-only wallet, the supply-cap check on Confirm, the tenge sign after the number, donor-code search as the receipt writes it and the TalkBack labels; build from source to try them.
 - Android only. The iOS Unstoppable Wallet is not covered.
-- The cashier (added during the event, 19 Dec) is checked by JVM tests (40 tests: memo vectors, amounts, matching, Z-report, TalkBack labels) and compiles into the APK; no emulator or device run of its screen, and no payment paid to it end to end, has been recorded yet. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
+- The cashier (added during the event, 19 Dec) is checked by JVM tests (51 tests: memo vectors, amounts, the rate's age, matching, the day around midnight, Z-report, TalkBack labels). It was run on the emulator with the testnet build and the fund's viewing key (sync, rate, an order issued with its QR, the list of payments without an order); paying an order end to end, the midnight carry-over and the TalkBack labels were not run on a device. The milestone label of the memo journal is checked by unit tests only. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
 
 **Known issues**
 

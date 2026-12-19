@@ -46,7 +46,9 @@ Why this shape and not a new `ORDER|…` prefix:
 - The ZEC amount is `tenge / rate`, rounded half up to the zatoshi, where *rate* is the price of
   one ZEC in tenge that the wallet shows at that moment (the app's price server, converted with the
   National Bank of Kazakhstan rate when needed). An expired price does not count: without a
-  current rate no invoice can be issued.
+  current rate no invoice can be issued. The price's age is checked whenever the screen updates
+  and at the moment of issue (`CashierRate`, 4 minutes as the market kit counts it), so a phone
+  that went offline with the screen open stops issuing instead of using the last price it saw.
 - The rate is **fixed in the order at the moment of issue**. Matching, the tolerance and the tenge
   value of what came in all use that rate, whatever the rate does later.
 - An invoice holds its rate for 15 minutes. After that an unpaid order shows *Expired*; a payment
@@ -56,6 +58,14 @@ Why this shape and not a new `ORDER|…` prefix:
 
 Pure functions in `CashierMatch` (tests: `CashierMatchTest`, `CashierVectorsTest`). Input: the
 orders of the day and the memo journal's entries of the wallet.
+
+The orders of the day (`CashierDay.book`, tests: `CashierDayTest`) are those issued that day, and
+the earlier ones the day still has business with: an order with a payment that came that day (or
+is still unmined), and an unpaid order whose invoice was still open at local midnight. An order
+issued at 23:55 and paid at 00:02 is paid on the new day, with its QR still on screen; it is never
+an "unknown order". A payment for an order of the ledger that belongs to another day's book is not
+listed as a payment without an order. Known limit: an order paid before midnight and topped up
+after it appears on both days' reports with all its payments.
 
 - Only **incoming** transactions count. A transaction listed twice counts once (by txid).
 - A payment pays the order with **the same shop and code**. Codes are compared in the normalized
@@ -70,9 +80,14 @@ orders of the day and the memo journal's entries of the wallet.
 - **Payment without an order** is listed under *Payments without an order*, with the reason:
   *No order with this code* (this shop, unknown code), *Memo names another shop* (another slug,
   including an order code of this wallet under another shop name), *No order memo* (plain memo or
-  none). Only payments of the day are listed there, and unmined ones.
+  none). While no shop name is set, an AQ1 memo is listed as *AQ1 memo, no shop name set yet*
+  (`shop_not_set`) instead of *another shop*: the cashier has no shop to compare it with. Only
+  payments of the day are listed there, and unmined ones.
 - One transaction that names several orders gives each order the value of its own outputs when
-  the SDK knows them; otherwise the first order takes the whole amount.
+  the SDK knows them; otherwise the first order takes the whole amount. Today the wallet's
+  journal source does not pass output values yet (`ZcashMemoJournalSource` calls
+  `MemoJournal.entry` without `memoValues`), so on a device the first order always takes it; the
+  split is covered by unit tests only.
 
 ## Z-report
 
@@ -85,7 +100,7 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 | row | `order` or `unmatched` |
 | order, shop, code | the order; for an unmatched payment, the shop and code its memo names, if any |
 | issued_at | ISO 8601 UTC; for an unmatched payment the block time |
-| status | `waiting`, `expired`, `paid`, `underpaid`, `overpaid`; for unmatched rows `unknown_order`, `wrong_shop`, `no_order_memo` |
+| status | `waiting`, `expired`, `paid`, `underpaid`, `overpaid`; for unmatched rows `unknown_order`, `wrong_shop`, `no_order_memo`, `shop_not_set` |
 | amount_kzt, rate_kzt_per_zec, expected_zec | the invoice and its rate of issue |
 | paid_zec | the sum of its payments |
 | paid_kzt_at_issue_rate | `paid_zec × rate_kzt_per_zec`, to the tiyn |
