@@ -2429,4 +2429,5 @@
     <string name="Zcash_Cashier_UnknownOrder">No order with this code</string>
     <string name="Zcash_Cashier_WrongShop">Memo names another shop</string>
     <string name="Zcash_Cashier_NoOrderMemo">No order memo</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1 memo, no shop name set yet</string>
 </resources>

@@ -2078,4 +2078,5 @@
     <string name="Zcash_Cashier_UnknownOrder">Bu kodla sipariş yok</string>
     <string name="Zcash_Cashier_WrongShop">Not başka bir mağazayı gösteriyor</string>
     <string name="Zcash_Cashier_NoOrderMemo">Sipariş notu yok</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1 notu, mağaza adı henüz girilmedi</string>
 </resources>

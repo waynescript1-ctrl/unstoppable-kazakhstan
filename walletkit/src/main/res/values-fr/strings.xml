@@ -2079,4 +2079,5 @@
     <string name="Zcash_Cashier_UnknownOrder">Aucune commande avec ce code</string>
     <string name="Zcash_Cashier_WrongShop">Le mémo nomme une autre boutique</string>
     <string name="Zcash_Cashier_NoOrderMemo">Pas de mémo de commande</string>
+    <string name="Zcash_Cashier_ShopNotSet">Mémo AQ1, nom de boutique pas encore saisi</string>
 </resources>

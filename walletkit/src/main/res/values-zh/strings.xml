@@ -2074,4 +2074,5 @@
     <string name="Zcash_Cashier_UnknownOrder">没有此代码的订单</string>
     <string name="Zcash_Cashier_WrongShop">备注指向其他商店</string>
     <string name="Zcash_Cashier_NoOrderMemo">没有订单备注</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1 备注，尚未设置商店名称</string>
 </resources>

@@ -2090,4 +2090,5 @@
     <string name="Zcash_Cashier_UnknownOrder">Нет заказа с этим кодом</string>
     <string name="Zcash_Cashier_WrongShop">Мемо называет другой магазин</string>
     <string name="Zcash_Cashier_NoOrderMemo">Нет мемо заказа</string>
+    <string name="Zcash_Cashier_ShopNotSet">Мемо AQ1, название магазина ещё не задано</string>
 </resources>

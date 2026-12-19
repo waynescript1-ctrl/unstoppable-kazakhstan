@@ -16,12 +16,30 @@ object CashierDay {
     fun of(epochSeconds: Long, zone: ZoneId): LocalDate = Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalDate()
 
     /**
-     * The cashier's book of the day of [now]: the orders issued that day matched with [entries];
-     * payments without an order count from local midnight on.
+     * The cashier's book of the day of [now]: the orders issued that day, and the earlier orders
+     * the day still has business with, matched with [entries]; payments without an order count
+     * from local midnight on.
+     *
+     * An earlier order is on the day's book when a payment for it came that day (or is still
+     * unmined), or when nothing has paid it yet and its invoice was still open at midnight: an
+     * order issued at 23:55 and paid at 00:02 is paid today, never an "unknown order". A payment
+     * for an order of the ledger that is on another day's book is not listed as unmatched.
      */
     fun book(ledger: CashierLedger, entries: List<MemoJournalEntry>, now: Long, zone: ZoneId): CashierBook {
         val date = of(now, zone)
-        return CashierMatch.book(orders(ledger.orders, date, zone), entries, ledger.shop, now, start(date, zone))
+        val from = start(date, zone)
+        val to = end(date, zone)
+        val payments = CashierMatch.payments(entries).groupBy { it.shop to it.code }
+        val orders = ledger.orders.filter { order ->
+            val own = payments[order.shop to order.code].orEmpty()
+            when {
+                order.issuedAt in from until to -> true
+                order.issuedAt >= to -> false
+                own.any { !it.confirmed || it.timestamp >= from } -> true
+                else -> own.isEmpty() && order.expiresAt > from
+            }
+        }
+        return CashierMatch.book(orders, entries, ledger.shop, now, from, known = ledger.orders)
     }
 
     /** The orders issued on [date]. */
@@ -122,6 +140,7 @@ object CashierZReport {
         UnmatchedReason.UnknownOrder -> "unknown_order"
         UnmatchedReason.WrongShop -> "wrong_shop"
         UnmatchedReason.NoOrderMemo -> "no_order_memo"
+        UnmatchedReason.ShopNotSet -> "shop_not_set"
     }
 
     private fun yesNo(value: Boolean) = if (value) "yes" else "no"

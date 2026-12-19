@@ -1866,4 +1866,5 @@
     <string name="Zcash_Cashier_UnknownOrder">Бұл кодпен тапсырыс жоқ</string>
     <string name="Zcash_Cashier_WrongShop">Мемода басқа дүкен көрсетілген</string>
     <string name="Zcash_Cashier_NoOrderMemo">Тапсырыс мемосы жоқ</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1 мемосы, дүкен атауы әлі берілмеген</string>
 </resources>

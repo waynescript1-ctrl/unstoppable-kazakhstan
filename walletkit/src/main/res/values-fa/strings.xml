@@ -2065,4 +2065,5 @@
     <string name="Zcash_Cashier_UnknownOrder">سفارشی با این کد نیست</string>
     <string name="Zcash_Cashier_WrongShop">یادداشت فروشگاه دیگری را نام می‌برد</string>
     <string name="Zcash_Cashier_NoOrderMemo">بدون یادداشت سفارش</string>
+    <string name="Zcash_Cashier_ShopNotSet">یادداشت AQ1، نام فروشگاه هنوز تعیین نشده</string>
 </resources>

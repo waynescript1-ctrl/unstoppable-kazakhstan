@@ -2070,4 +2070,5 @@
     <string name="Zcash_Cashier_UnknownOrder">이 코드의 주문 없음</string>
     <string name="Zcash_Cashier_WrongShop">메모에 다른 상점이 적혀 있음</string>
     <string name="Zcash_Cashier_NoOrderMemo">주문 메모 없음</string>
+    <string name="Zcash_Cashier_ShopNotSet">AQ1 메모, 상점 이름이 아직 없음</string>
 </resources>
