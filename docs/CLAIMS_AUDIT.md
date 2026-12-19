@@ -18,10 +18,10 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | FORK_README.md | 117 | 57 | 17 | 0 | 0 | 191 |
 | docs/CASHIER.md | 92 | 0 | 0 | 8 | 9 | 109 |
 | docs/HOW_WE_TESTED.md | 2 | 12 | 4 | 5 | 0 | 23 |
-| docs/COMPARISON.md | 7 | 2 | 1 | 0 | 1 | 11 |
-| All | 263 | 88 | 44 | 27 | 15 | 437 |
+| docs/COMPARISON.md | 26 | 4 | 1 | 8 | 1 | 40 |
+| All | 282 | 90 | 44 | 35 | 15 | 466 |
 
-## Changed in this audit (38)
+## Changed in this audit (39)
 
 - README: the memo is encrypted on chain by the Zcash SDK (not tested by this fork), and the payment link or QR shows it in clear text; links WHO_LEARNS_WHAT.md.
 - README: *cannot spend* now cites `CashierCannotSpendTest`.
@@ -61,6 +61,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 - COMPARISON: the ZecWaiter and ZecDesk columns now come from each project's own README (read with `gh api`), not the submission text; cells that said *Not stated* while the README states it (ZecWaiter's ZEC/KZT rate from CoinGecko, its viewing-key server, its txid on testnet, its kitchen screen and chat in Kazakh; ZecDesk's server, its wallet, invoice expiry, ZIP-321 tests) now repeat what it says, marked as their claim. Prepaid Links: fiat amounts and link keys kept only on the phone added.
 - README, FORK_README, COMPARISON: Kazakh strings 1939 of 1939 (two cashier strings added); `check_translations.py` prints 1939.
 - README, FORK_README, HOW_WE_TESTED, VIDEO_SCRIPT, UPSTREAM_PR_DRAFT: last full run now at `86d352c83`: 834 + 554 + 34 = 1422 tests, 245 of them for the cashier (two new `CashierLedgerStoreTest` tests, now 10).
+- COMPARISON: new section *Where each claim is backed*: for each thing ZecWaiter, ZecDesk or Prepaid Links states, what this fork has with a link to its test, txid, screenshot or file, or *We do not have this* (AI waiter, 402 API, an address per invoice, top-ups, an upstream PR opened, mainnet, CrossPay, ZIP 324 links); then six things none of them states, each with its test.
 
 ## [README.md](../README.md)
 
@@ -520,6 +521,35 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 17 | \| Invoice expiry \| By block height, 12 blocks after issue; the phone's clock does not move it (`CashierBlockExpiryTest`) \| Not stated \| Invoices carry an expiry … | `CashierBlockExpiryTest` | proven by test |
 | 18 | \| End-of-day report \| Z-report CSV with its SHA-256, no memo text in it (`CashierZReportTest`) \| Not stated; the kitchen screen shows live paid orders with tx links, … | `CashierZReportTest` | proven by test |
 | 19 | \| Kazakh interface \| 1939 of 1939 strings (`check_translations.py`); live: order #11 issued, paid and shown *Төленді ✓* with the app in Kazakh (txid `7e40ad37…`, 25 s … | txid 7e40ad37…; img/live-k4-paid11-kk.png, video/cashier-e2e-kk.mp4 | proven live |
-| 20 | \| Live testnet payments with txids \| Orders #7 to #12 on an emulator, #10 also as a 30 s recording, #11 in Kazakh (clip), #12 underpaid then paid by its remainder QR, … | txid cb94a99c…; video/cashier-e2e-kk.mp4, video/cashier-e2e.mp4 | proven live |
+| 20 | \| Live testnet payments with txids \| Orders #7 to #12 on an emulator, #10 also as a 30 s recording, #11 in Kazakh (clip), #12 underpaid then paid by its remainder QR, … | txids of orders #7 to #12 in HOW_WE_TESTED; video/cashier-e2e.mp4, video/cashier-e2e-kk.mp4 | proven live |
 | 21 | \| ZIP 321 conformance \| All 147 zip321-kit vectors run: 127 agree, 8 refused on purpose, 11 left to the Zcash SDK's address check, 1 mismatch (a draft `tutest1` … | `Zip321ConformanceTest`, `Zip321StrictTest` | proven by test |
 | 22 | \| Other \| Talking cashier, AQ1 donation memos, memo journal (README) \| An AI waiter paid per message from Overpay credits; the payment is matched to the order by its … | ours: README section 2; theirs: their claim | proven by test |
+| 31 | \| A server that watches payments with a viewing key only and cannot spend \| ZecWaiter \| The cashier opens only in a wallet made from a viewing key; that wallet holds … | `CashierCannotSpendTest` | proven by test |
+| 32 | \| Prices in ₸ with a ZEC/KZT rate from CoinGecko \| ZecWaiter \| No CoinGecko. The tenge rate is the National Bank of Kazakhstan's: the last good rate is kept when a … | `CashierRateSourceTest`, `FallbackFiatRatesTest` | proven by test |
+| 33 | \| A ZIP-321 request and QR with a memo \| ZecWaiter, ZecDesk \| A ZIP-321 link and QR, shown only after it reads back through the wallet's own strict parser as exactly … | `CashierLinkCheckTest` | proven by test |
+| 34 | \| A memo of at most 512 bytes \| ZecDesk \| 512 bytes accepted, Kazakh text and emoji included; 513 refused \| … | `ZcashMemoBytesTest`, `ZcashRequestUriTest` | proven by test |
+| 35 | \| The payment matched to its order by the memo \| ZecWaiter \| Matched by the random code in the memo; a memo naming another shop pays nothing \| … | `CashierMatchTest` | proven by test |
+| 36 | \| A txid used twice is refused \| ZecDesk \| A transaction listed twice counts once \| `CashierMatchTest.aDuplicateListingIsNotPaidTwice` \| | `CashierMatchTest` | proven by test |
+| 37 | \| Seen in the mempool, then paid once mined \| ZecWaiter \| *Waiting for confirmation* while unmined, *Paid ✓* only once every payment is mined \| … | `CashierMatchTest` | proven by test |
+| 38 | \| Underpayments flagged \| ZecWaiter, ZecDesk \| *Underpaid* with the missing amount, and a remainder QR for exactly the missing ZEC with the order's memo; seen live in … | `CashierMatchTest`, `CashierRemainderTest` | proven by test |
+| 39 | \| Invoice expiry by timestamp \| ZecDesk \| Expiry by block height, 12 blocks after issue; the phone's clock does not move it \| … | `CashierBlockExpiryTest` | proven by test |
+| 40 | \| One testnet payment with its txid \| ZecWaiter \| Six live testnet orders, #7 to #12, with their txids \| HOW_WE_TESTED.md; 30 s recording \| | txids of orders #7 to #12 in HOW_WE_TESTED; video/cashier-e2e.mp4 | proven live |
+| 41 | \| A kitchen screen with paid orders and revenue \| ZecWaiter \| **We do not have this.** No kitchen screen. Closest: a customer display (amount, number and QR, or … | `CashierCustomerDisplayTest`, `CashierZReportTest` | proven by test |
+| 42 | \| Ordering in chat in Kazakh \| ZecWaiter \| No chat. The whole interface in Kazakh, 1939 of 1939 strings; order #11 issued and paid with the app in Kazakh \| … | img/live-k4-paid11-kk.png, video/cashier-e2e-kk.mp4 | proven live |
+| 43 | \| An AI waiter paid per message from Overpay credits \| ZecWaiter \| **We do not have this.** \| none \| | says the fork does not have it | states a limit |
+| 44 | \| An HTTP 402 API for agents, paid with ZIP-321 \| ZecDesk \| **We do not have this.** \| none \| | says the fork does not have it | states a limit |
+| 45 | \| A fresh shielded address for each invoice \| ZecDesk \| **We do not have this.** One address per wallet; orders are told apart by the code in the memo \| none \| | says the fork does not have it | states a limit |
+| 46 | \| Secrets stripped before a request reaches the AI; prompts kept only in RAM \| ZecDesk \| **We do not have this.** (no AI). Closest: the fork's memo, request and rate … | `CashierZReportTest`, `PrivacyRulesTest` | proven by test |
+| 47 | \| The server's wallet sends ZEC to top up its own credits \| ZecDesk \| **We do not have this.** The cashier phone cannot send (first row) \| none \| | says the fork does not have it | states a limit |
+| 48 | \| A pull request opened to upstream Unstoppable Wallet \| Prepaid Links \| **We do not have this.** Our upstream pull request is a draft, not opened \| … | says the fork does not have it | states a limit |
+| 49 | \| Tested on mainnet \| Prepaid Links \| **We do not have this.** Every live payment of this fork was on testnet; the testnet APK runs on testnet only \| … | says the fork does not have it | states a limit |
+| 50 | \| Paying with another coin through CrossPay (NEAR Intents) \| Prepaid Links \| **We do not have this.** \| none \| | says the fork does not have it | states a limit |
+| 51 | \| Prepaid links (ZIP 324), redeeming other wallets' links, sending to a Zcash name \| Prepaid Links \| **We do not have this.** \| none \| | says the fork does not have it | states a limit |
+| 52 | \| An amount entered in fiat \| Prepaid Links \| An amount entered in tenge; the rate of issue, not today's, decides what was paid \| … | `CashierMatchTest` | proven by test |
+| 53 | \| Link keys kept only on the phone, encrypted \| Prepaid Links \| A different thing: the cashier phone holds no spending key at all (first row), and the app's files are … | `PrivacyRulesTest` | proven by test |
+| 59 | \| A Z-report of the day with its SHA-256: the same day gives the same bytes and hash, and no memo text \| `CashierZReportTest.theSameDayGivesTheSameBytesAndHash`, … | `CashierZReportTest` | proven by test |
+| 60 | \| All 147 zip321-kit vectors run with a listed outcome; the 17 links a MUST of ZIP 321 forbids are refused (ZIP321_MUST.md) \| … | `Zip321ConformanceTest` | proven by test |
+| 61 | \| A swapped QR or an edited link is a red warning that cannot be accepted, even with the order's amount and memo \| … | `CashierLinkCheckTest` | proven by test |
+| 62 | \| The cashier's code names no host; its data sources reach only the listed hosts (read from the source, not from traffic) \| … | `CashierNetworkSurfaceTest` | proven by test |
+| 63 | \| A paid order is said aloud once, only when mined (not yet heard on a device) \| `CashierAnnouncerTest.anUnminedPaymentIsAnnouncedOnlyOnceMined` \| | `CashierAnnouncerTest` | proven by test |
+| 64 | \| Orders that could not be saved, or a wallet address not ready yet, are said on screen, never silent (THREAT_MODEL claims 66 and 67) \| … | `CashierLedgerStoreTest`, `CashierLinkCheckTest` | proven by test |
