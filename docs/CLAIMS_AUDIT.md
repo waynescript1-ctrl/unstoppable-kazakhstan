@@ -16,10 +16,10 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 |---|---|---|---|---|---|---|
 | README.md | 49 | 17 | 30 | 16 | 5 | 117 |
 | FORK_README.md | 164 | 57 | 17 | 0 | 0 | 238 |
-| docs/CASHIER.md | 113 | 0 | 0 | 9 | 14 | 136 |
+| docs/CASHIER.md | 122 | 0 | 0 | 9 | 16 | 147 |
 | docs/HOW_WE_TESTED.md | 2 | 12 | 4 | 6 | 0 | 24 |
 | docs/COMPARISON.md | 32 | 4 | 1 | 9 | 1 | 47 |
-| All | 360 | 90 | 52 | 40 | 20 | 562 |
+| All | 369 | 90 | 52 | 40 | 22 | 573 |
 
 ## Changed in this audit (50)
 
@@ -573,12 +573,23 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 735 | \| Product \| yes, in the label (claim 53, `CashierProductTest.aTappedProductIssuesAnOrderAtItsPriceWithItsNameInTheLabelNotTheMemo`) \| yes, label and ledger (claim 53) … | `CashierProductTest` | proven by test |
 | 736 | \| Who paid \| the customer's own wallet \| no: shielded senders stay hidden (Zcash, not tested by this fork) \| no, the same \| not from the cashier \| no \| no (Zcash, … | Zcash protocol; not tested by this fork | stated only; the doc says so |
 | 737 | \| The phone's IP address and timing \| no \| — \| no \| yes: sync and fetched transactions (THREAT_MODEL, *Not protected*) \| yes: IP, time and today's date (claim 34, … | `NationalBankRequestTest` | proven by test |
-| 742 | - The talking cashier has not been heard on a device: the words, the language choice and when an order is announced are unit-tested, the `TextToSpeech` calls are not. | not shown | states a limit |
-| 744 | - On 19 Dec 2026 the cashier ran on an Android emulator with the testnet build and a fund's viewing key: sync, the rate, orders issued with their QR, an order turning … | txid 29e605fd…, 370056eb…, 37dad241…, 3bcf4a34…, 7001c619…, 785b650a…, 7e40ad37…, 9ae84df8…; video/cashier-e2e-kk.mp4, video/cashier-e2e.mp4 | states a limit |
-| 756 | - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a … | `PastedPaymentLinkTest` | states a limit |
-| 757 | - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers. A code shared by both is unlikely (40 random bits) but not excluded, and … | `CashierDayTest.aPaymentWithThisShopAndACodeNoOrderHasIsStillUnknown` | states a limit |
-| 761 | only on the phone that issued it, and the other phone lists it under payments without an order as an unknown order, never as its own order of the same number. Each … | `CashierTwoPhonesTest` | states a limit |
-| 766 | - Refunds are not part of the cashier: a refund needs the spending key. | `CashierRefundTest`, `CashierCannotSpendTest` | states a limit |
+| 740 | **If the lightwalletd server lies.** The cashier trusts the server for blocks and heights as upstream does (THREAT_MODEL, claim 50). What a server that lies or withholds … | THREAT_MODEL claim 50 (the server is trusted for heights, as upstream; says so) | stated only; the doc says so |
+| 746 | \| hides a payment \| the order stays *Waiting*, then *Expired* once the tip passes its 12 blocks; nothing is said \| … | `CashierDetectionAdversarialTest`, `CashierVoiceStatesTest` | proven by test |
+| 747 | \| shows it later \| it still pays the order, marked *Paid after expiry* when mined after the expiry height \| … | `CashierBlockExpiryTest` | proven by test |
+| 748 | \| undoes the block of a payment \| the order leaves *Paid*; back unmined it is *waiting for confirmation*, never *Paid* \| … | `CashierDetectionAdversarialTest` | proven by test |
+| 749 | \| lists a transaction twice or in another order \| the book is the same; an unmined copy is never called mined \| … | `CashierDetectionAdversarialTest` | proven by test |
+| 750 | \| reports a tip too high \| open orders turn *Expired* early \| `CashierBlockExpiryTest.waitingUntilTheTipReachesTheExpiryHeight` \| | `CashierBlockExpiryTest` | proven by test |
+| 751 | \| reports a tip too low \| orders stay *Waiting* past their 15 minutes: the clock does not expire them \| … | `CashierBlockExpiryTest` | proven by test |
+| 752 | \| reports a network height far ahead of the wallet \| no invoice is issued (*Wallet is N blocks behind*) and the shift check marks *Synced* bad \| … | `CashierShiftCheckTest`, `CashierSyncLagTest` | proven by test |
+| 753 | \| gives block times that do not fit the phone's clock \| the shift check marks *Clock* bad \| `CashierShiftCheckTest.aClockBehindTheNewestBlockIsWrong`, … | `CashierShiftCheckTest` | proven by test |
+| 754 | \| invents a payment to the shop \| it cannot make one the viewing key decrypts without sending real ZEC (Zcash, not tested by this fork) \| THREAT_MODEL claim 1 \| | Zcash protocol; not tested by this fork | stated only; the doc says so |
+| 756 | The cashier sends nothing (it holds a viewing key, `CashierCannotSpendTest`), so the wallet's retry of a send through other servers (`ZcashSendFlow`, … | `CashierCannotSpendTest`, `ZcashSendFlowTest` | proven by test |
+| 765 | - The talking cashier has not been heard on a device: the words, the language choice and when an order is announced are unit-tested, the `TextToSpeech` calls are not. | not shown | states a limit |
+| 767 | - On 19 Dec 2026 the cashier ran on an Android emulator with the testnet build and a fund's viewing key: sync, the rate, orders issued with their QR, an order turning … | txid 29e605fd…, 370056eb…, 37dad241…, 3bcf4a34…, 7001c619…, 785b650a…, 7e40ad37…, 9ae84df8…; video/cashier-e2e-kk.mp4, video/cashier-e2e.mp4 | states a limit |
+| 779 | - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a … | `PastedPaymentLinkTest` | states a limit |
+| 780 | - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers. A code shared by both is unlikely (40 random bits) but not excluded, and … | `CashierDayTest.aPaymentWithThisShopAndACodeNoOrderHasIsStillUnknown` | states a limit |
+| 784 | only on the phone that issued it, and the other phone lists it under payments without an order as an unknown order, never as its own order of the same number. Each … | `CashierTwoPhonesTest` | states a limit |
+| 789 | - Refunds are not part of the cashier: a refund needs the spending key. | `CashierRefundTest`, `CashierCannotSpendTest` | states a limit |
 
 ## [docs/HOW_WE_TESTED.md](HOW_WE_TESTED.md)
 

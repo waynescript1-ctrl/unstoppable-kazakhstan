@@ -737,6 +737,29 @@ price server and nationalbank.kz.
 | The phone's IP address and timing | no | — | no | yes: sync and fetched transactions (THREAT_MODEL, *Not protected*) | yes: IP, time and today's date (claim 34, `NationalBankRequestTest.theDateIsTheOnlyParameter`) | no |
 
 
+**If the lightwalletd server lies.** The cashier trusts the server for blocks and heights as
+upstream does (THREAT_MODEL, claim 50). What a server that lies or withholds can do, what the
+cashier then shows, and what backs it:
+
+| The server | The cashier shows | Backed by |
+|---|---|---|
+| hides a payment | the order stays *Waiting*, then *Expired* once the tip passes its 12 blocks; nothing is said | `CashierDetectionAdversarialTest.aReorgThatRemovesTheNoteTakesTheOrderBackFromPaid`, `CashierVoiceStatesTest.waitingExpiredUnderpaidOrUnminedSaysNothingInAnyLanguage` |
+| shows it later | it still pays the order, marked *Paid after expiry* when mined after the expiry height | `CashierBlockExpiryTest.aPaymentMinedAfterTheExpiryHeightStillPaysButIsLateWhateverItsTimestamp` |
+| undoes the block of a payment | the order leaves *Paid*; back unmined it is *waiting for confirmation*, never *Paid* | `CashierDetectionAdversarialTest.aReorgThatRemovesTheNoteTakesTheOrderBackFromPaid` |
+| lists a transaction twice or in another order | the book is the same; an unmined copy is never called mined | `CashierDetectionAdversarialTest.theOrderOfTheListingNeverChangesTheBook`, `aTransactionListedTwiceCountsOnceAndAnUnminedCopyIsNeverCalledMined` |
+| reports a tip too high | open orders turn *Expired* early | `CashierBlockExpiryTest.waitingUntilTheTipReachesTheExpiryHeight` |
+| reports a tip too low | orders stay *Waiting* past their 15 minutes: the clock does not expire them | `CashierBlockExpiryTest.movingThePhoneClockForwardDoesNotExpireAnOrder` |
+| reports a network height far ahead of the wallet | no invoice is issued (*Wallet is N blocks behind*) and the shift check marks *Synced* bad | `CashierSyncLagTest.behindByAsManyBlocksAsAnInvoiceHoldsItsRateMayNot`, `CashierShiftCheckTest.aWalletTooFarBehindTheNetworkIsNotSyncedWhateverItSays` |
+| gives block times that do not fit the phone's clock | the shift check marks *Clock* bad | `CashierShiftCheckTest.aClockBehindTheNewestBlockIsWrong`, `aClockFarPastTheEstimatedTipIsWrong` |
+| invents a payment to the shop | it cannot make one the viewing key decrypts without sending real ZEC (Zcash, not tested by this fork) | THREAT_MODEL claim 1 |
+
+The cashier sends nothing (it holds a viewing key, `CashierCannotSpendTest`), so the wallet's
+retry of a send through other servers (`ZcashSendFlow`, `ZcashSendFlowTest`) is the customer's
+side, not the cashier's. What the shop can do: choose another server in the wallet's settings
+(upstream's list, or one the user adds; THREAT_MODEL claim 65), and treat *Synced* or *Clock*
+marked bad in the shift check as a reason to stop issuing. Comparing with a second server is a
+check by hand; the fork does not do it.
+
 ## Not covered
 
 - The talking cashier has not been heard on a device: the words, the language choice and when
