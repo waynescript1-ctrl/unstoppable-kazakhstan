@@ -2209,6 +2209,9 @@
     <string name="Zcash_GiftClaim_Check">링크 확인</string>
     <string name="Zcash_GiftClaim_Checking">링크 확인 중: %1$d%%</string>
     <string name="Zcash_GiftClaim_Empty">아직 받을 것이 없습니다: 링크가 충전되지 않았거나, 결제가 확인되지 않았거나, 누군가 이미 받았습니다</string>
+    <string name="Zcash_GiftClaim_OtherWallet">다른 지갑에서 만든 선불 링크</string>
+    <string name="Zcash_GiftClaim_CheckingOther">링크 확인 중…</string>
+    <string name="Zcash_GiftClaim_Pending">%1$s ZEC가 이 링크로 오는 중입니다. 확인된 후 다시 확인하세요</string>
     <string name="Zcash_GiftClaim_Ready">%1$s ZEC를 받게 됩니다</string>
     <string name="Zcash_GiftClaim_Claim">내 지갑으로 받기</string>
     <string name="Zcash_GiftClaim_Claiming">지갑으로 옮기는 중</string>

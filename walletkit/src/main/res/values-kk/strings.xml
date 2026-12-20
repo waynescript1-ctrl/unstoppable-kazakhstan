@@ -1868,6 +1868,9 @@
     <string name="Zcash_GiftClaim_Check">Сілтемені тексеру</string>
     <string name="Zcash_GiftClaim_Checking">Сілтеме тексерілуде: %1$d%%</string>
     <string name="Zcash_GiftClaim_Empty">Әзірге алатын ештеңе жоқ: сілтеме толтырылмаған, төлем расталмаған немесе сыйлықты біреу алып қойған</string>
+    <string name="Zcash_GiftClaim_OtherWallet">Басқа әмияннан келген алдын ала төленген сілтеме</string>
+    <string name="Zcash_GiftClaim_CheckingOther">Сілтеме тексерілуде…</string>
+    <string name="Zcash_GiftClaim_Pending">Бұл сілтемеге %1$s ZEC келе жатыр. Расталған соң қайта тексеріңіз</string>
     <string name="Zcash_GiftClaim_Ready">Сіз %1$s ZEC аласыз</string>
     <string name="Zcash_GiftClaim_Claim">Әмияныма алу</string>
     <string name="Zcash_GiftClaim_Claiming">Әмияныңызға аударылуда</string>

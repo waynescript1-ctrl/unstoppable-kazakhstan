@@ -2217,6 +2217,9 @@
     <string name="Zcash_GiftClaim_Check">Bağlantıyı kontrol et</string>
     <string name="Zcash_GiftClaim_Checking">Bağlantı kontrol ediliyor: %1$d%%</string>
     <string name="Zcash_GiftClaim_Empty">Henüz alınacak bir şey yok: bağlantı fonlanmadı, ödemesi onaylanmadı ya da biri zaten aldı</string>
+    <string name="Zcash_GiftClaim_OtherWallet">Başka bir cüzdandan ön ödemeli bağlantı</string>
+    <string name="Zcash_GiftClaim_CheckingOther">Bağlantı kontrol ediliyor…</string>
+    <string name="Zcash_GiftClaim_Pending">%1$s ZEC bu bağlantıya geliyor. Onaylandıktan sonra tekrar kontrol edin</string>
     <string name="Zcash_GiftClaim_Ready">%1$s ZEC alacaksınız</string>
     <string name="Zcash_GiftClaim_Claim">Cüzdanıma al</string>
     <string name="Zcash_GiftClaim_Claiming">Cüzdanınıza aktarılıyor</string>

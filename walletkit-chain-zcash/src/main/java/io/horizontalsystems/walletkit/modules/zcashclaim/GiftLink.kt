@@ -92,6 +92,27 @@ sealed class GiftClaimStep {
     data class Claimed(val link: ClaimLink, val txid: String) : GiftClaimStep()
 
     data class Failed(val link: ClaimLink?, val reason: String?) : GiftClaimStep()
+
+    /** A prepaid link of another wallet ([OtherWalletLink]); the Zcash SDK checks and sweeps it. */
+    data class OtherWallet(val link: OtherWalletLink, val phase: OtherWalletPhase) : GiftClaimStep()
+}
+
+/** Where a link of another wallet is: the same steps as this fork's own links, as the SDK reports them. */
+sealed class OtherWalletPhase {
+    object Opened : OtherWalletPhase()
+    object Checking : OtherWalletPhase()
+
+    /** Nothing in the link's wallet: never funded, or someone already took it. */
+    object Empty : OtherWalletPhase()
+
+    /** Funds seen but not spendable yet (waiting for confirmations). */
+    data class Pending(val amount: BigDecimal) : OtherWalletPhase()
+
+    /** [receivable] can be moved to this wallet after the claim's [fee]. */
+    data class Ready(val receivable: BigDecimal, val fee: BigDecimal) : OtherWalletPhase()
+    object Claiming : OtherWalletPhase()
+    data class Claimed(val txid: String) : OtherWalletPhase()
+    data class Failed(val reason: String?) : OtherWalletPhase()
 }
 
 /** The pure steps of claiming: what a pasted or opened text becomes, and what a scan found. */
@@ -102,8 +123,10 @@ object GiftClaimFlow {
     fun open(text: String?, network: ClaimNetwork, claimed: ClaimedLinks): GiftClaimStep {
         val trimmed = text?.trim().orEmpty()
         val link = ClaimLink.parse(trimmed)
+        val other = if (link == null && trimmed.isNotEmpty()) OtherWalletLink.find(trimmed) else null
         return when {
             trimmed.isEmpty() -> GiftClaimStep.NoLink
+            other != null -> GiftClaimStep.OtherWallet(other, OtherWalletPhase.Opened)
             link == null -> GiftClaimStep.NotALink
             link.network != network -> GiftClaimStep.OtherNetwork(link)
             claimed.alreadyClaimed(link) -> GiftClaimStep.AlreadyClaimed(link)
@@ -128,6 +151,22 @@ object GiftClaimFlow {
      */
     fun afterScan(current: GiftClaimStep, link: ClaimLink, result: GiftClaimStep): GiftClaimStep =
         if (current is GiftClaimStep.Checking && current.link.key == link.key) result else current
+
+    /**
+     * What the SDK's check of another wallet's link found, in zatoshi: [readyZatoshi] spendable
+     * after [feeZatoshi], or only [pendingZatoshi] still waiting for confirmations, or neither.
+     */
+    fun otherChecked(readyZatoshi: Long?, feeZatoshi: Long, pendingZatoshi: Long?): OtherWalletPhase = when {
+        readyZatoshi != null && readyZatoshi > 0 -> OtherWalletPhase.Ready(zec(readyZatoshi), zec(feeZatoshi))
+        pendingZatoshi != null && pendingZatoshi > 0 -> OtherWalletPhase.Pending(zec(pendingZatoshi))
+        else -> OtherWalletPhase.Empty
+    }
+
+    /** [phase] for [link] while the screen still shows that link, else [current] unchanged. */
+    fun afterOther(current: GiftClaimStep, link: OtherWalletLink, phase: OtherWalletPhase): GiftClaimStep =
+        if (current is GiftClaimStep.OtherWallet && current.link == link) GiftClaimStep.OtherWallet(link, phase) else current
+
+    private fun zec(zatoshi: Long): BigDecimal = BigDecimal(zatoshi).movePointLeft(8).stripTrailingZeros()
 
     fun afterProgress(current: GiftClaimStep, link: ClaimLink, percent: Int): GiftClaimStep =
         afterScan(current, link, GiftClaimStep.Checking(link, percent))

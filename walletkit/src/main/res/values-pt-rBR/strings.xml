@@ -2221,6 +2221,9 @@
     <string name="Zcash_GiftClaim_Check">Verificar o link</string>
     <string name="Zcash_GiftClaim_Checking">Verificando o link: %1$d%%</string>
     <string name="Zcash_GiftClaim_Empty">Nada para resgatar ainda: o link não foi financiado, o pagamento não foi confirmado ou alguém já o resgatou</string>
+    <string name="Zcash_GiftClaim_OtherWallet">Um link pré-pago de outra carteira</string>
+    <string name="Zcash_GiftClaim_CheckingOther">Verificando o link…</string>
+    <string name="Zcash_GiftClaim_Pending">%1$s ZEC estão a caminho deste link. Verifique de novo quando confirmar</string>
     <string name="Zcash_GiftClaim_Ready">Você vai receber %1$s ZEC</string>
     <string name="Zcash_GiftClaim_Claim">Levar para minha carteira</string>
     <string name="Zcash_GiftClaim_Claiming">Movendo para sua carteira</string>

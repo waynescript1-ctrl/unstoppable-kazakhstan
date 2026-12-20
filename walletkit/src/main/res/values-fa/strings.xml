@@ -2204,6 +2204,9 @@
     <string name="Zcash_GiftClaim_Check">بررسی پیوند</string>
     <string name="Zcash_GiftClaim_Checking">در حال بررسی پیوند: %1$d%%</string>
     <string name="Zcash_GiftClaim_Empty">هنوز چیزی برای برداشتن نیست: پیوند شارژ نشده، پرداختش تأیید نشده یا کسی آن را برداشته است</string>
+    <string name="Zcash_GiftClaim_OtherWallet">پیوند پیش‌پرداخت از کیف پول دیگر</string>
+    <string name="Zcash_GiftClaim_CheckingOther">در حال بررسی پیوند…</string>
+    <string name="Zcash_GiftClaim_Pending">%1$s ZEC در راه این پیوند است. پس از تأیید دوباره بررسی کنید</string>
     <string name="Zcash_GiftClaim_Ready">%1$s ZEC دریافت خواهید کرد</string>
     <string name="Zcash_GiftClaim_Claim">انتقال به کیف پول من</string>
     <string name="Zcash_GiftClaim_Claiming">در حال انتقال به کیف پول شما</string>

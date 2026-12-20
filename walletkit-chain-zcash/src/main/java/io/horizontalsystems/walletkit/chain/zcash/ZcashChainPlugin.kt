@@ -42,6 +42,7 @@ import io.horizontalsystems.walletkit.modules.zcashcashier.ZcashCashierCell
 import io.horizontalsystems.walletkit.modules.zcashclaim.ClaimLink
 import io.horizontalsystems.walletkit.modules.zcashclaim.GiftLinkEffect
 import io.horizontalsystems.walletkit.modules.zcashclaim.GiftLinkInbox
+import io.horizontalsystems.walletkit.modules.zcashclaim.OtherWalletLink
 import io.horizontalsystems.walletkit.modules.zcashclaim.ZcashGiftCells
 import io.horizontalsystems.walletkit.modules.zcashmigration.ZcashMigrationPage
 import androidx.compose.runtime.Composable
@@ -298,8 +299,10 @@ class ZcashChainPlugin(
         ZcashGiftCells(wallet, navigation)
     }
 
-    // A gift link (docs/CLAIM_LINKS.md) opened from a messenger or scanned: the claim page takes it
-    override fun isDeepLinkSupported(link: String, fromScanner: Boolean): Boolean = ClaimLink.parse(link) != null
+    // A gift link (docs/CLAIM_LINKS.md) opened from a messenger or scanned, this fork's own or a
+    // prepaid link of another wallet: the claim page takes it
+    override fun isDeepLinkSupported(link: String, fromScanner: Boolean): Boolean =
+        ClaimLink.parse(link) != null || OtherWalletLink.parse(link) != null
 
     override suspend fun handleDeepLink(link: String, closeApp: Boolean) {
         GiftLinkInbox.put(link)

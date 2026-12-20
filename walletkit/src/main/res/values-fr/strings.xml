@@ -2218,6 +2218,9 @@
     <string name="Zcash_GiftClaim_Check">Vérifier le lien</string>
     <string name="Zcash_GiftClaim_Checking">Vérification du lien : %1$d%%</string>
     <string name="Zcash_GiftClaim_Empty">Rien à récupérer pour l\'instant : le lien n\'est pas approvisionné, son paiement n\'est pas confirmé ou quelqu\'un l\'a déjà récupéré</string>
+    <string name="Zcash_GiftClaim_OtherWallet">Un lien prépayé d\'un autre portefeuille</string>
+    <string name="Zcash_GiftClaim_CheckingOther">Vérification du lien…</string>
+    <string name="Zcash_GiftClaim_Pending">%1$s ZEC sont en route vers ce lien. Vérifiez à nouveau une fois confirmé</string>
     <string name="Zcash_GiftClaim_Ready">Vous recevrez %1$s ZEC</string>
     <string name="Zcash_GiftClaim_Claim">Le mettre dans mon portefeuille</string>
     <string name="Zcash_GiftClaim_Claiming">Transfert vers votre portefeuille</string>

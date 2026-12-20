@@ -2213,6 +2213,9 @@
     <string name="Zcash_GiftClaim_Check">检查链接</string>
     <string name="Zcash_GiftClaim_Checking">正在检查链接：%1$d%%</string>
     <string name="Zcash_GiftClaim_Empty">暂时没有可领取的：链接未充值、付款未确认，或已被他人领取</string>
+    <string name="Zcash_GiftClaim_OtherWallet">来自其他钱包的预付链接</string>
+    <string name="Zcash_GiftClaim_CheckingOther">正在检查链接…</string>
+    <string name="Zcash_GiftClaim_Pending">%1$s ZEC 正在转入此链接，确认后请再检查一次</string>
     <string name="Zcash_GiftClaim_Ready">你将收到 %1$s ZEC</string>
     <string name="Zcash_GiftClaim_Claim">领取到我的钱包</string>
     <string name="Zcash_GiftClaim_Claiming">正在转入你的钱包</string>

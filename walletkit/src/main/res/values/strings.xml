@@ -2431,6 +2431,9 @@
     <string name="Zcash_GiftClaim_Check">Check the link</string>
     <string name="Zcash_GiftClaim_Checking">Checking the link: %1$d%%</string>
     <string name="Zcash_GiftClaim_Empty">Nothing to take yet: the link is not funded, its payment is not confirmed, or someone already took it</string>
+    <string name="Zcash_GiftClaim_OtherWallet">A prepaid link from another wallet</string>
+    <string name="Zcash_GiftClaim_CheckingOther">Checking the link…</string>
+    <string name="Zcash_GiftClaim_Pending">%1$s ZEC is on its way to this link. Check again once it is confirmed</string>
     <string name="Zcash_GiftClaim_Ready">You will get %1$s ZEC</string>
     <string name="Zcash_GiftClaim_Claim">Take it to my wallet</string>
     <string name="Zcash_GiftClaim_Claiming">Moving it to your wallet</string>

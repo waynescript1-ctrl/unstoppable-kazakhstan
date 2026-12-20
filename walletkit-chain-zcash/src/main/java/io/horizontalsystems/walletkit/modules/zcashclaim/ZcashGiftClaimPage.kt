@@ -73,6 +73,7 @@ class GiftClaimViewModel(
     private val wallet: Wallet?,
     private val giftWallet: ZcashGiftWallet,
     private val claimed: ClaimedLinksStore,
+    private val otherWallets: OtherWalletRedeemer,
 ) : ViewModel() {
     private val _state = MutableStateFlow(GiftClaimState(hasWallet = wallet != null))
     val state: StateFlow<GiftClaimState> = _state
@@ -86,6 +87,7 @@ class GiftClaimViewModel(
     }
 
     fun onCheck() {
+        (_state.value.step as? GiftClaimStep.OtherWallet)?.let { checkOther(it.link); return }
         val link = linkOf(_state.value.step) ?: return
         _state.update { it.copy(step = GiftClaimStep.Checking(link, null)) }
         viewModelScope.launch {
@@ -97,6 +99,10 @@ class GiftClaimViewModel(
     }
 
     fun onClaim() {
+        (_state.value.step as? GiftClaimStep.OtherWallet)?.takeIf { it.phase is OtherWalletPhase.Ready }?.let {
+            claimOther(it.link)
+            return
+        }
         val ready = _state.value.step as? GiftClaimStep.Ready ?: return
         val link = ready.link
         val recipient = wallet?.let { App.adapterManager.getAdapterForWallet<ZcashAdapter>(it)?.receiveAddress }
@@ -117,6 +123,38 @@ class GiftClaimViewModel(
         }
     }
 
+    private fun checkOther(link: OtherWalletLink) {
+        setOther(link, OtherWalletPhase.Checking)
+        viewModelScope.launch {
+            val check = runCatching { otherWallets.check(link) }
+            check.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            setOther(link, check.getOrElse { OtherWalletPhase.Failed(it.message) })
+        }
+    }
+
+    private fun claimOther(link: OtherWalletLink) {
+        val recipient = wallet?.let { App.adapterManager.getAdapterForWallet<ZcashAdapter>(it)?.receiveAddress }
+        if (recipient == null) {
+            _state.update { it.copy(step = GiftClaimStep.OtherWallet(link, OtherWalletPhase.Failed(null)), hasWallet = false) }
+            return
+        }
+        setOther(link, OtherWalletPhase.Claiming)
+        viewModelScope.launch {
+            val sweep = runCatching { otherWallets.redeem(link, recipient) }
+            sweep.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            setOther(link, sweep.fold({ OtherWalletPhase.Claimed(it) }, { OtherWalletPhase.Failed(it.message) }))
+        }
+    }
+
+    private fun setOther(link: OtherWalletLink, phase: OtherWalletPhase) {
+        _state.update { it.copy(step = GiftClaimFlow.afterOther(it.step, link, phase)) }
+    }
+
+    override fun onCleared() {
+        // the SDK's redeemer closes its wallet on its own scope; the screen's scope is gone by now
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { otherWallets.close() }
+    }
+
     private fun progress(link: ClaimLink, percent: Int) {
         _state.update { it.copy(step = GiftClaimFlow.afterProgress(it.step, link, percent)) }
     }
@@ -131,7 +169,12 @@ class GiftClaimViewModel(
     class Factory(private val wallet: Wallet?, private val context: Context) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            GiftClaimViewModel(wallet, GiftNetwork.giftWallet(context), ClaimedLinksStore(context)) as T
+            GiftClaimViewModel(
+                wallet,
+                GiftNetwork.giftWallet(context),
+                ClaimedLinksStore(context),
+                GiftNetwork.otherWalletRedeemer(context),
+            ) as T
     }
 }
 
@@ -151,7 +194,7 @@ private fun GiftClaimScreen(
             val step = state.step
             HSInput(
                 // the key is never shown: once a link is read, the field shows it redacted
-                value = linkOf(step)?.redacted ?: state.text,
+                value = linkOf(step)?.redacted ?: (step as? GiftClaimStep.OtherWallet)?.link?.redacted ?: state.text,
                 onValueChange = onText,
                 hint = stringResource(R.string.Zcash_GiftClaim_PasteHint),
                 state = if (step is GiftClaimStep.NotALink) InputState.Error else InputState.Default,
@@ -197,7 +240,40 @@ private fun StepBody(step: GiftClaimStep, hasWallet: Boolean, onCheck: () -> Uni
             caption_lucian(text = stringResource(R.string.Zcash_GiftClaim_Failed, step.reason.orEmpty()))
             if (step.link != null) CheckButton(onCheck)
         }
+        is GiftClaimStep.OtherWallet -> OtherWalletBody(step.phase, hasWallet, onCheck, onClaim)
         GiftClaimStep.NoLink, GiftClaimStep.NotALink, is GiftClaimStep.OtherNetwork -> Unit
+    }
+}
+
+@Composable
+private fun OtherWalletBody(phase: OtherWalletPhase, hasWallet: Boolean, onCheck: () -> Unit, onClaim: () -> Unit) {
+    caption_grey(text = stringResource(R.string.Zcash_GiftClaim_OtherWallet))
+    when (phase) {
+        OtherWalletPhase.Opened -> CheckButton(onCheck)
+        OtherWalletPhase.Checking -> body_leah(text = stringResource(R.string.Zcash_GiftClaim_CheckingOther))
+        OtherWalletPhase.Empty -> {
+            body_leah(text = stringResource(R.string.Zcash_GiftClaim_Empty))
+            CheckButton(onCheck)
+        }
+        is OtherWalletPhase.Pending -> {
+            body_leah(text = stringResource(R.string.Zcash_GiftClaim_Pending, phase.amount.toPlainString()))
+            CheckButton(onCheck)
+        }
+        is OtherWalletPhase.Ready -> {
+            body_leah(text = stringResource(R.string.Zcash_GiftClaim_Ready, phase.receivable.toPlainString()))
+            HSButton(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.Zcash_GiftClaim_Claim),
+                enabled = hasWallet,
+                onClick = onClaim,
+            )
+        }
+        OtherWalletPhase.Claiming -> body_leah(text = stringResource(R.string.Zcash_GiftClaim_Claiming))
+        is OtherWalletPhase.Claimed -> body_leah(text = stringResource(R.string.Zcash_GiftClaim_Claimed, phase.txid))
+        is OtherWalletPhase.Failed -> {
+            caption_lucian(text = stringResource(R.string.Zcash_GiftClaim_Failed, phase.reason.orEmpty()))
+            CheckButton(onCheck)
+        }
     }
 }
 
@@ -216,5 +292,5 @@ private fun linkOf(step: GiftClaimStep): ClaimLink? = when (step) {
     is GiftClaimStep.AlreadyClaimed -> step.link
     is GiftClaimStep.OtherNetwork -> step.link
     is GiftClaimStep.Failed -> step.link
-    GiftClaimStep.NoLink, GiftClaimStep.NotALink -> null
+    GiftClaimStep.NoLink, GiftClaimStep.NotALink, is GiftClaimStep.OtherWallet -> null
 }

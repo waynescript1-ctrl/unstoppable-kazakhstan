@@ -2092,6 +2092,9 @@
     <string name="Zcash_GiftClaim_Check">Проверить ссылку</string>
     <string name="Zcash_GiftClaim_Checking">Проверяем ссылку: %1$d%%</string>
     <string name="Zcash_GiftClaim_Empty">Пока нечего забрать: ссылку не пополнили, платёж не подтверждён или подарок уже забрали</string>
+    <string name="Zcash_GiftClaim_OtherWallet">Предоплаченная ссылка из другого кошелька</string>
+    <string name="Zcash_GiftClaim_CheckingOther">Проверяем ссылку…</string>
+    <string name="Zcash_GiftClaim_Pending">%1$s ZEC уже идут на эту ссылку. Проверьте снова после подтверждения</string>
     <string name="Zcash_GiftClaim_Ready">Вы получите %1$s ZEC</string>
     <string name="Zcash_GiftClaim_Claim">Забрать в мой кошелёк</string>
     <string name="Zcash_GiftClaim_Claiming">Переводим в ваш кошелёк</string>

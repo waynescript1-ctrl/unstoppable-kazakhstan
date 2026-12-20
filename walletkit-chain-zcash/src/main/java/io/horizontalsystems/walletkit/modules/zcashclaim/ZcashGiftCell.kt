@@ -67,12 +67,13 @@ fun GiftLinkEffect(navigation: HSNavigation) {
 internal object GiftNetwork {
     fun current(): ClaimNetwork = if (ZcashNetworkSelector.isTestnet) ClaimNetwork.Testnet else ClaimNetwork.Mainnet
 
-    fun giftWallet(context: Context) = ZcashGiftWallet(
-        context = context,
-        endpoint = if (ZcashNetworkSelector.isTestnet) ZcashNetworkSelector.testnetEndpoint()
-        else App.zcashEndpointManager.currentEndpoint.toLightWalletEndpoint(),
-        torEnabled = App.localStorage.torEnabled,
-    )
+    fun giftWallet(context: Context) = ZcashGiftWallet(context = context, endpoint = endpoint(), torEnabled = App.localStorage.torEnabled)
+
+    fun otherWalletRedeemer(context: Context) =
+        OtherWalletRedeemer(context = context, endpoint = endpoint(), torEnabled = App.localStorage.torEnabled)
+
+    private fun endpoint() = if (ZcashNetworkSelector.isTestnet) ZcashNetworkSelector.testnetEndpoint()
+    else App.zcashEndpointManager.currentEndpoint.toLightWalletEndpoint()
 }
 
 /** The fingerprints of the links this phone has taken ([ClaimedLinks]); never a key. */
