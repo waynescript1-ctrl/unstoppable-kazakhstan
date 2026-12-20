@@ -48,6 +48,47 @@ is the owner's own decision and was not tested.
   сомасы не мемосы өзгерсе, қызыл ескерту шығады: оны қолданбаңыз. Тапсырысқа сәйкес келмейтін төлемдер
   «Тапсырыссыз төлемдер» тізімінде себебімен тұрады.
 
+**Күнді бухгалтермен жабу**
+1. «Жиынды жасыру» өшірулі болсын: жиын жасырулы тұрғанда «Ауысым есебінің QR-коды» көрсетілмейді.
+2. «Z-есеп (CSV)» басып, файлды мәтінімен бірге жіберіңіз. Мәтіннің бірінші жолы:
+   `<sha256>  z-report-<дүкен>-<күн>.csv`, екіншісі: `records: N (orders: N, unmatched: N)`, ал ₸
+   бағамы бір тәуліктен ескі болса, үшінші жол: `rate_from: кк.АА`.
+3. Бухгалтер мәтінді CSV жанына файл етіп сақтап, `shasum -a 256 -c <сол файл>` (немесе
+   `sha256sum -c`) іске қосады: CSV үшін `OK` шығады; `records` пен `rate_from` жолдары дұрыс
+   пішімделмеген деп көрсетіледі, бірақ шығу коды бәрібір 0. `records` санынан файлдың толық жеткені
+   көрінеді.
+4. «Ауысым есебінің QR-коды» астында «QR көрсету» басыңыз, бухгалтер оны сканерлейді. Жолдары: `orders`,
+   `paid`, `paid_by` (тек тапсырыс бөліп немесе басқалармен бірге төленсе: `one`, `parts`, `together`),
+   `first_order` және `last_order`, `total_kzt`, `total_zec`, `csv_sha256`, ал бағам ескі болса
+   `rate_from`. `csv_sha256` QR құрылған сәттегі Z-есептің хэші: файлдың хэшімен сәйкес келмесе,
+   арасында күн өзгерген (мысалы, төлем блокқа енген); екеуін де қайта экспорттаңыз.
+5. CSV ішінде алдымен әр тапсырысқа бір жол, содан кейін тапсырыссыз әр төлемге бір жол:
+   - `status`: `waiting`, `expired`, `paid`, `underpaid`, `overpaid`; тапсырыссыз төлемде себебі:
+     `unknown_order`, `wrong_shop`, `no_order_memo` немесе `shop_not_set`.
+   - `amount_kzt`, `rate_kzt_per_zec`, `expected_zec`: шот және ол шыққан кездегі бағам; `tip_kzt`:
+     `amount_kzt` ішіндегі шайпұл.
+   - `paid_zec`: тапсырыстың барлық төлемі, блокқа енсе де, енбесе де; `paid_kzt_at_issue_rate`: сол
+     ZEC шот шыққан кездегі бағаммен.
+   - `mined_zec`: `paid_zec` ішінен блокқа енген бөлігі. Тапсырыс жолдарының `mined_zec` қосындысы
+     QR-есептегі `total_zec`-ке тең. Есепке `mined_zec` бойынша алыңыз; `paid_zec`-пен айырмасы әлі
+     блокқа енбеген ақша.
+   - `confirmed`, `txids`, `product`: толық кесте [CASHIER.md](CASHIER.md#z-report) ішінде (ағылшынша).
+6. «Басқа тапсырыстармен бірге төленді: N. Бөлінуін қолмен тексеріңіз.» Бір транзакция бірнеше
+   тапсырысты атаған, ал қолданба оның олардың арасында қалай бөлінетінін білмейді. Оның txid-ін
+   `txids` бағанынан тауып, сатып алушыдан төлем қай тапсырыстар үшін болғанын сұраңыз да, соманы
+   қолмен бөліңіз. Мұндай тапсырыстар `paid_by` жолындағы `together` санына кіреді.
+7. «Тапсырыссыз төлемдер»: ақша келген, бірақ ешбір тапсырысты төлемейді, мысалы дүкен сілтемесі
+   арқылы (`no_order_memo`). Олардың жолдары CSV соңында себебімен, `paid_zec` және txid-імен, теңгесіз
+   тұрады және `total_kzt` пен `total_zec`-ке кірмейді. Бухгалтер әрқайсысын өзі шешеді: шотсыз
+   сатылым ретінде қолмен тіркеу немесе дүкеннің негізгі әмиянынан қайтару (бұл телефон ақша жібере
+   алмайды).
+8. Ай соңы: «Мемо журналы» > «Айлық есеп», айды таңдап, «Айлық есепті экспорттау» басыңыз және
+   дәл солай `shasum -a 256 -c` арқылы тексеріңіз. Дүкен әмиянында тағы екі баған бар: `amount_kzt`,
+   кіріс транзакцияның ZEC сомасы оның мемосы атаған жалғыз шоттың бағамымен, және `kzt_per_zec`, сол
+   бағам. Кітаптағы шотты атамаған немесе бірнеше шотты атаған транзакцияда және әр шығыс транзакцияда
+   `no rate` тұрады; соңғы `total_in_with_rate` жазбасы тек бағамы бар жолдарды қосады. Тапсырыстар 35
+   күн сақталады, сондықтан ескірек айда жолдардың көбі `no rate`: сол айдың Z-есептерін алыңыз.
+
 ## Русский
 
 **Что нужно**
@@ -87,6 +128,46 @@ is the owner's own decision and was not tested.
 - **Ссылку прислал посторонний**: вставьте её в «Проверить ссылку на оплату». Если она платит на другой адрес
   или у неё другая сумма или мемо, будет красное предупреждение: не используйте её. Платежи, не совпавшие
   ни с одним заказом, видны в «Платежи без заказа» с причиной.
+
+**Закрытие дня с бухгалтером**
+1. Выключите «Скрыть итоги»: пока итоги скрыты, «QR-отчёт за смену» не показывается.
+2. Нажмите «Z-отчёт (CSV)» и отправьте файл вместе с текстом. Первая строка текста:
+   `<sha256>  z-report-<магазин>-<дата>.csv`, вторая: `records: N (orders: N, unmatched: N)`, а если
+   курсу ₸ больше суток, третья: `rate_from: дд.ММ`.
+3. Бухгалтер сохраняет текст в файл рядом с CSV и запускает `shasum -a 256 -c <этот файл>`
+   (или `sha256sum -c`): для CSV будет `OK`; строки `records` и `rate_from` будут названы неверно
+   оформленными, но код выхода всё равно 0. По `records` видно, дошёл ли файл целиком.
+4. В «QR-отчёт за смену» нажмите «Показать QR», бухгалтер его сканирует. Строки: `orders`, `paid`,
+   `paid_by` (только если заказ оплачен частями или вместе с другими: `one`, `parts`, `together`),
+   `first_order` и `last_order`, `total_kzt`, `total_zec`, `csv_sha256`, а при старом курсе
+   `rate_from`. `csv_sha256` это хэш Z-отчёта на момент построения QR: если он не совпадает с хэшем
+   файла, между ними день изменился (например, платёж попал в блок); выгрузите оба заново.
+5. В CSV сначала по строке на заказ, затем по строке на платёж без заказа:
+   - `status`: `waiting`, `expired`, `paid`, `underpaid`, `overpaid`; у платежа без заказа причина:
+     `unknown_order`, `wrong_shop`, `no_order_memo` или `shop_not_set`.
+   - `amount_kzt`, `rate_kzt_per_zec`, `expected_zec`: счёт и курс на момент выставления; `tip_kzt`:
+     чаевые внутри `amount_kzt`.
+   - `paid_zec`: все платежи заказа, в блоке или нет; `paid_kzt_at_issue_rate`: эти ZEC по курсу
+     выставления.
+   - `mined_zec`: часть `paid_zec`, уже записанная в блок. Сумма `mined_zec` по заказам равна
+     `total_zec` в QR-отчёте. Проводите по `mined_zec`; разница с `paid_zec` это деньги, ещё не
+     попавшие в блок.
+   - `confirmed`, `txids`, `product`: полная таблица в [CASHIER.md](CASHIER.md#z-report) (на английском).
+6. «Оплачено вместе с другими заказами: N. Проверьте разбивку вручную.» Одна транзакция назвала
+   несколько заказов, и приложение не знает, как она между ними делится. Найдите её txid в столбце
+   `txids`, уточните у покупателя, за какие заказы был платёж, и разнесите сумму вручную. Такие заказы
+   считаются в `together` строки `paid_by`.
+7. «Платежи без заказа»: деньги пришли, но не оплачивают ни один заказ, например через ссылку магазина
+   (`no_order_memo`). Их строки в конце CSV с причиной, `paid_zec` и txid, без тенге; в `total_kzt` и
+   `total_zec` они не входят. Бухгалтер решает по каждой: продажа без счёта, проведённая вручную, или
+   возврат из основного кошелька магазина (этот телефон отправлять не может).
+8. Конец месяца: «Журнал мемо» > «Отчёт за месяц», выберите месяц, «Экспортировать отчёт за месяц» и
+   проверьте так же, `shasum -a 256 -c`. У кошелька магазина два дополнительных столбца: `amount_kzt`,
+   ZEC входящей транзакции по курсу выставления единственного счёта, который называет её мемо, и
+   `kzt_per_zec`, этот курс. У транзакции, которая не называет счёт из книги или называет несколько, и у
+   каждой исходящей стоит `no rate`; последняя запись `total_in_with_rate` складывает только строки с
+   курсом. Заказы хранятся 35 дней, поэтому в более старом месяце почти везде `no rate`: берите
+   Z-отчёты тех дней.
 
 ## English
 
@@ -145,3 +226,52 @@ is the owner's own decision and was not tested.
   `CashierLinkCheckTest.aLinkWithTheOrdersMemoButAnotherAmountIsChanged`). Payments that match no
   order are listed under *Payments without an order* with the reason
   (`CashierMatchTest.aCodeOfThisWalletUnderAnotherShopIsTheWrongShop`).
+
+**Closing the day with your accountant**
+1. Turn *Hide totals* off: the *Shift report QR* is not offered while the totals are hidden.
+2. Tap *Z-report (CSV)* and send the file with its share text. The first line of the text is
+   `<sha256>  z-report-<shop>-<date>.csv`, the second `records: N (orders: N, unmatched: N)`, and while
+   the ₸ rate is more than a day old a third, `rate_from: dd.MM`
+   (`CashierZReportShareTextTest.theShareTextIsTheChecksumLineThenTheRecordCount`,
+   `CashierRateAgeTest.theShiftQrAndTheShareTextNameTheDayOfAnOldRateOnALastLine`).
+3. The accountant saves the text as a file next to the CSV and runs `shasum -a 256 -c <that file>`
+   (or `sha256sum -c`): the CSV is `OK`; the `records` and `rate_from` lines are reported as
+   improperly formatted and the exit status is still 0 (run by hand with macOS `shasum` and
+   `sha256sum`). The `records` count shows whether the whole file arrived.
+4. Under *Shift report QR*, *Show QR*; the accountant scans it. Lines: `orders`, `paid`, `paid_by`
+   (only when an order came in parts or together with others: `one`, `parts`, `together`),
+   `first_order` and `last_order`, `total_kzt`, `total_zec`, `csv_sha256`, and with an old rate
+   `rate_from` (`CashierShareTest.theShiftQrHasTheDaysFiguresAndTheReportsHashButNoAddressMemoCodeOrTxid`,
+   `CashierMixLineTest.theShiftQrCarriesTheLineRightAfterThePaidCount`). `csv_sha256` is the hash of
+   the Z-report as it is when the QR is built: if it differs from the file's, the day changed in
+   between (for example a payment was mined); export both again.
+5. The CSV has one row per order, then one per payment without an order
+   (`CashierZReportTest.theReportListsOrdersThenUnmatchedPayments`):
+   - `status`: `waiting`, `expired`, `paid`, `underpaid`, `overpaid`; for a payment without an order
+     the reason, `unknown_order`, `wrong_shop`, `no_order_memo` or `shop_not_set`.
+   - `amount_kzt`, `rate_kzt_per_zec`, `expected_zec`: the invoice and its rate of issue; `tip_kzt`:
+     the tip inside `amount_kzt`.
+   - `paid_zec`: every payment of the order, mined or not; `paid_kzt_at_issue_rate`: that ZEC at the
+     rate of issue.
+   - `mined_zec`: the mined part of `paid_zec`. The order rows' `mined_zec` add up to the shift QR's
+     `total_zec` (`CashierZReportMinedTest.minedZecHoldsTheMinedPaymentsAndAddsUpToTheDaysTotal`).
+     Book from `mined_zec`; the difference from `paid_zec` is money not mined yet.
+   - `confirmed`, `txids`, `product`: see the full table in [CASHIER.md](CASHIER.md#z-report).
+6. *Paid together with other orders: N. Check the split by hand.* One transaction named several
+   orders and the app does not know how it splits among them. Find its txid in the `txids` column,
+   ask the customer which orders it was for, and split it in the books by hand. These orders are the
+   `together` count of `paid_by`
+   (`CashierMixLineTest.theQrLineCountsAllThreeAndIsLeftOutWhenEveryOrderCameInOnePayment`).
+7. *Payments without an order*: money that came in but pays no order, for example through the shop
+   link (`no_order_memo`). Their rows are at the end of the CSV with the reason, `paid_zec` and the
+   txid, without tenge, and they are not in `total_kzt` or `total_zec`
+   (`CashierReconcileTest.aPaymentWithoutAnOrderIsCountedApartByItsAmount`). The accountant decides
+   each one: a sale without an invoice, booked by hand, or a refund from the shop's spending wallet
+   (this phone cannot send).
+8. End of month: *Memo journal* > *Monthly report*, pick the month, *Export the monthly report*, and
+   check it the same way with `shasum -a 256 -c` (`MonthExportHashTest`). A shop wallet gets two more
+   columns: `amount_kzt`, the incoming transaction's ZEC at the rate of issue of the one invoice its
+   memo names, and `kzt_per_zec`, that rate. A transaction naming no invoice of the book, or several,
+   and every outgoing one says `no rate`; a last record, `total_in_with_rate`, adds up only the rows
+   with a rate (`MemoJournalMonthKztTest`). Orders are kept for 35 days, so in an older month most rows
+   say `no rate`: use that month's Z-reports.
