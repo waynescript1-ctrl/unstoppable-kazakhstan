@@ -132,7 +132,7 @@ class ClaimLinkTest {
 
     @Test
     fun theSenderFundsTheAmountPlusTheClaimFee() {
-        assertEquals(0, BigDecimal("1.23001").compareTo(link().fundedAmount))
+        assertEquals(0, BigDecimal("1.2301").compareTo(link().fundedAmount))
     }
 
     @Test

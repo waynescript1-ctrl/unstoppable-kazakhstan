@@ -39,6 +39,10 @@ import io.horizontalsystems.walletkit.modules.receive.ZcashAddressTypeSelectPage
 import io.horizontalsystems.walletkit.modules.send.address.EnterAddressValidator
 import io.horizontalsystems.walletkit.modules.zcashmemojournal.ZcashMemoJournalCell
 import io.horizontalsystems.walletkit.modules.zcashcashier.ZcashCashierCell
+import io.horizontalsystems.walletkit.modules.zcashclaim.ClaimLink
+import io.horizontalsystems.walletkit.modules.zcashclaim.GiftLinkEffect
+import io.horizontalsystems.walletkit.modules.zcashclaim.GiftLinkInbox
+import io.horizontalsystems.walletkit.modules.zcashclaim.ZcashGiftCells
 import io.horizontalsystems.walletkit.modules.zcashmigration.ZcashMigrationPage
 import androidx.compose.runtime.Composable
 import io.horizontalsystems.walletkit.modules.zcashnetwork.ZcashNetworkPage
@@ -291,6 +295,19 @@ class ZcashChainPlugin(
     override fun TokenBalanceExtraCells(wallet: Wallet, navigation: HSNavigation) {
         ZcashMemoJournalCell(wallet, navigation)
         ZcashCashierCell(wallet, navigation)
+        ZcashGiftCells(wallet, navigation)
+    }
+
+    // A gift link (docs/CLAIM_LINKS.md) opened from a messenger or scanned: the claim page takes it
+    override fun isDeepLinkSupported(link: String, fromScanner: Boolean): Boolean = ClaimLink.parse(link) != null
+
+    override suspend fun handleDeepLink(link: String, closeApp: Boolean) {
+        GiftLinkInbox.put(link)
+    }
+
+    @Composable
+    override fun MainScreenEffects(navigation: HSNavigation) {
+        GiftLinkEffect(navigation)
     }
 
     override fun blockchainSettingsItem(): BlockchainSettingsModule.BlockchainItem.Chain? {

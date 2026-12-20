@@ -1,0 +1,7 @@
+row,order,shop,code,issued_at,status,amount_kzt,rate_kzt_per_zec,expected_zec,paid_zec,paid_kzt_at_issue_rate,confirmed,txids,product,tip_kzt,mined_zec,mined_heights
+order,7,dukeni-almaty,BWFVC0VA,,paid,1000,,0.00323821,0.00323821,,yes,29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137,,,0.00323821,4763011
+order,8,dukeni-almaty,E7G2V9F5,,paid,300,,0.00097291,0.00097291,,yes,7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde8,,,0.00097291,
+order,9,dukeni-almaty,CS5ZNJHB,,paid,200,,0.0006524,0.0006524,,yes,9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053,,,0.0006524,4763123
+order,10,dukeni-almaty,VHCV4E44,,paid,150,,0.00058715,0.00048715,,yes,370056eb6f69982de8c9bcd8a1bc68fa9a04a678ace6eabbf1c423064464b370,,,0.00048715,
+order,11,dukeni-almaty,G0742JDA,,paid,500,,0.00160844,0.00160844,,yes,7e40ad375106d1f64288eda489c223b5837c988e41b24256fe937d9da06e979f,,,0.00160844,4763233
+order,12,dukeni-almaty,1J8Z0GXX,,paid,400,311378,0.00128462,0.00128462,,yes,3bcf4a341225da58f17267e5cbf624db7d2a0e157583c0ff0a3c1c012d6f94a7;785b650a393a7e7606a20d42115457f0bdd93644dbe20998d6ad0306fc26e5ff,,,0.00128462,
