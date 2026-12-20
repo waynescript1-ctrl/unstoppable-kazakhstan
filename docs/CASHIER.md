@@ -173,7 +173,8 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
   *₸ rate from 19.12, not updated for over a day* (the Almaty day, `CashierRateAge`, tests:
   `CashierRateAgeTest`). It only informs: issuing still stops at the 3-day limit above. The
   invoice memo carries no rate, and an order keeps its rate but not the day that rate was loaded,
-  so the Z-report has no rate day to show.
+  so the Z-report file has no rate day per order; its share text and the shift QR name the day of
+  the rate in use at export (see below).
 - The rate is **fixed in the order at the moment of issue**. Matching, the tolerance and the tenge
   value of what came in all use that rate, whatever the rate does later.
 - An invoice holds its rate for **12 blocks**, about 15 minutes at Zcash's 75-second block
@@ -429,9 +430,11 @@ export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes 
 header and as the first line of the share text, `<sha256>  <file>`. The second line counts the
 file's records after the header, `records: 12 (orders: 10, unmatched: 2)`, so an accountant sees
 at once whether the file arrived whole; a product name with a line break is one record, not two
-(`CashierZReportShareTextTest`). Saved to a file, the share text is checked with
-`shasum -a 256 -c` (or `sha256sum -c`): the file is reported `OK` and the records line as one
-improperly formatted line, exit status 0 (run by hand with macOS `shasum` and `sha256sum`).
+(`CashierZReportShareTextTest`). While the National Bank rate is more than a day old, a third line
+names the day it was loaded, `rate_from: 19.12` (`CashierRateAge`, tests: `CashierRateAgeTest`).
+Saved to a file, the share text is checked with `shasum -a 256 -c` (or `sha256sum -c`): the file is
+reported `OK` and the records line (and a `rate_from` line) as improperly formatted lines, exit
+status 0 (run by hand with macOS `shasum` and `sha256sum`, with one and with both lines).
 
 | Column | Value |
 |--------|-------|
@@ -486,7 +489,8 @@ in it, a payment not mined yet is not, as it may still drop out; `CashierShiftTo
 Z-report file the export writes at that moment, so the CSV sent later can be checked against it.
 The `first_order` and `last_order` lines are left out on a day without orders. The `paid_by` line
 is left out when every paid order came in one payment of its own, so the QR of such a day is as it
-was before the line existed (`CashierMixLineTest`).
+was before the line existed (`CashierMixLineTest`). While the National Bank rate is more than a
+day old, a last line `rate_from: 19.12` names the day it was loaded (`CashierRateAgeTest`).
 It carries no address, memo, invoice code or txid (tests: `CashierShareTest`, `CashierShiftHoursTest`).
 
 ### Shift reconciliation
