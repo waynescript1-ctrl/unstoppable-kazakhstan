@@ -81,8 +81,7 @@ import java.math.BigDecimal
 @Composable
 internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashierViewModel) {
     val uiState = viewModel.uiState
-    val context = LocalContext.current
-    val view = LocalView.current
+    val (context, view) = LocalContext.current to LocalView.current
     val scope = rememberCoroutineScope()
     // local state, not the ViewModel's: a second tap in the same frame cannot issue a second order
     var issueEnabled by remember { mutableStateOf(true) }
