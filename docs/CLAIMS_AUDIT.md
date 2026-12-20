@@ -360,7 +360,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 218 | - `CashierBlockExpiryTest`: 9 tests (an order waits until the tip reaches its expiry height; moving the phone clock forward or back neither expires nor revives an order; … | `CashierBlockExpiryTest` | proven by test |
 | 219 | - `CashierJournalTest`: 3 tests (payments read from before the oldest order; an incoming payment read however many rows the wallet has; outgoing and older transactions … | `CashierJournalTest` | proven by test |
 | 220 | - `CashierBlocksTest`: 5 tests (the blocks a waiting invoice has left; no more than twelve after a reorg below its issue height; a settled order's confirmations; nothing … | `CashierBlocksTest` | proven by test |
-| 221 | - `CashierShiftCheckTest`: 9 tests (the phone clock against the estimated tip time: plausible, behind the newest block, far past the estimate, not known without a block … | `CashierShiftCheckTest` | proven by test |
+| 221 | - `CashierShiftCheckTest`: 10 tests (the phone clock against the estimated tip time: plausible, behind the newest block, far past the estimate, not known without a block … | `CashierShiftCheckTest` | proven by test |
 | 222 | - `CashierRefreshTest`: 2 tests (Refresh waits 30 seconds after the last one; a clock set back does not hold it) | `CashierRefreshTest` | proven by test |
 | 223 | - `CashierRateSourceTest`: 4 tests (the price's age in whole minutes then hours; a price dated ahead within the skew and beyond it; the rate's date as the day in Almaty; … | `CashierRateSourceTest` | proven by test |
 | 224 | - `CashierRateAgeTest`: 3 tests (a National Bank rate at most 24 hours old shows no day; one older shows the Almaty day it was loaded; an unknown or future-dated load … | `CashierRateAgeTest` | proven by test |
@@ -434,7 +434,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 28 | \| ₸ rate \| the National Bank rate is usable (at most 3 days old) \| missing or older \| | `CashierShiftCheckTest`, `CashierRateTest` | proven by test |
 | 29 | \| ZEC price \| priced at most 4 minutes ago, not more than a minute ahead \| missing, older, or dated ahead \| | `CashierShiftCheckTest.thePriceIsFreshForFourMinutesAndNotDatedAhead` | proven by test |
 | 30 | \| Voice \| the speech engine is ready with a Kazakh, Russian or English offline voice \| no such voice; grey while the switch is off or the engine starts \| | `CashierShiftCheckTest.theVoiceIsReadyOnlyWithALanguage` | proven by test |
-| 31 | \| Synced \| the wallet reports *Synced* \| anything else \| | `CashierShiftCheckTest.theRowsComeInOrderWithTheirMarks` | proven by test |
+| 31 | \| Synced \| the wallet reports *Synced* and its scan is less than 12 blocks behind the network (`CashierShiftCheck.synced`, … | `CashierShiftCheckTest.theRowsComeInOrderWithTheirMarks` | proven by test |
 | 33 | A closer clock check runs too (`CashierShiftCheck.clockOff`): while the wallet is synced and its newest block with a time is at most 12 blocks (about 15 minutes) below … | `CashierShiftCheckTest` | proven by test |
 | 43 | The lines inform; they block nothing by themselves. What blocks an invoice stays as described below (no current rate, no known tip, a public address). That a red line … | not shown (says so: read from the code) | stated only; the doc says so |
 | 49 | The invoice reuses the AQ1 donation shape (`docs/AQ1.md`) instead of a new format: | `CashierVectorsTest.theJournalReadsEveryInvoiceMemoAsADonationOfTheShop` | proven by test |
