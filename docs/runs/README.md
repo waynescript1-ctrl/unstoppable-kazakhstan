@@ -39,11 +39,10 @@ Expected: `OK` for the pulled file, `<file>: OK` from `shasum`, and `OK share te
 
 ## Gift links: create, fund, open, take
 
-**Status: prepared, not run yet on a device.** The APK builds (`./gradlew :app:assembleBaseDebug
+**Status: steps 1–7 ran once on the emulator on testnet on 20 Dec 2026 (see *The run on 20 Dec 2026* below); steps 8–10 were not run.** The plan below was written before that run. The APK builds (`./gradlew :app:assembleBaseDebug
 -PzcashTestnet=true`, 20 Dec 2026, JDK 21: `app/build/outputs/apk/base/debug/app-base-debug.apk`,
 SHA-256 `efbc0b3b74a9cfaada7b60e81528ad6c310a0ee39ce100fd6e805822b936d9ed` on the PC; a rebuild
-on the laptop gives its own hash); the screens' logic is covered by `GiftLinkTest`; nothing below has been
-seen on a screen. Design and limits: [../CLAIM_LINKS.md](../CLAIM_LINKS.md).
+on the laptop gives its own hash); the screens' logic is covered by `GiftLinkTest`. Design and limits: [../CLAIM_LINKS.md](../CLAIM_LINKS.md).
 
 Needs: the testnet debug APK on an ARM emulator or phone (Android 9+), two seed wallets with
 Zcash enabled: **A** (sender, at least 0.003 TAZ shielded) and **B** (recipient), on two devices
