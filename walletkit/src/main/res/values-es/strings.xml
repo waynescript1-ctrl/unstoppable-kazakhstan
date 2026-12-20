@@ -2141,6 +2141,7 @@
     <string name="Zcash_Cashier_Received">Recibido: %1$s</string>
     <string name="Zcash_Cashier_Confirmations">pagado · confirmaciones: %1$d · bloque %2$d</string>
     <string name="Zcash_Cashier_BlocksLeft">bloques restantes: unos %1$d (~%2$d min)</string>
+    <string name="Zcash_Cashier_InvoiceHolds">Tipo de cambio fijado · bloques restantes: %1$d (~%2$d min)</string>
     <string name="Zcash_Cashier_Unconfirmed">Sin confirmar</string>
     <string name="Zcash_Cashier_Late">Pagado tras vencer</string>
     <string name="Zcash_Cashier_PaidTwice">Pagado dos veces</string>
