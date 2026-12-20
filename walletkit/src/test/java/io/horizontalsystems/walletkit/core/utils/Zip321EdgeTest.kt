@@ -34,4 +34,11 @@ class Zip321EdgeTest {
         assertEquals(AddressUriResult.WrongUri, parser.parse("zcash:$sapling?amount=1?amount=100"))
         assertEquals(AddressUriResult.WrongUri, parser.parse("zcash:$sapling?label=a?b"))
     }
+
+    @Test
+    fun aParameterWithoutANameIsRefused() {
+        for (query in listOf("=5", "amount=1&=5", "amount=1&=")) {
+            assertEquals(query, AddressUriResult.WrongUri, parser.parse("zcash:$sapling?$query"))
+        }
+    }
 }
