@@ -9,6 +9,7 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.Locale
 
 /**
  * docs/CASHIER.md#z-report: the Z-report's first and last order of the day, by when they were
@@ -69,5 +70,24 @@ class CashierShiftHoursTest {
         assertTrue(withHours, withHours.contains("\nfirst_order: 09:12\nlast_order: 18:40\n"))
         val without = CashierShiftQr.payload("dukeni-almaty", day, summary, "ab".repeat(32))
         assertFalse(without, without.contains("first_order"))
+    }
+
+    @Test
+    fun theShiftQrIsTheSameTextWhateverThePhonesLanguage() {
+        // another phone scans and compares it: a decimal comma or other digits would make it differ
+        val summary = CashierSummary(2, 1, 1, BigDecimal("0.0201"), BigDecimal("5025.5"), 0, BigDecimal.ZERO)
+        val hours = hours(order(1, "2026-12-17T04:12:00Z"), order(2, "2026-12-17T13:40:00Z"))
+        fun qr() = CashierShiftQr.payload("dukeni-almaty", day, summary, "ab".repeat(32), hours)
+        val expected = qr()
+        val default = Locale.getDefault()
+        try {
+            for (language in listOf("ru", "kk", "ar", "fa")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals(language, expected, qr())
+            }
+        } finally {
+            Locale.setDefault(default)
+        }
+        assertTrue(expected, expected.contains("\ntotal_kzt: 5025.5\ntotal_zec: 0.0201\n"))
     }
 }
