@@ -64,6 +64,14 @@ class CashierLinkCheckTest {
     }
 
     @Test
+    fun aLinkWithTheOrdersMemoButNoAmountIsChanged() {
+        // the payer would type any amount: that is not the invoice
+        val noAmount = (ZcashRequestUri.build(ours, null, order.memo, CashierInvoice.label(order)) as ZcashRequestUri.Result.Success).uri
+        assertEquals(CashierLinkCheck.Result.Changed(42), CashierLinkCheck.check(noAmount, ours, orders))
+        assertFalse(CashierInvoice.verified(noAmount, ours, order))
+    }
+
+    @Test
     fun aLinkWithTheOrdersCodeButAnotherNoteIsChanged() {
         val edited = link(ours, memo = "AQ1|dukeni-almaty|7KQ2M9XD|#42 50 KZT")
         assertEquals(CashierLinkCheck.Result.Changed(42), CashierLinkCheck.check(edited, ours, orders))
