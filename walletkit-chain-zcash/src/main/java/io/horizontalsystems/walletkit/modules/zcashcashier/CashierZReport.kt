@@ -59,7 +59,11 @@ object CashierDay {
     }
 }
 
-/** The day's figures the cashier screen and the Z-report show. Tenge at the rate of each order's issue. */
+/**
+ * The day's figures the cashier screen and the Z-report show. [paidZec] and [paidKzt] are the
+ * money mined for the day's orders (an Underpaid order's mined part included, an unmined payment
+ * left out), in tenge at the rate of each order's issue.
+ */
 data class CashierSummary(
     val orders: Int,
     val paidOrders: Int,
@@ -72,6 +76,8 @@ data class CashierSummary(
     val reconciliation: CashierReconciliation = CashierReconciliation(),
     /** When the day's first and last orders were issued; null on a day without orders. */
     val hours: CashierShiftHours? = null,
+    /** How the paid orders were paid: one payment, in parts, or together with other orders. */
+    val mix: CashierPaymentMix = CashierPaymentMix(),
 )
 
 /** A Z-report ready to share: the CSV and its [CashierZReport.recordsLine] for the share text. */
@@ -147,18 +153,22 @@ object CashierZReport {
         reconciliation: CashierReconciliation = CashierReconciliation(),
         hours: CashierShiftHours? = null,
     ): CashierSummary {
-        val paid = book.orders.filter { it.payments.isNotEmpty() }
+        // the money mined for each order: a payment not mined yet may drop out, so it is in no total
+        val mined = book.orders.map { state ->
+            state to state.payments.filter { it.confirmed }.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
+        }
         return CashierSummary(
             orders = book.orders.size,
             // an order paid by a payment not mined yet is not counted as paid
             paidOrders = book.orders.count { it.settled },
             waitingOrders = book.orders.count { it.status == OrderStatus.Waiting },
-            paidZec = paid.fold(BigDecimal.ZERO) { acc, s -> acc + s.paid },
-            paidKzt = paid.fold(BigDecimal.ZERO) { acc, s -> acc + s.paidKzt },
+            paidZec = mined.fold(BigDecimal.ZERO) { acc, (_, zec) -> acc + zec },
+            paidKzt = mined.fold(BigDecimal.ZERO) { acc, (s, zec) -> acc + CashierAmount.kztFor(zec, s.order.rateKztPerZec) },
             unmatched = book.unmatched.size,
             unmatchedZec = book.unmatched.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount },
             reconciliation = reconciliation,
             hours = hours,
+            mix = CashierPaymentMix.of(book.orders),
         )
     }
 
