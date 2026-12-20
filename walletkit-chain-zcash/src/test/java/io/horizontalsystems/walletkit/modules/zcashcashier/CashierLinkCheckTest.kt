@@ -56,6 +56,15 @@ class CashierLinkCheckTest {
     }
 
     @Test
+    fun everyShieldedAddressFormMatchesItsAllCapitalsQrForm() {
+        // an alphanumeric QR carries the address in capitals: Unified and Sapling, main and test net
+        listOf("u1qpzry9x8gf2tvdw0s3jn54khce6mua7l", "utest1qpzry9x8gf2tvdw0s3jn54khce6mua7l", "zs1qpzry9x8gf2tvdw0s3jn54khce6mua7l", ours).forEach { own ->
+            assertTrue(own, CashierLinkCheck.sameAddress(own.uppercase(), own))
+            assertFalse(own, CashierLinkCheck.sameAddress(thief.uppercase(), own))
+        }
+    }
+
+    @Test
     fun aTransparentAddressIsNeverMatchedInAnotherCase() {
         val t = "tmXPAhqqGqUAU3yVTiE5dUQPKMbGXJ57B6C"
         assertTrue(CashierLinkCheck.sameAddress(t, t))
