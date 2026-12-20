@@ -721,6 +721,22 @@ customer; anyone who photographs the screen sees the same. The memo in the link 
 anyone who has the link; it is encrypted only inside the transaction on chain. Party by party:
 [WHO_LEARNS_WHAT.md](WHO_LEARNS_WHAT.md).
 
+**Who sees what of one sale.** Each cell names the code, test or claim it rests on; "Zcash, not
+tested here" marks what is the protocol's or the SDK's, as THREAT_MODEL says. *Owner* means
+someone with the viewing key only, without the cashier phone's ledger. *Rate sources* are the
+price server and nationalbank.kz.
+
+| | Customer (link / QR) | Cashier phone | Owner (viewing key) | lightwalletd server | Rate sources | Public chain |
+|---|---|---|---|---|---|---|
+| Shop address | yes, in clear (THREAT_MODEL claim 2) | yes, its receive address (`CashierInvoice.uri`) | the account the key belongs to (Zcash, not tested by this fork) | not from the cashier: its code opens no connection (`PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection`) | no, none is sent (`NationalBankRequestTest`, `CashierNetworkSurfaceTest`) | not for the Orchard payment (THREAT_MODEL, *Not protected*); a transparent address gets no invoice at all (`CashierShieldedOnlyTest`) |
+| ZEC amount | yes, in clear (claim 2, `CashierA11yTest.theInvoiceLinkCarriesAmountMemoAndLabel`) | yes, matched to the order (`CashierMatch`) | yes, every incoming payment (*What the viewing key reveals*; Zcash, not tested by this fork) | no, encrypted (claim 1; Zcash, not tested by this fork) | no (`NationalBankRequestTest`, `CashierNetworkSurfaceTest`) | no, encrypted (claim 1; Zcash, not tested by this fork) |
+| Memo: shop name, order code, order number, tenge | yes, base64url in the link (claim 2) | yes, the code is the match key (`CashierMatch`, `CashierLedgerTest.aCodeIsNeverUsedTwice`) | yes, the memo (*What the viewing key reveals*) | no, encrypted (claim 1) | no (claim 65) | no, encrypted (claim 1) |
+| Which order a code is, its rate of issue | its own order only (`CashierCustomerDisplayTest.aWaitingOrderShowsItsAmountsNumberAndQrOnly`) | yes, the ledger in the app's private folder, 35 days (`CashierLedgerStore`) | no: the ledger stays on the phone; only a Z-report the cashier shares shows it (`CashierLedgerStore`) | no, nothing is uploaded (claim 12) | no (claim 65) | no |
+| Product | yes, in the label (claim 53, `CashierProductTest.aTappedProductIssuesAnOrderAtItsPriceWithItsNameInTheLabelNotTheMemo`) | yes, label and ledger (claim 53) | no, never in the memo (claim 53) | no (claim 53) | no (claim 53, claim 65) | no (claim 53) |
+| Who paid | the customer's own wallet | no: shielded senders stay hidden (Zcash, not tested by this fork) | no, the same | not from the cashier | no | no (Zcash, not tested by this fork) |
+| The phone's IP address and timing | no | — | no | yes: sync and fetched transactions (THREAT_MODEL, *Not protected*) | yes: IP, time and today's date (claim 34, `NationalBankRequestTest.theDateIsTheOnlyParameter`) | no |
+
+
 ## Not covered
 
 - The talking cashier has not been heard on a device: the words, the language choice and when

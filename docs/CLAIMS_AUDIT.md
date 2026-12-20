@@ -16,10 +16,10 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 |---|---|---|---|---|---|---|
 | README.md | 49 | 17 | 30 | 16 | 5 | 117 |
 | FORK_README.md | 164 | 57 | 17 | 0 | 0 | 238 |
-| docs/CASHIER.md | 107 | 0 | 0 | 9 | 13 | 129 |
+| docs/CASHIER.md | 113 | 0 | 0 | 9 | 14 | 136 |
 | docs/HOW_WE_TESTED.md | 2 | 12 | 4 | 6 | 0 | 24 |
 | docs/COMPARISON.md | 32 | 4 | 1 | 9 | 1 | 47 |
-| All | 354 | 90 | 52 | 40 | 19 | 555 |
+| All | 360 | 90 | 52 | 40 | 20 | 562 |
 
 ## Changed in this audit (50)
 
@@ -566,12 +566,19 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 695 | It does not reveal who paid: shielded senders stay hidden (a Zcash property, not tested by this fork), and an invoice code is random. | not shown (says so) | stated only; the doc says so |
 | 706 | **Only a shielded address gets invoices.** Before the first state the screen checks the wallet's receive address (`CashierReceiver`): a Sapling address, or a Unified … | `CashierShieldedOnlyTest` | proven by test |
 | 718 | **What the customer sees.** The QR and link carry the shop's address, the ZEC amount, the memo (shop, code, order number, tenge amount) and a label in clear text. They … | `CashierA11yTest.theInvoiceLinkCarriesAmountMemoAndLabel`; decode one-liner in README | proven by test |
-| 726 | - The talking cashier has not been heard on a device: the words, the language choice and when an order is announced are unit-tested, the `TextToSpeech` calls are not. | not shown | states a limit |
-| 728 | - On 19 Dec 2026 the cashier ran on an Android emulator with the testnet build and a fund's viewing key: sync, the rate, orders issued with their QR, an order turning … | txid 29e605fd…, 370056eb…, 37dad241…, 3bcf4a34…, 7001c619…, 785b650a…, 7e40ad37…, 9ae84df8…; video/cashier-e2e-kk.mp4, video/cashier-e2e.mp4 | states a limit |
-| 740 | - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a … | `PastedPaymentLinkTest` | states a limit |
-| 741 | - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers. A code shared by both is unlikely (40 random bits) but not excluded, and … | `CashierDayTest.aPaymentWithThisShopAndACodeNoOrderHasIsStillUnknown` | states a limit |
-| 745 | only on the phone that issued it, and the other phone lists it under payments without an order as an unknown order, never as its own order of the same number. Each … | `CashierTwoPhonesTest` | states a limit |
-| 750 | - Refunds are not part of the cashier: a refund needs the spending key. | `CashierRefundTest`, `CashierCannotSpendTest` | states a limit |
+| 731 | \| Shop address \| yes, in clear (THREAT_MODEL claim 2) \| yes, its receive address (`CashierInvoice.uri`) \| the account the key belongs to (Zcash, not tested by this … | `CashierNetworkSurfaceTest`, `CashierShieldedOnlyTest`, `NationalBankRequestTest`, `PrivacyRulesTest` | proven by test |
+| 732 | \| ZEC amount \| yes, in clear (claim 2, `CashierA11yTest.theInvoiceLinkCarriesAmountMemoAndLabel`) \| yes, matched to the order (`CashierMatch`) \| yes, every incoming … | `CashierA11yTest`, `CashierNetworkSurfaceTest`, `NationalBankRequestTest` | proven by test |
+| 733 | \| Memo: shop name, order code, order number, tenge \| yes, base64url in the link (claim 2) \| yes, the code is the match key (`CashierMatch`, … | `CashierLedgerTest` | proven by test |
+| 734 | \| Which order a code is, its rate of issue \| its own order only (`CashierCustomerDisplayTest.aWaitingOrderShowsItsAmountsNumberAndQrOnly`) \| yes, the ledger in the … | `CashierCustomerDisplayTest` | proven by test |
+| 735 | \| Product \| yes, in the label (claim 53, `CashierProductTest.aTappedProductIssuesAnOrderAtItsPriceWithItsNameInTheLabelNotTheMemo`) \| yes, label and ledger (claim 53) … | `CashierProductTest` | proven by test |
+| 736 | \| Who paid \| the customer's own wallet \| no: shielded senders stay hidden (Zcash, not tested by this fork) \| no, the same \| not from the cashier \| no \| no (Zcash, … | Zcash protocol; not tested by this fork | stated only; the doc says so |
+| 737 | \| The phone's IP address and timing \| no \| — \| no \| yes: sync and fetched transactions (THREAT_MODEL, *Not protected*) \| yes: IP, time and today's date (claim 34, … | `NationalBankRequestTest` | proven by test |
+| 742 | - The talking cashier has not been heard on a device: the words, the language choice and when an order is announced are unit-tested, the `TextToSpeech` calls are not. | not shown | states a limit |
+| 744 | - On 19 Dec 2026 the cashier ran on an Android emulator with the testnet build and a fund's viewing key: sync, the rate, orders issued with their QR, an order turning … | txid 29e605fd…, 370056eb…, 37dad241…, 3bcf4a34…, 7001c619…, 785b650a…, 7e40ad37…, 9ae84df8…; video/cashier-e2e-kk.mp4, video/cashier-e2e.mp4 | states a limit |
+| 756 | - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a … | `PastedPaymentLinkTest` | states a limit |
+| 757 | - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers. A code shared by both is unlikely (40 random bits) but not excluded, and … | `CashierDayTest.aPaymentWithThisShopAndACodeNoOrderHasIsStillUnknown` | states a limit |
+| 761 | only on the phone that issued it, and the other phone lists it under payments without an order as an unknown order, never as its own order of the same number. Each … | `CashierTwoPhonesTest` | states a limit |
+| 766 | - Refunds are not part of the cashier: a refund needs the spending key. | `CashierRefundTest`, `CashierCannotSpendTest` | states a limit |
 
 ## [docs/HOW_WE_TESTED.md](HOW_WE_TESTED.md)
 
