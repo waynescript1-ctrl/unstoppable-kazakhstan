@@ -28,7 +28,47 @@ object CashierRefund {
     fun extra(state: OrderState, book: CashierRefundBook): BigDecimal? =
         extra(state)?.let { it - book.refunded(state.order) }?.takeIf { it.signum() > 0 }?.stripTrailingZeros()
 
-    /** True once [book]'s refunds of an overpaid order cover its extra: shown *Refunded*, not *Overpaid*. */
-    fun refunded(state: OrderState, book: CashierRefundBook): Boolean =
-        extra(state) != null && book.of(state.order).isNotEmpty() && extra(state, book) == null
+    /** What an overpaid order shows once its extra is covered by refunds: asked for (or sent), or confirmed mined. */
+    enum class Shown { Requested, Refunded }
+
+    /**
+     * [Shown.Refunded] once [book]'s refunds of an overpaid order cover its extra and every one of
+     * them is confirmed mined; [Shown.Requested] while one is only asked for or sent; null while
+     * some extra is left (or there is none).
+     */
+    fun shown(state: OrderState, book: CashierRefundBook): Shown? {
+        val refunds = book.of(state.order)
+        val covered = extra(state) != null && refunds.isNotEmpty() && extra(state, book) == null
+        return when {
+            !covered -> null
+            refunds.all { it.stage == RefundStage.Confirmed } -> Shown.Refunded
+            else -> Shown.Requested
+        }
+    }
+
+    /** What recording a refund came to. */
+    sealed class Recorded {
+        data class Ok(val book: CashierRefundBook, val uri: String) : Recorded()
+
+        /** The address given is not one a refund can go to. */
+        object BadAddress : Recorded()
+
+        /** No extra left to refund, or the book could not be saved: nothing was recorded. */
+        object Failed : Recorded()
+    }
+
+    /**
+     * Records a refund of [state]'s extra still left in [book] to [address], and gives its ZIP-321
+     * request (requested now); [save] must keep the new book, or nothing counts as recorded.
+     */
+    fun record(state: OrderState, book: CashierRefundBook, address: String, ownAddress: String, save: (CashierRefundBook) -> Boolean): Recorded {
+        val result = extra(state, book)?.let { book.request(state, address, it, System.currentTimeMillis() / MS_PER_S, ownAddress) }
+        return when {
+            result is CashierRefundBook.Result.Ok -> if (save(result.book)) Recorded.Ok(result.book, result.uri) else Recorded.Failed
+            result is CashierRefundBook.Result.BadAddress -> Recorded.BadAddress
+            else -> Recorded.Failed
+        }
+    }
+
+    private const val MS_PER_S = 1000L
 }
