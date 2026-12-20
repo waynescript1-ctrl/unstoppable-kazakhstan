@@ -150,8 +150,9 @@ gradlew.bat :app:assembleBaseDebug                        :: mainnet
 - Слово про событие есть в заметках `ideas` (ветку пишет ПК) и в сообщении старого коммита.
 
 ## Видео: что обновить на ПК
-- Карточка тестов в готовом ролике показывает 1,819 и 537; актуально — **1,825** (855 + 936 + 34) и **540** для кассы, прогон на `3e70e99ca` (`VIDEO_SCRIPT.md` уже исправлен).
-- Голос строки 13 (`v2/voice_unstoppable/line13.mp3`) говорит 1,819 / 537 — при перезаписи сказать 1,825 / 540.
+- Карточка тестов в готовом ролике показывает 1,819 / 537 и прогон на `3e70e99ca` — это неверно. Карточка должна читаться: «1825 unit tests pass, 540 of them for the cashier, in one full run at ddd42ac5e» (855 + 936 + 34, как в README).
+- Голос строки 13 (`v2/voice_unstoppable/line13.mp3`) говорит 1,819 / 537 — перезаписать слово в слово по `VIDEO_SCRIPT.md`, часть 4: «1825 unit tests pass, 540 of them for the cashier, in one full run at a named commit.»
+- Финальная карточка: «Cashier: testnet, Android emulator only; not run on a phone or on mainnet. Gift link: also run on a real phone, on testnet and mainnet.» и «Recorded with rc4; latest APK rc5.» Ещё четыре голосовые строки (касса в Android-кошельке, Z-report «also exports», проверка «run the 540 cashier tests», memo «travels encrypted by Zcash itself») изменены в `VIDEO_SCRIPT.md` — перезаписать и их. Z-report export: not in this recording.
 - В ролик можно добавить проверку на настоящем телефоне (Redmi Note 12 Pro, `docs/DEVICE_TEST.md`, скриншоты в `docs/device/`).
 
 ## Подозрения, не исправлены (нужно решение)
