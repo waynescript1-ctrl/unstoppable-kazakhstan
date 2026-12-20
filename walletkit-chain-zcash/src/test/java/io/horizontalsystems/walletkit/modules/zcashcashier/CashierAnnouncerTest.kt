@@ -78,6 +78,17 @@ class CashierAnnouncerTest {
     }
 
     @Test
+    fun anOrderPaidTogetherWithOthersIsNeverAnnounced() {
+        // which order took the payment depends on the order of the memos: a guess, checked by hand
+        val announcer = CashierAnnouncer()
+        announcer.onOrders(listOf(waiting(a)))
+        val together = CashierMatch.state(a, listOf(OrderPayment("tx", a.shop, a.code, BigDecimal("0.012"), true, 10, shared = true)), 100)
+        assertTrue(together.settled)
+        assertTrue(announcer.onOrders(listOf(together)).isEmpty())
+        assertTrue(announcer.onOrders(listOf(together)).isEmpty())
+    }
+
+    @Test
     fun twoOrdersPaidAtOnceAreBothAnnounced() {
         val announcer = CashierAnnouncer()
         announcer.onOrders(listOf(waiting(b), waiting(a)))
