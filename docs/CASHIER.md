@@ -98,7 +98,8 @@ the rate of that moment. There is no static counter QR per product, on purpose. 
 code in it, every customer would pay that same order (the second payment makes it *Overpaid*,
 later ones *Paid after expiry*, and its rate would drift from the tenge price); without a code,
 the payment would match no order and land under *payments without an order*, with no *Paid*,
-receipt or announcement for the cashier.
+receipt or announcement for the cashier (tests: `CashierLedgerTest.aCodeIsNeverUsedTwice`,
+`CashierMatchTest.paidTwiceIsOverpaidAndFlagged`).
 
 ## Minimum invoice
 
