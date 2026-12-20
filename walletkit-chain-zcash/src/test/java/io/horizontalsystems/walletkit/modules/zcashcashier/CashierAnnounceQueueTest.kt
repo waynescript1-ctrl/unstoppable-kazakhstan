@@ -67,6 +67,15 @@ class CashierAnnounceQueueTest {
     }
 
     @Test
+    fun queuingAnOrderAgainDoesNotRestartItsTwoMinutes() {
+        val queue = CashierAnnounceQueue()
+        queue.add(listOf(paid(a)), NOW)
+        // the screen hands the same order over again later: it still counts from when it settled
+        queue.add(listOf(paid(a)), NOW + 100)
+        assertTrue(queue.pending(listOf(paid(a)), NOW + CashierAnnounceQueue.MAX_WAIT_SECONDS + 1).isEmpty())
+    }
+
+    @Test
     fun turningTheVoiceOffForgetsWhatWasQueued() {
         val queue = CashierAnnounceQueue()
         queue.add(listOf(paid(a)), NOW)
