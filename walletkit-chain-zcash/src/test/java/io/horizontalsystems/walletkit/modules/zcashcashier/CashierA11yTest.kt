@@ -59,6 +59,12 @@ class CashierA11yTest {
     }
 
     @Test
+    fun theProductNameIsReadRightAfterTheOrderNumber() {
+        val state = CashierMatch.state(order.copy(item = "Шұбат"), emptyList(), 0)
+        assertEquals("Order 42, Шұбат, 5 000 ₸, 0.02 ZEC, Waiting", label(state))
+    }
+
+    @Test
     fun theInvoiceLinkCarriesAmountMemoAndLabel() {
         val address = "u1testaddress"
         val uri = CashierInvoice.uri(address, order)!!
