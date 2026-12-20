@@ -67,6 +67,26 @@ class CashierRefundBookStoreTest {
     }
 
     @Test
+    fun aFractionalOrOverflowingNumberMakesTheBookDamagedNotWrapped() {
+        val json = CashierRefundBookJson.encode(book)
+        assertTrue(json.contains("\"id\":1,"))
+        listOf(
+            json.replace("\"id\":1,", "\"id\":1.5,"),
+            json.replace("\"id\":1,", "\"id\":4294967297,"),
+            json.replace("\"order\":3,", "\"order\":3.9,"),
+            json.replace("\"id\":1,", "\"id\":2147483647,"),
+        ).forEachIndexed { i, text ->
+            val filesDir = tmp.newFolder("files$i")
+            val file = File(filesDir, "cashier-refunds/account-1.json").apply { parentFile.mkdirs(); writeText(text) }
+            val store = CashierRefundBookStore(filesDir, "account-1")
+            assertEquals(CashierRefundBook(), store.load())
+            assertTrue(store.damaged)
+            assertFalse(store.save(book))
+            assertEquals(text, file.readText())
+        }
+    }
+
+    @Test
     fun deletingTheWalletDeletesItsBook() {
         val filesDir = tmp.newFolder("files")
         val store = CashierRefundBookStore(filesDir, "../account-1")
