@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.core.utils
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** Rules of `Zip321Parser` that neither the zip321-kit vectors nor Zip321StrictTest reach. */
@@ -63,5 +64,13 @@ class Zip321EdgeTest {
         // `AAAA` is three zero bytes, the padding of a memo field: the wallet drops trailing zeros
         assertEquals("", memoOf("zcash:$sapling?memo=AAAA"))
         assertEquals("Hi", memoOf("zcash:$sapling?memo=SGkAAA"))
+    }
+
+    @Test
+    fun theLegacyNamesAloneSetNoAmount() {
+        val result = parser.parse("zcash:$sapling?blockchain_uid=zcash&token_uid=native") as AddressUriResult.Uri
+        assertEquals(sapling, result.addressUri.address)
+        assertNull(result.addressUri.amount)
+        assertEquals(emptyMap<Any, Any>(), result.addressUri.parameters)
     }
 }
