@@ -141,6 +141,16 @@ class CashierMatchTest {
     }
 
     @Test
+    fun aPaymentForTwoOrdersWithOneOutputValueUnknownIsNotSplitAndIsFlagged() {
+        // only some values known: splitting by them would guess the rest, so the first takes it all
+        val second = order.copy(number = 2, code = "05VA0QHP", amountKzt = BigDecimal("2500"), amountZec = BigDecimal("0.01"))
+        val entry = MemoJournal.entry("a", 100, ISSUED, BigDecimal("0.03"), listOf(order.memo, second.memo), memoValues = listOf(BigDecimal("0.02"), null))
+        val book = CashierMatch.book(listOf(order, second), listOf(entry), SHOP, ISSUED + 60, ISSUED)
+        assertTrue(book.orders.all { it.paidTogether })
+        assertEquals(0, BigDecimal("0.03").compareTo(book.orders.single { it.order.number == 1 }.paid))
+    }
+
+    @Test
     fun ordersComeNewestFirst() {
         val orders = (1..3).map { order.copy(number = it, code = "7KQ2M9X$it") }
         assertEquals(listOf(3, 2, 1), CashierMatch.book(orders, emptyList(), SHOP, ISSUED, ISSUED).orders.map { it.order.number })
