@@ -5,9 +5,8 @@ shielded note whose spending key travels inside the link; whoever opens the link
 the note into their own wallet. Until then the sender can take it back.
 
 Status: **the link format, the key handling, the state machine and the logic of the two gift
-screens are unit-tested (JVM). The screens, the funding through Send and the claim through the
-Zcash SDK compile into the testnet debug APK but have not been run on an emulator, a phone or
-testnet yet** (steps: [runs/README.md](runs/README.md#gift-links-create-fund-open-take)).
+screens are unit-tested (JVM). The screens, funding through Send and the claim through the Zcash SDK ran once on the
+emulator on testnet on 20 Dec 2026 (create, fund, open in a second wallet, take; take-back not run)** (steps: [runs/README.md](runs/README.md#gift-links-create-fund-open-take)).
 
 ## The link
 
