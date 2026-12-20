@@ -644,7 +644,8 @@ payment came in and how much, so the cashier does not have to look at the screen
   invoice, never the last part or the transaction's whole amount; a waiting, expired, underpaid
   or unmined order says nothing (`CashierVoiceStatesTest`).
 - **Numbers in words.** `CashierNumberWords` says 0 to 999 999 999 in Kazakh, Russian and English
-  (Russian: *тысяча / тысячи / тысяч*, feminine *одна, две тысячи*; *тенге* does not change),
+  (Russian: *тысяча / тысячи / тысяч*, feminine *одна, две тысячи*; *миллион / миллиона /
+  миллионов*, masculine *двадцать два миллиона*; *тенге* does not change),
   tests: `CashierNumberWordsTest`.
 - **Language.** The app's language when it is Kazakh, Russian or English and the phone has a
   voice for it; otherwise Kazakh, then Russian, then English, the first the phone has. Only
