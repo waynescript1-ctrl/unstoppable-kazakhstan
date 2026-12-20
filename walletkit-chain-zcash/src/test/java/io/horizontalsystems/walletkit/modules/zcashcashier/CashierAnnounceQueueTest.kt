@@ -85,6 +85,16 @@ class CashierAnnounceQueueTest {
     }
 
     @Test
+    fun anOrderFoundPaidTogetherWithOthersWhileQueuedIsNotSaid() {
+        // a second listing shows the payment also named another order: the split is now a guess
+        val queue = CashierAnnounceQueue()
+        queue.add(listOf(paid(a)), NOW)
+        val together = CashierMatch.state(a, listOf(OrderPayment("tx1", a.shop, a.code, BigDecimal("0.006"), true, 10, shared = true)), 100)
+        assertTrue(together.settled)
+        assertTrue(queue.pending(listOf(together), NOW + 1).isEmpty())
+    }
+
+    @Test
     fun turningTheVoiceOffForgetsWhatWasQueued() {
         val queue = CashierAnnounceQueue()
         queue.add(listOf(paid(a)), NOW)
