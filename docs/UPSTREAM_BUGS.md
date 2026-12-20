@@ -30,13 +30,14 @@ All runs used `./gradlew --offline :walletkit:testDebugUnitTest` or `:walletkit-
 
 ## Pull requests to upstream
 
-Two changes from this fork were offered back to Unstoppable Wallet as pull requests to [horizontalsystems/unstoppable-wallet-android](https://github.com/horizontalsystems/unstoppable-wallet-android):
+Three changes from this fork were offered back to Unstoppable Wallet as pull requests to [horizontalsystems/unstoppable-wallet-android](https://github.com/horizontalsystems/unstoppable-wallet-android):
 
-State as `gh pr view` showed it on 19 Dec 2026. No maintainer review is recorded on either pull request yet.
+State as `gh pr view` showed it on 19 and 20 Dec 2026. No maintainer review is recorded on any of the three yet.
 
 | PR | What it does | Status |
 |---|---|---|
 | [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) | Read ZIP-321 memo, label and message from `zcash:` payment links | open; the automated reviewer (CodeRabbit) asked for changes, a commit answering them was pushed on 19 Dec 09:21 UTC, waiting for a new review |
 | [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) | Remove the unused Zcash memo decoder | open; approved by the automated reviewer (CodeRabbit), not merged |
+| [#10084](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10084) | Redeem ZIP 324 gift links made by other Zcash wallets | open (opened 20 Dec 2026); `GiftCardLinkTest`, 14 tests, pass on upstream `develop` 7427c0698 |
 
 Pull request #10080 also carries the fix for a link like `zcash:<addr>?amount=1%30`, which the upstream parser read as 10 ZEC because it decoded `%` before reading the amount. In this fork the fix goes further: `zcash:` links are read by `Zip321Parser` on the raw text (commit 2bb5b902d), and 127 of the 147 zip321-kit vectors agree (README, section 6).
