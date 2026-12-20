@@ -52,7 +52,7 @@ Notes on part 3:
 | Time | On-screen title | Picture | Caption | Voice-over |
 |---|---|---|---|---|
 | 1:50–2:02 | Six live testnet payments | Card with six rows in gold mono type: `#7 1 000 ₸ 29e605fd… block 4763011`, `#8 300 ₸ 7001c619… paid after expiry`, `#9 200 ₸ 9ae84df8… block 4763123`, `#10 150 ₸ 370056eb…`, `#11 500 ₸ 7e40ad37… block 4763232`, `#12 400 ₸ 3bcf4a34… + 785b650a… in two parts, late`; small lines: *#7 from Unstoppable, #8 from Zingo, #9 to #12 by pasted link* | Android emulator, testnet | Six orders paid live on testnet; the README lists their transactions. |
-| 2:02–2:12 | 1658 tests, all pass | Card: `843 + 781 + 34 = 1658`, *one full run at dc62d6758*, *443 cashier tests* | none | 1658 unit tests pass, 443 of them for the cashier, in one full run at a named commit. |
+| 2:02–2:12 | 1671 tests, all pass | Card: `843 + 794 + 34 = 1671`, *one full run at 168052e29*, *456 cashier tests* | none | 1671 unit tests pass, 456 of them for the cashier, in one full run at a named commit. |
 | 2:12–2:20 | Check it in 5 minutes | Screenshot of the README block *Check it in 5 minutes* (the three commands and their expected output) | none | Check it yourself in five minutes: hash the APK, decode a memo, run the tests. |
 
 Full txids for the card's small print (from the README): `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`,
