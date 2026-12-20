@@ -27,4 +27,11 @@ class Zip321EdgeTest {
         }
         assertEquals("Hi", memoOf("zcash:${sapling.uppercase()}?memo=SGk"))
     }
+
+    @Test
+    fun aSecondQuestionMarkIsRefused() {
+        // `?` is no ZIP-321 qchar: a query cannot start again inside a value
+        assertEquals(AddressUriResult.WrongUri, parser.parse("zcash:$sapling?amount=1?amount=100"))
+        assertEquals(AddressUriResult.WrongUri, parser.parse("zcash:$sapling?label=a?b"))
+    }
 }
