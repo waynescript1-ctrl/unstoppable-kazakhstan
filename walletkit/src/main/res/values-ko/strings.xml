@@ -2078,6 +2078,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">지갑이 동기화되었습니다</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">지갑이 동기화되지 않았습니다: 새 결제가 아직 보이지 않을 수 있습니다</string>
     <string name="Zcash_Cashier_NoHeight">블록 높이를 기다리는 중입니다. 청구서 기한은 블록 단위로 계산됩니다.</string>
+    <string name="Zcash_Cashier_SyncBehind">지갑이 네트워크보다 %1$d블록 뒤처져 있습니다. 발행하기 전에 동기화를 기다리세요.</string>
+    <string name="Zcash_Cashier_SyncUnknown">지갑의 동기화 위치를 아직 알 수 없습니다. 발행하기 전에 동기화를 기다리세요.</string>
     <string name="Zcash_Cashier_Issue">주문 #%1$d 발행</string>
     <string name="Zcash_Cashier_Products">상품</string>
     <string name="Zcash_Cashier_ProductsDescription">상품을 누르면 그 가격으로 주문이 발행됩니다. 상품명은 메모가 아니라 고객 지갑에 표시되는 결제 요청 라벨에 들어갑니다.</string>
@@ -2120,6 +2122,9 @@
     <string name="Zcash_Cashier_InvoiceCode">청구서 코드 %1$s</string>
     <string name="Zcash_Cashier_Today">오늘, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d건 중 %1$d건 결제됨</string>
+    <string name="Zcash_Cashier_MixOne">한 번에 결제: %1$d</string>
+    <string name="Zcash_Cashier_MixParts">나누어 결제: %1$d</string>
+    <string name="Zcash_Cashier_MixTogether">다른 주문과 함께 결제됨: %1$d. 분배를 직접 확인하세요.</string>
     <string name="Zcash_Cashier_ZReport">Z 리포트 (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">마지막 Z 리포트의 SHA-256</string>
     <string name="Zcash_Cashier_ShiftHours">첫 주문 %1$s, 마지막 주문 %2$s</string>

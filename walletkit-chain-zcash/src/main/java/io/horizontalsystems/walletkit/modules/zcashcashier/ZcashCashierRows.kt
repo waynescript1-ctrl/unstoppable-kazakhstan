@@ -62,6 +62,7 @@ internal fun DaySummary(uiState: ZcashCashierUiState, exportTitle: String, onTot
             Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                 caption_grey(stringResource(R.string.Zcash_Cashier_Today, uiState.date.toString()))
                 subhead1_leah(CashierTotals.shown(stringResource(R.string.Zcash_Cashier_PaidOf, summary.paidOrders, summary.orders), hidden))
+                PaymentMixLines(summary.mix, hidden)
             }
             DayTotals(summary, hidden) { onTotalsHiddenChange(false) }
             HSIconButton(

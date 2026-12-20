@@ -55,6 +55,7 @@ import io.horizontalsystems.walletkit.entities.transactionrecords.bitcoin.Bitcoi
 import io.horizontalsystems.walletkit.entities.transactionrecords.bitcoin.BitcoinOutgoingTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.zcash.ZcashShieldingTransactionRecord
 import io.horizontalsystems.walletkit.modules.transactions.FilterTransactionType
+import io.horizontalsystems.walletkit.modules.zcashcashier.CashierSyncLag
 import io.horizontalsystems.walletkit.core.toRawHexString
 import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.marketkit.models.Token
@@ -221,6 +222,10 @@ class ZcashAdapter(
 
     override val lastBlockInfo: LastBlockInfo?
         get() = synchronizer.latestHeight?.value?.toInt()?.let { LastBlockInfo(it) }
+
+    /** How far the wallet lags behind the network, for the cashier: fully scanned against network height, read from the synchronizer. */
+    val syncLag: CashierSyncLag
+        get() = CashierSyncLag.of(synchronizer.fullyScannedHeight.value?.value, synchronizer.networkHeight.value?.value)
 
     // Lazy: the transactions provider and the synchronizer are created in init, below.
     val memoJournal by lazy {
