@@ -5,7 +5,7 @@
 **Proven today**
 - **Gift link on mainnet, real phone** (Redmi Note 12 Pro, 20 Dec 2026): the wallet was funded ([`f45ff9ab…aca76c6`](https://cipherscan.app/tx/f45ff9ab8c56d21d3eeb7df4bf9ed654d8e3fbfc4bad277e7a1751094aca76c6), block 3696623), a 0.005 ZEC link was created and funded from it, then claimed ([`263f52b8…c36be2`](https://cipherscan.app/tx/263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2), block 3696678). One person on both ends, tiny amounts ([DEVICE_TEST](docs/DEVICE_TEST.md#mainnet-gift-link-20-dec-2026)).
 - **The same cycle on testnet, same phone:** created, funded and claimed ([`ee909382…a8e460`](https://testnet.cipherscan.app/tx/ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460), block 4765606).
-- **Tenge cashier:** six testnet orders, #7 to #12, paid from other wallets turned *Paid ✓* on the emulator, and `verifyPayments` checks them against the chain: `PASS 6/6`. Refunds of an overpaid order are recorded on the cashier screen (JVM-tested only). The cashier did not run on the phone.
+- **Tenge cashier:** six testnet orders, #7 to #12, paid from other wallets turned *Paid ✓* on the emulator, and `verifyPayments` checks them against the chain: `PASS 6/6`. Refunds of an overpaid order are recorded on the cashier screen (JVM-tested only). The cashier did not run on the phone ([what ran where](#what-ran-where)).
 - **1825 unit tests pass** (855 + 936 + 34, one full run at `ddd42ac5e`), the 147 zip321-kit vectors included. The ZIP 321 fixes went upstream as PRs [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) and [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) (open, no review yet).
 
 **Try it in 2 minutes**
@@ -22,14 +22,14 @@
 
 <img src="docs/img/readme/hero.jpg" width="100%" alt="Title card: Unstoppable Wallet · Kazakhstan edition. Cashier with a viewing key only, a ZIP-321 QR with amount and memo, the customer pays from any Zcash wallet, Paid ✓ matched by memo">
 
-[Check it in 5 minutes](#check-it-in-5-minutes-no-phone-needed) · [Try the cashier](#try-the-cashier-2-minutes-after-sync) · [What is proven](#what-is-proven--what-is-not) · [Txids](docs/PROOF.md) · [Shop guide](docs/SHOP_GUIDE.md) · [Release rc5](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc5)
+[Check it in 5 minutes](#check-it-in-5-minutes-no-phone-needed) · [Try the cashier](#try-the-cashier-2-minutes-after-sync) · [What ran where](#what-ran-where) · [What is proven](#what-is-proven--what-is-not) · [Txids](docs/PROOF.md) · [Shop guide](docs/SHOP_GUIDE.md) · [Release rc5](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc5)
 
 </div>
 
 <details>
 <summary><b>Contents</b></summary>
 
-- [Check it in 5 minutes (no phone needed)](#check-it-in-5-minutes-no-phone-needed) · [Found in Zcash, and fixed](#found-in-zcash-and-fixed) · [What is proven / what is not](#what-is-proven--what-is-not) · [Try the cashier](#try-the-cashier-2-minutes-after-sync)
+- [Check it in 5 minutes (no phone needed)](#check-it-in-5-minutes-no-phone-needed) · [Found in Zcash, and fixed](#found-in-zcash-and-fixed) · [What ran where](#what-ran-where) · [What is proven / what is not](#what-is-proven--what-is-not) · [Try the cashier](#try-the-cashier-2-minutes-after-sync)
 - [1. Team](#1-team) · [2. Project Description](#2-project-description) · [3. Zcash Integration](#3-zcash-integration) · [4. Installation](#4-installation) · [5. Running the Project](#5-running-the-project) · [6. Testing](#6-testing) · [7. Project Limitations](#7-project-limitations) · [8. Demo](#8-demo)
 - [Category I: what is asked → where it is](#category-i-what-is-asked--where-it-is) · [Part of a pipeline](#part-of-a-pipeline) · [Before and during the event](#before-and-during-the-event) · [Upstream contributions](#upstream-contributions) · [Challenge items: status](#challenge-items-status) · [Existing work and AI assistance](#existing-work-and-ai-assistance) · [License and credits](#license-and-credits)
 
@@ -54,7 +54,7 @@ Six cashier orders, #7 to #12, were paid from other wallets and turned *Paid ✓
 
 - A gift link of 0.001 TAZ was created, funded (`90f9e6…b3411c`) and taken by a second wallet (`291c6f2f…b558c2`) on 20 Dec 2026 ([run](docs/runs/README.md#gift-links-create-fund-open-take)).
 
-**Mainnet, on a real phone** (Redmi Note 12 Pro, debug-signed mainnet APK built from `0364ec2e5`, 20 Dec 2026; [docs/DEVICE_TEST.md](docs/DEVICE_TEST.md#mainnet-gift-link-20-dec-2026)): the wallet received 0.012 ZEC ([`f45ff9ab…aca76c6`](https://cipherscan.app/tx/f45ff9ab8c56d21d3eeb7df4bf9ed654d8e3fbfc4bad277e7a1751094aca76c6), block 3696623), a gift link of 0.005 ZEC was created and funded from it (−0.0052 ZEC with fees; the funding txid was not recorded), and the link was claimed back into the wallet ([`263f52b8…c36be2`](https://cipherscan.app/tx/263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2), block 3696678). The same person sent and claimed, and the amounts are tiny; it shows the cycle works on mainnet, not that it was used by anyone else.
+**Real phone and mainnet:** the gift link ran on a Redmi Note 12 Pro on testnet and on mainnet; per feature, with txids: [What ran where](#what-ran-where).
 
 <p align="center">
 <img src="docs/kazakhstan-edition/08_main_screen_kazakh_tenge.png" width="200" alt="Main screen in Kazakh with balances in tenge, Wallet 1 on Zcash testnet">&nbsp;
@@ -65,7 +65,7 @@ Six cashier orders, #7 to #12, were paid from other wallets and turned *Paid ✓
 <sub>Kazakh, end to end on testnet: the balance in tenge → order #11 with its QR → its link pasted into Send → <i>Төленді ✓</i> in block 4763232.</sub>
 </p>
 
-**Not done, or only in tests:** coinholder voting has no screen (code and JVM tests only); gift link steps 8 to 10 (reopen, wrong network, take-back) were not run; a recorded refund shows *Refund requested* (JVM-tested, not run on a device); on a real phone (Redmi Note 12 Pro) the wallet basics and the gift link were run (testnet and mainnet), the cashier was not ([docs/DEVICE_TEST.md](docs/DEVICE_TEST.md)). Full list: [7. Project Limitations](#7-project-limitations).
+**Not done, or only in tests:** coinholder voting has no screen (code and JVM tests only); gift link steps 8 to 10 (reopen, wrong network, take-back) were not run; a recorded refund shows *Refund requested* (JVM-tested, not run on a device); the cashier never ran on a real phone ([what ran where](#what-ran-where)). Full list: [7. Project Limitations](#7-project-limitations).
 
 **Try it:** [check it in 5 minutes without a phone](#check-it-in-5-minutes-no-phone-needed), or [install the APK and run the cashier](#try-the-cashier-2-minutes-after-sync).
 
@@ -99,6 +99,25 @@ An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/uns
 - **ZIP 321 MUST violations, 17 → 0.** Before: the wallet's link parser (this branch at `13327a9`) accepted 17 zip321-kit vectors that a MUST of ZIP 321 forbids. After: all 17 are refused (`667bbfdfd`, `Zip321StrictTest`, `Zip321ConformanceTest`; [docs/ZIP321_MUST.md](docs/ZIP321_MUST.md)).
 - **Payment detection in the fork's own cashier.** Before: a transaction listed twice could be read from the wrong copy, and a cashier screen left open on a deleted wallet could write its orders back. After: an unmined copy wins, otherwise the copy in the highest block, and nothing is written once the wallet is deleted (`1b1cf08b8`, `CashierDetectionAdversarialTest`).
 
+## What ran where
+
+Unit tests: the 1825 of section 6 (one full run at `ddd42ac5e`). Emulator: Android emulator, ARM64 system image, testnet build unless marked. Real phone: Redmi Note 12 Pro, 20 Dec 2026 ([docs/DEVICE_TEST.md](docs/DEVICE_TEST.md)); the mainnet runs used a debug-signed mainnet APK built from `0364ec2e5`, tiny amounts, the same person on both ends: they show the cycle works on mainnet, not that anyone else used it.
+
+| Feature | Unit tests | Emulator | Real phone (testnet) | Real phone (mainnet) |
+|---|---|---|---|---|
+| Wallet basics: onboarding, receive, shielded address | upstream's code | mainnet build: 0.0003 ZEC from Zodl, *Received, Completed* in block 3,696,037, `669486ac3ce4811520bb0dcae9faf82e72fb210e0f7f022aefa409f6d170011c` ([screenshot](docs/img/mainnet-receive.png)) | onboarding, receive with an amount, the shielded address, 0.02 TAZ received `cf9377054b4775b258f09c97b6abac640c05cc8f21a16911bdd98d4f1162225d` ([DEVICE_TEST](docs/DEVICE_TEST.md)) | 0.012 ZEC received [`f45ff9ab…aca76c6`](https://cipherscan.app/tx/f45ff9ab8c56d21d3eeb7df4bf9ed654d8e3fbfc4bad277e7a1751094aca76c6), block 3696623 ([DEVICE_TEST](docs/DEVICE_TEST.md#mainnet-gift-link-20-dec-2026)) |
+| Kazakh interface, tenge | `check_translations.py`, `CashierRateSourceTest`, `FallbackFiatRatesTest` | throughout; order #11 paid in Kazakh, block 4763232 ([HOW_WE_TESTED](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)) | Kazakh interface ([DEVICE_TEST](docs/DEVICE_TEST.md)) | not recorded |
+| Payment and donation requests, memo journal and its CSV | `ZcashRequestUriTest`, `MemoJournalTest`, `MemoJournalCsvShareTest` | on the fund's testnet transactions ([FORK_README](FORK_README.md#screenshots-android-emulator-debug-build-empty-wallet)); the exported file against its on-screen hash not run ([UW 11](docs/runs/README.md#uw-11-the-exported-files-match-the-hashes-the-app-shows)) | receive with an amount; journal not run | not run |
+| Gift link: create, fund, claim | `ClaimLinkTest` (13), `ClaimLinkMachineTest` (10), `GiftLinkTest` (10) | 0.001 TAZ, build of `21e33dd84`: funded `90f9e6…b3411c`, taken by a second wallet `291c6f2fe9994747677afd128128fe91a06d3d3483bd787fedad891891b558c2` ([run](docs/runs/README.md#gift-links-create-fund-open-take)) | the form and its confirmed-balance guard; created, funded through Send, claimed [`ee909382…a8e460`](https://testnet.cipherscan.app/tx/ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460), block 4765606 | 0.005 ZEC link created and funded (−0.0052 ZEC with fees; funding txid not recorded), claimed [`263f52b8…c36be2`](https://cipherscan.app/tx/263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2), block 3696678 ([DEVICE_TEST](docs/DEVICE_TEST.md#mainnet-gift-link-20-dec-2026)) |
+| Gift link steps 8 to 10 (reopen, wrong network, take-back) | `ClaimLinkMachineTest` (take-back by the sender) | not run | not run | not run |
+| Cashier: sync, rate, order with QR, *Expired*, payments without an order, Z-report export and SHA-256 | 540 tests in `zcashcashier/` | fund's viewing key ([HOW_WE_TESTED](docs/HOW_WE_TESTED.md#emulator-runs-arm-emulator-debug-build)) | not run | not run |
+| Cashier: paid orders #7 to #12 | `CashierMatchTest`, `CashierPaidOnlyByNotesTest`, `CashierDetectionAdversarialTest` | six orders, txids in the table at the top; `verifyPayments` `PASS 6/6` ([HOW_WE_TESTED](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)) | not run | not run |
+| Pasted link fills amount and memo | `PastedPaymentLinkTest` | order #9, `9ae84df8…`, block 4763123 | not run | not run |
+| Refund book (*Refund requested*) | `CashierRefundBookTest`, `CashierRefundTest` | not run | not run | not run |
+| Talking cashier | `CashierVoiceTest`, `CashierAnnouncerTest` | not heard | not heard | not heard |
+| TalkBack, midnight carry-over, all memos in transaction details, Block Date fix | `CashierA11yTest`, `CashierCrossDayPaymentTest`, [UPSTREAM_BUGS](docs/UPSTREAM_BUGS.md) | not run | not run | not run |
+| Monthly accounts, coinholder voting, payroll, subscriptions (no screen) | `CashierMonthAccountsTest`, `CoinholderVoteTest`, `PayrollTest`, `SubscriptionTest` | not run | not run | not run |
+
 ## What is proven / what is not
 
 Every txid cited in this repository, in one table: [docs/PROOF.md](docs/PROOF.md).
@@ -122,7 +141,7 @@ Proven, each by the test or recorded run named:
 
 Not proven:
 
-- The whole cashier payment was checked on an Android emulator (ARM64 system image, testnet); the cashier was not run on the real phone, which ran the wallet basics and the gift link ([docs/DEVICE_TEST.md](docs/DEVICE_TEST.md)). The Z-report rows of the paid orders were not recorded. The talking cashier has not been heard on the emulator or a phone.
+- The whole cashier payment was checked on the emulator only, not on the real phone ([what ran where](#what-ran-where)). The Z-report rows of the paid orders were not recorded. The talking cashier has not been heard on the emulator or a phone.
 - Keep-screen-on, the remainder QR and the bilingual customer display are not covered by tests as drawn on screen: only the text they carry is (`CashierCustomerDisplayTest`, `CashierRemainderTest`); Compose drawing is not unit-tested.
 - Of the features added on 19 Dec, these were seen on the emulator with a record in the repository: the receipt, *Paid after expiry*, the pasted-link fill, and in the Kazakh run of order #11 the shift check, the rate source line, the fee hint and the block line ([clip](docs/video/cashier-e2e-kk.mp4)). Tips and the customer display were seen on the rc3 build, but that clip is not in the repository. The remainder QR was seen in order #12; the public address notice was not seen there.
 - Addresses inside a link are checked by the Zcash SDK on the Send screen, which the JVM tests do not run (11 zip321-kit vectors whose address is well-formed but invalid: checksum, receivers or network pass the URI parser).
@@ -277,14 +296,7 @@ Expected results (last run 20 Dec 2026, JDK 21):
 
 **What ran on a real phone and on mainnet, and what did not**
 
-Mainnet receive on the emulator: on 20 Dec 2026 the owner sent 0.0003 ZEC from Zodl to Wallet 1 of the mainnet build on the emulator. It arrived as *Received, Completed* in block 3,696,037, txid `669486ac3ce4811520bb0dcae9faf82e72fb210e0f7f022aefa409f6d170011c` ([screenshot](docs/img/mainnet-receive.png)). It is an ordinary receive. The cashier was not run on mainnet.
-
-Two real phone runs on a Redmi Note 12 Pro, 20 Dec 2026 ([docs/DEVICE_TEST.md](docs/DEVICE_TEST.md)). Testnet: onboarding, the Kazakh interface, receive with an amount, 0.02 TAZ received, and the whole gift link cycle (create, fund through Send, claim `ee909382…a8e460`). Mainnet (debug-signed APK from `0364ec2e5`): 0.012 ZEC received (`f45ff9ab…aca76c6`), a 0.005 ZEC gift link created, funded and claimed (claim [`263f52b8…c36be2`](https://cipherscan.app/tx/263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2), block 3696678); the same person sent and claimed, tiny amounts. The cashier itself was not run on a phone. The rest ran on the Android emulator (ARM64 system image, testnet) or not at all:
-
-- Ran on the emulator only: the cashier with a viewing key, the six paid orders #7 to #12 and their txids, the Kazakh interface, tenge prices, payment and donation requests, the memo journal and its CSV export ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md)).
-- Gift links, create to take, ran once on the emulator on testnet on 20 Dec 2026: funding `90f9e6…b3411c`, taken by a second wallet in `291c6f2f…b558c2` ([run](docs/runs/README.md#gift-links-create-fund-open-take)). Steps 8 to 10 (reopen, wrong network, take-back) were not run.
-- Not run on any device: the exported file against the hash on screen ([UW 11](docs/runs/README.md#uw-11-the-exported-files-match-the-hashes-the-app-shows)); the talking cashier's speech; TalkBack reading; the midnight carry-over; showing all memos in transaction details and the Block Date fix.
-- The refund book is on the cashier screen (record a refund of an overpaid order's extra; an order whose refund is requested shows *Refund requested* and is not offered again), JVM-tested only, not run on a device. No screen yet, logic and JVM tests only: the monthly accounts, coinholder voting, payroll and subscriptions.
+Per feature, with every txid: [What ran where](#what-ran-where). In short: the cashier ran on the emulator (testnet) only, never on a phone or on mainnet; the real phone ran the wallet basics and the gift link, on testnet and on mainnet; the refund book, the talking cashier's speech, TalkBack, the midnight carry-over, the exported file against its on-screen hash, all memos in transaction details and the Block Date fix ran on no device; the monthly accounts, coinholder voting, payroll and subscriptions have no screen yet (logic and JVM tests only).
 
 **Known issues**
 
@@ -295,7 +307,7 @@ Two real phone runs on a Redmi Note 12 Pro, 20 Dec 2026 ([docs/DEVICE_TEST.md](d
 - Tenge prices depend on the National Bank of Kazakhstan rate; if it cannot be loaded, or the last rate was loaded more than 3 days ago, prices in ₸ are missing, a note under the balance says so and the cashier issues no tenge invoice.
 - The testnet switch exists only in debug builds; the published APKs are debug-signed.
 - The Zcash SDK build used by upstream ships only ARM ABIs, so x86_64 emulators cannot run the Zcash parts (its `zcash-android-backend` AAR at `c611f90700` holds only `jni/arm64-v8a` and `jni/armeabi-v7a`).
-- **Real phone, 20 Dec:** the build ran on a Redmi Note 12 Pro on the testnet: onboarding, the Kazakh interface, receive with an amount, the shielded testnet address, 0.02 TAZ received (`cf9377054b4775b258f09c97b6abac640c05cc8f21a16911bdd98d4f1162225d`), the gift link form, its confirmed-balance guard, and a full gift link cycle: created, funded and claimed on the phone (claim `ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460`); the same cycle on mainnet with 0.005 ZEC, claim [`263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2`](https://cipherscan.app/tx/263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2). Steps and screenshots: [docs/DEVICE_TEST.md](docs/DEVICE_TEST.md).
+- **Real phone, 20 Dec:** what ran on the Redmi Note 12 Pro, testnet and mainnet: [What ran where](#what-ran-where); steps and screenshots: [docs/DEVICE_TEST.md](docs/DEVICE_TEST.md).
 - [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md): every upstream bug listed there is shown by a test that fails on upstream code. The app steps in its last column come from reading the code. On the emulator, only the refused payment links and the memo journal were recorded. Showing all memos in transaction details and the Block Date fix (19 Dec) were not run on a device.
 
 ## 8. Demo
@@ -375,7 +387,7 @@ Submitted to the **Unstoppable Open-Source Challenge**, category **I Payments**;
 | Memos | Done | An order memo per invoice and a memo journal for a viewing-key wallet (`MemoJournalTest`). |
 | Kazakh interface and tenge | Done | Every string in Kazakh; ₸ at the National Bank rate (`CashierRateSourceTest`); order #11 paid with the app in Kazakh. |
 | Privacy features | Partly | The cashier holds no spending key (`CashierCannotSpendTest`), links go only to shielded addresses (`CashierShieldedOnlyTest`), the voice and the logs never name an address or memo (`CashierVoiceTest`, `PrivacyRulesTest`); list with code in *What stays private*. No network privacy of the fork's own. |
-| Universal claim links | Yes on testnet and mainnet (testnet: emulator and a real phone; mainnet: one run on a real phone; take-back and reopen not run) | Link format, key and one-time state machine, plus the two screens. ZIP 324-style link (`https://pay.withzcash.com:65536/v1#amount=…&desc=…&key=zkey1…`): create, strict parse, key never printed (`ClaimLinkTest`, 13 tests; `ClaimLinkMachineTest`, 10). Screens *Gift link* (amount, message → link, QR, share, fund through Send) and *Open a gift link* (paste or deep link → check → take to my wallet), from the ZEC balance page, translated into every app language (`GiftLinkTest`, 10; 33 claim tests in all). On 20 Dec 2026 one link of 0.001 TAZ was created, funded (`90f9e6…b3411c`) and taken by a second wallet on the same emulator (`291c6f2fe9994747677afd128128fe91a06d3d3483bd787fedad891891b558c2`), testnet build of `21e33dd84` ([run](docs/runs/README.md#gift-links-create-fund-open-take)); on mainnet, on a Redmi Note 12 Pro, a 0.005 ZEC link was created, funded and claimed by the same wallet, claim [`263f52b8…c36be2`](https://cipherscan.app/tx/263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2) ([DEVICE_TEST](docs/DEVICE_TEST.md#mainnet-gift-link-20-dec-2026)); the key is a ZIP 32 seed, not the draft's unfinished note derivation, so links open only in this fork ([docs/CLAIM_LINKS.md](docs/CLAIM_LINKS.md)). |
+| Universal claim links | Yes on testnet and mainnet (testnet: emulator and a real phone; mainnet: one run on a real phone; take-back and reopen not run) | Link format, key and one-time state machine, plus the two screens. ZIP 324-style link (`https://pay.withzcash.com:65536/v1#amount=…&desc=…&key=zkey1…`): create, strict parse, key never printed (`ClaimLinkTest`, 13 tests; `ClaimLinkMachineTest`, 10). Screens *Gift link* (amount, message → link, QR, share, fund through Send) and *Open a gift link* (paste or deep link → check → take to my wallet), from the ZEC balance page, translated into every app language (`GiftLinkTest`, 10; 33 claim tests in all). Runs on the emulator and the phone, testnet and mainnet, with txids: [What ran where](#what-ran-where); the key is a ZIP 32 seed, not the draft's unfinished note derivation, so links open only in this fork ([docs/CLAIM_LINKS.md](docs/CLAIM_LINKS.md)). |
 | Coinholder voting | Partly (code and JVM tests; on-device run pending) | Ballot memo `ZV1\|poll\|option\|voter tag`, tally weighted by the shielded balance at a snapshot height read with each voter's viewing key, first ballot stands, a note counts once (`CoinholderVoteTest`, 11 tests). Weaker privacy than the Vizor/Zodl voting chain: the counter sees each voter's balance; a ballot costs a fee. No screen, not run on a device ([docs/COINHOLDER_VOTING.md](docs/COINHOLDER_VOTING.md)). |
 | Payroll and subscriptions (category I ideas) | Partly (code and JVM tests; on-device run pending) | Payroll in ₸ paid in ZEC: a ZIP 321 multi-payment request plus one single link per person, since some wallets mishandle multi-payment links; recurring invoices with month-end anchoring and Due/Lapsed status from memos (`PayrollTest`, `SubscriptionTest`, 8 tests). No screen ([docs/COINHOLDER_VOTING.md](docs/COINHOLDER_VOTING.md#payroll-and-subscriptions-same-branch)). |
 
