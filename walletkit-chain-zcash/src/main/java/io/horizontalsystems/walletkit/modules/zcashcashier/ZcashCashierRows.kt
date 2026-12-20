@@ -120,12 +120,13 @@ private fun DayTotals(summary: CashierSummary, hidden: Boolean, onShow: () -> Un
 }
 
 @Composable
-internal fun OrderRow(state: OrderState, selected: Boolean, tipHeight: Long?, onTap: () -> Unit) {
+internal fun OrderRow(state: OrderState, selected: Boolean, tipHeight: Long?, refunded: Boolean = false, onTap: () -> Unit) {
     val order = state.order
     val kzt = formatKzt(order.amountKzt)
     val zec = formatZec(order.amountZec)
     val blocks = blockLine(CashierBlocks.progress(state, tipHeight))
-    val label = listOfNotNull(CashierA11y.orderLabel(state, kzt, zec, formatZec(state.paid), a11yWords()), blocks).joinToString(", ")
+    val refundedWord = stringResource(R.string.SwapInfo_StatusRefunded).takeIf { refunded }
+    val label = listOfNotNull(CashierA11y.orderLabel(state, kzt, zec, formatZec(state.paid), a11yWords()), refundedWord, blocks).joinToString(", ")
     val showLabel = stringResource(R.string.Zcash_Cashier_ShowInvoice)
     Row(
         modifier = Modifier
@@ -145,7 +146,7 @@ internal fun OrderRow(state: OrderState, selected: Boolean, tipHeight: Long?, on
             caption_grey(listOfNotNull(order.item, zec).joinToString(" · "))
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            StatusLine(state)
+            StatusLine(state, refunded = refunded)
             if (state.status == OrderStatus.Underpaid || state.status == OrderStatus.Overpaid) {
                 caption_grey(stringResource(R.string.Zcash_Cashier_Received, formatZec(state.paid)))
             }
@@ -156,8 +157,8 @@ internal fun OrderRow(state: OrderState, selected: Boolean, tipHeight: Long?, on
 
 /** The status badge and, under it, what the cashier must know before handing over the goods. */
 @Composable
-internal fun StatusLine(state: OrderState, modifier: Modifier = Modifier) {
-    val color = when (state.status) {
+internal fun StatusLine(state: OrderState, modifier: Modifier = Modifier, refunded: Boolean = false) {
+    val color = if (refunded) ComposeAppTheme.colors.grey else when (state.status) {
         OrderStatus.Paid -> if (state.confirmed) ComposeAppTheme.colors.remus else ComposeAppTheme.colors.jacob
         OrderStatus.Underpaid, OrderStatus.Overpaid -> ComposeAppTheme.colors.lucian
         OrderStatus.Waiting, OrderStatus.Expired -> ComposeAppTheme.colors.grey
@@ -171,7 +172,8 @@ internal fun StatusLine(state: OrderState, modifier: Modifier = Modifier) {
         ) {
             // the check mark is for the eye only: TalkBack reads the row label, which says "Paid";
             // a payment not mined yet is "waiting for confirmation", with no check mark
-            captionSB_leah(statusTitle(state) + if (state.settled) " ✓" else "")
+            // a refunded overpayment is no longer shown as Overpaid
+            captionSB_leah(if (refunded) stringResource(R.string.SwapInfo_StatusRefunded) else statusTitle(state) + if (state.settled) " ✓" else "")
         }
         val notes = listOfNotNull(
             stringResource(R.string.Zcash_Cashier_Unconfirmed).takeIf { state.payments.isNotEmpty() && !state.confirmed && !state.awaitingConfirmation },

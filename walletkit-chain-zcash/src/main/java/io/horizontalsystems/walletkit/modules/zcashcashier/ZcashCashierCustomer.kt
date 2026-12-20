@@ -10,6 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -21,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.horizontalsystems.designkit.components.ButtonSize
 import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
+import io.horizontalsystems.designkit.components.HSInput
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.helpers.HudHelper
@@ -33,6 +39,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.subhead1_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.ui.compose.components.title3_leah
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
+import kotlinx.coroutines.launch
 
 /**
  * The screen turned to the customer: the current order alone (tenge large, ZEC below, its number,
@@ -76,12 +83,18 @@ internal fun CustomerDisplayScreen(display: CashierCustomerDisplay.Display, onBa
 }
 
 /**
- * Under an overpaid order whose payments are mined: the extra, which this phone cannot send back,
- * with Copy for the owner who refunds it by hand from the spending wallet.
+ * Under an overpaid order whose payments are mined: the extra not refunded yet, which this phone
+ * cannot send back, with Copy for the owner who refunds it by hand from the spending wallet, and
+ * the buyer's address to record the refund in [book] and copy its ZIP-321 request. Once [book]'s
+ * refunds cover the extra, only *Refunded* is shown: the same overpayment is never offered twice.
  */
 @Composable
-internal fun RefundNote(state: OrderState) {
-    val extra = CashierRefund.extra(state) ?: return
+internal fun RefundNote(state: OrderState, book: CashierRefundBook, onRefund: suspend (address: String) -> String?) {
+    if (CashierRefund.refunded(state, book)) {
+        subhead1_leah(stringResource(R.string.SwapInfo_StatusRefunded))
+        return
+    }
+    val extra = CashierRefund.extra(state, book) ?: return
     val view = LocalView.current
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -99,5 +112,37 @@ internal fun RefundNote(state: OrderState) {
                 HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
             },
         )
+        RefundRequest(onRefund)
     }
+}
+
+/** The buyer's address, and the button that records the refund and copies its request; an address that is not one says so. */
+@Composable
+private fun RefundRequest(onRefund: suspend (address: String) -> String?) {
+    var address by rememberSaveable { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val view = LocalView.current
+    HSInput(
+        value = address,
+        onValueChange = { address = it },
+        hint = stringResource(R.string.SwapInfo_RefundAddress),
+        singleLine = true,
+    )
+    HSButton(
+        variant = ButtonVariant.Secondary,
+        size = ButtonSize.Small,
+        title = stringResource(R.string.SwapInfo_RequestRefund),
+        enabled = address.isNotBlank(),
+        onClick = {
+            scope.launch {
+                val uri = onRefund(address)
+                if (uri != null) {
+                    TextHelper.copyText(uri)
+                    HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
+                } else {
+                    HudHelper.showErrorMessage(view, R.string.Send_Address_Error_InvalidAddress)
+                }
+            }
+        },
+    )
 }

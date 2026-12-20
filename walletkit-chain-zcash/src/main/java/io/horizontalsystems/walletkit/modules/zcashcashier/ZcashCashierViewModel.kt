@@ -90,6 +90,8 @@ data class ZcashCashierUiState(
     val clockAhead: Boolean,
     /** The last change could not be saved: orders issued since are lost if the app is closed. */
     val saveFailed: Boolean = false,
+    /** The shop's refunds: an overpaid order whose extra they cover shows *Refunded* and offers no second refund. */
+    val refunds: CashierRefundBook = CashierRefundBook(),
 ) {
     val amountKzt: BigDecimal? get() = typed.amountKzt
     val tipKzt: BigDecimal? get() = typed.tipKzt
@@ -126,6 +128,7 @@ class ZcashCashierViewModel(
     private val adapter: ZcashAdapter,
     private val coinUid: String,
     private val store: CashierLedgerStore,
+    private val refundStore: CashierRefundBookStore,
     private val voiceSettings: CashierVoiceSettings,
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModelUiState<ZcashCashierUiState>() {
@@ -134,6 +137,9 @@ class ZcashCashierViewModel(
 
     @Volatile
     private var ledger = CashierLedger()
+
+    @Volatile
+    private var refundBook = CashierRefundBook()
     private var shopInput = ""
     private var amountText = ""
     private var tipPercent = 0
@@ -168,6 +174,7 @@ class ZcashCashierViewModel(
                 CashierReceiver.isShielded(adapter.receiveAddress, ZcashNu8::hasShieldedReceiver)
             }
             val saved = withContext(Dispatchers.IO) { store.load() }
+            refundBook = withContext(Dispatchers.IO) { refundStore.load() }
             // a clock that jumped far ahead would drop every order: then nothing is dropped
             clockAhead = saved.clockLooksAhead(now())
             ledger = saved.pruneAt(now())
@@ -287,6 +294,26 @@ class ZcashCashierViewModel(
         save()
         emitState()
         true
+    }
+
+    /**
+     * Records a refund of order [number]'s extra (what is left of it after earlier refunds) to the
+     * buyer's [address] and returns its ZIP-321 request, for the owner to open in the shop's
+     * spending wallet. Null, with nothing recorded, when no extra is left, the address is not one
+     * of the shop's network, or the book could not be saved: a refund is never offered twice.
+     */
+    suspend fun refund(number: Int, address: String): String? = mutex.withLock {
+        val now = now()
+        val state = CashierDay.book(ledger, entries, now, zone, tipHeight).orders.firstOrNull { it.order.number == number }
+        val ok = state?.let { s ->
+            CashierRefund.extra(s, refundBook)?.let { refundBook.request(s, address, it, now, adapter.receiveAddress) }
+        } as? CashierRefundBook.Result.Ok
+        val saved = ok != null && withContext(Dispatchers.IO) { refundStore.save(ok.book) }
+        if (ok != null && saved) {
+            refundBook = ok.book
+            emitState()
+        }
+        ok?.uri?.takeIf { saved }
     }
 
     /** Adds or removes a product; false when an added one is not valid (name, price, a name taken, a full list). */
@@ -441,6 +468,7 @@ class ZcashCashierViewModel(
             ledgerDamaged = ledgerDamaged,
             clockAhead = clockAhead,
             saveFailed = store.saveFailed,
+            refunds = refundBook,
         )
     }
 
@@ -475,7 +503,13 @@ class ZcashCashierViewModel(
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            ZcashCashierViewModel(adapter, coinUid, CashierLedgerStore(filesDir, accountId), voiceSettings) as T
+            ZcashCashierViewModel(
+                adapter,
+                coinUid,
+                CashierLedgerStore(filesDir, accountId),
+                CashierRefundBookStore(filesDir, accountId),
+                voiceSettings,
+            ) as T
     }
 
     companion object {
