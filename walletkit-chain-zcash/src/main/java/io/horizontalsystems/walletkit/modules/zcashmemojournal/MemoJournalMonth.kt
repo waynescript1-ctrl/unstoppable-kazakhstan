@@ -1,5 +1,6 @@
 package io.horizontalsystems.walletkit.modules.zcashmemojournal
 
+import io.horizontalsystems.walletkit.modules.zcashcashier.ShopOrder
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -53,8 +54,13 @@ object MemoJournalMonth {
         return MemoJournalMonthReport(month, rows, incoming.sumOf { it.amount }, outgoing.sumOf { it.amount })
     }
 
-    /** The report as CSV, as MemoJournalCsv writes it: one record per transaction, then the totals. */
-    fun csv(report: MemoJournalMonthReport, zone: ZoneId): String = buildString {
+    /**
+     * The report as CSV, as MemoJournalCsv writes it: one record per transaction, then the totals.
+     * [orders], the cashier book of a shop wallet, adds the tenge columns; null (no book) leaves them out.
+     */
+    // stub: orders are read with the next commit
+    fun csv(report: MemoJournalMonthReport, zone: ZoneId, orders: List<ShopOrder>? = null): String = buildString {
+        orders?.size
         val month = report.month.toString()
         appendRecord(HEADER)
         report.rows.forEach { entry ->
