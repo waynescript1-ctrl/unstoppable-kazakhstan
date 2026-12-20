@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class DonorCodeQueryTest {
 
@@ -25,6 +26,21 @@ class DonorCodeQueryTest {
     fun lettersReadAsDigitsFollowTheParser() {
         assertEquals("E90QWA2D", DonorCodeQuery.key("E9OQ-WA2D"))
         assertEquals("05VA0QHP", DonorCodeQuery.key("o5va-oqhp-z"))
+    }
+
+    @Test
+    fun aCodeTypedInLowerCaseIsFoundOnATurkishOrAzerbaijaniPhone() {
+        // there a lower-case i capitalises to a dotted İ, which is no code letter: the code must still read
+        val default = Locale.getDefault()
+        try {
+            for (language in listOf("tr", "az")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals(language, "7KQ1M9XD", DonorCodeQuery.key("7kqi-m9xd"))
+                assertEquals(language, "E90QWA2D", DonorCodeQuery.key("e9oq wa2d"))
+            }
+        } finally {
+            Locale.setDefault(default)
+        }
     }
 
     @Test

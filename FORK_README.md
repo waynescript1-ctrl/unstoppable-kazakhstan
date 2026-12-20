@@ -147,7 +147,7 @@ Last run on 20 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 851 tests, `
 - `FundMemoParityTest`: 6 tests (edge cases read as the fund's reference Python parser reads them)
 - `MemoJournalTest`: 35 tests (search, expired transactions left out, donor code as the receipt writes it, kind filter, totals, campaign totals and campaign filter, copy value)
 - `JournalQueryTest`: 3 tests (the search field and a remade journal ViewModel agree on the search)
-- `DonorCodeQueryTest`: 8 tests (a search read as a donor code: case, spaces, dashes, `I/L/O`, the check symbol, words that only look like codes)
+- `DonorCodeQueryTest`: 9 tests (a search read as a donor code: case, spaces, dashes, `I/L/O`, the check symbol, words that only look like codes; a code typed in lower case is found on a Turkish or Azerbaijani phone)
 - `MemoJournalOutputValuesTest`: 11 tests (how a row's amount falls to the campaigns its memos name)
 - `JournalSourceTest`: 5 tests (the journal waits for the Zcash wallet to start)
 - `JournalA11yTest`: 9 tests (what TalkBack reads: a journal row as one sentence, a milestone spend, the copy and campaign actions)
