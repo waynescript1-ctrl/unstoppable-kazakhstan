@@ -75,3 +75,6 @@ Other screens and clips of these runs are kept on the laptop, not in the reposit
 - The midnight carry-over of an open order, a clock that jumped ahead, and a chain reorg were
   run only as unit tests.
 - No x86_64 emulator: the Zcash SDK build ships ARM ABIs only.
+- That an exported Z-report or month report is byte for byte the file whose hash the app shows
+  was not checked on a device; the script for it, `tools/verify-exports.sh`, and its steps are in
+  [docs/runs](runs/README.md#uw-11-the-exported-files-match-the-hashes-the-app-shows) (UW 11, not run yet).

@@ -17,9 +17,9 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | README.md | 44 | 17 | 29 | 14 | 5 | 109 |
 | FORK_README.md | 159 | 57 | 17 | 0 | 0 | 233 |
 | docs/CASHIER.md | 106 | 0 | 0 | 8 | 13 | 127 |
-| docs/HOW_WE_TESTED.md | 2 | 12 | 4 | 5 | 0 | 23 |
+| docs/HOW_WE_TESTED.md | 2 | 12 | 4 | 6 | 0 | 24 |
 | docs/COMPARISON.md | 29 | 4 | 1 | 8 | 1 | 43 |
-| All | 340 | 90 | 51 | 35 | 19 | 535 |
+| All | 340 | 90 | 51 | 36 | 19 | 536 |
 
 ## Changed in this audit (50)
 
@@ -585,6 +585,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 74 | - The talking cashier has not been heard on a device; TalkBack reading was not run on a device. | not shown | states a limit |
 | 75 | - The midnight carry-over of an open order, a clock that jumped ahead, and a chain reorg were run only as unit tests. | `CashierDayTest`, `CashierAdversarialTest`, `CashierDetectionAdversarialTest` | states a limit |
 | 77 | - No x86_64 emulator: the Zcash SDK build ships ARM ABIs only. | emulator run (HOW_WE_TESTED.md) | states a limit |
+| 78 | - That an exported Z-report or month report is byte for byte the file whose hash the app shows was not checked on a device; the script for it, `tools/verify-exports.sh`, … | `tools/verify-exports.sh`, not run on a device | states a limit |
 
 ## [docs/COMPARISON.md](COMPARISON.md)
 
