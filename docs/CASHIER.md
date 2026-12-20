@@ -442,7 +442,9 @@ Scanning a QR into the check is not built: the link is pasted (no camera permiss
 The share button of the day's summary writes `z-report-<shop>-<date>.csv`, `<date>` being the
 day of the report in the phone's time zone (in Almaty, 00:30 is already the new day though UTC is
 still on the old one; the month report's `memo-journal-month-<month>.csv` follows the same zone,
-`CashierReportFileNameTest`), with the memo journal's export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes in the screen
+`CashierReportFileNameTest`; only the memo journal's full export, `memo-journal-<date>.csv`, keeps
+the UTC date, `MemoJournalExport.fileName`, so every auditor exporting the same rows gets the same
+name wherever they are), with the memo journal's export code: UTF-8 with BOM, RFC 4180, CRLF, and the SHA-256 of the exact bytes in the screen
 header and as the first line of the share text, `<sha256>  <file>`. The second line counts the
 file's records after the header, `records: 12 (orders: 10, unmatched: 2)`, so an accountant sees
 at once whether the file arrived whole; a product name with a line break is one record, not two
