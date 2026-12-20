@@ -92,7 +92,7 @@ class GiftClaimViewModel(
             val scan = runCatching { giftWallet.spendable(link.key) { p -> progress(link, p) } }
             scan.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             val step = scan.fold({ GiftClaimFlow.scanned(link, it) }, { GiftClaimStep.Failed(link, it.message) })
-            _state.update { it.copy(step = step) }
+            _state.update { it.copy(step = GiftClaimFlow.afterScan(it.step, link, step)) }
         }
     }
 

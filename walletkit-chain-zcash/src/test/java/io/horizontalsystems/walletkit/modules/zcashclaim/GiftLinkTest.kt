@@ -110,4 +110,16 @@ class GiftLinkTest {
         // the wallet's database is named by the fingerprint, not the key
         assertTrue(wallet.contains("+ key.fingerprint"))
     }
+
+    @Test
+    fun aScanThatEndsAfterAnotherLinkWasPastedLeavesTheNewLinkOnScreen() {
+        val old = ClaimLink.create(ClaimNetwork.Mainnet, BigDecimal("0.5"), null, key)
+        val other = ClaimLink.create(ClaimNetwork.Mainnet, BigDecimal("0.2"), null, ClaimKey.random())
+        val opened = GiftClaimStep.Opened(other)
+        val ready = GiftClaimFlow.scanned(old, 50_010_000L)
+        assertEquals(opened, GiftClaimFlow.afterScan(opened, old, ready))
+        assertEquals(ready, GiftClaimFlow.afterScan(GiftClaimStep.Checking(old, 40), old, ready))
+        val checkingOther = GiftClaimStep.Checking(other, null)
+        assertEquals(checkingOther, GiftClaimFlow.afterScan(checkingOther, old, ready))
+    }
 }
