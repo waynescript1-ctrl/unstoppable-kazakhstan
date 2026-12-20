@@ -9,12 +9,16 @@ import io.horizontalsystems.walletkit.core.utils.ZcashRequestUri
  * The shop's own link, to post on social media or print: a ZIP-321 request with the shop's
  * shielded address and its name as the label, and nothing else (no amount, no memo, so the payer
  * types both). Fails closed like an invoice: the link is shown only after it reads back, through
- * the wallet's own parser, as exactly that.
+ * the wallet's own parser, as exactly that. Never for a transparent address: a payment to it is
+ * public, so the link is refused here too, not only by the screen's check ([CashierReceiver]).
  */
 object CashierShopLink {
-    /** The link of [shop] to [address]; null for a shop name that is not valid or a link that does not read back. */
+    /**
+     * The link of [shop] to [address]; null for a transparent address, a shop name that is not
+     * valid, or a link that does not read back.
+     */
     fun uri(address: String, shop: String): String? {
-        val built = if (address.isNotEmpty() && Aq1DonationMemo.isCampaign(shop)) {
+        val built = if (address.isNotEmpty() && !ZcashRequestUri.isTransparent(address) && Aq1DonationMemo.isCampaign(shop)) {
             (ZcashRequestUri.build(address, null, null, shop) as? ZcashRequestUri.Result.Success)?.uri
         } else {
             null

@@ -649,7 +649,10 @@ transparent, or anything that cannot be told, counts as public. Then a red notic
 to it are public, Issue and the products are disabled, `issue` itself refuses, and no invoice
 link or QR is shown, since such a payment would show sender and amount to everyone and carry no
 memo to match. The wallet's own receive address is reduced to its Orchard receiver when it has
-one, so a normal viewing key always passes.
+one, so a normal viewing key always passes. The links refuse a transparent address on their own
+too, whatever the screen decided: the invoice and the remainder carry a memo, which ZIP-321 does
+not allow to a transparent address, and the shop's own link checks the address itself, for
+`t1`, `t3`, `tm`, `tex1` and `textest1` addresses (`CashierShieldedOnlyTest`).
 
 **What the customer sees.** The QR and link carry the shop's address, the ZEC amount, the memo
 (shop, code, order number, tenge amount) and a label in clear text. They are meant for the paying
