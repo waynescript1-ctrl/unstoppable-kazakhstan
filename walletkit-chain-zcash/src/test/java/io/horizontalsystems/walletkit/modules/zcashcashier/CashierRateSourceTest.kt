@@ -44,6 +44,18 @@ class CashierRateSourceTest {
     }
 
     @Test
+    fun theLineSaysJustNowForAFreshPriceAndHoursForAnOldOne() {
+        assertEquals(
+            "ZEC price: price server, just now; ₸ rate: National Bank of Kazakhstan, 19.12.2025",
+            CashierRateSource.text(now - 10, now, now * 1000, words),
+        )
+        assertEquals(
+            "ZEC price: price server, 2 h ago; ₸ rate: National Bank of Kazakhstan, 19.12.2025",
+            CashierRateSource.text(now - 2 * 3600 - 59 * 60, now, now * 1000, words),
+        )
+    }
+
+    @Test
     fun theLineNamesBothSourcesWithTheAgeAndTheDate() {
         assertEquals(
             "ZEC price: price server, 3 min ago; ₸ rate: National Bank of Kazakhstan, 19.12.2025",
