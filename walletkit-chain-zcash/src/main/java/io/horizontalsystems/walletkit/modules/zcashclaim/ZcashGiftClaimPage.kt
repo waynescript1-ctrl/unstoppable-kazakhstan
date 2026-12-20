@@ -46,7 +46,7 @@ import kotlinx.serialization.Serializable
  * saved state holds no link: a link carries the key that spends it.
  */
 @Serializable
-data class ZcashGiftClaimPage(val input: Input) : HSPage() {
+data class ZcashGiftClaimPage(val input: Input) : HSPage(screenshotEnabled = false) {
 
     @Composable
     override fun GetContent(navigation: HSNavigation) {

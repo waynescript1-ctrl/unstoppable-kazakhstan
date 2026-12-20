@@ -47,7 +47,7 @@ import kotlinx.serialization.Serializable
 
 /** "Gift link": an amount and a message become a link and its QR, then the sender funds it. */
 @Serializable
-data class ZcashGiftCreatePage(val input: Input) : HSPage() {
+data class ZcashGiftCreatePage(val input: Input) : HSPage(screenshotEnabled = false) {
 
     @Composable
     override fun GetContent(navigation: HSNavigation) {
