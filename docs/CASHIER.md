@@ -441,8 +441,15 @@ Mined: 19.12.2026 14:05
   key, with its fee: what left the wallet beyond the refund). Together the refunds of an order never
   pass what its mined payments brought, so a second full refund is refused with the amount left;
   one txid is never two refunds' nor the refunded payment's; only a refund not yet sent can be
-  cancelled. Not wired to the cashier screen yet, and not seen on a device: the logic, its JSON
-  and its tests only.
+  cancelled. On the cashier screen, under an overpaid and mined order, the cashier types the
+  buyer's address and taps *Request Refund*: the refund of the extra not refunded yet is recorded
+  and its ZIP-321 request copied. The book is kept in `cashier-refunds/<account>.json`
+  (`CashierRefundBookStore`), apart from the ledgers, deleted with the wallet and never saved
+  over when unreadable (then no refund is recorded). Once the book's refunds cover the extra, the
+  order row and the invoice show *Refunded*, not *Overpaid*, and no second refund is offered
+  (`CashierRefund.extra(state, book)`, `CashierRefund.refunded`, `CashierRefundTest`). *Refunded*
+  is shown from the request on, before the owner sends it. Marking a refund sent or confirmed has
+  no screen yet. JVM-tested only, not seen on a device.
 - **Monthly accounts** (`CashierMonthAccounts`, `CashierMonthCsv`, `CashierMonthAccountsTest`). A
   shop's month by block time in the phone's zone: each mined payment of a cashier order as a sale,
   each confirmed refund as a return, in ZEC and in tenge at the order's rate of issue (the rate

@@ -15,7 +15,7 @@
 | Казахская локализация (`values-kk`), плюс 9 других языков | `walletkit/src/main/res/values-*/` | `KK_REVIEW.md` |
 | С ПК: подарочные ссылки (ZIP 324 draft) — создать, пополнить, открыть, забрать | `modules/zcashclaim/` (`GiftLink.kt`, `ClaimLink.kt`, `ZcashGiftCell.kt`) | `docs/CLAIM_LINKS.md` |
 | С ПК: голосование держателей монет по memo, payroll/подписки — только логика | `modules/zcashvote/`, `modules/zcashpayroll/` | `docs/COINHOLDER_VOTING.md` |
-| С ПК: книга возвратов и месячные счета для 1С/Excel — только логика | `CashierRefundBook.kt`, `CashierMonthAccounts.kt` | `docs/CASHIER.md` (разделы *Refund by receipt*, *Monthly accounts*) |
+| С ПК: книга возвратов (подключена к экрану кассы, не проверена на устройстве) и месячные счета для 1С/Excel (только логика) | `CashierRefundBook.kt`, `CashierMonthAccounts.kt` | `docs/CASHIER.md` (разделы *Refund by receipt*, *Monthly accounts*) |
 | С ПК: `verifyPayments` — сверка журнала кассы с цепочкой | `VerifyPayments.kt`, `tools/VerifyPaymentsMain.kt`, `scripts/verify-payments.sh` | `docs/VERIFY_PAYMENTS.md` |
 
 Ключевые коммиты: `5693d9d41` (сборка rc4), `025581fce` / `1c4abe4d0` / `82950c735`
@@ -129,9 +129,13 @@ architecture-tests 34 = **1807, все зелёные**. `check-scenarios.sh`: *
 
 ## 9. Риски и известные баги
 
-- Повторный возврат на экране кассы не ловится: экран показывает переплату (`CashierRefund.extra`)
-  и после того, как её вернули; защита от второго полного возврата есть только в
-  `CashierRefundBook`, который к экрану не подключён.
+- Повторный возврат на экране кассы: книга возвратов (`CashierRefundBook`) подключена к экрану.
+  Под переплатой кассир вводит адрес покупателя, касса записывает возврат и копирует ZIP-321 запрос;
+  после этого заказ показан *Refunded*, а не *Overpaid*, и второй возврат той же переплаты не
+  предлагается (`CashierRefundTest`, `CashierRefundBookStoreTest`). Проверено только JVM-тестами,
+  на устройстве не запускалось. *Refunded* ставится уже при записи запроса, до отправки из кошелька
+  с ключом расходования; книгу, которую не удалось прочитать, касса не перезаписывает и новых
+  возвратов не записывает.
 - Смена часового пояса посреди смены: заказы до полуночи нового пояса уходят в предыдущий день
   Z-отчёта (ничего не теряется, вернуть пояс — тот же отчёт; `docs/CASHIER.md`).
 - Казахское «1100» озвучивается как «бір мың жүз»; носителем языка не проверено, тестом не закреплено.
