@@ -612,8 +612,8 @@ payment came in and how much, so the cashier does not have to look at the screen
 | Russian | Оплата получена. Тысяча пятьсот тенге. |
 | English | Payment received. One thousand five hundred tenge. |
 
-- **When.** An order is announced when the open cashier screen sees it turn *Paid* with every
-  payment mined, also when the payment came after the invoice expired (*Paid after expiry*).
+- **When.** An order is announced when the open cashier screen sees it turn *Paid* by mined
+  payments that reach the invoice (an unmined note on top is extra and holds nothing back), also when the payment came after the invoice expired (*Paid after expiry*).
   Nothing is said while the payment is unmined: the screen shows *Waiting for confirmation* and
   stays silent, since an unmined transaction can still drop out. Orders already paid and mined
   when the screen opens are not announced; one whose payment was still unmined then is announced
