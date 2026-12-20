@@ -132,4 +132,12 @@ class GiftLinkTest {
         val checkingOld = GiftClaimStep.Checking(old, 10)
         assertEquals(GiftClaimStep.Checking(old, 40), GiftClaimFlow.afterProgress(checkingOld, old, 40))
     }
+
+    @Test
+    fun theGiftScreensCannotBeCapturedInAScreenshot() {
+        assertFalse(ZcashGiftClaimPage(ZcashGiftClaimPage.Input(null)).screenshotEnabled)
+        val dir = File("src/main/java/io/horizontalsystems/walletkit/modules/zcashclaim")
+        val create = File(dir, "ZcashGiftCreatePage.kt").readText()
+        assertTrue(create.contains("ZcashGiftCreatePage(val input: Input) : HSPage(screenshotEnabled = false)"))
+    }
 }
