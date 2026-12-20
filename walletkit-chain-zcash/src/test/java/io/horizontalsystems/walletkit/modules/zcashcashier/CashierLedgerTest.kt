@@ -8,6 +8,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.Locale
 
 class CashierLedgerTest {
     private val rate = BigDecimal("243517.89")
@@ -117,6 +118,28 @@ class CashierLedgerTest {
         val (one, _) = ledger.issue(BigDecimal("99999999.99"), rate, "7KQ2M9XD", NOW, HEIGHT)!!
         val decoded = CashierLedgerJson.decode(CashierLedgerJson.encode(one))
         assertEquals(one, decoded)
+    }
+
+    @Test
+    fun aLedgerSavedInOnePhoneLanguageIsReadTheSameInAnother() {
+        // the file outlives a change of the phone's language: amounts must not be written with its decimal comma
+        val (one, _) = ledger.withMinimum("100.5")!!.issue(BigDecimal("1250.5"), rate, "7KQ2M9XD", NOW, HEIGHT)!!
+        val default = Locale.getDefault()
+        val saved = try {
+            Locale.setDefault(Locale.forLanguageTag("ru"))
+            CashierLedgerJson.encode(one)
+        } finally {
+            Locale.setDefault(default)
+        }
+        assertTrue(saved, saved.contains("\"1250.5\""))
+        assertEquals(saved, CashierLedgerJson.encode(one))
+        val read = try {
+            Locale.setDefault(Locale.forLanguageTag("ar"))
+            CashierLedgerJson.decode(saved)
+        } finally {
+            Locale.setDefault(default)
+        }
+        assertEquals(one, read)
     }
 
     @Test
