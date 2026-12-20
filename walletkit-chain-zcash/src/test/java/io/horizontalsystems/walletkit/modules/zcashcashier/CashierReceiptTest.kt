@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 import java.time.ZoneId
+import java.util.Locale
 
 class CashierReceiptTest {
     private val address = "u1shopaddressthatmustneverbeonareceipt0000000000000000000000000000"
@@ -133,6 +134,21 @@ class CashierReceiptTest {
         val almaty = CashierReceipt.text(state, words, { "${it.toPlainString()} ₸" }, { "${it.toPlainString()} ZEC" }, ZoneId.of("Asia/Almaty"))!!
         assertEquals(1, almaty.lines().count { it.startsWith("Mined: ") })
         assertTrue("Mined: 19.12.2025 15:05" in almaty.lines())
+    }
+
+    @Test
+    fun theMinedTimeIsInWesternDigitsWhateverThePhonesLanguage() {
+        // a phone in Arabic or Persian has its own digits; the receipt's time stays as the QR reader expects
+        val default = Locale.getDefault()
+        try {
+            for (language in listOf("ar", "fa", "kk")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                val lines = text(CashierMatch.state(order, listOf(payment()), 0, tipHeight = 105))!!.lines()
+                assertTrue(language, "Mined: 19.12.2025 08:05" in lines)
+            }
+        } finally {
+            Locale.setDefault(default)
+        }
     }
 
     @Test
