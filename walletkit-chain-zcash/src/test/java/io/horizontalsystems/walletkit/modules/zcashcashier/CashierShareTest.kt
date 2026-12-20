@@ -67,6 +67,12 @@ class CashierShareTest {
     }
 
     @Test
+    fun aBareAddressLinkWithoutTheShopsNameIsNotTheShopLink() {
+        // the label is what the payer's wallet shows: a link without it is not the one built here
+        assertFalse(CashierShopLink.verified("zcash:$ours", ours, shop))
+    }
+
+    @Test
     fun aShopLinkWithAnotherAddressAnAmountOrAMemoIsNotTheShopLink() {
         fun build(address: String, amount: String?, memo: String?) =
             (ZcashRequestUri.build(address, amount?.let(::BigDecimal), memo, shop) as ZcashRequestUri.Result.Success).uri
