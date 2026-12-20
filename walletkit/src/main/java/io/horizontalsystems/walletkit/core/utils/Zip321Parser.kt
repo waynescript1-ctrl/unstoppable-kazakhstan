@@ -87,8 +87,10 @@ internal object Zip321Parser {
         val memo = memoText?.let { decodeMemo(it) }
         val label = params["label"]?.let { decodeText(it) }
         val message = params["message"]?.let { decodeText(it) }
+        // a bech32 address may be written in capitals (`TEX1...`): the transparent check reads it in lower case
+        val transparent = ZcashRequestUri.isTransparent(address.lowercase(Locale.ROOT))
         val valid = (amount == null || ZcashRequestUri.isValidAmountText(amount)) &&
-            (memoText == null || (memo != null && !ZcashRequestUri.isTransparent(address))) &&
+            (memoText == null || (memo != null && !transparent)) &&
             (params["label"] == null || label != null) &&
             (params["message"] == null || message != null)
         return if (valid) Request(address, amount, memo, label, message) else null
