@@ -1,0 +1,11 @@
+$ ./gradlew -q :walletkit-chain-zcash:verifyPayments -Pjournal=docs/runs/verify/journal-orders-7-12.csv -Pchain=docs/runs/verify/list-tx-fund2.txt -Ptip=4764943
+journal: journal-orders-7-12.csv (6 orders), chain: list-tx-fund2.txt (94 transactions), tip: 4764943, min confirmations: 1
+order  shop           code      expected_zec  paid_zec    chain  txids                                  blocks           result
+#7     dukeni-almaty  BWFVC0VA  0.00323821    0.00323821  paid   29e605fd..a281f137                     4763011          PASS
+#8     dukeni-almaty  E7G2V9F5  0.00097291    0.00097291  paid   7001c619..b959cde7                     4763052          PASS
+#9     dukeni-almaty  CS5ZNJHB  0.0006524     0.0006524   paid   9ae84df8..dfa0a053                     4763123          PASS
+#10    dukeni-almaty  VHCV4E44  0.00048715    0.00048715  paid   370056eb..4464b370                     4763175          PASS
+#11    dukeni-almaty  G0742JDA  0.00160844    0.00160844  paid   7e40ad37..a06e979f                     4763232          PASS
+#12    dukeni-almaty  1J8Z0GXX  0.00128462    0.00128462  paid   785b650a..fc26e5ff;3bcf4a34..2d6f94a7  4763356;4763366  PASS
+PASS 6/6
+[exit 0]
