@@ -87,6 +87,15 @@ class CashierShareTest {
     }
 
     @Test
+    fun aShopLinkAskingForZeroOrAnEmptyMemoIsNotTheShopLink() {
+        // the payer must type the amount: even zero is an amount their wallet would fill in
+        assertFalse(CashierShopLink.verified("zcash:$ours?amount=0&label=$shop", ours, shop))
+        assertFalse(CashierShopLink.verified("zcash:$ours?amount=0.00000000&label=$shop", ours, shop))
+        // a memo field present but empty is still a memo the payer's wallet would prefill
+        assertFalse(CashierShopLink.verified("zcash:$ours?memo=&label=$shop", ours, shop))
+    }
+
+    @Test
     fun theShiftQrHasTheDaysFiguresAndTheReportsHashButNoAddressMemoCodeOrTxid() {
         val paid = ShopOrder(1, shop, "7KQ2M9XD", kzt("5000"), rate, kzt("0.02"), ISSUED, ISSUED + 900)
         val waiting = ShopOrder(2, shop, "05VA0QHP", kzt("100"), rate, kzt("0.0004"), ISSUED + 10, ISSUED + 910)
