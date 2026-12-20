@@ -112,6 +112,26 @@ class FallbackFiatRates(
 
         /** A rate loaded more than 3 days ago (reloads every 12 hours all failed) is not used. */
         const val MAX_RATE_AGE_MS = 3 * 24 * 60 * 60 * 1000L
+
+        /**
+         * The tenge rates a National Bank answer may give: tenge for one US dollar has been in the
+         * hundreds for decades, so a value far outside (a thousand times off, a decimal point
+         * lost) is a broken answer, not a rate.
+         */
+        val PLAUSIBLE_KZT_PER_USD: ClosedRange<BigDecimal> = BigDecimal("50")..BigDecimal("5000")
+
+        /** How far a new rate may move from the one in use: the tenge's sharpest devaluations were well under double. */
+        private val MAX_JUMP = BigDecimal("2")
+
+        /**
+         * Whether [value] may become the tenge rate: inside [PLAUSIBLE_KZT_PER_USD] and, next to
+         * [inUse], the rate still in use (null when there is none), at most twice it and at least
+         * half of it.
+         */
+        fun plausible(value: BigDecimal, inUse: BigDecimal?): Boolean =
+            value in PLAUSIBLE_KZT_PER_USD &&
+                (inUse == null || value <= inUse.multiply(MAX_JUMP) && value.multiply(MAX_JUMP) >= inUse)
+
         val supportedCodes = setOf(KZT)
 
         /**
