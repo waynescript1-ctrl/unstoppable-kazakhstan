@@ -14,7 +14,7 @@
 <summary><b>Contents</b></summary>
 
 - [Check it in 5 minutes (no phone needed)](#check-it-in-5-minutes-no-phone-needed) · [Found in Zcash, and fixed](#found-in-zcash-and-fixed) · [What is proven / what is not](#what-is-proven--what-is-not) · [Try the cashier](#try-the-cashier-2-minutes-after-sync)
-- [1. Team](#1-team) · [2. Project Description](#2-project-description) · [3. Zcash Integration](#3-zcash-integration) · [4. Installation](#4-installation) · [5. Running the Project](#5-running-the-project) · [6. Testing](#6-testing) · [7. Project Limitations](#7-project-limitations)
+- [1. Team](#1-team) · [2. Project Description](#2-project-description) · [3. Zcash Integration](#3-zcash-integration) · [4. Installation](#4-installation) · [5. Running the Project](#5-running-the-project) · [6. Testing](#6-testing) · [7. Project Limitations](#7-project-limitations) · [8. Demo](#8-demo)
 - [Category I: what is asked → where it is](#category-i-what-is-asked--where-it-is) · [Part of a pipeline](#part-of-a-pipeline) · [Before and during the event](#before-and-during-the-event) · [Upstream contributions](#upstream-contributions) · [Challenge items: status](#challenge-items-status) · [Existing work and AI assistance](#existing-work-and-ai-assistance) · [License and credits](#license-and-credits)
 
 </details>
@@ -139,7 +139,11 @@ python3 .github/scripts/check_translations.py                                   
 
 ## 2. Project Description
 
-A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a shop or a charity fund match a shielded payment to an order or a campaign without publishing who paid. This fork adds that to Unstoppable Wallet for shoppers, shops, donors and the auditors of a public fund (the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund). It works on top of the wallet's existing Zcash support: the payee issues a ZIP-321 request with a memo, the payer's wallet carries the memo inside the shielded transaction, and a watch-only wallet that holds the payee's viewing key reads the memos back into a journal.
+**What problem does it solve?** A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a shop or a charity fund match a shielded payment to an order or a campaign without publishing who paid.
+
+**Who is it for?** Shoppers, shops, donors and the auditors of a public fund (the [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) fund).
+
+**How does it work?** This fork adds the above to Unstoppable Wallet. It works on top of the wallet's existing Zcash support: the payee issues a ZIP-321 request with a memo, the payer's wallet carries the memo inside the shielded transaction, and a watch-only wallet that holds the payee's viewing key reads the memos back into a journal.
 
 - **Kazakh and tenge.** The whole interface in Kazakh (1989 of 1989 strings at `3e70e99ca`); tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as the source of the conversion.
 - **ZIP-321 request with memo.** Receive > Set Amount on a shielded Zcash address takes an amount (capped at 21 000 000 ZEC), a memo (512-byte counter) and a label and builds a `zcash:` link and QR.
@@ -150,13 +154,15 @@ A Zcash wallet for Kazakhstan has to speak Kazakh, count in tenge, and let a sho
 
 ## 3. Zcash Integration
 
+**Which Zcash features, tools and SDKs are used, and how they are integrated:**
+
 - **SDK.** The app's Zcash support is upstream's: `zcash-android-sdk` from `horizontalsystems/zodl-android-wallet-sdk`, commit `c611f90700` (`zcashSdk` in [gradle/libs.versions.toml](gradle/libs.versions.toml); branch `hs/nu8-on-8.3.0`, built by JitPack). The fork did not change the SDK version.
 - **ZIP-321.** Request links are built and read as ZIP 321 defines them: `amount`, `memo` (unpadded base64url), `label`, `message`, duplicate parameters refused, `req-` parameters, the amount grammar and the supply cap (`ZcashRequestUri`, `AddressUriParser` in `walletkit/.../core/utils/`).
 - **Shielded memos.** The memo journal reads all memos of a transaction from the SDK (upstream kept only the first) and parses AQ1 memos (`walletkit-chain-zcash/.../modules/zcashmemojournal/`). Receive addresses of Zcash wallets are unified addresses with the Orchard receiver (`ZcashAdapter`; not tested by this fork); a memo to a transparent address is refused (`ZcashRequestUriTest.memoToTransparentAddressRejected`).
 - **AQ1.** `AQ1|campaign|DONORCODE|note` plus the vote, spend and anchor variants of the Ashyq Qor draft, summed up in [docs/AQ1.md](docs/AQ1.md); a spend on milestone n of a proposal (`OUT|P<id>|M<n>|receipt`) shows *Milestone n* in the memo journal, checked against 14 cases taken from the fund's own code (`aq1MilestoneVectors.json`). The parser is checked against the 72 reference vectors and 46 donor-search vectors shared with the fund and the Zingo fork.
 - **Testnet.** Debug builds started with `-PzcashTestnet=true` run Zcash on testnet (lightwalletd `testnet.zec.rocks:443`) and show a ZCASH TESTNET label; release builds ignore the switch (`ZcashNetworkSelector`, `./gradlew :app:checkReleaseHasNoTestnetSwitch`).
 
-**What stays private and who can see it**
+**What stays private and who can see it** (the template's *What remains private?* and *Who can access what information?*)
 
 Every claim below is listed with the observer it is about and the test that checks it in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), which also lists what is not covered by tests and what the fork does not protect.
 
@@ -276,7 +282,30 @@ Two real phone runs on a Redmi Note 12 Pro, 20 Dec 2026 ([docs/DEVICE_TEST.md](d
 - **Real phone, 20 Dec:** the build ran on a Redmi Note 12 Pro on the testnet: onboarding, the Kazakh interface, receive with an amount, the shielded testnet address, 0.02 TAZ received (`cf9377054b4775b258f09c97b6abac640c05cc8f21a16911bdd98d4f1162225d`), the gift link form, its confirmed-balance guard, and a full gift link cycle: created, funded and claimed on the phone (claim `ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460`); the same cycle on mainnet with 0.005 ZEC, claim [`263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2`](https://cipherscan.app/tx/263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2). Steps and screenshots: [docs/DEVICE_TEST.md](docs/DEVICE_TEST.md).
 - [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md): every upstream bug listed there is shown by a test that fails on upstream code. The app steps in its last column come from reading the code. On the emulator, only the refused payment links and the memo journal were recorded. Showing all memos in transaction details and the Block Date fix (19 Dec) were not run on a device.
 
+## 8. Demo
+
+- **Video:** _link added once the video is published_
+- **APK:** [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc5) (testnet and mainnet builds, debug-signed); install steps in [4. Installation](#4-installation).
+- **Recorded runs:** [30 s cashier payment](docs/video/cashier-e2e.mp4) (testnet, emulator), [Kazakh run](docs/video/cashier-e2e-kk.mp4), [real phone screenshots](docs/DEVICE_TEST.md) (testnet and mainnet gift link).
+
 ## Category I: what is asked → where it is
+
+**The eight ideas of the Category I page**, each with where it is in the app or *not done* (full list with proofs: [docs/EVENT_PAGE_CHECK.md](docs/EVENT_PAGE_CHECK.md)):
+
+| Idea | Status | Where |
+|---|---|---|
+| Business accounting from a viewing key | Partly | Memo journal CSV and its SHA-256, the cashier's daily Z-report (on screen); monthly shop accounts for 1C/Excel are logic and JVM tests only (`CashierMonthAccountsTest`) |
+| Payment reconciliation | Done | Each payment matched to its order by memo on the cashier screen; `verifyPayments` checks the journal against the chain, `PASS 6/6` on orders #7 to #12 ([docs/VERIFY_PAYMENTS.md](docs/VERIFY_PAYMENTS.md)) |
+| Refund management | Partly | Refund book on the cashier screen (*Refund requested*); JVM-tested, not run on a device |
+| Payroll | Partly | ZIP 321 payroll requests in ₸ paid in ZEC; logic and JVM tests only, no screen (`PayrollTest`) |
+| Merchant checkout for businesses in Kazakhstan | Done | Cashier: ₸ amount → ZIP-321 QR → *Paid ✓*; six testnet orders paid on the emulator; not run on the phone |
+| Treasury management (FROST) | Not done | — |
+| Subscription management | Partly | Recurring invoices with Due/Lapsed status from memos; logic and JVM tests only, no screen (`SubscriptionTest`) |
+| Merchant discovery | Not done | The shop link is a QR for a sign, not a directory of shops |
+
+**Upstream status.** The cashier, the gift links and everything above live in this fork only; they have not been offered to the official Unstoppable app. What went upstream are the ZIP 321 changes, as PRs [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) and [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081).
+
+**The cashier, step by step:**
 Code paths are under `walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/modules/zcashcashier/` (tests under the same path in `src/test`). Screen: Balance > ZEC of a wallet watched from a viewing key > **Cashier**.
 
 | Step | Screen | Source | Tests |
