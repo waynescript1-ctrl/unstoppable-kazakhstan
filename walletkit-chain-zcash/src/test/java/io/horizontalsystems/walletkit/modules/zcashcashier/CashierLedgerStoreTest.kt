@@ -188,4 +188,26 @@ class CashierLedgerStoreTest {
         assertTrue(store.trySave(ledger))
         assertFalse(store.saveFailed)
     }
+
+    @Test
+    fun theMonthReportSeesTheSavedBook() {
+        val filesDir = tmp.newFolder("files")
+        CashierLedgerStore(filesDir, "account-1").save(ledger)
+        assertEquals(ledger, CashierLedgerStore(filesDir, "account-1").peek())
+    }
+
+    @Test
+    fun theMonthReportReadingAMissingOrDamagedBookChangesNoFile() {
+        val filesDir = tmp.newFolder("files")
+        assertEquals(null, CashierLedgerStore(filesDir, "account-1").peek())
+        assertEquals(emptyList<String>(), filesUnder(filesDir))
+        val file = File(File(filesDir, "cashier").apply { mkdirs() }, "account-1.json")
+        file.writeText("{not a ledger")
+        val store = CashierLedgerStore(filesDir, "account-1")
+        assertEquals(null, store.peek())
+        // unlike load, nothing is moved aside and the cashier screen is not told of damage
+        assertEquals(listOf("cashier${File.separator}account-1.json"), filesUnder(filesDir))
+        assertEquals("{not a ledger", file.readText())
+        assertFalse(store.damaged)
+    }
 }
