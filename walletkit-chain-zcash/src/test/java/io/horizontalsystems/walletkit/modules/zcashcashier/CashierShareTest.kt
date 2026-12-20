@@ -60,6 +60,13 @@ class CashierShareTest {
     }
 
     @Test
+    fun aShopLinkPastedWithSpacesOrANewlineStillReadsBack() {
+        // a link copied from a chat or a note often carries a trailing newline
+        val link = CashierShopLink.uri(ours, shop)!!
+        assertTrue(CashierShopLink.verified("  $link\n", ours, shop))
+    }
+
+    @Test
     fun aShopLinkWithAnotherAddressAnAmountOrAMemoIsNotTheShopLink() {
         fun build(address: String, amount: String?, memo: String?) =
             (ZcashRequestUri.build(address, amount?.let(::BigDecimal), memo, shop) as ZcashRequestUri.Result.Success).uri
