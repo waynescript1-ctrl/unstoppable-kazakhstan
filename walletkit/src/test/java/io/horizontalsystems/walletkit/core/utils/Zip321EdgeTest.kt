@@ -57,4 +57,11 @@ class Zip321EdgeTest {
             assertEquals(scheme, sapling, result.addressUri.address)
         }
     }
+
+    @Test
+    fun aMemoOfZeroBytesOnlyIsAnEmptyMemo() {
+        // `AAAA` is three zero bytes, the padding of a memo field: the wallet drops trailing zeros
+        assertEquals("", memoOf("zcash:$sapling?memo=AAAA"))
+        assertEquals("Hi", memoOf("zcash:$sapling?memo=SGkAAA"))
+    }
 }
