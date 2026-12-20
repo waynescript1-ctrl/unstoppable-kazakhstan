@@ -22,6 +22,25 @@ class CashierThousandOrdersTest {
 
     private class Day(val ledger: CashierLedger, val entries: List<MemoJournalEntry>, val paidZec: BigDecimal, val paidKzt: BigDecimal, val otherZec: BigDecimal, val other: Int)
 
+    /** The day's payments as they are made, and the money they bring orders and no order. */
+    private class Payments {
+        val entries = mutableListOf<MemoJournalEntry>()
+        var paidZec: BigDecimal = BigDecimal.ZERO
+        var paidKzt: BigDecimal = BigDecimal.ZERO
+        var otherZec: BigDecimal = BigDecimal.ZERO
+        var other = 0
+
+        fun paid(order: ShopOrder, zec: BigDecimal) {
+            paidZec += zec
+            paidKzt += CashierAmount.kztFor(zec, order.rateKztPerZec)
+        }
+
+        fun noOrder(zec: BigDecimal) {
+            otherZec += zec
+            other++
+        }
+    }
+
     private fun code(i: Int): String {
         var n = i
         val chars = CharArray(7) { '0' }
@@ -32,7 +51,7 @@ class CashierThousandOrdersTest {
         return "Z" + String(chars)
     }
 
-    private fun day(): Day {
+    private fun issueAll(): Pair<CashierLedger, List<ShopOrder>> {
         var ledger = CashierLedger(shop = SHOP)
         val orders = (0 until COUNT).map { i ->
             val kzt = BigDecimal.valueOf(50_000L + (i * 7_919L) % 4_950_000L, 2)
@@ -41,69 +60,70 @@ class CashierThousandOrdersTest {
             ledger = next
             order
         }
-        val entries = mutableListOf<MemoJournalEntry>()
-        var paidZec = BigDecimal.ZERO
-        var paidKzt = BigDecimal.ZERO
-        var otherZec = BigDecimal.ZERO
-        var other = 0
-        fun paid(order: ShopOrder, zec: BigDecimal) {
-            paidZec += zec
-            paidKzt += CashierAmount.kztFor(zec, order.rateKztPerZec)
-        }
-        for ((i, o) in orders.withIndex()) {
-            val at = o.issuedAt + 30
-            val mined = o.issuedHeight!! + 1
-            when (i % 10) {
-                5 -> {
-                    val half = o.amountZec.divide(BigDecimal(2), 8, java.math.RoundingMode.DOWN)
-                    entries += MemoJournal.entry("a$i", mined, at, half, listOf(o.memo))
-                    entries += MemoJournal.entry("b$i", mined + 1, at + 60, o.amountZec - half, listOf(o.memo))
-                    paid(o, o.amountZec)
-                }
-                6 -> {
-                    val zec = o.amountZec + BigDecimal("0.0001")
-                    entries += MemoJournal.entry("t$i", mined, at, zec, listOf(o.memo))
-                    paid(o, zec)
-                }
-                // mined after the order's expiry height: late, still paid
-                7 -> {
-                    entries += MemoJournal.entry("t$i", o.issuedHeight!! + CashierLedger.EXPIRY_BLOCKS + 1, at + 900, o.amountZec, listOf(o.memo))
-                    paid(o, o.amountZec)
-                }
-                // with the next order, by one transaction split by its outputs; every other one
-                // also brings 0.003 ZEC in an output no order memo names
-                8 -> {
-                    val n = orders[i + 1]
-                    val extra = i % 20 == 8
-                    val memos = listOf(o.memo, n.memo) + if (extra) listOf("thanks") else emptyList()
-                    val values = listOf(o.amountZec, n.amountZec) + if (extra) listOf(EXTRA) else emptyList()
-                    val total = values.fold(BigDecimal.ZERO) { acc, v -> acc + v }
-                    entries += MemoJournal.entry("g$i", n.issuedHeight!! + 1, n.issuedAt + 30, total, memos, memoValues = values)
-                    paid(o, o.amountZec)
-                    paid(n, n.amountZec)
-                    if (extra) {
-                        otherZec += EXTRA
-                        other++
-                    }
-                }
-                9 -> Unit
-                else -> {
-                    entries += MemoJournal.entry("t$i", mined, at, o.amountZec, listOf(o.memo))
-                    paid(o, o.amountZec)
-                }
+        return ledger to orders
+    }
+
+    // order i of [orders] paid the way its last digit says
+    private fun pay(i: Int, orders: List<ShopOrder>, p: Payments) {
+        val o = orders[i]
+        val at = o.issuedAt + 30
+        val mined = o.issuedHeight!! + 1
+        when (i % 10) {
+            5 -> {
+                val half = o.amountZec.divide(BigDecimal(2), 8, java.math.RoundingMode.DOWN)
+                p.entries += MemoJournal.entry("a$i", mined, at, half, listOf(o.memo))
+                p.entries += MemoJournal.entry("b$i", mined + 1, at + 60, o.amountZec - half, listOf(o.memo))
+                p.paid(o, o.amountZec)
+            }
+            6 -> {
+                val zec = o.amountZec + BigDecimal("0.0001")
+                p.entries += MemoJournal.entry("t$i", mined, at, zec, listOf(o.memo))
+                p.paid(o, zec)
+            }
+            // mined after the order's expiry height: late, still paid
+            7 -> {
+                p.entries += MemoJournal.entry("t$i", o.issuedHeight!! + CashierLedger.EXPIRY_BLOCKS + 1, at + 900, o.amountZec, listOf(o.memo))
+                p.paid(o, o.amountZec)
+            }
+            8 -> payTogether(o, orders[i + 1], extra = i % 20 == 8, p)
+            9 -> Unit
+            else -> {
+                p.entries += MemoJournal.entry("t$i", mined, at, o.amountZec, listOf(o.memo))
+                p.paid(o, o.amountZec)
             }
         }
-        // payments for no order of this shop: no memo, and another shop's invoice
+    }
+
+    // [o] and [n] by one transaction split by its outputs; with [extra], 0.003 ZEC more in an output no order memo names
+    private fun payTogether(o: ShopOrder, n: ShopOrder, extra: Boolean, p: Payments) {
+        val memos = listOf(o.memo, n.memo) + if (extra) listOf("thanks") else emptyList()
+        val values = listOf(o.amountZec, n.amountZec) + if (extra) listOf(EXTRA) else emptyList()
+        val total = values.fold(BigDecimal.ZERO) { acc, v -> acc + v }
+        p.entries += MemoJournal.entry("g${o.number}", n.issuedHeight!! + 1, n.issuedAt + 30, total, memos, memoValues = values)
+        p.paid(o, o.amountZec)
+        p.paid(n, n.amountZec)
+        if (extra) p.noOrder(EXTRA)
+    }
+
+    // payments for no order of this shop: no memo, and another shop's invoice
+    private fun payNoOrder(p: Payments) {
         repeat(10) { k ->
-            entries += MemoJournal.entry("n$k", HEIGHT + 10 * k + 3, dayStart + 1_000 + k * 7_000L, BigDecimal("0.005"), emptyList())
+            p.entries += MemoJournal.entry("n$k", HEIGHT + 10 * k + 3, dayStart + 1_000 + k * 7_000L, BigDecimal("0.005"), emptyList())
+            p.noOrder(BigDecimal("0.005"))
         }
         repeat(5) { k ->
             val memo = OrderMemo.build("other-shop", code(5_000 + k), 1, BigDecimal("2500"))
-            entries += MemoJournal.entry("w$k", HEIGHT + 10 * k + 5, dayStart + 2_000 + k * 9_000L, BigDecimal("0.01"), listOf(memo))
+            p.entries += MemoJournal.entry("w$k", HEIGHT + 10 * k + 5, dayStart + 2_000 + k * 9_000L, BigDecimal("0.01"), listOf(memo))
+            p.noOrder(BigDecimal("0.01"))
         }
-        otherZec += BigDecimal("0.1")
-        other += 15
-        return Day(ledger, entries, paidZec, paidKzt, otherZec, other)
+    }
+
+    private fun day(): Day {
+        val (ledger, orders) = issueAll()
+        val p = Payments()
+        orders.indices.forEach { pay(it, orders, p) }
+        payNoOrder(p)
+        return Day(ledger, p.entries, p.paidZec, p.paidKzt, p.otherZec, p.other)
     }
 
     private fun assertSame(expected: BigDecimal, actual: BigDecimal) = assertEquals("$expected vs $actual", 0, expected.compareTo(actual))
