@@ -505,6 +505,19 @@ an order paid in parts across midnight is paid on the second day, and a second p
 day adds its money then but not the order again. Added up, the daily reports give what came in,
 each payment and each paid order once (`CashierAcrossMidnightTotalsTest`).
 
+**A busy day.** With 1000 paid orders of mixed amounts at seven rates (some in two parts, some
+overpaid, some late, some two by one transaction split by its outputs) and payments without an
+order next to them, the day's summary, the Z-report's `paid_zec`, `mined_zec` and
+`paid_kzt_at_issue_rate` columns, the shift QR and the reconciliation give the same money to the
+zatoshi as the payments themselves (`CashierThousandOrdersTest`).
+
+**If the phone's time zone changes.** The ledger keeps instants and no zone, so a change rewrites
+nothing; the day is only cut at the new zone's midnight. In either zone each order and each tenge
+is on exactly one day's book, and changing back gives the same book and the same Z-report bytes.
+After a change from Almaty to UTC at 14:00, the orders sold before 05:00 Almaty (UTC midnight)
+are on UTC's previous day, not on today's report, so set the zone back before sharing the
+day's report (`CashierZoneChangeTest`).
+
 **First and last order.** Under the day's summary the cashier shows *First order 09:12, last order
 18:40*: when the day's first and last orders were issued (not paid), by issue time, in the phone's
 time zone, HH:mm. An order issued at 23:59 belongs to its own day, one at 00:00 to the next. On a
