@@ -46,6 +46,15 @@ class CashierCustomerDisplayTest {
     }
 
     @Test
+    fun anOrderPaidTogetherWithOthersIsNotShownAsPaid() {
+        // one payment named several orders and its split is not known: the cashier checks by hand first
+        val together = OrderPayment("tx", order.shop, order.code, BigDecimal("0.006"), true, 10, 105L, shared = true)
+        val state = CashierMatch.state(order, listOf(together), 60, tipHeight = 105)
+        assertTrue(state.settled)
+        assertNull(CashierCustomerDisplay.of(state, uri))
+    }
+
+    @Test
     fun nothingIsShownWithoutAnOrderALinkOrAWaitingOrSettledState() {
         assertNull(CashierCustomerDisplay.of(null, uri))
         // the link did not pass its check, or the height is unknown: no QR to the customer
