@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.math.BigDecimal
 import java.time.ZoneId
+import java.util.Locale
 
 /**
  * What a customer's wallet may do to the memo of an invoice. Words in any script and emoji in
@@ -31,6 +32,22 @@ class CashierMemoTextTest {
             val book = bookFor("AQ1|$SHOP|$CODE|$note")
             assertEquals(note, OrderStatus.Paid, book.orders.single().status)
             assertEquals(note, emptyList<UnmatchedPayment>(), book.unmatched)
+        }
+    }
+
+    @Test
+    fun onAPhoneInTurkishOrAzerbaijaniAMemoInCapitalsStillPaysItsOrder() {
+        // there a capital I lowers to a dotless ı: the shop's name must be compared without the phone's language
+        val default = Locale.getDefault()
+        try {
+            for (language in listOf("tr", "az")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                val book = bookFor("AQ1|DUKENI-ALMATY|$CODE|#1 5000 KZT")
+                assertEquals(language, OrderStatus.Paid, book.orders.single().status)
+                assertEquals(language, emptyList<UnmatchedPayment>(), book.unmatched)
+            }
+        } finally {
+            Locale.setDefault(default)
         }
     }
 
