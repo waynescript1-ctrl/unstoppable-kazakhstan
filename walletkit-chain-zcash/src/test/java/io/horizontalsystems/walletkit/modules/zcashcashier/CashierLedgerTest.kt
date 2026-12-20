@@ -1,5 +1,6 @@
 package io.horizontalsystems.walletkit.modules.zcashcashier
 
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,6 +16,18 @@ class CashierLedgerTest {
     @Test
     fun theShopIsKeptAsTheMemoNeedsIt() {
         assertEquals("dukeni-almaty", ledger.shop)
+    }
+
+    @Test
+    fun renamingTheShopKeepsOlderOrdersPaidUnderTheirOwnName() {
+        val (one, before) = ledger.issue(BigDecimal("100"), rate, "7KQ2M9XD", NOW, HEIGHT)!!
+        val (renamed, after) = one.withShop("dukeni-astana").issue(BigDecimal("200"), rate, "05VA0QHP", NOW + 5, HEIGHT)!!
+        assertEquals(listOf("dukeni-almaty", "dukeni-astana"), listOf(before.shop, after.shop))
+        // the customer still pays the QR shown before the rename: it pays that order, not "another shop"
+        val entry = MemoJournal.entry("tx", HEIGHT + 1, NOW + 30, before.amountZec, listOf(before.memo))
+        val book = CashierMatch.book(renamed.orders, listOf(entry), renamed.shop, NOW + 60, since = NOW, tipHeight = HEIGHT + 2)
+        assertEquals(OrderStatus.Paid, book.orders.single { it.order.number == 1 }.status)
+        assertTrue(book.unmatched.isEmpty())
     }
 
     @Test
