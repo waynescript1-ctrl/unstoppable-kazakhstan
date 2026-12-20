@@ -79,3 +79,18 @@ Sources for the other three columns, each read with `gh api` on 19 Dec 2026: the
 [adilbayevmiras/zecwaiter](https://github.com/adilbayevmiras/zecwaiter), the README of
 [duesenbek/zecdesk](https://github.com/duesenbek/zecdesk), and the description of upstream pull request
 #10082 ("Add prepaid links for Zcash"), as summarised above. If any project publishes more, this table should be updated from it.
+
+## Memo votes are not coinholder voting
+
+The memo journal shows `AQ1|slug|VOTE|P<id>|CODE|yes/no|<level>.<key>` memos with a Vote badge and
+a Votes filter ([AQ1.md](AQ1.md#vote)). These are donor votes by code, not coinholder voting:
+
+- A vote is read only on an incoming transaction of the wallet
+  (`MemoDirectionTest.donationsAndVotesCountOnIncomingRowsOnly`). The journal lists vote rows and
+  sums their ZEC like any other row; it does not count yes against no for a proposal.
+- The donor code and the voting key are checked for their format only
+  (`FundMemoTest.malformedVotesArePlain`): nothing proves that the sender holds ZEC, owns the code,
+  or votes once.
+- There is no snapshot height and no proof of notes held. Snapshot-weighted coinholder voting needs
+  such a proof; we found none in the Zcash SDK this fork uses, and the fork adds no cryptography of
+  its own. Coinholder voting is not built here.

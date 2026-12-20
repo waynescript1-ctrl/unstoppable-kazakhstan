@@ -125,7 +125,6 @@ A `zcash:` link or QR that does not follow ZIP 321 is refused (`AddressUriResult
 **Upstream bugs fixed by the fork.** [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md) lists 7 bugs in upstream's Zcash code paths. For each one there is a test that fails on upstream code (`214feb1d0`) and passes here, and the link or steps that show it in the app. They are: only the first memo of a transaction kept; amounts outside ZIP 321 and repeated parameters accepted; an encoded `&amount=` inside a value replacing the amount; the link's memo ignored; multi-payment and `req-` links paid in part; and Block Date frozen past the newest checkpoint.
 
 ## Category I: what is asked → where it is
-
 Code paths are under `walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/modules/zcashcashier/` (tests under the same path in `src/test`). Screen: Balance > ZEC of a wallet watched from a viewing key > **Cashier**.
 
 | Step | Screen | Source | Tests |
@@ -145,7 +144,6 @@ What ran: the JVM tests above; on the emulator with the testnet build and the As
 **Next to other category I projects** ([docs/COMPARISON.md](docs/COMPARISON.md)): this fork runs in the wallet on the shop's phone without the spending key, with the National Bank ₸ rate and its date, expiry by block height, a Z-report, a Kazakh interface (order #11 paid with the app in Kazakh), six live testnet orders with txids and the zip321-kit vectors; for ZecWaiter (AI café waiter), ZecDesk (HTTP 402 API) and Prepaid Links (prepaid links, upstream PR #10082) the table repeats only their own claims, not checked by us. Each idea, resource and criterion of the event pages for Category I and the Unstoppable challenge, with a verdict and its proof: [docs/EVENT_PAGE_CHECK.md](docs/EVENT_PAGE_CHECK.md).
 
 ## Part of a pipeline
-
 This fork is one of five separate projects by the same author, each submitted on its own, that follow one gift (Aigerim from Pavlodar helps an animal shelter) in the order of the first lines above: the link is checked (1), she pays in tenge and the shop or fund sees *Paid* only once the payment is mined (2, this fork), the shelter's name leads to its address (3), her gift stays hidden while the fund's books stay open (4), and reports are sealed in Zcash (5). Only step 2 is in this repository; what the other projects do is not checked here.
 
 What this fork does today, step by step:
@@ -158,7 +156,6 @@ What this fork does today, step by step:
 The projects share formats, not code: the AQ1 memo shape and its 72 reference vectors (`aq1MemoVectors.json`, generated from the fund's parser and checked here by `Aq1ReferenceVectorsTest`), and ZIP-321.
 
 ## 4. Installation
-
 **Option A: APK from the release (about a minute).** [build-weekend-2026-rc4](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc4) (pre-release, debug-signed, Android 9+, Zcash testnet). File `unstoppable-kazakhstan-debug-testnet.apk`, built on 19 Dec 2026 from `5693d9d41` with `-PzcashTestnet=true`, SHA-256 `ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1`. Check it with `shasum -a 256 <file>`, install with `adb install -r <file>`, then add a watch wallet from a viewing key (Manage Wallets > Watch Wallet) and open Balance > ZEC > Cashier. It holds the cashier and everything in sections 2 and 3 up to that commit; later commits need a build from source. The older [rc1](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc1) (18 Dec, `0745f2dac`) also has a mainnet APK and no cashier.
 
 **Option B: build from source.**
@@ -183,13 +180,11 @@ adb install -r app/build/outputs/apk/base/debug/<apk file>
 - Emulator: use an ARM device or ARM emulator (arm64-v8a or armeabi-v7a); the JitPack build of the Zcash SDK ships only ARM ABIs. `maestro/scripts/avd-create.sh` gives its AVD 4096 MB of RAM (`hw.ramSize`). The live payments ran on a testnet build: add `-PzcashTestnet=true` (debug builds only, see the next section).
 
 ## 5. Running the Project
-
 - **Mainnet (default).** `./gradlew :app:assembleBaseDebug`. Zcash runs on mainnet; no configuration needed.
 - **Testnet (debug builds only).** `./gradlew :app:assembleBaseDebug -PzcashTestnet=true`. Zcash runs on testnet and shows a ZCASH TESTNET label. This is the build for the memo journal demo with the Ashyq Qor fund's public testnet key.
 - Release builds are always mainnet. No API keys or `.env` files are needed.
 
 ## 6. Testing
-
 ```
 ./gradlew detekt :architecture-tests:test
 ./gradlew :walletkit:testDebugUnitTest :walletkit-chain-zcash:testDebugUnitTest
@@ -209,7 +204,6 @@ Expected results (last run 20 Dec 2026, JDK 21):
 - Manual steps for each feature (what you should see): [FORK_README.md](FORK_README.md#how-to-try-each-feature).
 
 ## 7. Project Limitations
-
 **Incomplete features**
 
 - The release APK `build-weekend-2026-rc4` is built from `5693d9d41`; commits after it are only in a build from source. The rc1 APK predates the cashier.
@@ -227,7 +221,6 @@ Expected results (last run 20 Dec 2026, JDK 21):
 - [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md): every upstream bug listed there is shown by a test that fails on upstream code. The app steps in its last column come from reading the code. On the emulator, only the refused payment links and the memo journal were recorded. Showing all memos in transaction details and the Block Date fix (19 Dec) were not run on a device.
 
 ## Before and during the event
-
 The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates below are commit dates in UTC, from `git log`.
 
 - **Before:** the fork's work began on 17 Dec 2026 (first commit 16:18 UTC) on top of upstream `develop` at `214feb1d0` (later upstream commits up to `7427c0698` were not merged). The last commit before the boundary is `cb3fe950bcbdbf17b5e863d15390ac0ccd81a39e` (19 Dec 04:34 UTC, "Pin count and SHA-256 of shared vector files"). `7427c0698..cb3fe950b` holds 182 commits (176 plus 6 merges): 28 by "Wayne" and 154 by "Wayne (laptop)", the same author on a second computer.
@@ -237,19 +230,26 @@ The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates belo
 - **During:** every commit after `cb3fe950b` (`git log cb3fe950b..kazakhstan-edition`). The first one is this README, rewritten to the buildz.cash template. So all features listed above existed before the event except the cashier with a viewing key, built during the event on 19 Dec; the event work is in the commits after `cb3fe950b`.
 
 ## Upstream contributions
-
 Two changes were offered back to Unstoppable Wallet as pull requests [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) (read ZIP-321 memo, label and message, with the `amount=1%30` fix) and [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) (remove the unused Zcash memo decoder); both open on 19 Dec 2026, no maintainer review yet. Status and details: [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md#pull-requests-to-upstream).
 
-## Challenge
+## Challenge items: status
+Submitted to the **Unstoppable Open-Source Challenge**, category **I Payments**; one of five separate projects by the same author (see Part of a pipeline), each submitted on its own. Each item of the challenge page, with its proof; the full list is [docs/EVENT_PAGE_CHECK.md](docs/EVENT_PAGE_CHECK.md).
 
-- Submitted to the **Unstoppable Open-Source Challenge**, category **I Payments**. It is one of five separate projects by the same author (see Part of a pipeline), each submitted on its own.
+| Item | Status | Why |
+|---|---|---|
+| Own wallet (fork, brand, features) | Done | A fork of Unstoppable Wallet Android with its own build (*4. Installation*). |
+| Merchant payments and invoices | Done | The cashier issues an invoice per order in ₸; six testnet orders paid, with txids (`CashierAmountTest`, `CashierMatchTest`). |
+| ZIP-321 requests with a memo | Done | A link and QR shown only when they read back as the order (`Zip321ConformanceTest`, `CashierLinkCheckTest`). |
+| Memos | Done | An order memo per invoice and a memo journal for a viewing-key wallet (`MemoJournalTest`). |
+| Kazakh interface and tenge | Done | Every string in Kazakh; ₸ at the National Bank rate (`CashierRateSourceTest`); order #11 paid with the app in Kazakh. |
+| Privacy features | Partly | The cashier holds no spending key (`CashierCannotSpendTest`); no network privacy of the fork's own. |
+| Universal claim links | Not done | Not built: a claim link carries a spending key, a new risk next to a cashier that cannot spend. |
+| Coinholder voting | Not done | Not built: memo votes are donor votes by code, not weighted by ZEC held ([docs/COMPARISON.md](docs/COMPARISON.md#memo-votes-are-not-coinholder-voting)). |
 
 ## Existing work and AI assistance
-
 - **Upstream (not ours):** Unstoppable Wallet (Horizontal Systems): the whole wallet, its Zcash support included; see License and credits.
 - **Ours:** every commit on this branch after the upstream base named in *Before and during the event*.
 - **AI:** The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
 
 ## License and credits
-
 Unstoppable Wallet is by [Horizontal Systems](https://github.com/horizontalsystems/unstoppable-wallet-android), under the MIT License ([LICENSE](LICENSE)). Our changes are under the same MIT License. Our changes only: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). The upstream README: [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
