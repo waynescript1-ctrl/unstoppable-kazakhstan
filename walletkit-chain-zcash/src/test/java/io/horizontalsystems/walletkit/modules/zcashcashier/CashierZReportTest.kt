@@ -23,19 +23,19 @@ class CashierZReportTest {
     fun theReportListsOrdersThenUnmatchedPayments() {
         val expected = listOf(
             CashierZReport.HEADER.joinToString(","),
-            "order,1,dukeni-almaty,7KQ2M9XD,2025-12-17T19:33:20Z,paid,5000,250000,0.02,0.02,5000.00,yes,tx1,,",
-            "order,2,dukeni-almaty,05VA0QHP,2025-12-17T19:33:30Z,waiting,100,250000,0.0004,0,,,,,",
-            "unmatched,,,,,no_order_memo,,,,0.5,,no,tx2,,",
+            "order,1,dukeni-almaty,7KQ2M9XD,2025-12-17T19:33:20Z,paid,5000,250000,0.02,0.02,5000.00,yes,tx1,,,0.02",
+            "order,2,dukeni-almaty,05VA0QHP,2025-12-17T19:33:30Z,waiting,100,250000,0.0004,0,,,,,,0",
+            "unmatched,,,,,no_order_memo,,,,0.5,,no,tx2,,,",
         ).joinToString("\r\n", postfix = "\r\n")
         assertEquals(expected, CashierZReport.build(book))
     }
 
     @Test
-    fun theProductAndTheTipAreTheLastColumnsAndTheOldColumnsKeepTheirOrder() {
+    fun theProductTipAndMinedZecAreTheLastColumnsAndTheOldColumnsKeepTheirOrder() {
         assertEquals(
             listOf(
                 "row", "order", "shop", "code", "issued_at", "status", "amount_kzt", "rate_kzt_per_zec",
-                "expected_zec", "paid_zec", "paid_kzt_at_issue_rate", "confirmed", "txids", "product", "tip_kzt",
+                "expected_zec", "paid_zec", "paid_kzt_at_issue_rate", "confirmed", "txids", "product", "tip_kzt", "mined_zec",
             ),
             CashierZReport.HEADER,
         )
@@ -43,10 +43,11 @@ class CashierZReportTest {
         val record = CashierZReport.orderRecord(CashierMatch.book(listOf(sold), entries, SHOP, ISSUED + 60, ISSUED).orders.single())
         assertEquals(CashierZReport.HEADER.size, record.size)
         assertEquals("Шұбат 1 л, \"үлкен\"", record[13])
-        assertEquals("", record.last())
+        assertEquals("", record[14])
+        assertEquals("0.02", record.last())
         assertEquals("tx1", record[12])
         val report = CashierZReport.build(CashierMatch.book(listOf(sold), entries, SHOP, ISSUED + 60, ISSUED))
-        assertTrue(report.contains(",tx1,\"Шұбат 1 л, \"\"үлкен\"\"\",\r\n"))
+        assertTrue(report.contains(",tx1,\"Шұбат 1 л, \"\"үлкен\"\"\",,0.02\r\n"))
         assertEquals(CashierZReport.HEADER.size, CashierZReport.unmatchedRecord(book.unmatched.single()).size)
     }
 

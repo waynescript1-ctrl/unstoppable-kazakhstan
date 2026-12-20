@@ -76,16 +76,16 @@ class CashierTipTest {
     }
 
     @Test
-    fun theZReportHasTheTipAsItsLastColumn() {
-        assertEquals("tip_kzt", CashierZReport.HEADER.last())
-        assertEquals("product", CashierZReport.HEADER[CashierZReport.HEADER.size - 2])
+    fun theZReportHasTheTipJustBeforeTheMinedColumn() {
+        assertEquals("tip_kzt", CashierZReport.HEADER[CashierZReport.HEADER.size - 2])
+        assertEquals("product", CashierZReport.HEADER[CashierZReport.HEADER.size - 3])
         val order = issue("1575", "75")!!.second
         val state = CashierMatch.state(order, emptyList(), 1000, tipHeight = 101)
         val row = CashierZReport.orderRecord(state)
         assertEquals(CashierZReport.HEADER.size, row.size)
-        assertEquals("75", row.last())
+        assertEquals("75", row[CashierZReport.HEADER.indexOf("tip_kzt")])
         assertEquals("1575", row[CashierZReport.HEADER.indexOf("amount_kzt")])
-        assertEquals("", CashierZReport.orderRecord(CashierMatch.state(issue("1500", null)!!.second, emptyList(), 1000, tipHeight = 101)).last())
+        assertEquals("", CashierZReport.orderRecord(CashierMatch.state(issue("1500", null)!!.second, emptyList(), 1000, tipHeight = 101))[CashierZReport.HEADER.indexOf("tip_kzt")])
     }
 
     @Test
