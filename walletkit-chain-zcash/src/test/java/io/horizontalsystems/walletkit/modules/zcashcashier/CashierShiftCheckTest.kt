@@ -45,6 +45,15 @@ class CashierShiftCheckTest {
     }
 
     @Test
+    fun aTipBelowTheNewestBlockCountsAsNoTimeSinceIt() {
+        // the tip the wallet last heard of is older than its newest transaction (a reorg, a stale
+        // server): a negative gap must not pull the bar in and call a right clock wrong
+        assertEquals(Mark.Ok, clock(blockTime + 600, tip = block.height - 50))
+        assertEquals(Mark.Bad, clock(blockTime + CashierShiftCheck.CLOCK_SLACK_SECONDS + 1, tip = block.height - 50))
+        assertFalse(CashierShiftCheck.clockOff(blockTime + 300, block, block.height - 50, synced = true))
+    }
+
+    @Test
     fun withoutABlockTimeOrATipTheClockIsNotKnownUnlessSeenWrong() {
         assertEquals(Mark.Unknown, clock(blockTime, newest = null))
         assertEquals(Mark.Unknown, clock(blockTime, newest = Block(5, 0)))
