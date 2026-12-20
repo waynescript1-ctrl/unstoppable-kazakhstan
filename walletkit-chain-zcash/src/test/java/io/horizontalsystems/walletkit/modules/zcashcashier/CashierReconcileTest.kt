@@ -101,6 +101,15 @@ class CashierReconcileTest {
         assertEquals(0, result.otherZec.signum())
     }
 
+    @Test
+    fun aGiftListedOnceMinedAndOnceUnminedIsNotCountedYet() {
+        // the wallet's two listings disagree: until every copy is mined it is not the day's money
+        val result = reconcile(listOf(paidBy("tx1", first, "0.02"), note("gift", "0.5"), note("gift", "0.5", height = null)))
+        assertEquals(1, result.orders)
+        assertEquals(0, result.other)
+        assertEquals(0, result.otherZec.signum())
+    }
+
     private companion object {
         const val SHOP = "dukeni-almaty"
         // 00:33 on 18 Dec 2025 in Almaty (UTC+5)
