@@ -171,31 +171,31 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 202 | - `check_translations.py`: `1946 strings checked against 10 locales` and `All strings are translated.` | the command named in the line | checked by command |
 | 203 | - ZIP-321 conformance: `Zip321ConformanceTest` (7 tests, counted in the 840 above) runs all 147 vectors of zip321-kit … | `Zip321ConformanceTest`, `Zip321StrictTest` | proven by test |
 | 204 | - ZIP-321 send side, verified against what a public wallet-compatibility table lists for upstream Unstoppable (the `address` parameter ignored, an empty recipient; … | `Zip321SendSideTest` | proven by test |
-| 210 | - The release APK `build-weekend-2026-rc4` is built from `5693d9d41`; commits after it are only in a build from source. The rc1 APK predates the cashier. | GitHub release page, SHA-256 in README | states a limit |
-| 211 | - Android only. The iOS Unstoppable Wallet is not covered. | not shown | states a limit |
-| 212 | - The cashier (added during the event, 19 Dec) is checked by JVM tests (426 tests in 84 classes under `walletkit-chain-zcash/src/test/.../zcashcashier/`, counted by … | emulator run (HOW_WE_TESTED.md) | states a limit |
-| 216 | - Verified on the Android emulator (debug build; screenshots and recordings in FORK_README.md): Kazakh interface, tenge, payment and donation requests, a request from a … | emulator run (HOW_WE_TESTED.md) | states a limit |
-| 217 | - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a … | `PastedPaymentLinkTest` | states a limit |
-| 218 | - The memo journal reads the newest 1000 transactions (`MemoJournal.MAX_ENTRIES`). | `MemoJournalTest` | states a limit |
-| 219 | - Tenge prices depend on the National Bank of Kazakhstan rate; if it cannot be loaded, or the last rate was loaded more than 3 days ago, prices in ₸ are missing, a note … | `FallbackRateStatusTest`, `FiatRateNoteTest`, `CashierRateTest` | states a limit |
-| 220 | - The testnet switch exists only in debug builds; the published APKs are debug-signed. | `ZcashNetworkSelectorTest`, `:app:checkReleaseHasNoTestnetSwitch` | states a limit |
-| 221 | - The Zcash SDK build used by upstream ships only ARM ABIs, so x86_64 emulators cannot run the Zcash parts (its `zcash-android-backend` AAR at `c611f90700` holds only … | `unzip -l` of the AAR | states a limit |
-| 222 | - docs/UPSTREAM_BUGS.md: every upstream bug listed there is shown by a test that fails on upstream code. The app steps in its last column come from reading the code. On … | emulator run (HOW_WE_TESTED.md) | states a limit |
-| 225 | The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates below are commit dates in UTC, from `git log`. | the command named in the line | checked by command |
-| 227 | - **Before:** the fork's work began on 17 Dec 2026 (first commit 16:18 UTC) on top of upstream `develop` at `214feb1d0` (later upstream commits up to `7427c0698` were … | `git log` | checked by command |
-| 228 | - 17 Dec: ZIP-321 reading and building with memo and label, tenge with the National Bank rate, the Set Amount memo and label fields, Kazakh in the language list and the … | `git log` | checked by command |
-| 229 | - 18 Dec: all memos of a transaction, the AQ1 parser and the memo journal, the debug testnet switch, stricter ZIP-321 rules, the kind filter, direction rule, CSV export … | `git log` | checked by command |
-| 230 | - 19 Dec before 06:00 UTC: TalkBack labels, leaving out expired transactions, donor-code search as the receipt writes it, shared vector checks, test counts. | `git log` | checked by command |
-| 231 | - **During:** every commit after `cb3fe950b` (`git log cb3fe950b..kazakhstan-edition`). The first one is this README, rewritten to the buildz.cash template. So all … | the command named in the line | checked by command |
-| 234 | Two changes were offered back to Unstoppable Wallet as pull requests #10080 (read ZIP-321 memo, label and message, with the `amount=1%30` fix) and #10081 (remove the … | `gh pr view 10080`, `gh pr view 10081` (19 Dec) | checked by command |
-| 241 | \| Own wallet (fork, brand, features) \| Done \| A fork of Unstoppable Wallet Android with its own build (*4. Installation*). \| | README *4. Installation*: release build and its SHA-256 | checked by command |
-| 242 | \| Merchant payments and invoices \| Done \| The cashier issues an invoice per order in ₸; six testnet orders paid, with txids (`CashierAmountTest`, `CashierMatchTest`). … | `CashierAmountTest`, `CashierMatchTest` | proven by test |
-| 243 | \| ZIP-321 requests with a memo \| Done \| A link and QR shown only when they read back as the order (`Zip321ConformanceTest`, `CashierLinkCheckTest`). \| | `CashierLinkCheckTest`, `Zip321ConformanceTest` | proven by test |
-| 244 | \| Memos \| Done \| An order memo per invoice and a memo journal for a viewing-key wallet (`MemoJournalTest`). \| | `MemoJournalTest` | proven by test |
-| 245 | \| Kazakh interface and tenge \| Done \| Every string in Kazakh; ₸ at the National Bank rate (`CashierRateSourceTest`); order #11 paid with the app in Kazakh. \| | `CashierRateSourceTest` | proven by test |
-| 246 | \| Privacy features \| Partly \| The cashier holds no spending key (`CashierCannotSpendTest`); no network privacy of the fork's own. \| | `CashierCannotSpendTest` | proven by test |
-| 247 | \| Universal claim links \| Not done \| Not built: a claim link carries a spending key, a new risk next to a cashier that cannot spend. \| | not shown | states a limit |
-| 248 | \| Coinholder voting \| Not done \| Not built: memo votes are donor votes by code, not weighted by ZEC held (docs/COMPARISON.md). \| | `FundMemoTest.malformedVotesArePlain`, `MemoDirectionTest.donationsAndVotesCountOnIncomingRowsOnly`; docs/COMPARISON.md | states a limit |
+| 211 | - The release APK `build-weekend-2026-rc4` is built from `5693d9d41`; commits after it are only in a build from source. The rc1 APK predates the cashier. | GitHub release page, SHA-256 in README | states a limit |
+| 212 | - Android only. The iOS Unstoppable Wallet is not covered. | not shown | states a limit |
+| 213 | - The cashier (added during the event, 19 Dec) is checked by JVM tests (426 tests in 84 classes under `walletkit-chain-zcash/src/test/.../zcashcashier/`, counted by … | emulator run (HOW_WE_TESTED.md) | states a limit |
+| 217 | - Verified on the Android emulator (debug build; screenshots and recordings in FORK_README.md): Kazakh interface, tenge, payment and donation requests, a request from a … | emulator run (HOW_WE_TESTED.md) | states a limit |
+| 218 | - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a … | `PastedPaymentLinkTest` | states a limit |
+| 219 | - The memo journal reads the newest 1000 transactions (`MemoJournal.MAX_ENTRIES`). | `MemoJournalTest` | states a limit |
+| 220 | - Tenge prices depend on the National Bank of Kazakhstan rate; if it cannot be loaded, or the last rate was loaded more than 3 days ago, prices in ₸ are missing, a note … | `FallbackRateStatusTest`, `FiatRateNoteTest`, `CashierRateTest` | states a limit |
+| 221 | - The testnet switch exists only in debug builds; the published APKs are debug-signed. | `ZcashNetworkSelectorTest`, `:app:checkReleaseHasNoTestnetSwitch` | states a limit |
+| 222 | - The Zcash SDK build used by upstream ships only ARM ABIs, so x86_64 emulators cannot run the Zcash parts (its `zcash-android-backend` AAR at `c611f90700` holds only … | `unzip -l` of the AAR | states a limit |
+| 223 | - docs/UPSTREAM_BUGS.md: every upstream bug listed there is shown by a test that fails on upstream code. The app steps in its last column come from reading the code. On … | emulator run (HOW_WE_TESTED.md) | states a limit |
+| 226 | The event started on Saturday 19 Dec 2026 at 11:00 UTC+5 (06:00 UTC). Dates below are commit dates in UTC, from `git log`. | the command named in the line | checked by command |
+| 228 | - **Before:** the fork's work began on 17 Dec 2026 (first commit 16:18 UTC) on top of upstream `develop` at `214feb1d0` (later upstream commits up to `7427c0698` were … | `git log` | checked by command |
+| 229 | - 17 Dec: ZIP-321 reading and building with memo and label, tenge with the National Bank rate, the Set Amount memo and label fields, Kazakh in the language list and the … | `git log` | checked by command |
+| 230 | - 18 Dec: all memos of a transaction, the AQ1 parser and the memo journal, the debug testnet switch, stricter ZIP-321 rules, the kind filter, direction rule, CSV export … | `git log` | checked by command |
+| 231 | - 19 Dec before 06:00 UTC: TalkBack labels, leaving out expired transactions, donor-code search as the receipt writes it, shared vector checks, test counts. | `git log` | checked by command |
+| 232 | - **During:** every commit after `cb3fe950b` (`git log cb3fe950b..kazakhstan-edition`). The first one is this README, rewritten to the buildz.cash template. So all … | the command named in the line | checked by command |
+| 235 | Two changes were offered back to Unstoppable Wallet as pull requests #10080 (read ZIP-321 memo, label and message, with the `amount=1%30` fix) and #10081 (remove the … | `gh pr view 10080`, `gh pr view 10081` (19 Dec) | checked by command |
+| 242 | \| Own wallet (fork, brand, features) \| Done \| A fork of Unstoppable Wallet Android with its own build (*4. Installation*). \| | README *4. Installation*: release build and its SHA-256 | checked by command |
+| 243 | \| Merchant payments and invoices \| Done \| The cashier issues an invoice per order in ₸; six testnet orders paid, with txids (`CashierAmountTest`, `CashierMatchTest`). … | `CashierAmountTest`, `CashierMatchTest` | proven by test |
+| 244 | \| ZIP-321 requests with a memo \| Done \| A link and QR shown only when they read back as the order (`Zip321ConformanceTest`, `CashierLinkCheckTest`). \| | `CashierLinkCheckTest`, `Zip321ConformanceTest` | proven by test |
+| 245 | \| Memos \| Done \| An order memo per invoice and a memo journal for a viewing-key wallet (`MemoJournalTest`). \| | `MemoJournalTest` | proven by test |
+| 246 | \| Kazakh interface and tenge \| Done \| Every string in Kazakh; ₸ at the National Bank rate (`CashierRateSourceTest`); order #11 paid with the app in Kazakh. \| | `CashierRateSourceTest` | proven by test |
+| 247 | \| Privacy features \| Partly \| The cashier holds no spending key (`CashierCannotSpendTest`); no network privacy of the fork's own. \| | `CashierCannotSpendTest` | proven by test |
+| 248 | \| Universal claim links \| Not done \| Not built: a claim link carries a spending key, a new risk next to a cashier that cannot spend. \| | not shown | states a limit |
+| 249 | \| Coinholder voting \| Not done \| Not built: memo votes are donor votes by code, not weighted by ZEC held (docs/COMPARISON.md). \| | `FundMemoTest.malformedVotesArePlain`, `MemoDirectionTest.donationsAndVotesCountOnIncomingRowsOnly`; docs/COMPARISON.md | states a limit |
 
 ## [FORK_README.md](../FORK_README.md)
 
