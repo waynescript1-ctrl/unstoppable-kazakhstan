@@ -2090,6 +2090,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">Wallet ist synchronisiert</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">Wallet ist nicht synchronisiert: neue Zahlungen erscheinen eventuell noch nicht</string>
     <string name="Zcash_Cashier_NoHeight">Warte auf die Blockhöhe. Die Frist einer Rechnung zählt in Blöcken.</string>
+    <string name="Zcash_Cashier_SyncBehind">Die Wallet liegt %1$d Blöcke hinter dem Netzwerk; vor dem Ausstellen die Synchronisierung abwarten.</string>
+    <string name="Zcash_Cashier_SyncUnknown">Der Synchronisierungsstand der Wallet ist noch unbekannt; vor dem Ausstellen die Synchronisierung abwarten.</string>
     <string name="Zcash_Cashier_Issue">Bestellung #%1$d ausstellen</string>
     <string name="Zcash_Cashier_Products">Produkte</string>
     <string name="Zcash_Cashier_ProductsDescription">Tippe auf ein Produkt, um eine Bestellung zu seinem Preis auszustellen. Sein Name steht im Label der Zahlungsanforderung, das die Wallet des Kunden zeigt, nicht im Memo.</string>

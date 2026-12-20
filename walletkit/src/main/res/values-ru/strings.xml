@@ -2098,6 +2098,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">Кошелёк синхронизирован</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">Кошелёк не синхронизирован: новые платежи могут ещё не показываться</string>
     <string name="Zcash_Cashier_NoHeight">Ждём высоту блока. Срок счёта считается в блоках.</string>
+    <string name="Zcash_Cashier_SyncBehind">Кошелёк отстаёт от сети (блоков: %1$d); дождитесь синхронизации, прежде чем выставлять счёт.</string>
+    <string name="Zcash_Cashier_SyncUnknown">Положение синхронизации кошелька ещё неизвестно; дождитесь синхронизации, прежде чем выставлять счёт.</string>
     <string name="Zcash_Cashier_Issue">Выставить счёт №%1$d</string>
     <string name="Zcash_Cashier_Products">Товары</string>
     <string name="Zcash_Cashier_ProductsDescription">Нажмите на товар, чтобы выставить счёт по его цене. Название попадёт в подпись запроса на оплату, которую видит кошелёк покупателя, а не в мемо.</string>

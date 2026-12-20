@@ -1874,6 +1874,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">Әмиян синхрондалған</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">Әмиян синхрондалмаған: жаңа төлемдер әлі көрінбеуі мүмкін</string>
     <string name="Zcash_Cashier_NoHeight">Блок биіктігі күтілуде. Шоттың мерзімі блокпен есептеледі.</string>
+    <string name="Zcash_Cashier_SyncBehind">Әмиян желіден %1$d блокқа артта қалды; шот шығармас бұрын синхрондауды күтіңіз.</string>
+    <string name="Zcash_Cashier_SyncUnknown">Әмиянның синхрондау күйі әлі белгісіз; шот шығармас бұрын синхрондауды күтіңіз.</string>
     <string name="Zcash_Cashier_Issue">№%1$d тапсырысқа шот шығару</string>
     <string name="Zcash_Cashier_Products">Тауарлар</string>
     <string name="Zcash_Cashier_ProductsDescription">Тауарды басып, оның бағасымен шот шығарыңыз. Атауы мемоға емес, сатып алушының әмияны көрсететін төлем сұрауының белгісіне жазылады.</string>

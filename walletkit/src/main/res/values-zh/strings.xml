@@ -2082,6 +2082,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">钱包已同步</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">钱包未同步：新的付款可能还不会显示</string>
     <string name="Zcash_Cashier_NoHeight">正在等待区块高度。账单的期限按区块计算。</string>
+    <string name="Zcash_Cashier_SyncBehind">钱包落后网络 %1$d 个区块；请等待同步完成后再开具账单。</string>
+    <string name="Zcash_Cashier_SyncUnknown">钱包的同步进度尚未知晓；请等待同步完成后再开具账单。</string>
     <string name="Zcash_Cashier_Issue">开具订单 #%1$d</string>
     <string name="Zcash_Cashier_Products">商品</string>
     <string name="Zcash_Cashier_ProductsDescription">点按商品即可按其价格开出订单。商品名写入付款请求的标签（顾客钱包会显示），而不是备注。</string>

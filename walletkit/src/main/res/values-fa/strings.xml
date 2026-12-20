@@ -2073,6 +2073,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">کیف پول همگام است</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">کیف پول همگام نیست: پرداخت‌های تازه شاید هنوز دیده نشوند</string>
     <string name="Zcash_Cashier_NoHeight">در انتظار ارتفاع بلاک. مهلت صورت‌حساب با بلاک شمرده می‌شود.</string>
+    <string name="Zcash_Cashier_SyncBehind">کیف پول %1$d بلوک از شبکه عقب است؛ پیش از صدور صورتحساب منتظر همگام‌سازی بمانید.</string>
+    <string name="Zcash_Cashier_SyncUnknown">وضعیت همگام‌سازی کیف پول هنوز معلوم نیست؛ پیش از صدور صورتحساب منتظر همگام‌سازی بمانید.</string>
     <string name="Zcash_Cashier_Issue">صدور سفارش #%1$d</string>
     <string name="Zcash_Cashier_Products">کالاها</string>
     <string name="Zcash_Cashier_ProductsDescription">روی کالا بزنید تا سفارش آن با قیمتش صادر شود. نام آن در برچسب درخواست پرداخت می‌آید که کیف پول مشتری نشان می‌دهد، نه در یادداشت.</string>

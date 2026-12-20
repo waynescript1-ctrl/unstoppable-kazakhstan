@@ -2087,6 +2087,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">Le portefeuille est synchronisé</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">Le portefeuille n\'est pas synchronisé : les nouveaux paiements peuvent ne pas encore apparaître</string>
     <string name="Zcash_Cashier_NoHeight">En attente de la hauteur de bloc. Le délai d\'une facture se compte en blocs.</string>
+    <string name="Zcash_Cashier_SyncBehind">Le portefeuille a %1$d blocs de retard sur le réseau ; attendez la synchronisation avant d’émettre.</string>
+    <string name="Zcash_Cashier_SyncUnknown">L’état de synchronisation du portefeuille n’est pas encore connu ; attendez la synchronisation avant d’émettre.</string>
     <string name="Zcash_Cashier_Issue">Émettre la commande n° %1$d</string>
     <string name="Zcash_Cashier_Products">Produits</string>
     <string name="Zcash_Cashier_ProductsDescription">Touchez un produit pour émettre sa commande à son prix. Son nom va dans le libellé de la demande de paiement, affiché par le portefeuille du client, pas dans le mémo.</string>

@@ -2086,6 +2086,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">Cüzdan senkronize</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">Cüzdan senkronize değil: yeni ödemeler henüz görünmeyebilir</string>
     <string name="Zcash_Cashier_NoHeight">Blok yüksekliği bekleniyor. Faturanın süresi blok olarak sayılır.</string>
+    <string name="Zcash_Cashier_SyncBehind">Cüzdan ağın %1$d blok gerisinde; fatura kesmeden önce eşitlemeyi bekleyin.</string>
+    <string name="Zcash_Cashier_SyncUnknown">Cüzdanın eşitleme durumu henüz bilinmiyor; fatura kesmeden önce eşitlemeyi bekleyin.</string>
     <string name="Zcash_Cashier_Issue">#%1$d siparişini oluştur</string>
     <string name="Zcash_Cashier_Products">Ürünler</string>
     <string name="Zcash_Cashier_ProductsDescription">Bir ürüne dokunarak onun fiyatıyla sipariş kesin. Adı nota değil, müşterinin cüzdanının gösterdiği ödeme isteği etiketine yazılır.</string>
