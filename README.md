@@ -76,7 +76,7 @@ An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/uns
 
 ## Check it in 5 minutes (no phone needed)
 
-1. Watch the [30 s recorded payment](docs/video/cashier-e2e.mp4): invoice, link pasted into Send, *Paid ✓* with the receipt (testnet, Android emulator).
+1. Watch the [2-minute demo video](https://t.me/zcashkz/595/1742), or the [30 s recorded payment](docs/video/cashier-e2e.mp4): invoice, link pasted into Send, *Paid ✓* with the receipt (testnet, Android emulator).
 2. Run these and compare:
 
 | Command | What you see |
