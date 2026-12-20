@@ -48,11 +48,15 @@ class FallbackFiatRates(
     fun loadedAt(currencyCode: String): Long? =
         store.updatedAt.takeIf { currencyCode == KZT && it > 0 && store.rate?.signum() == 1 }
 
-    /** Loads a new rate when the cached one is older than 12 hours; keeps the old one on failure. */
+    /**
+     * Loads a new rate when the cached one is older than 12 hours; keeps the old one on failure,
+     * and when the answer is no plausible rate ([plausible]: far outside the tenge's range, or
+     * more than twice or less than half the rate still in use).
+     */
     fun refreshIfStale(currencyCode: String): Boolean {
         if (currencyCode != KZT || isFresh()) return false
 
-        val value = loadRate(currencyCode)?.takeIf { it.signum() > 0 }
+        val value = loadRate(currencyCode)?.takeIf { plausible(it, rate(currencyCode)) }
         if (value != null) {
             store.rate = value
             store.updatedAt = now()
