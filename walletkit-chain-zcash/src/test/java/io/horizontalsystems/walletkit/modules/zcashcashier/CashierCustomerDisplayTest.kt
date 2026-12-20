@@ -38,6 +38,13 @@ class CashierCustomerDisplayTest {
     }
 
     @Test
+    fun aSettledOrderIsShownAsPaidEvenWithoutAVerifiedLink() {
+        // the link is for paying; once paid, the customer still sees Paid if the address was lost meanwhile
+        val state = CashierMatch.state(order, listOf(payment(confirmed = true)), 60, tipHeight = 105)
+        assertEquals(CashierCustomerDisplay.Display(7, "Шұбат", BigDecimal("1500"), BigDecimal("0.006"), null, paid = true), CashierCustomerDisplay.of(state, null))
+    }
+
+    @Test
     fun anOverpaidOrderIsShownAsPaidToo() {
         // the customer paid at least the invoice: the extra is the cashier's to settle, not the screen's
         val state = CashierMatch.state(order, listOf(payment(confirmed = true, amount = "0.009")), 60, tipHeight = 105)
