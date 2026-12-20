@@ -46,6 +46,15 @@ class CashierReceiptTest {
     }
 
     @Test
+    fun anOrderWithoutAProductHasNoEmptyProductPart() {
+        // a typed amount: the order line is the number alone, with no dangling separator
+        val typed = order.copy(item = null)
+        val lines = text(CashierMatch.state(typed, listOf(payment()), 0, tipHeight = 105))!!.lines()
+        assertEquals("Order #42", lines[1])
+        assertTrue(lines.none { it.endsWith(" · ") || it.endsWith("·") })
+    }
+
+    @Test
     fun eachTransactionIsFollowedByTheBlockThatMinedIt() {
         val withBlock = CashierReceipt.Words(
             title = "Receipt",
