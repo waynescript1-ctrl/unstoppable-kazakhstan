@@ -1,0 +1,19 @@
+[
+ "You want to send Zcash to a friend. You have a name, not an address.",
+ "Addresses are long. One wrong character, and the money is gone. Names are easier, but a name can move, or belong to someone else.",
+ "This is Zingo with ZNS. It sends to a Zcash Name Service name, and checks that name before you pay.",
+ "Type a name in the To field. Zingo looks it up and shows the short address it points to.",
+ "With Private lookups on, the lookup goes over the Nym mixnet. The name servers see a Nym exit, not your IP address.",
+ "If Nym fails, Zingo never falls back to the open internet. Here a send did not get through Nym, so no coins left the wallet.",
+ "Zingo also checks the Zcash.me profile with the same name. If it lists another address, the review shows both, and Send waits for your tick.",
+ "A name registered less than a day ago gets a warning on the review, with what was checked and where the answer came from.",
+ "Right before Review, the name is resolved again. If the review stays open five minutes or more, Zingo asks once more. A name that moved stops the payment.",
+ "A payment request that calls itself by a name is checked too. If that name points to another address, Zingo says so.",
+ "Here is a real testnet payment, sent through Nym: review, sent, and confirmed in three blocks.",
+ "Zingo can also buy a name. Three were bought on testnet today, each paid through Nym.",
+ "Names can also be matched locally, against a downloaded registry. One older than five minutes is downloaded again.",
+ "Now the proof. 4,194 Jest tests in 473 suites pass at commit 9ca145d.",
+ "The hard cases, from a lying indexer to a ten-megabyte answer, each name the tests behind them. One command runs them all.",
+ "The amount and the memo never reach the name servers. Over Nym, they see an exit, not you. And when a lookup fails, Zingo stops instead of guessing.",
+ "Zingo with ZNS. Send to a name, and check it before you pay."
+]

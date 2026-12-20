@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8a94a6"/>
+    </marker>
+    <style>
+      .box{fill:#121821;stroke:#2c3644;stroke-width:1.5}
+      .zec{fill:#1b1608;stroke:#f4b728;stroke-width:1.5}
+      .t{fill:#e8ecf2;font-size:20px;font-weight:600}
+      .s{fill:#a7b0be;font-size:14.5px}
+      .tag{fill:#f4b728;font-size:12.5px;font-weight:700;letter-spacing:.06em}
+      .ln{stroke:#8a94a6;stroke-width:1.8;fill:none;marker-end:url(#a)}
+      .dash{stroke:#8a94a6;stroke-width:1.5;fill:none;stroke-dasharray:5 5;marker-end:url(#a)}
+      .lbl{fill:#c9d1dc;font-size:13.5px}
+      .mono{font-family:Menlo, Consolas, monospace;fill:#e8ecf2;font-size:14px}
+    </style>
+  </defs>
+  <rect width="1200" height="560" fill="#0b0f15"/>
+  <text x="40" y="52" class="t" font-size="24">One memo format, one name client, three wallets</text>
+  <text x="40" y="78" class="s">The fund is public by its viewing key. The donor stays private. Names replace long addresses.</text>
+
+  <!-- donor -->
+  <rect x="40" y="120" width="300" height="150" rx="14" class="box"/>
+  <text x="60" y="146" class="tag">DONOR · UNSTOPPABLE FORK</text>
+  <text x="60" y="176" class="t">Pay with a memo</text>
+  <text x="60" y="202" class="s">ZIP-321 request: amount, label,</text>
+  <text x="60" y="222" class="s">memo <tspan class="mono">AQ1|campaign|CODE</tspan></text>
+  <text x="60" y="242" class="s">Kazakh interface, prices in tenge</text>
+
+  <!-- zingo -->
+  <rect x="40" y="330" width="300" height="150" rx="14" class="box"/>
+  <text x="60" y="356" class="tag">PAYER · ZINGO</text>
+  <text x="60" y="386" class="t">Pay a name, safely</text>
+  <text x="60" y="412" class="s">alice.zcash resolved by ZNS,</text>
+  <text x="60" y="432" class="s">Zcash.me profile checked on the</text>
+  <text x="60" y="452" class="s">review screen before sending</text>
+
+  <!-- chain -->
+  <rect x="450" y="225" width="300" height="150" rx="14" class="zec"/>
+  <text x="470" y="251" class="tag">ZCASH</text>
+  <text x="470" y="281" class="t">Shielded payment</text>
+  <text x="470" y="307" class="s">Amount and memo encrypted.</text>
+  <text x="470" y="327" class="s">Sender address never published.</text>
+
+  <!-- fund -->
+  <rect x="860" y="120" width="300" height="150" rx="14" class="box"/>
+  <text x="880" y="146" class="tag">FUND · ASHYQ QOR</text>
+  <text x="880" y="176" class="t">Counts every gift</text>
+  <text x="880" y="202" class="s">Public viewing key, ledger, votes,</text>
+  <text x="880" y="222" class="s">audit; ZNS name checked against</text>
+  <text x="880" y="242" class="s">the published address</text>
+
+  <!-- auditor -->
+  <rect x="860" y="330" width="300" height="150" rx="14" class="box"/>
+  <text x="880" y="356" class="tag">ANYONE · LAZY AUDITOR</text>
+  <text x="880" y="386" class="t">Checks without asking</text>
+  <text x="880" y="412" class="s">Watch-only wallet from the key:</text>
+  <text x="880" y="432" class="s">Unstoppable memo journal, or</text>
+  <text x="880" y="452" class="s">the fund's audit page</text>
+
+  <path d="M340 205 C 400 205, 400 280, 448 285" class="ln"/>
+  <path d="M340 405 C 400 405, 400 330, 448 320" class="ln"/>
+  <path d="M750 285 C 800 280, 800 205, 858 200" class="ln"/>
+  <path d="M750 320 C 800 330, 800 405, 858 405" class="dash"/>
+  <text x="770" y="440" class="lbl">viewing key</text>
+  <text x="352" y="196" class="lbl">memo</text>
+  <text x="356" y="428" class="lbl">name</text>
+
+  <text x="40" y="528" class="s" font-style="italic">«Адамшылықтың алды — махаббат, ғадаләт, сезім.»  The foremost of humanity is love, justice, feeling. (Abai, Qara sözder, Word 45; translation ours)</text>
+</svg>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><link rel="stylesheet" href="v2.css"></head>
+<body data-nav="Name:problem,Nym:nym,Checks:zme,Live:live,Proof:tests,Privacy:privacy" data-video="zingo">
+<div class="layer" id="bg"><div id="rays"></div><div id="warp"></div><div id="floor"></div><div id="horizon"></div><div id="flies"></div><div class="orb" id="orb1"></div><div class="orb" id="orb2"></div><div id="dots"></div></div>
+
+<!-- 1 cold open -->
+<section class="shot" id="cold">
+  <canvas class="mix" width="1920" height="1080" style="position:absolute;left:0;top:0"></canvas>
+  <div class="copy" style="left:160px;top:280px">
+    <div class="kicker" data-a="fade" data-d=".2">To</div>
+    <div class="chip" style="margin-top:22px;font-size:46px;padding:18px 28px;min-width:980px;color:var(--name);border-color:rgba(139,124,255,.5)" data-a="fade" data-d=".4"><span id="morph" data-a="type" data-d=".8" data-t="1.3">zingopaytest.zec</span></div>
+    <div class="small" style="margin-top:16px" data-a="fade" data-d="2.3">a ZNS name on testnet → the testnet address it stands for, shortened</div>
+    <h2 style="margin-top:70px;width:1200px" data-a="rise" data-d="2.0">You have a name, <span class="g">not an address.</span></h2>
+  </div>
+</section>
+
+<!-- 2 problem -->
+<section class="shot" id="problem" data-ch="Problem" data-insert="01|The problem">
+  <div class="copy" style="left:160px;top:170px"><div class="kicker" data-a="fade">Addresses are long</div></div>
+  <div class="copy" id="addr" style="left:160px;top:260px;width:1600px" data-a="wipe" data-d=".2" data-t="1.6"></div>
+  <div class="copy" style="left:160px;top:420px" data-a="fade" data-d="2.6"><h3>One wrong character — <span class="r">the money is gone.</span></h3></div>
+  <div class="chip" style="position:absolute;left:160px;top:620px;font-size:52px;padding:16px 28px;border-color:var(--name);color:var(--name)" data-a="pop" data-d="4.8">name.zec</div>
+  <div class="card" style="left:700px;top:590px;width:460px" data-a="left" data-d="6.6"><div class="ct">It can move</div><div class="cs">to another address</div></div>
+  <div class="card" style="left:1200px;top:590px;width:560px" data-a="left" data-d="7.4"><div class="ct">It can belong to someone else</div><div class="cs">than the person you meant</div></div>
+</section>
+
+<!-- 3 solution -->
+<section class="shot" id="solution" data-ch="Solution" data-insert="02|The solution" data-min="10">
+  <div class="copy" style="left:160px;top:150px"><div class="kicker" data-a="fade">Zingo wallet · Zcash Name Service</div><h1 style="margin-top:18px" data-a="rise" data-d=".1" data-f="title"></h1></div>
+  <svg class="wires"><path style="stroke:rgba(var(--acc-rgb),.35);stroke-width:2;fill:none;stroke-dasharray:6 8" d="M 420 640 L 450 640 M 770 640 L 800 640 M 1120 640 L 1150 640 M 1470 640 L 1500 640"/><path id="z3d" style="opacity:0" d="M 420 640 L 1500 640"/></svg>
+  <div class="box" style="left:100px;top:520px;width:320px;height:240px;border-color:var(--name);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px" data-a="rise3" data-d="0.50"><svg width="56" height="56" viewBox="0 0 64 64"><path d="M8 20 h48 v24 h-48 z" style="fill:none;stroke:var(--name);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><path d="M16 32 h20" style="fill:none;stroke:var(--name);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></svg><div class="bt" style="color:var(--name)">Name</div><div class="bs" style="margin-top:0">typed or scanned</div></div>
+  <div class="box" style="left:450px;top:520px;width:320px;height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px" data-a="rise3" data-d="0.75"><svg width="56" height="56" viewBox="0 0 64 64"><circle cx="10" cy="32" r="6" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><circle cx="32" cy="14" r="6" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><circle cx="32" cy="50" r="6" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><circle cx="54" cy="32" r="6" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><path d="M15 29 L27 17 M15 35 L27 47 M37 17 L49 29 M37 47 L49 35" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></svg><div class="bt" style="">ZNS lookup</div><div class="bs" style="margin-top:0">over Nym</div></div>
+  <div class="box" style="left:800px;top:520px;width:320px;height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px" data-a="rise3" data-d="1.00"><svg width="56" height="56" viewBox="0 0 120 120"><path d="M10 60 C 30 28 90 28 110 60 C 90 92 30 92 10 60 Z" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><circle cx="60" cy="60" r="16" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></svg><div class="bt" style="">Zcash.me</div><div class="bs" style="margin-top:0">same address?</div></div>
+  <div class="box" style="left:1150px;top:520px;width:320px;height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px" data-a="rise3" data-d="1.25"><svg width="56" height="56" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><path d="M20 33 l8 8 l16 -18" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></svg><div class="bt" style="">Review</div><div class="bs" style="margin-top:0">resolved again</div></div>
+  <div class="box" style="left:1500px;top:520px;width:320px;height:240px;border-color:var(--money);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px" data-a="rise3" data-d="1.50"><svg width="56" height="56" viewBox="0 0 64 64"><path d="M8 32 L56 10 L44 56 L32 36 Z" style="fill:none;stroke:var(--money);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></svg><div class="bt" style="color:var(--money)">Send</div><div class="bs" style="margin-top:0">or stop</div></div>
+  <div class="dot" data-a="dot" data-path="z3d" data-d="2.0" data-t="3"></div>
+</section>
+
+<!-- 4 type a name -->
+<section class="shot" id="lookup" data-ch="How it works" data-insert="03|How it works" data-phone="1400 515 .95 -6" data-clip="zlook:266@0" data-hl=".03 .2 .94 .09@7.2" data-zoom="7.3-8.4 1.12 .3">
+  <div class="copy" style="left:160px;top:230px;width:900px">
+    <div class="kicker" data-a="fade">Step 1 · Name</div><div class="rule" data-a="bar"></div>
+    <h2 data-a="rise" data-d=".2">Type a name.<br><span class="g">See where it points.</span></h2>
+  </div>
+  <div class="lens" data-l="Lookup row" data-crop="testnet-zt-send-fresh .03 .2 .94 .145" style="left:160px;top:600px;width:760px" data-a="rise3" data-d="7.2"></div>
+</section>
+
+<!-- 5 Nym -->
+<section class="shot" id="nym" data-ch="How it works" data-phone="1460 515 .95 -6" data-screen="B3-zingo-review@0" data-hl=".2 .24 .6 .055@1.2">
+  <div class="copy" style="left:160px;top:170px;width:1000px"><div class="kicker" data-a="fade">Private lookups</div><h2 style="margin-top:20px;font-size:72px" data-a="rise" data-d=".1">Over the <span class="g">Nym mixnet.</span></h2></div>
+  <svg class="wires"><path id="nymp" d="M 270 640 L 450 560 L 640 700 L 830 590 L 1010 640"/><path data-a="draw" data-d="1.4" data-t="2" class="gold" d="M 270 640 L 450 560 L 640 700 L 830 590 L 1010 640"/></svg>
+  <div class="box" style="left:150px;top:600px;width:120px;padding:14px" data-a="pop" data-d="1.0"><div class="bt">You</div></div>
+  <div class="dot" style="left:450px;top:560px;width:26px;height:26px;margin:-13px" data-a="pop" data-d="1.6"></div>
+  <div class="dot" style="left:640px;top:700px;width:26px;height:26px;margin:-13px" data-a="pop" data-d="1.9"></div>
+  <div class="dot" style="left:830px;top:590px;width:26px;height:26px;margin:-13px" data-a="pop" data-d="2.2"></div>
+  <div class="box" style="left:1010px;top:595px;width:210px;padding:14px" data-a="pop" data-d="2.8"><div class="bt">Name server</div></div>
+  <div class="packet" data-a="dot" data-path="nymp" data-d="2.9" data-t="1.6"></div><div class="packet" style="filter:blur(3px)" data-a="dot" data-path="nymp" data-d="2.84" data-t="1.6" data-o=".45"></div><div class="packet" style="filter:blur(6px)" data-a="dot" data-path="nymp" data-d="2.78" data-t="1.6" data-o=".2"></div>
+  <div class="packet" data-a="dot" data-path="nymp" data-d="3.7" data-t="1.6"></div><div class="packet" style="filter:blur(3px)" data-a="dot" data-path="nymp" data-d="3.64" data-t="1.6" data-o=".45"></div>
+  <div class="card goldb" style="left:620px;top:790px;width:600px" data-a="fade" data-d="3.6"><div class="ct">It sees a Nym exit</div><div class="cs">not your IP address</div></div>
+</section>
+
+<!-- 6 fail closed -->
+<section class="shot" id="fail" data-ch="How it works" data-phone="1460 515 .95 -6" data-screen="B5a-zingo-nym-timeout@0" data-hl=".08 .54 .84 .1@1.5">
+  <div class="copy" style="left:160px;top:180px;width:1020px"><div class="kicker" data-a="fade">If Nym fails</div><h2 style="margin-top:20px;font-size:72px" data-a="rise" data-d=".1">No fallback to <span class="g">the open internet.</span></h2></div>
+  <div class="card" style="left:160px;top:520px;width:430px" data-a="rise3" data-d=".6"><div class="ct">Clearnet retry</div><div class="cs">never</div>
+    <div style="position:absolute;left:24px;right:24px;top:62px;height:6px;background:var(--red);transform-origin:0 50%" data-a="strike" data-d="1.6" data-t=".4"></div></div>
+  <div class="card" style="left:640px;top:520px;width:430px;border-color:rgba(var(--red-rgb),.6)" data-a="rise3" data-d="1.0"><div class="ct">No coins left</div><div class="cs">the wallet</div></div>
+  <svg style="position:absolute;left:1110px;top:470px;width:120px;height:170px;overflow:visible" data-a="pop" data-d="3.0"><path data-a="snap" data-d="3.3" data-t=".45" d="M 28 78 L 28 48 A 32 32 0 0 1 92 48 L 92 78" style="fill:none;stroke:var(--red)" stroke-width="11" stroke-linecap="round"/><rect x="10" y="74" width="100" height="84" rx="16" style="fill:var(--red);filter:drop-shadow(0 0 18px rgba(255,77,94,.55))"/><circle cx="60" cy="110" r="9" fill="#070B14"/><rect x="56" y="112" width="8" height="22" rx="4" fill="#070B14"/></svg>
+  <div class="lens" data-l="Real testnet send" data-crop="B5a-zingo-nym-timeout .06 .52 .88 .12" style="left:160px;top:700px;width:680px" data-a="pop" data-d="4.4"></div>
+</section>
+
+<!-- 7 Zcash.me -->
+<section class="shot" id="zme" data-ch="How it works">
+  <div class="copy" style="left:160px;top:170px;width:1600px"><div class="kicker" data-a="fade">Zcash.me profile check</div><h2 style="margin-top:20px;font-size:72px" data-a="rise" data-d=".1">Same name. <span class="g">Same address?</span></h2></div>
+  <div class="card" style="left:160px;top:450px;width:720px" data-a="left" data-d="1.2"><div class="kicker" style="color:#A9A9AE">ZNS says</div><div class="ct" style="margin-top:12px;font-size:40px"><span class="v">name.zec</span> → address A</div></div>
+  <div class="card goldb" style="left:960px;top:450px;width:800px" data-a="right" data-d="2.6"><div class="kicker" style="color:#A9A9AE">Zcash.me profile says</div><div class="ct" style="margin-top:12px;font-size:40px">name → <span class="r">address B</span></div></div>
+  <div class="copy" style="left:160px;top:700px;display:flex;align-items:center;gap:26px" data-a="fade" data-d="4.4">
+    <div style="width:56px;height:56px;border-radius:12px;border:3px solid var(--acc);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--acc)"><span data-a="pop" data-d="6.6">✓</span></div>
+    <h3>Both shown. <span class="g">Send waits for your tick.</span></h3></div>
+  <div class="copy small" style="left:160px;top:820px" data-a="fade" data-d="5.4">The payment keeps the ZNS address. No Zcash.me request carries the address, the amount or the memo.</div>
+</section>
+
+<!-- 8 recently registered -->
+<section class="shot" id="recent" data-ch="How it works" data-phone="1460 515 .95 -6" data-screen="testnet-zt-review-checked@0" data-hl=".04 .295 .92 .1@1-5;.04 .44 .92 .27@5">
+  <div class="copy" style="left:160px;top:200px;width:1000px"><div class="kicker" data-a="fade">Review screen</div><h2 style="margin-top:20px;font-size:72px" data-a="rise" data-d=".1">Registered <span class="g">less than a day ago?</span></h2></div>
+  <div class="lens" data-l="Warning" data-crop="testnet-zt-review-checked .04 .295 .92 .1" style="left:160px;top:520px;width:900px" data-a="pop" data-d="1.4"></div>
+  <div class="copy p" style="left:160px;top:820px;width:900px" data-a="fade" data-d="4.6">Plus what was checked: the name, where it came from, how it was looked up.</div>
+</section>
+
+<!-- 9 moved during review -->
+<section class="shot" id="moved" data-ch="How it works" data-min="12">
+  <div class="copy" style="left:160px;top:170px"><div class="kicker" data-a="fade">A name can move</div><h2 style="margin-top:20px;font-size:72px" data-a="rise" data-d=".1">Resolved again <span class="g">right before Review.</span></h2></div>
+  <div class="copy" style="left:160px;top:430px;width:620px;height:420px">
+    <svg width="380" height="380" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle cx="190" cy="190" r="170" stroke="#1E1E21" stroke-width="10" fill="none"/><circle id="clockc" cx="190" cy="190" r="170" stroke="var(--acc)" stroke-width="10" fill="none" stroke-dasharray="1068" stroke-dashoffset="1068"/></svg>
+    <div style="position:absolute;left:0;top:0;width:380px;height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="num" style="font-size:130px" id="clockn">0:00</div><div class="small">review open</div></div>
+  </div>
+  <div class="copy" style="left:700px;top:470px;display:flex;flex-direction:column;gap:30px">
+    <div class="row" style="font-size:34px" data-a="left" data-d="3.6"><span class="tick">✓</span>Open ≥ <span class="g" style="margin:0 10px" data-f="review_recheck_min"></span> min → asked once more</div>
+    <div class="row" style="font-size:34px" data-a="left" data-d="6.2"><span class="tick" style="border-color:var(--red);color:var(--red);background:rgba(var(--red-rgb),.1)">✕</span>Name moved → the payment stops</div>
+    <div class="small" style="margin-left:52px" data-a="fade" data-d="7.2">The sending screen says why.</div>
+  </div>
+</section>
+
+<!-- 10 QR label -->
+<section class="shot" id="qrlabel" data-ch="How it works" data-phone="1460 515 .95 -6" data-screen="testnet-zt-qrlabel-send@0,testnet-zt-qrlabel-review@5" data-hl=".03 .31 .94 .05@1-4.8;.03 .55 .94 .2@5.6">
+  <div class="copy" style="left:160px;top:200px;width:1000px"><div class="kicker" data-a="fade">Payment requests</div><h2 style="margin-top:20px;font-size:72px" data-a="rise" data-d=".1">A QR that calls itself <span class="g">by a name.</span></h2></div>
+  <div class="lens" data-l="Name points to another address" data-crop="testnet-zt-qrlabel-send .03 .31 .94 .05" style="left:160px;top:560px;width:900px" data-a="pop" data-d="1.6"></div>
+</section>
+
+<!-- 11 live payment -->
+<section class="shot" id="live" data-ch="How it works" data-min="9" data-phone="1400 515 .95 -6" data-clip="zlive:269@0" data-zoom="6.9-7.6 1.12 .45">
+  <div class="copy" style="left:160px;top:200px;width:1050px"><div class="kicker" data-a="fade">Live · testnet</div><h2 style="margin-top:20px;font-size:72px" data-a="rise" data-d=".1">A real payment <span class="g">to a name.</span></h2></div>
+  <div class="copy" style="left:160px;top:440px;display:flex;flex-direction:column;gap:34px">
+    <div class="row" style="font-size:36px" data-a="left" data-d=".3"><span class="tick">1</span>Send to&nbsp;<span style="color:var(--name)">zingopaytest.zec</span></div>
+    <div class="row" style="font-size:36px" data-a="left" data-d="1.4"><span class="tick">2</span>Review · Send through Nym</div>
+    <div class="row" style="font-size:36px" data-a="left" data-d="3.2"><span class="tick">3</span>Through the Nym mixnet</div>
+    <div class="row" style="font-size:36px" data-a="left" data-d="6.7"><span class="tick" style="border-color:var(--money);color:var(--money);background:rgba(var(--money-rgb),.12)">✓</span>Confirmed in&nbsp;<span class="m" data-f="confirm_blocks"></span>&nbsp;blocks</div>
+  </div>
+</section>
+
+<!-- 11b buy a name -->
+<section class="shot" id="buy" data-zoom="6.0-8.3 1.12 .7" data-ch="How it works" data-min="9" data-phone="1400 515 .95 -6" data-screen="ZB-buy-sheet@0,ZB-buy-sent@3,ZB-buy-yours@5.6" data-hl=".04 .555 .92 .125@.6-2.8;.1 .57 .8 .08@3.3-5.4;.02 .715 .96 .055@5.9">
+  <div class="copy" style="left:160px;top:200px;width:1050px"><div class="kicker" data-a="fade">Receive · Get a name · testnet</div><h2 style="margin-top:20px;font-size:72px" data-a="rise" data-d=".1">Buy a <span class="g">name.</span></h2></div>
+  <div class="copy" style="left:160px;top:440px;display:flex;flex-direction:column;gap:30px">
+    <div class="row" style="font-size:34px" data-a="left" data-d=".6"><span class="tick">$</span>$18 a year · about 0.0277 TAZ · paid through Nym</div>
+    <div class="row" style="font-size:34px" data-a="left" data-d="2.4"><span class="tick" style="border-color:var(--money);color:var(--money);background:rgba(var(--money-rgb),.12)">✓</span><span style="color:var(--name)">pavlodarzec2012.zec</span>&nbsp;·&nbsp;block 4,765,517</div>
+    <div class="row" style="font-size:34px" data-a="left" data-d="3.4"><span class="tick" style="border-color:var(--money);color:var(--money);background:rgba(var(--money-rgb),.12)">✓</span><span style="color:var(--name)">tengecashier2012.zec</span>&nbsp;·&nbsp;block 4,765,523</div>
+    <div class="row" style="font-size:34px" data-a="left" data-d="4.4"><span class="tick" style="border-color:var(--money);color:var(--money);background:rgba(var(--money-rgb),.12)">✓</span><span style="color:var(--name)">almatyshop2012.zec</span>&nbsp;·&nbsp;block 4,765,549</div>
+  </div>
+</section>
+
+<!-- 12 local registry -->
+<section class="shot" id="registry" data-ch="How it works" data-phone="1460 515 .95 -6" data-screen="Z-local-registry-439@0,Z-local-registry-status@5" data-hl=".03 .43 .94 .08@1-4.8">
+  <div class="copy" style="left:160px;top:200px;width:1000px"><div class="kicker" data-a="fade">Settings</div><h2 style="margin-top:20px;font-size:72px" data-a="rise" data-d=".1">Match names <span class="g">locally.</span></h2></div>
+  <div class="copy" style="left:160px;top:470px;display:flex;align-items:baseline;gap:24px"><div class="num g" style="font-size:170px" data-a="count" data-f="registry_names" data-d="1">0</div><div class="p">names in the downloaded registry</div></div>
+  <div class="card" style="left:160px;top:720px;width:800px" data-a="fade" data-d="3.4"><div class="ct">Older than 5 minutes?</div><div class="cs">Downloaded again at the next lookup. A failed download is a failure, never the old address.</div></div>
+</section>
+
+<!-- 13 proof: tests -->
+<section class="shot" id="tests" data-ch="Proof" data-insert="04|Proof" data-min="7">
+  <div class="copy" style="left:160px;top:200px"><div class="kicker" data-a="fade">Jest · commit <span data-f="commit"></span></div>
+    <div class="num" style="margin-top:30px;font-size:280px" data-a="count" data-f="tests_total" data-d=".3" data-t="2.2">0</div>
+    <div class="lab" style="margin-top:44px" data-a="fade" data-d="1.2">tests pass</div></div>
+  <div class="copy" style="left:1150px;top:300px"><div class="num g" style="font-size:200px" data-a="count" data-f="suites" data-d="1.0" data-t="1.8">0</div><div class="lab" data-a="fade" data-d="1.6">suites</div></div>
+</section>
+
+<!-- 14 scenarios -->
+<section class="shot" id="scen" data-ch="Proof">
+  <div class="copy" style="left:160px;top:170px"><div class="kicker" data-a="fade" data-f="scenarios_doc"></div><h2 style="margin-top:18px;font-size:72px" data-a="rise" data-d=".1">Hard cases, <span class="g">each with its tests.</span></h2></div>
+  <div class="copy" style="left:160px;top:410px;display:grid;grid-template-columns:780px 780px;gap:22px 40px">
+    <div class="row" data-a="left" data-d=".8"><span class="tick">✓</span>Nobody holds the typed name</div>
+    <div class="row" data-a="left" data-d="1.1"><span class="tick">✓</span>The name moved since the last payment</div>
+    <div class="row" data-a="left" data-d="1.4"><span class="tick">✓</span>The indexer gives two addresses</div>
+    <div class="row" data-a="left" data-d="1.7"><span class="tick">✓</span>An address of the other network</div>
+    <div class="row" data-a="left" data-d="2.0"><span class="tick">✓</span>Nym fails during a lookup</div>
+    <div class="row" data-a="left" data-d="2.3"><span class="tick">✓</span>A 10 MB answer, JSON 30,000 levels deep</div>
+    <div class="row" data-a="left" data-d="2.6"><span class="tick">✓</span>A look-alike name</div>
+    <div class="row" data-a="left" data-d="2.9"><span class="tick">✓</span>The app stops during the send</div>
+  </div>
+  <div class="term" style="left:160px;top:800px;width:900px"><span style="color:var(--acc)">$ </span><span data-a="type" data-d="3.4" data-t="1" data-f="scenarios_cmd"></span></div>
+</section>
+
+<!-- 15 privacy -->
+<section class="shot" id="privacy" data-ch="Privacy" data-insert="05|Privacy">
+  <div class="copy" style="left:160px;top:170px"><div class="kicker" data-a="fade">What stays private</div></div>
+  <div class="card" style="left:160px;top:270px;width:1600px;height:170px;display:flex;align-items:center;gap:44px;padding:0 50px" data-a="rise3" data-d="0.25"><svg width="56" height="56" viewBox="0 0 96 110"><path d="M24 50 V34 A24 24 0 0 1 72 34 V50" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><rect x="10" y="50" width="76" height="54" rx="10" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></svg><h3 style="font-size:48px">The amount and the memo <span class="g">never reach the name servers.</span></h3></div>
+  <div class="card" style="left:160px;top:475px;width:1600px;height:170px;display:flex;align-items:center;gap:44px;padding:0 50px" data-a="rise3" data-d="0.55"><svg width="56" height="56" viewBox="0 0 64 64"><circle cx="10" cy="32" r="6" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><circle cx="32" cy="14" r="6" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><circle cx="32" cy="50" r="6" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><circle cx="54" cy="32" r="6" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><path d="M15 29 L27 17 M15 35 L27 47 M37 17 L49 29 M37 47 L49 35" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></svg><h3 style="font-size:48px">Over Nym, they see <span class="g">an exit, not you.</span></h3></div>
+  <div class="card" style="left:160px;top:680px;width:1600px;height:170px;display:flex;align-items:center;gap:44px;padding:0 50px" data-a="rise3" data-d="0.85"><svg width="56" height="56" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><path d="M22 32 h20" style="fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></svg><h3 style="font-size:48px">A failed lookup <span class="g">stops — it never guesses.</span></h3></div>
+</section>
+
+<!-- 16 end -->
+<section class="shot" id="end">
+  <div class="copy" style="left:0;right:0;top:330px;text-align:center">
+    <h1 data-a="rise" data-d=".2" data-f="title"></h1>
+    <p class="p" style="margin-top:30px" data-a="fade" data-d="1.4">Send to a name — and check it before you pay.</p>
+    <p class="small" style="margin-top:110px" data-a="fade" data-d="2.4" data-f="credits"></p>
+  </div>
+</section>
+
+<div class="layer" id="world"><div id="pshadow"></div><div id="phone"><div class="body"><div class="screen"><img><img><div class="hl"></div><div class="hl"></div><div class="punch"></div></div></div><div class="glass"></div></div><div id="cap">Android emulator, testnet</div></div>
+<div class="layer" id="vignette"></div>
+<div id="chap"></div><div id="brand">Screens: Android emulator, testnet</div><div id="nav"></div><div class="brk" style="left:36px;top:36px;border-left-width:1px;border-top-width:1px"></div><div class="brk" style="right:36px;top:36px;border-right-width:1px;border-top-width:1px"></div><div class="brk" style="left:36px;bottom:36px;border-left-width:1px;border-bottom-width:1px"></div><div class="brk" style="right:36px;bottom:36px;border-right-width:1px;border-bottom-width:1px"></div><div id="prog"></div>
+<div class="layer" id="grain"></div><div class="layer" id="fade"></div>
+<script>
+// a long address drawn as blank blocks (no real address); one block turns red
+(function(){const a=document.getElementById('addr');let h='<span class="chip" style="font-size:40px;margin-right:12px">u</span>';for(let i=0;i<46;i++)h+=`<i class="blk" id="b${i}"></i>`;a.innerHTML=h;})();
+</script>
+<script src="v2.js"></script>
+<script>
+// hero: three layers of mixnet nodes with teal packets hopping across them (cold open and ending)
+(function(){const L=[[1180,[250,420,590,760]],[1430,[180,340,500,660,820]],[1680,[260,430,600,770]]];
+const h=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
+const r=window.render;window.render=async t=>{await r(t);document.querySelectorAll('canvas.mix').forEach(cv=>{const sec=cv.closest('section');const cx=cv.getContext('2d');cx.clearRect(0,0,1920,1080);
+ const op=Number(sec.style.opacity||0);if(op<=0)return;const S=window.TIMING.find(x=>x.id===sec.id);const l=t-S.start;const shift=sec.id==='end'?-430:0;
+ const nodes=L.map(([x,ys],a)=>ys.map((y,b)=>[x+shift+Math.sin(t*.4+a+b)*6,y+Math.cos(t*.5+b)*6]));
+ cx.lineWidth=1;for(let a=0;a<2;a++)nodes[a].forEach(p=>nodes[a+1].forEach(q=>{cx.strokeStyle='rgba(46,230,197,'+(.07*op)+')';cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke();}));
+ nodes.flat().forEach((p,k)=>{const g=Math.min(1,Math.max(0,(l-.2-k*.05)/.5));cx.globalAlpha=op*g;cx.fillStyle='#0C1226';cx.strokeStyle='rgba(46,230,197,.8)';cx.lineWidth=2;cx.beginPath();cx.arc(p[0],p[1],11,0,7);cx.fill();cx.stroke();});
+ for(let k=0;k<7;k++){const per=1.6,ph=((l+k*.53)%per)/per;const seg=Math.min(2.999,ph*3);const a=Math.floor(seg),f=seg-a;
+  const s0=Math.floor(h(k,Math.floor((l+k*.53)/per))*99);const pick=(lay,o)=>nodes[lay][(s0+o)%nodes[lay].length];
+  const A=a===0?[960+shift-120,540]:pick(a-1,a),Bn=pick(a,a+1);const P=[A[0]+(Bn[0]-A[0])*f,A[1]+(Bn[1]-A[1])*f];
+  for(let tr=0;tr<4;tr++){const ff=Math.max(0,f-tr*.05);const Q=[A[0]+(Bn[0]-A[0])*ff,A[1]+(Bn[1]-A[1])*ff];cx.globalAlpha=op*Math.min(1,l/.8)*(1-tr*.25)*.9;cx.fillStyle=tr?'rgba(46,230,197,.5)':'#9AF7E6';cx.shadowColor='#2EE6C5';cx.shadowBlur=tr?0:14;cx.beginPath();cx.arc(Q[0],Q[1],tr?6-tr:5,0,7);cx.fill();}
+  cx.shadowBlur=0;}
+ cx.globalAlpha=1;});};})();
+</script>
+
+<script>
+(function(){const r=window.render;const sh=document.getElementById('moved'),pr=document.getElementById('problem');const c=document.getElementById('clockc'),n=document.getElementById('clockn'),b=document.getElementById('b31');
+window.render=async t=>{await r(t);
+ const T=window.TIMING;const m=T.find(x=>x.id==='moved'),p=T.find(x=>x.id==='problem');
+ const l=t-m.start;const q=Math.max(0,Math.min(1,(l-.8)/3.2));const s=Math.round(q*300);c.style.strokeDashoffset=1068*(1-q);n.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');n.style.color=q>=1?'var(--acc)':'';
+ const mo=document.getElementById('morph');const NM='zingopaytest.zec',F='utest1'+'·'.repeat(28)+'vft5vt',CH='abcdefghjkmnpqrstuvwxyz0123456789';
+ const rnd=(i)=>CH[Math.abs(Math.floor(Math.sin((Math.floor(t*30)+i)*12.9898)*43758))%CH.length];
+ const ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3);};
+ if(t>2.5&&t<7.2){let out='';
+  if(t<4.6){const q=ease((t-2.5)/1.1);const L=Math.round(16+24*q);for(let i=0;i<L;i++)out+=i<q*40-3?F[i]:(i<16&&q<.3?NM[i]:rnd(i));mo.style.color='var(--ink)';}
+  else if(t<6.2){const q=ease((t-4.6)/.7);const k=Math.round(28-27*q);out='utest1'+(k>1?'·'.repeat(k):'…')+'vft5vt';mo.style.color='var(--ink)';}
+  else{const q=ease((t-6.2)/.8);const L=Math.round(13+3*q);for(let i=0;i<L;i++)out+=i<q*17-1?NM[i]:rnd(i);mo.style.color=q>.95?'':'var(--ink)';}
+  mo.textContent=out;} else if(t>=7.2){mo.textContent=NM;mo.style.color='';}
+ const lp=t-p.start-1.1;b.style.background=lp>2.4?'var(--red)':'';b.style.boxShadow=lp>2.4?'0 0 20px rgba(var(--red-rgb),.8)':'';};})();
+</script>
+</body>
+</html>

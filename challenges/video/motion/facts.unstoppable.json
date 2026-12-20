@@ -1,0 +1,24 @@
+{
+  "title": "Unstoppable Wallet · Kazakhstan edition",
+  "commit": "fd42e51df",
+  "tests_total": 1819,
+  "tests_parts": [
+    855,
+    930,
+    34
+  ],
+  "scenarios": 16,
+  "scenarios_doc": "docs/SCENARIOS.md",
+  "scenarios_cmd": "scripts/check-scenarios.sh",
+  "bugs_fixed_today": 2,
+  "bug_example": "ZIP-321 link in capitals + memo for a transparent address → was accepted, now refused",
+  "paid_orders": [
+    "#9",
+    "#10",
+    "#11"
+  ],
+  "caption": "Android emulator, testnet",
+  "credits": "Voice: ElevenLabs via vidIQ. Code: with Claude.",
+  "cashier_tests": 537,
+  "live_orders": 6
+}

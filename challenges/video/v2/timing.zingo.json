@@ -1,0 +1,177 @@
+{
+ "video": "zingo",
+ "duration": 179.41,
+ "fps": 30,
+ "words_per_second": 2.3,
+ "note": "start = shot start; voice_at = when its narration line should begin",
+ "shots": [
+  {
+   "shot": 1,
+   "id": "cold",
+   "start": 0,
+   "voice_at": 0.75,
+   "dur": 7.92,
+   "words": 15,
+   "text": "You want to send Zcash to a friend. You have a name, not an address."
+  },
+  {
+   "shot": 2,
+   "id": "problem",
+   "chapter": "Problem",
+   "start": 7.92,
+   "voice_at": 9.27,
+   "dur": 12.43,
+   "words": 24,
+   "text": "Addresses are long. One wrong character, and the money is gone. Names are easier, but a name can move, or belong to someone else."
+  },
+  {
+   "shot": 3,
+   "id": "solution",
+   "chapter": "Solution",
+   "start": 20.36,
+   "voice_at": 21.71,
+   "dur": 11.1,
+   "words": 20,
+   "text": "This is Zingo with ZNS. It sends to a Zcash Name Service name, and checks that name before you pay."
+  },
+  {
+   "shot": 4,
+   "id": "lookup",
+   "chapter": "How it works",
+   "start": 31.46,
+   "voice_at": 32.81,
+   "dur": 10.26,
+   "words": 19,
+   "text": "Type a name in the To field. Zingo looks it up and shows the short address it points to."
+  },
+  {
+   "shot": 5,
+   "id": "nym",
+   "chapter": "How it works",
+   "start": 41.72,
+   "voice_at": 41.97,
+   "dur": 10.47,
+   "words": 22,
+   "text": "With Private lookups on, the lookup goes over the Nym mixnet. The name servers see a Nym exit, not your IP address."
+  },
+  {
+   "shot": 6,
+   "id": "fail",
+   "chapter": "How it works",
+   "start": 52.18,
+   "voice_at": 52.43,
+   "dur": 11.77,
+   "words": 25,
+   "text": "If Nym fails, Zingo never falls back to the open internet. Here a send did not get through Nym, so no coins left the wallet."
+  },
+  {
+   "shot": 7,
+   "id": "zme",
+   "chapter": "How it works",
+   "start": 63.95,
+   "voice_at": 64.2,
+   "dur": 11.77,
+   "words": 25,
+   "text": "Zingo also checks the Zcash.me profile with the same name. If it lists another address, the review shows both, and Send waits for your tick."
+  },
+  {
+   "shot": 8,
+   "id": "recent",
+   "chapter": "How it works",
+   "start": 75.72,
+   "voice_at": 75.97,
+   "dur": 11.33,
+   "words": 24,
+   "text": "A name registered less than a day ago gets a warning on the review, with what was checked and where the answer came from."
+  },
+  {
+   "shot": 9,
+   "id": "moved",
+   "chapter": "How it works",
+   "start": 87.06,
+   "voice_at": 87.31,
+   "dur": 13.07,
+   "words": 28,
+   "text": "Right before Review, the name is resolved again. If the review stays open five minutes or more, Zingo asks once more. A name that moved stops the payment."
+  },
+  {
+   "shot": 10,
+   "id": "qrlabel",
+   "chapter": "How it works",
+   "start": 100.13,
+   "voice_at": 100.38,
+   "dur": 10.47,
+   "words": 22,
+   "text": "A payment request that calls itself by a name is checked too. If that name points to another address, Zingo says so."
+  },
+  {
+   "shot": 11,
+   "id": "live",
+   "chapter": "How it works",
+   "start": 110.6,
+   "voice_at": 110.85,
+   "dur": 9,
+   "words": 16,
+   "text": "Here is a real testnet payment, sent through Nym: review, sent, and confirmed in three blocks."
+  },
+  {
+   "shot": 12,
+   "id": "buy",
+   "chapter": "How it works",
+   "start": 119.6,
+   "voice_at": 119.85,
+   "dur": 9,
+   "words": 16,
+   "text": "Zingo can also buy a name. Three were bought on testnet today, each paid through Nym."
+  },
+  {
+   "shot": 13,
+   "id": "registry",
+   "chapter": "How it works",
+   "start": 128.6,
+   "voice_at": 128.85,
+   "dur": 8.73,
+   "words": 18,
+   "text": "Names can also be matched locally, against a downloaded registry. One older than five minutes is downloaded again."
+  },
+  {
+   "shot": 14,
+   "id": "tests",
+   "chapter": "Proof",
+   "start": 137.32,
+   "voice_at": 138.67,
+   "dur": 8.1,
+   "words": 13,
+   "text": "Now the proof. 4,194 Jest tests in 473 suites pass at commit 9ca145d."
+  },
+  {
+   "shot": 15,
+   "id": "scen",
+   "chapter": "Proof",
+   "start": 145.42,
+   "voice_at": 145.67,
+   "dur": 10.47,
+   "words": 22,
+   "text": "The hard cases, from a lying indexer to a ten-megabyte answer, each name the tests behind them. One command runs them all."
+  },
+  {
+   "shot": 16,
+   "id": "privacy",
+   "chapter": "Privacy",
+   "start": 155.89,
+   "voice_at": 157.24,
+   "dur": 14.17,
+   "words": 28,
+   "text": "The amount and the memo never reach the name servers. Over Nym, they see an exit, not you. And when a lookup fails, Zingo stops instead of guessing."
+  },
+  {
+   "shot": 17,
+   "id": "end",
+   "start": 170.06,
+   "voice_at": 170.31,
+   "dur": 9.35,
+   "words": 13,
+   "text": "Zingo with ZNS. Send to a name, and check it before you pay."
+  }
+ ]
+}

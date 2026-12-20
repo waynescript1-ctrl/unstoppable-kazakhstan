@@ -1,0 +1,14 @@
+{
+  "title": "Zingo × ZNS",
+  "commit": "9ca145d",
+  "tests_total": 4194,
+  "suites": 473,
+  "scenarios_doc": "docs/SCENARIOS.md",
+  "scenarios_cmd": "npm run test:scenarios",
+  "review_recheck_min": 5,
+  "registry_names": 439,
+  "confirm_blocks": 3,
+  "caption": "Android emulator, testnet",
+  "credits": "Voice: ElevenLabs via vidIQ. Code: with Claude.",
+  "names_bought": 3
+}

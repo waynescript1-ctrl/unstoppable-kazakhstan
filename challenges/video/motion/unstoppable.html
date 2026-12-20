@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Golos Text"; src: url(golos-text.woff2) format("woff2"); font-weight: 400 900; }
+@font-face { font-family: "Literata"; src: url(literata.woff2) format("woff2"); font-weight: 200 900; }
+:root { --ink:#EDEDEF; --ink-2:#A9A9AE; --ink-3:#8A8A8F; --line:#26262A; --gold:#FFD36A; --red:#FF5A46; --card:#0B0B0C; --surface:#141416; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; color: var(--ink); font-family: "Golos Text", sans-serif; -webkit-font-smoothing: antialiased; }
+.layer { position: absolute; inset: 0; }
+#bg { overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(40px); }
+#orb1 { width: 2600px; height: 1500px; background: radial-gradient(ellipse, rgba(255,211,106,.065), rgba(255,211,106,.02) 40%, rgba(255,211,106,0) 68%); }
+#orb2 { width: 2000px; height: 1200px; background: radial-gradient(ellipse, rgba(110,140,190,.05), rgba(110,140,190,0) 65%); }
+#warp { position: absolute; inset: -200px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.016) 0 1px, transparent 1px 96px); -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%); }
+#floor { position: absolute; left: -60%; width: 220%; top: 700px; height: 1500px; transform-origin: 50% 0; transform: perspective(700px) rotateX(78deg); background: repeating-linear-gradient(90deg, rgba(255,211,106,.07) 0 1px, transparent 1px 140px), repeating-linear-gradient(0deg, rgba(255,211,106,.05) 0 1px, transparent 1px 140px); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, rgba(0,0,0,.6) 55%, transparent); }
+#horizon { position: absolute; left: 0; right: 0; top: 699px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,211,106,.28) 30%, rgba(255,211,106,.28) 70%, transparent); box-shadow: 0 0 40px 10px rgba(255,211,106,.05); }
+.fly { position: absolute; border-radius: 50%; background: radial-gradient(circle, #FFE49C, rgba(255,211,106,.6) 35%, rgba(255,211,106,0) 70%); }
+.corner { position: absolute; width: 22px; height: 22px; border-color: rgba(169,169,174,.35); border-style: solid; border-width: 0; }
+#glint { position: absolute; bottom: 64px; width: 160px; height: 4px; margin-left: -80px; background: linear-gradient(90deg, transparent, #FFE49C, transparent); box-shadow: 0 0 18px 4px rgba(255,211,106,.6); opacity: 0; }
+.lens::before { content: attr(data-l); position: absolute; right: 12px; top: 10px; z-index: 2; font-family: Menlo, monospace; font-size: 15px; color: #FFD36A; background: rgba(0,0,0,.82); padding: 3px 8px; border-radius: 6px; }
+#stripes { display: block; margin-top: 46px; }
+#world { perspective: 2200px; perspective-origin: 50% 45%; }
+#phone { position: absolute; left: 50%; top: calc(50% - 22px); width: 440px; height: 978px; margin: -489px 0 0 -220px; transform-style: preserve-3d; will-change: transform; }
+.body { position: absolute; inset: 0; border-radius: 62px; background: linear-gradient(145deg, #2a2a2e, #0b0b0c 40%, #1a1a1d); padding: 13px; box-shadow: 0 0 0 1.5px #3A3A3F inset, 0 80px 160px rgba(0,0,0,.85); }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 50px; overflow: hidden; background: #fff; }
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.glass { position: absolute; inset: 13px; border-radius: 50px; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.16) 45%, rgba(255,255,255,0) 60%); background-size: 300% 100%; mix-blend-mode: screen; }
+.hl { position: absolute; z-index: 60; border: 1.5px solid rgba(255,211,106,.45); border-radius: 14px; box-shadow: 0 0 26px rgba(255,211,106,.35), inset 0 0 18px rgba(255,211,106,.12); opacity: 0; --b: 22px; }
+.hl::before { content: ""; position: absolute; inset: -5px; border-radius: 16px; background:
+  linear-gradient(#FFD36A,#FFD36A) left top / var(--b) 3px no-repeat, linear-gradient(#FFD36A,#FFD36A) left top / 3px var(--b) no-repeat,
+  linear-gradient(#FFD36A,#FFD36A) right top / var(--b) 3px no-repeat, linear-gradient(#FFD36A,#FFD36A) right top / 3px var(--b) no-repeat,
+  linear-gradient(#FFD36A,#FFD36A) left bottom / var(--b) 3px no-repeat, linear-gradient(#FFD36A,#FFD36A) left bottom / 3px var(--b) no-repeat,
+  linear-gradient(#FFD36A,#FFD36A) right bottom / var(--b) 3px no-repeat, linear-gradient(#FFD36A,#FFD36A) right bottom / 3px var(--b) no-repeat; }
+#lang { position: absolute; left: 1010px; top: 860px; display: flex; gap: 12px; align-items: center; font-family: Menlo, monospace; font-size: 22px; letter-spacing: .08em; opacity: 0; }
+#lang span { padding: 6px 12px; border-radius: 8px; border: 1px solid #3A3A3F; color: var(--ink-2); background: rgba(20,20,22,.8); }
+#lang span.on { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 18px rgba(255,211,106,.35); }
+.trail { position: absolute; border-radius: 50%; background: var(--gold); opacity: 0; }
+.scan { position: absolute; z-index: 61; left: 0; right: 0; height: 3px; background: var(--gold); box-shadow: 0 0 24px 6px rgba(255,211,106,.7); opacity: 0; }
+.dim { position: absolute; z-index: 59; inset: 0; background: #000; opacity: 0; }
+#shadow { position: absolute; left: 50%; top: 50%; width: 640px; height: 120px; margin-left: -320px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,240,210,.16), rgba(255,211,106,.05) 45%, rgba(0,0,0,0) 72%); filter: blur(14px); }
+.lens { position: absolute; border-radius: 22px; overflow: hidden; border: 2px solid var(--gold); box-shadow: 0 40px 90px rgba(0,0,0,.8), 0 0 60px rgba(255,211,106,.25); background-repeat: no-repeat; background-color: #fff; opacity: 0; transform-origin: 50% 50%; }
+.copy { position: absolute; }
+.kicker { font-size: 24px; font-weight: 700; letter-spacing: .16em; color: var(--gold); text-transform: uppercase; white-space: nowrap; }
+.rule { height: 3px; background: var(--gold); margin: 26px 0 30px; transform-origin: 0 50%; }
+.l { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.l > span { display: inline-block; will-change: transform; }
+h1 { font-size: 112px; line-height: 1.0; letter-spacing: -0.035em; font-weight: 600; }
+h2 { font-size: 78px; line-height: 1.03; letter-spacing: -0.03em; font-weight: 600; }
+.p { font-size: 32px; line-height: 1.45; color: var(--ink-2); }
+.small { font-size: 24px; line-height: 1.5; color: var(--ink-3); }
+.mono { font-family: Menlo, monospace; }
+.chip { display: inline-block; font-family: Menlo, monospace; font-size: 28px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 6px 14px; border-radius: 10px; }
+#uri { font-family: Menlo, monospace; font-size: 25px; line-height: 1.7; color: var(--ink-3); width: 820px; word-break: break-all; }
+#uri b { font-weight: 400; color: var(--ink); }
+#uri .g { color: var(--gold); }
+.stats { display: flex; gap: 0; }
+.stat { border-left: 2px solid var(--line); padding: 0 56px 0 28px; }
+.num { font-size: 150px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.lab { font-size: 28px; color: var(--ink-2); margin-top: 14px; }
+.abai { font-family: "Literata", serif; font-style: italic; font-size: 60px; line-height: 1.25; }
+.abai-en { font-family: "Literata", serif; font-style: italic; font-size: 30px; color: var(--ink-2); margin-top: 26px; }
+#scheme { position: absolute; left: 50%; top: 50%; width: 1500px; height: 700px; margin: -350px 0 0 -750px; transform-style: preserve-3d; }
+#scheme svg { width: 100%; height: 100%; }
+#scheme .box { fill: #121214 !important; stroke: #2E2E33 !important; }
+#scheme .zec { fill: #15120a !important; }
+#scheme marker path { fill: #8A8A8F; }
+#scheme .ln, #scheme .dash { stroke: #6E6E73 !important; }
+#dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 20px 6px rgba(255,211,106,.8); opacity: 0; }
+#knot { position: absolute; width: 1100px; height: 1045px; right: -120px; top: 20px; background: url(knot.webp) center/cover; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); opacity: 0; transform-origin: 50% 50%; }
+#glyph { position: absolute; font-weight: 700; font-size: 900px; line-height: 1; color: transparent; -webkit-text-stroke: 2px rgba(255,211,106,.10); top: 40px; left: 760px; opacity: 0; }
+#chapters { position: absolute; left: 160px; right: 160px; bottom: 34px; display: flex; gap: 10px; opacity: 0; }
+#chapters .c { flex: 1; }
+#chapters .bar { height: 4px; background: #1E1E21; overflow: hidden; }
+#chapters .fill { height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); }
+#chapters .name { font-size: 17px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-top: 12px; }
+.body::after { content: ""; position: absolute; inset: 0; border-radius: 62px; box-shadow: inset 2px 0 0 rgba(255,211,106,.55), inset -1px 0 0 rgba(255,255,255,.08); pointer-events: none; }
+.body, .back { backface-visibility: hidden; }
+.back { position: absolute; inset: 0; border-radius: 62px; transform: translateZ(-46px) rotateY(180deg); background: radial-gradient(ellipse at 30% 20%, #2a2a2e, #0b0b0c 60%); box-shadow: 0 0 0 1.5px #3A3A3F inset, inset -2px 0 0 rgba(255,211,106,.5); display: flex; align-items: center; justify-content: center; }
+.back .cam { position: absolute; left: 34px; top: 34px; width: 150px; height: 150px; border-radius: 40px; background: #141416; box-shadow: inset 0 0 0 1px #3A3A3F; }
+.back .cam::before, .back .cam::after { content: ""; position: absolute; width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #2c3644, #000 70%); box-shadow: 0 0 0 3px #1E1E21; left: 22px; top: 22px; }
+.back .cam::after { top: 80px; }
+.back .sheen { position: absolute; inset: 0; border-radius: 62px; background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,236,200,.22) 48%, rgba(255,255,255,0) 60%); background-size: 320% 100%; mix-blend-mode: screen; }
+.back .grain { position: absolute; inset: 0; border-radius: 62px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px); }
+.back svg { width: 140px; height: 140px; opacity: .9; }
+#end { position: absolute; inset: 0; background: radial-gradient(ellipse 900px 420px at 50% 52%, rgba(0,0,0,.85), rgba(0,0,0,0)); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+#end .mark { width: 120px; height: 120px; }
+#end .t { font-family: "Literata", serif; font-size: 66px; font-weight: 500; letter-spacing: -0.02em; margin-top: 40px; }
+#end .s { font-size: 28px; color: var(--ink-2); margin-top: 16px; }
+#vignette { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); pointer-events: none; }
+#grain { opacity: .07; mix-blend-mode: screen; pointer-events: none; }
+#fade { background: #000; pointer-events: none; }
+.tag { position: absolute; right: 60px; top: 40px; font-size: 20px; color: var(--ink-3); letter-spacing: .04em; }
+
+#ring { position: absolute; left: 50%; top: 50%; width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%; border: 3px solid #FFD36A; box-shadow: 0 0 40px rgba(255,211,106,.8), inset 0 0 40px rgba(255,211,106,.5); opacity: 0; }
+#chap { position: absolute; left: 160px; bottom: 46px; width: 420px; opacity: 0; }
+#chap .row { display: flex; align-items: baseline; gap: 14px; height: 34px; overflow: hidden; }
+#chap .num { font-size: 28px; font-weight: 600; color: #FFD36A; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 34px; display: inline-block; }
+#chap .of { font-size: 18px; color: #6E6E73; letter-spacing: .06em; }
+#chap .nm { font-size: 17px; letter-spacing: .2em; text-transform: uppercase; color: #A9A9AE; line-height: 34px; display: inline-block; }
+#chap .track { position: relative; margin-top: 12px; height: 1px; background: rgba(255,255,255,.12); }
+#chap .fill { position: absolute; left: 0; top: -.5px; height: 2px; width: 100%; background: linear-gradient(90deg, rgba(255,211,106,.3), #FFD36A); transform-origin: 0 50%; box-shadow: 0 0 10px rgba(255,211,106,.6); }
+#chap .tick { position: absolute; top: -3px; width: 1px; height: 7px; background: rgba(255,255,255,.25); }
+#chap .head { position: absolute; top: -3.5px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #FFE49C; box-shadow: 0 0 12px 3px rgba(255,211,106,.7); }
+
+.edge { position: absolute; inset: 0; border-radius: 62px; border: 2.5px solid #2e2e33; box-shadow: inset 0 0 0 1px rgba(255,211,106,.14), 0 0 0 .5px rgba(255,255,255,.06); }
+.edge:nth-child(odd) { border-color: #3a3a40; }
+.btn { position: absolute; right: -1px; width: 22px; border-radius: 4px; background: linear-gradient(180deg, #5a5a61, #26262a); transform-origin: 100% 50%; transform: translateZ(-12px) rotateY(90deg); }
+
+.punch { position: absolute; z-index: 75; left: 50%; top: 14px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #26303c, #000 62%); box-shadow: 0 0 0 2px rgba(0,0,0,.85); }
+.bezel { position: absolute; z-index: 74; inset: 0; border-radius: 50px; box-shadow: inset 0 0 0 5px #000, inset 0 0 0 6px rgba(255,255,255,.05); pointer-events: none; }
+.shade { position: absolute; z-index: 73; inset: 0; background: linear-gradient(90deg, #000, rgba(0,0,0,0) 70%); opacity: 0; pointer-events: none; }
+.body { background: linear-gradient(145deg, #4a4a52, #16161a 18%, #0b0b0c 45%, #202024 80%, #4a4a52) !important; }
+
+#chap { position: absolute; left: 150px; bottom: 40px; width: auto; display: flex; align-items: center; gap: 18px; opacity: 0; }
+#chap .ring { position: relative; width: 58px; height: 58px; }
+#chap .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+#chap .ring .n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: "Literata", serif; font-size: 22px; font-weight: 500; color: #FFD36A; }
+#chap .meta { display: flex; flex-direction: column; gap: 8px; }
+#chap .nm { font-size: 18px; letter-spacing: .22em; text-transform: uppercase; color: #EDEDEF; }
+#chap .dots { display: flex; gap: 8px; }
+#chap .dots i { width: 22px; height: 3px; border-radius: 2px; background: #2A2A2E; }
+#chap .dots i.past { background: rgba(255,211,106,.45); }
+#chap .dots i.now { background: #FFD36A; box-shadow: 0 0 8px rgba(255,211,106,.7); }
+h2, h1 { font-family: "Literata", serif; font-weight: 500; letter-spacing: -0.02em; }
+#site { position: absolute; left: 50%; top: 120px; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 14px 26px; border: 1px solid #1E1E21; border-radius: 16px; background: rgba(10,10,11,.7); font-size: 22px; opacity: 0; white-space: nowrap; }
+#site b { font-family: "Literata", serif; font-weight: 500; font-size: 26px; }
+#site .chipn { font-size: 15px; padding: 3px 10px; border-radius: 999px; border: 1px solid #3A3A3F; color: #A9A9AE; }
+#site u { text-decoration-color: #FFD36A; text-underline-offset: 6px; color: #EDEDEF; }
+#site .lg { display: flex; border: 1px solid #3A3A3F; border-radius: 10px; overflow: hidden; font-size: 17px; }
+#site .lg span { padding: 6px 12px; color: #A9A9AE; }
+#site .lg span.on { background: #EDEDEF; color: #000; }
+</style>
+</head>
+<body>
+<div class="layer" id="bg"><div id="warp"></div><div id="floor"></div><div id="horizon"></div><div id="flies"></div><div id="knot"></div><div id="glyph"></div><div class="orb" id="orb1"></div><div class="orb" id="orb2"></div></div>
+
+<div class="layer" id="texts">
+  <div class="copy" id="t1" style="left:160px;top:300px">
+    <div class="kicker">Unstoppable Wallet · Kazakhstan edition</div>
+    <div class="rule" style="width:220px"></div>
+    <h1><span class="l"><span>A Zcash wallet</span></span><span class="l"><span>for a shop in Pavlodar</span></span><span class="l"><span style="color:var(--gold)">and a public fund.</span></span></h1>
+  </div>
+
+  <div class="copy" id="t2" style="left:160px;top:330px;width:760px">
+    <div class="kicker">01 · Tenge</div>
+    <div class="rule" style="width:120px"></div>
+    <h2><span class="l"><span>Prices in <span style="color:var(--gold)">tenge.</span></span></span></h2>
+    <div class="p" style="margin-top:30px"><span class="l"><span>KZT is a base currency.</span></span><span class="l"><span>When the rate server has no KZT,</span></span><span class="l"><span>the wallet uses the National Bank</span></span><span class="l"><span>of Kazakhstan rate. Display only.</span></span></div>
+  </div>
+
+  <div class="copy" id="t2b" style="left:1100px;top:420px;width:700px">
+    <div class="kicker" style="color:var(--ink-3)">Before</div>
+    <div class="p" style="margin-top:20px"><span class="l"><span>Upstream Receive shows</span></span><span class="l"><span>an address and an amount.</span></span></div>
+  </div>
+
+  <div class="copy" id="t3" style="left:1040px;top:300px;width:780px">
+    <div class="kicker">02 · Payment request</div>
+    <div class="rule" style="width:120px"></div>
+    <h2><span class="l"><span>Amount, <span style="color:var(--gold)">memo</span>, label.</span></span></h2>
+    <div class="p" style="margin-top:30px"><span class="l"><span>The shop types the order number.</span></span><span class="l"><span>A fund types its donor code.</span></span><span class="l"><span>The byte counter stops at 512.</span></span></div>
+  </div>
+
+  <div class="copy" id="t4" style="left:1040px;top:250px;width:820px">
+    <div class="kicker">03 · ZIP-321</div>
+    <div class="rule" style="width:120px"></div>
+    <h2><span class="l"><span>One link. <span style="color:var(--gold)">One QR.</span></span></span></h2>
+    <div id="uri" style="margin-top:34px"></div>
+    <div class="p" style="margin-top:30px"><span class="l"><span>The shielded payment brings the memo.</span></span><span class="l"><span>The shop matches it to the order.</span></span></div>
+  </div>
+
+  <div class="copy" id="t5" style="left:160px;top:330px;width:760px">
+    <div class="kicker">04 · Қазақша</div>
+    <div class="rule" style="width:120px"></div>
+    <h2><span class="l"><span>The same wallet,</span></span><span class="l"><span>in <span style="color:var(--gold)">Kazakh.</span></span></span></h2>
+    <div class="p" style="margin-top:30px"><span class="l"><span>578 strings of the core screens:</span></span><span class="l"><span>wallet, receive, send, settings.</span></span></div>
+  </div>
+
+  <div class="copy" id="t6" style="left:160px;top:96px;width:1600px">
+    <div class="kicker">05 · The lazy auditor</div>
+    <h2 style="margin-top:22px"><span class="l"><span>Anyone with the fund's <span style="color:var(--gold)">viewing key</span> checks every gift.</span></span></h2>
+  </div>
+
+  <div class="copy" id="t6c" style="left:1230px;top:400px;width:560px">
+    <div class="kicker">Memo journal · testnet</div>
+    <div class="rule" style="width:120px"></div>
+    <div class="p"><span class="l"><span>4 incoming payments</span></span><span class="l"><span>2 donations, 2 votes</span></span><span class="l"><span>Total <span style="color:var(--gold)">0.0902 ZEC</span></span></span></div>
+    <div class="p" id="t6d" style="margin-top:28px;opacity:0"><span class="l"><span>Search <span style="color:var(--gold)">QMG4</span>: one donor,</span></span><span class="l"><span>a donation and a vote.</span></span></div>
+    <div class="small" style="margin-top:40px"><span class="l"><span>Filmed: debug build, Android emulator,</span></span><span class="l"><span>the fund's public testnet viewing key.</span></span></div>
+  </div>
+  <div class="copy" id="t7" style="left:160px;top:170px;width:1600px">
+    <div class="kicker">06 · Checked</div>
+    <div class="rule" style="width:120px"></div>
+    <div class="stats" style="margin-top:40px">
+      <div class="stat"><div class="num" style="color:var(--gold)" id="n1">0</div><div class="lab">unit and architecture tests pass</div></div>
+      <div class="stat"><div class="num" id="n2">0</div><div class="lab">detekt issues</div></div>
+      <div class="stat"><div class="num" id="n3">0</div><div class="lab">branches ready for upstream PRs</div></div>
+    </div>
+    <canvas id="stripes" width="1600" height="64"></canvas>
+    <div class="small" style="margin-top:10px">Each stripe is one passing test.</div>
+  </div>
+
+  <div class="copy" id="t8" style="left:160px;top:380px;width:1600px">
+    <div class="abai"><span class="l"><span>«Адамшылықтың алды —</span></span><span class="l"><span>махаббат, ғадаләт, сезім.»</span></span></div>
+    <div class="abai-en"><span class="l"><span>The foremost of humanity is love, justice, feeling. Abai, Word 45. Translation ours.</span></span></div>
+  </div>
+</div>
+
+<div class="layer" id="world">
+  <div id="shadow"></div><div id="ring"></div>
+  <div id="scheme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 100 1180 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8a94a6"/>
+    </marker>
+    <style>
+      .box{fill:#121821;stroke:#2c3644;stroke-width:1.5}
+      .zec{fill:#1b1608;stroke:#f4b728;stroke-width:1.5}
+      .t{fill:#e8ecf2;font-size:20px;font-weight:600}
+      .s{fill:#a7b0be;font-size:14.5px}
+      .tag{fill:#f4b728;font-size:12.5px;font-weight:700;letter-spacing:.06em}
+      .ln{stroke:#8a94a6;stroke-width:1.8;fill:none;marker-end:url(#a)}
+      .dash{stroke:#8a94a6;stroke-width:1.5;fill:none;stroke-dasharray:5 5;marker-end:url(#a)}
+      .lbl{fill:#c9d1dc;font-size:13.5px}
+      .mono{font-family:Menlo, Consolas, monospace;fill:#e8ecf2;font-size:14px}
+    </style>
+  </defs>
+  
+  
+
+  <!-- donor -->
+  <rect x="40" y="120" width="300" height="150" rx="14" class="box"/>
+  <text x="60" y="146" class="tag">DONOR · UNSTOPPABLE FORK</text>
+  <text x="60" y="176" class="t">Pay with a memo</text>
+  <text x="60" y="202" class="s">ZIP-321 request: amount, label,</text>
+  <text x="60" y="222" class="s">memo <tspan class="mono">AQ1|campaign|CODE</tspan></text>
+  <text x="60" y="242" class="s">Kazakh interface, prices in tenge</text>
+
+  <!-- zingo -->
+  <rect x="40" y="330" width="300" height="150" rx="14" class="box"/>
+  <text x="60" y="356" class="tag">PAYER · ZINGO</text>
+  <text x="60" y="386" class="t">Pay a name, safely</text>
+  <text x="60" y="412" class="s">alice.zcash resolved by ZNS,</text>
+  <text x="60" y="432" class="s">Zcash.me profile checked on the</text>
+  <text x="60" y="452" class="s">review screen before sending</text>
+
+  <!-- chain -->
+  <rect x="450" y="225" width="300" height="150" rx="14" class="zec"/>
+  <text x="470" y="251" class="tag">ZCASH</text>
+  <text x="470" y="281" class="t">Shielded payment</text>
+  <text x="470" y="307" class="s">Amount and memo encrypted.</text>
+  <text x="470" y="327" class="s">Sender address never published.</text>
+
+  <!-- fund -->
+  <rect x="860" y="120" width="300" height="150" rx="14" class="box"/>
+  <text x="880" y="146" class="tag">FUND · ASHYQ QOR</text>
+  <text x="880" y="176" class="t">Counts every gift</text>
+  <text x="880" y="202" class="s">Public viewing key, ledger, votes,</text>
+  <text x="880" y="222" class="s">audit; ZNS name checked against</text>
+  <text x="880" y="242" class="s">the published address</text>
+
+  <!-- auditor -->
+  <rect x="860" y="330" width="300" height="150" rx="14" class="box"/>
+  <text x="880" y="356" class="tag">ANYONE · LAZY AUDITOR</text>
+  <text x="880" y="386" class="t">Checks without asking</text>
+  <text x="880" y="412" class="s">Watch-only wallet from the key:</text>
+  <text x="880" y="432" class="s">Unstoppable memo journal, or</text>
+  <text x="880" y="452" class="s">the fund's audit page</text>
+
+  <path d="M340 205 C 400 205, 400 280, 448 285" class="ln"/>
+  <path d="M340 405 C 400 405, 400 330, 448 320" class="ln"/>
+  <path d="M750 285 C 800 280, 800 205, 858 200" class="ln"/>
+  <path d="M750 320 C 800 330, 800 405, 858 405" class="dash"/>
+  <text x="770" y="440" class="lbl">viewing key</text>
+  <text x="352" y="196" class="lbl">memo</text>
+  <text x="356" y="428" class="lbl">name</text>
+
+  
+</svg>
+<div id="dot"></div></div>
+  <div id="phone">
+    <div class="edge" style="transform:translateZ(-1.48px)"></div><div class="edge" style="transform:translateZ(-2.97px)"></div><div class="edge" style="transform:translateZ(-4.45px)"></div><div class="edge" style="transform:translateZ(-5.94px)"></div><div class="edge" style="transform:translateZ(-7.42px)"></div><div class="edge" style="transform:translateZ(-8.90px)"></div><div class="edge" style="transform:translateZ(-10.39px)"></div><div class="edge" style="transform:translateZ(-11.87px)"></div><div class="edge" style="transform:translateZ(-13.35px)"></div><div class="edge" style="transform:translateZ(-14.84px)"></div><div class="edge" style="transform:translateZ(-16.32px)"></div><div class="edge" style="transform:translateZ(-17.81px)"></div><div class="edge" style="transform:translateZ(-19.29px)"></div><div class="edge" style="transform:translateZ(-20.77px)"></div><div class="edge" style="transform:translateZ(-22.26px)"></div><div class="edge" style="transform:translateZ(-23.74px)"></div><div class="edge" style="transform:translateZ(-25.23px)"></div><div class="edge" style="transform:translateZ(-26.71px)"></div><div class="edge" style="transform:translateZ(-28.19px)"></div><div class="edge" style="transform:translateZ(-29.68px)"></div><div class="edge" style="transform:translateZ(-31.16px)"></div><div class="edge" style="transform:translateZ(-32.65px)"></div><div class="edge" style="transform:translateZ(-34.13px)"></div><div class="edge" style="transform:translateZ(-35.61px)"></div><div class="edge" style="transform:translateZ(-37.10px)"></div><div class="edge" style="transform:translateZ(-38.58px)"></div><div class="edge" style="transform:translateZ(-40.06px)"></div><div class="edge" style="transform:translateZ(-41.55px)"></div><div class="edge" style="transform:translateZ(-43.03px)"></div><div class="edge" style="transform:translateZ(-44.52px)"></div><div class="btn" style="top:230px;height:110px"></div><div class="btn" style="top:370px;height:70px"></div>
+    <div class="body"><div class="screen" id="screen">
+      <img id="s01" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition/01_currency_list_kzt.png">
+      <img id="s02" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition/02_main_screen_tenge.png">
+      <img id="s03" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition/03_receive_zec_before.png">
+      <img id="s04" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition/04_receive_memo_label_dialog.png">
+      <img id="s05" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition/05_receive_payment_request_qr.png">
+      <img id="s06" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition/06_language_list_kazakh.png">
+      <img id="s08" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition/08_main_screen_kazakh_tenge.png">
+      <img id="s09" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition/09_receive_dialog_kazakh.png">
+      <img id="s10" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition/10_receive_request_kazakh.png">
+      <div class="dim" id="dim"></div>
+      <div class="hl" id="hl"></div>
+      <div class="scan" id="scan"></div>
+      <div class="shade" id="shade"></div><div class="bezel"></div><div class="punch"></div>
+      <div id="flash" style="position:absolute;inset:0;z-index:70;opacity:0;background:radial-gradient(ellipse at 50% 55%, #FFF3CF, #FFD36A 45%, #C9952F)"></div>
+    </div></div>
+    <div class="back"><div class="grain"></div><div class="sheen" id="sheen"></div><div class="cam"></div><svg viewBox="0 0 28 28"><g fill="none" stroke="#FFD36A"><circle cx="14" cy="14" r="12" stroke-width="2.4"/><path d="M4 14h20M14 4v20M6.5 6.5l15 15M21.5 6.5l-15 15" stroke-width="1.6"/><circle cx="14" cy="14" r="5" fill="#0b0b0c" stroke-width="2"/></g></svg></div>
+    <div class="glass" id="glass"></div>
+  </div>
+  <div class="lens" id="lens"></div>
+  <div id="phone2" style="position:absolute;left:50%;top:50%;width:440px;height:978px;margin:-489px 0 0 -220px;transform-style:preserve-3d;opacity:0">
+    <div class="edge" style="transform:translateZ(-1.48px)"></div><div class="edge" style="transform:translateZ(-2.97px)"></div><div class="edge" style="transform:translateZ(-4.45px)"></div><div class="edge" style="transform:translateZ(-5.94px)"></div><div class="edge" style="transform:translateZ(-7.42px)"></div><div class="edge" style="transform:translateZ(-8.90px)"></div><div class="edge" style="transform:translateZ(-10.39px)"></div><div class="edge" style="transform:translateZ(-11.87px)"></div><div class="edge" style="transform:translateZ(-13.35px)"></div><div class="edge" style="transform:translateZ(-14.84px)"></div><div class="edge" style="transform:translateZ(-16.32px)"></div><div class="edge" style="transform:translateZ(-17.81px)"></div><div class="edge" style="transform:translateZ(-19.29px)"></div><div class="edge" style="transform:translateZ(-20.77px)"></div><div class="edge" style="transform:translateZ(-22.26px)"></div><div class="edge" style="transform:translateZ(-23.74px)"></div><div class="edge" style="transform:translateZ(-25.23px)"></div><div class="edge" style="transform:translateZ(-26.71px)"></div><div class="edge" style="transform:translateZ(-28.19px)"></div><div class="edge" style="transform:translateZ(-29.68px)"></div><div class="edge" style="transform:translateZ(-31.16px)"></div><div class="edge" style="transform:translateZ(-32.65px)"></div><div class="edge" style="transform:translateZ(-34.13px)"></div><div class="edge" style="transform:translateZ(-35.61px)"></div><div class="edge" style="transform:translateZ(-37.10px)"></div><div class="edge" style="transform:translateZ(-38.58px)"></div><div class="edge" style="transform:translateZ(-40.06px)"></div><div class="edge" style="transform:translateZ(-41.55px)"></div><div class="edge" style="transform:translateZ(-43.03px)"></div><div class="edge" style="transform:translateZ(-44.52px)"></div><div class="btn" style="top:230px;height:110px"></div><div class="btn" style="top:370px;height:70px"></div>
+    <div class="body"><div class="screen"><img id="j1" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/video/journal/02_memo_journal.png"><img id="j2" src="file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/video/journal/03_journal_search_QMG4.png" style="opacity:0"><div class="hl" id="hl2"></div><div class="bezel"></div><div class="punch"></div></div></div>
+    <div class="glass" id="glass2"></div>
+  </div>
+</div>
+
+<div class="layer" id="ui"><div class="corner" style="left:40px;top:40px;border-left-width:1px;border-top-width:1px"></div><div class="corner" style="right:40px;top:40px;border-right-width:1px;border-top-width:1px"></div><div class="corner" style="left:40px;bottom:40px;border-left-width:1px;border-bottom-width:1px"></div><div class="corner" style="right:40px;bottom:40px;border-right-width:1px;border-bottom-width:1px"></div><div id="glint"></div><div id="lang"><span id="lEn">EN</span><svg width="40" height="14" viewBox="0 0 40 14"><path d="M0 7h36M30 1l7 6-7 6" fill="none" stroke="#FFD36A" stroke-width="1.6"/></svg><span id="lKk">ҚАЗ</span></div><div id="chap"><div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="#2A2A2E" stroke-width="2"/><circle id="cArc" cx="29" cy="29" r="26" fill="none" stroke="#FFD36A" stroke-width="2.4" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1"/></svg><div class="n" id="cNum">01</div></div><div class="meta"><div class="nm" id="cNm"></div><div class="dots" id="cDots"></div></div></div>
+<div id="end"><div id="site"><svg width="34" height="34" viewBox="0 0 28 28"><g fill="none" stroke="#FFD36A"><circle cx="14" cy="14" r="12" stroke-width="2.4"/><path d="M4 14h20M14 4v20M6.5 6.5l15 15M21.5 6.5l-15 15" stroke-width="1.6"/><circle cx="14" cy="14" r="5" fill="#000" stroke-width="2"/></g></svg><b>Ashyq Qor</b><span class="chipn">testnet</span><u>Audit</u><span style="color:#A9A9AE">Ask</span><span class="lg"><span class="on">Қаз</span><span>Рус</span><span>Eng</span></span></div>
+  <svg class="mark" viewBox="0 0 28 28"><g fill="none" stroke="#FFD36A" stroke-linecap="round"><circle class="mk-o" pathLength="1" cx="14" cy="14" r="12" stroke-width="2.4" transform="rotate(-90 14 14)"/><path class="mk-r" pathLength="1" d="M14 14 L24 14" stroke-width="1.6"/><path class="mk-r" pathLength="1" d="M14 14 L4 14" stroke-width="1.6"/><path class="mk-r" pathLength="1" d="M14 14 L14 4" stroke-width="1.6"/><path class="mk-r" pathLength="1" d="M14 14 L14 24" stroke-width="1.6"/><path class="mk-r" pathLength="1" d="M14 14 L21.5 21.5" stroke-width="1.6"/><path class="mk-r" pathLength="1" d="M14 14 L6.5 6.5" stroke-width="1.6"/><path class="mk-r" pathLength="1" d="M14 14 L21.5 6.5" stroke-width="1.6"/><path class="mk-r" pathLength="1" d="M14 14 L6.5 21.5" stroke-width="1.6"/><circle class="mk-i" cx="14" cy="14" r="5" fill="#000" stroke-width="2"/></g></svg>
+  <div class="t">Unstoppable Wallet · Kazakhstan edition</div>
+  <div class="s">One memo format, one name client, three wallets. With Ashyq Qor and Zingo.</div>
+</div></div>
+<div class="layer" id="cold" style="perspective:1600px;background:radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.2), #000 75%)">
+  <div id="mc" style="position:absolute;left:50%;top:50%;width:1120px;margin:-190px 0 0 -560px;padding:40px 52px 44px;border-radius:30px;background:linear-gradient(160deg,rgba(30,30,34,.92),rgba(10,10,11,.95));border:1px solid #2E2E33;box-shadow:0 60px 140px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);transform-style:preserve-3d">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="kicker" style="font-size:20px">Memo</div><div id="coldCount" style="font-family:ui-monospace,Menlo,monospace;font-size:22px;color:#8A8A8F"></div></div>
+    <div id="coldMemo" style="font-family:ui-monospace,Menlo,monospace;font-size:88px;letter-spacing:.01em;color:#EDEDEF;margin-top:26px;height:110px;white-space:nowrap"></div>
+    <div style="margin-top:26px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden"><div id="coldBar" style="height:100%;width:100%;background:#FFD36A;transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 10px #FFD36A"></div></div>
+    <div id="coldScan" style="position:absolute;top:0;bottom:0;width:180px;margin-left:-90px;background:linear-gradient(90deg,rgba(255,211,106,0),rgba(255,211,106,.35),rgba(255,211,106,0));mix-blend-mode:screen;opacity:0"></div>
+    <div id="mcSheen" style="position:absolute;inset:0;border-radius:30px;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.07) 48%,rgba(255,255,255,0) 60%);background-size:320% 100%;pointer-events:none"></div>
+  </div>
+  <div id="coldCap" style="position:absolute;left:0;right:0;top:calc(50% + 190px);text-align:center;font-size:24px;letter-spacing:.2em;color:#FFD36A;text-transform:uppercase">Sealed inside a shielded payment</div>
+</div>
+<div class="layer" id="vignette"></div>
+<svg class="layer" id="grain" width="1920" height="1080"><filter id="nf"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1920" height="1080" filter="url(#nf)"/></svg>
+<div class="tag" id="tag">Screens: Android emulator, debug build</div>
+<div class="layer" id="fade"></div>
+
+<script>
+const SHOTS = 'file:///Users/misabolak/Library/Application Support/Claude/scratch-workspaces/53b0401c-bd4a-42a6-b582-708c04cb6c8f/e12dd5a6-8c20-4702-be62-d4702e7eacfa/scratch-2026-12-18-a10b3b/challenges/unstoppable-kazakhstan/docs/kazakhstan-edition';
+const clamp = x => Math.min(Math.max(x, 0), 1);
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const expo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const quint = x => 1 - Math.pow(1 - x, 5);
+const inOut = x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2;
+const spring = x => x >= 1 ? 1 : 1 - Math.exp(-7 * x) * Math.cos(9 * x) * (1 - x * .0);
+const mix = (a, b, k) => a + (b - a) * k;
+const $ = id => document.getElementById(id);
+
+// Keyframed pose of the phone: [time, x, y, z, rotX, rotY, rotZ, scale]; segments ease in-out.
+// Keyframed pose of the phone: [time, x, y, z, rotX, rotY, rotZ, scale, easing into this key].
+const PHONE = [
+  [0, 560, 1300, -900, 70, -400, 20, .92],
+  [3.9, 560, 1300, -900, 70, -400, 20, .92],
+  [6.0, 430, 30, 0, 4, -22, 0, .92, 'back'],
+  [8.6, 460, 30, 0, 2, -14, 0, .92],
+  [9.6, 380, 0, 60, 0, -8, 0, .92],
+  [14.8, 420, 0, 60, 0, -4, 0, .92],
+  [16.2, 420, 0, 60, 0, -12, 0, .92],
+  [18.2, 20, -90, -260, 10, 196, -6, .92, 'cubic'],
+  [20.2, -380, 20, 60, 2, 376, 0, .92, 'back'],
+  [26.5, -400, 20, 60, 0, 370, 0, .92],
+  [29, -420, 20, 40, 0, 368, 0, .92],
+  [37.5, -440, 20, 40, 0, 364, 0, .92],
+  [38.7, 0, -110, -380, 14, 356, -12, .92, 'cubic'],
+  [40, 430, 10, 60, 0, 346, 2, .92, 'back'],
+  [53.5, 450, 10, 60, 0, 352, 0, .92],
+  [55.0, 0, 30, -160, 6, 360, 0, .86, 'cubic'],
+  [56.2, 0, 300, -900, 74, 360, 0, .62, 'in'],
+  [90, 0, 300, -900, 74, 360, 0, .62],
+];
+const EASE = {
+  io: inOut,
+  cubic: x => x < .5 ? 4 * x ** 3 : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c = 1.35; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); },
+  in: x => x * x * x,
+};
+function pose(t) {
+  let i = 0;
+  while (i < PHONE.length - 2 && t > PHONE[i + 1][0]) i++;
+  const a = PHONE[i], b = PHONE[i + 1];
+  const k = (EASE[b[8]] || inOut)(span(t, a[0], b[0]));
+  return a.slice(0, 8).map((v, j) => mix(v, b[j], k));
+}
+
+// Screen timeline: [image id, start]; each shot fades in over its predecessor, 'wipe' marks a scanline swap.
+const SCREENS = [['s03', 0], ['s01', 4.4], ['s02', 11.2, 'fade'], ['s03', 18.2, 'cut'], ['s04', 21.4, 'fade'], ['s05', 29.6, 'fade'], ['s06', 38.6, 'fade'], ['s02', 43.0, 'fade'], ['s08', 44.0, 'wipe'], ['s04', 47.0, 'fade'], ['s09', 48.0, 'wipe'], ['s05', 50.6, 'fade'], ['s10', 51.6, 'wipe']];
+const IMGS = ['s01', 's02', 's03', 's04', 's05', 's06', 's08', 's09', 's10'];
+function screens(t) {
+  const op = Object.fromEntries(IMGS.map(id => [id, 0]));
+  const clip = Object.fromEntries(IMGS.map(id => [id, 0]));
+  let scanY = -1;
+  for (let i = 0; i < SCREENS.length; i++) {
+    const [id, start, kind] = SCREENS[i];
+    if (t < start) break;
+    if (kind === 'wipe') {
+      const k = inOut(span(t, start, start + 1.1));
+      op[id] = 1; clip[id] = 1 - k; if (k > 0 && k < 1) scanY = k;
+    } else if (kind === 'fade') {
+      const k = quint(span(t, start, start + .5));
+      for (const o of IMGS) if (o !== id) op[o] *= 1 - k;
+      op[id] = Math.max(op[id], k); clip[id] = 0;
+    } else {
+      for (const o of IMGS) op[o] = 0;
+      op[id] = 1; clip[id] = 0;
+    }
+  }
+  for (const id of IMGS) {
+    const el = $(id);
+    el.style.opacity = op[id];
+    el.style.clipPath = `inset(0 0 ${clip[id] * 100}% 0)`;
+    let z = 0; SCREENS.forEach((e, n) => { if (e[0] === id && e[1] <= t) z = n + 1; }); el.style.zIndex = String(z);
+  }
+  $('scan').style.opacity = scanY >= 0 ? 1 : 0;
+  $('scan').style.top = `${(scanY >= 0 ? scanY : 0) * 100}%`;
+}
+
+// Highlights in screenshot pixels (1080 x 2400): [start, end, x, y, w, h].
+const HL = [[7.2, 10.8, 20, 1350, 1040, 170], [12.6, 16.4, 20, 360, 520, 200], [23.6, 28.6, 70, 740, 940, 180], [31.0, 37.2, 230, 420, 620, 620], [32.8, 37.2, 30, 1560, 1020, 250], [40.6, 42.6, 20, 1500, 1040, 160]];
+function highlight(t) {
+  const el = $('hl');
+  const cur = HL.filter(h => t >= h[0] - .2 && t <= h[1] + .4).pop();
+  if (!cur) { el.style.opacity = 0; $('dim').style.opacity = 0; return; }
+  const [a, b, x, y, w, h] = cur;
+  const k = Math.min(quint(span(t, a, a + .6)), 1 - quint(span(t, b, b + .4)));
+  const s = 440 - 26;
+  const sx = s / 1080, sy = (978 - 26) / 2400;
+  el.style.left = `${x * sx}px`; el.style.top = `${y * sy}px`;
+  el.style.width = `${w * sx}px`; el.style.height = `${h * sy}px`;
+  el.style.opacity = k;
+  el.style.transform = `scale(${mix(1.12, 1, expo(span(t, a, a + .7)))})`;
+  el.style.setProperty('--b', `${mix(0, 26, expo(span(t, a + .1, a + .9)))}px`);
+  $('dim').style.opacity = 0;
+}
+
+// Lens close-ups: [start, end, image, x, y, w, h, screenX, screenY, width].
+const LENS = [
+  [7.6, 10.8, '01_currency_list_kzt', 0, 1340, 1080, 190, 1060, 690, 700],
+  [12.9, 16.4, '02_main_screen_tenge', 0, 350, 560, 230, 980, 640, 560],
+  [24.0, 28.6, '04_receive_memo_label_dialog', 140, 735, 800, 180, 1000, 760, 700],
+];
+function lens(t, P) {
+  const el = $('lens');
+  const cur = LENS.find(l => t >= l[0] - .1 && t <= l[1] + .5);
+  if (!cur) { el.style.opacity = 0; return; }
+  const [a, b, img, x, y, w, h, X, Y, W] = cur;
+  const k = Math.min(1, 1 - quint(span(t, b, b + .45)));
+  const kin = spring(span(t, a, a + 1.2));
+  const scale = W / w, H = h * scale;
+  el.style.width = `${W}px`; el.style.height = `${H}px`;
+  el.style.left = `${X + P[1] * 0}px`; el.style.top = `${Y}px`;
+  el.dataset.l = `×${(scale * 1080 / 414).toFixed(1)}`;
+  el.style.backgroundImage = `url("${encodeURI(SHOTS + '/' + img + '.png')}")`;
+  el.style.backgroundSize = `${1080 * scale}px ${2400 * scale}px`;
+  el.style.backgroundPosition = `${-x * scale}px ${-y * scale}px`;
+  el.style.opacity = Math.min(quint(span(t, a, a + .35)), k);
+  el.style.transform = `translateZ(${mix(-300, 160, kin)}px) rotateY(${mix(-24, -6, kin)}deg) scale(${mix(.7, 1, kin)})`;
+}
+
+function lines(root, t, a, step = .09, d = .9) {
+  root.querySelectorAll('.l > span').forEach((el, i) => {
+    const k = expo(span(t, a + i * step, a + i * step + d));
+    el.style.transform = `translateY(${(1 - k) * 105}%)`;
+  });
+}
+function block(id, t, a, b) {
+  const el = $(id);
+  const on = t >= a - .05 && t <= b + .05;
+  el.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  lines(el, t, a + .25);
+  const out = quint(span(t, b - .6, b));
+  el.style.opacity = 1 - out;
+  el.style.transform = `translateY(${-30 * out}px)`;
+  el.style.filter = out > 0 ? `blur(${6 * out}px)` : 'none';
+  const k = el.querySelector('.kicker');
+  if (k) { const kk = expo(span(t, a, a + 1)); k.style.opacity = kk; k.style.letterSpacing = `${mix(.45, .16, kk)}em`; }
+  el.querySelectorAll('.rule').forEach(r => r.style.transform = `scaleX(${expo(span(t, a + .15, a + 1.1))})`);
+}
+
+const URI = [['zcash:', ''], ['u1aghwtvtac3l208…cm779h0', 'b'], ['?amount=', ''], ['0.05', 'g'], ['&memo=', ''], ['QVExfHRlc3R8SzdNMlFYOVA', 'g'], ['&label=', ''], ['Ashyq%20Qor%20fund', 'g']];
+const URI_LEN = URI.reduce((n, p) => n + p[0].length, 0);
+function uri(t) {
+  let n = Math.floor(URI_LEN * quint(span(t, 31.4, 34.4)));
+  const html = URI.map(([s, c]) => { const part = s.slice(0, Math.max(n, 0)); n -= s.length; return c ? `<span class="${c}">${part}</span>` : part; }).join('');
+  const caret = t > 31.2 && t < 35.4 && Math.floor(t * 3) % 2 ? '<span class="g">▍</span>' : '';
+  $('uri').innerHTML = html + caret + `<div class="small mono" style="margin-top:12px;opacity:${quint(span(t, 34.4, 35.2))}">memo = base64url("AQ1|test|K7M2QX9P"), 17 bytes</div>`;
+}
+
+let paths, rects, labels;
+const TRAIL = [], PULSE = [], RIM = [];
+function scheme(t) {
+  const el = $('scheme');
+  const on = t > 55.85 && t < 67.7;
+  el.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  if (!paths) {
+    paths = [...el.querySelectorAll('path.ln, path.dash')];
+    rects = [...el.querySelectorAll('rect.box, rect.zec')];
+    labels = [...el.querySelectorAll('text')];
+    paths.forEach(p => { const L = p.getTotalLength(); p.dataset.len = L; p.style.strokeDasharray = `${L} ${L}`; });
+  }
+  const kin = inOut(span(t, 55.9, 58.4)), kout = inOut(span(t, 66.6, 67.6));
+  el.style.opacity = 1 - kout;
+  el.style.transform = `translateY(${mix(120, 40, kin)}px) translateZ(${mix(-900, -60, kin) + 40 * span(t, 58.4, 66.6) - 600 * kout}px) rotateX(${mix(30, 0, kin)}deg)`;
+  const order = [rects[2], rects[0], rects[1], rects[3], rects[4]];
+  order.forEach((r, i) => { const k = expo(span(t, 56.4 + i * .3, 57.4 + i * .3)); r.style.opacity = k; });
+  labels.forEach((tx, i) => { tx.style.opacity = expo(span(t, 57.2 + i * .04, 58.2 + i * .04)); });
+  const draw = [[0, 59.0], [1, 59.4], [2, 61.6], [3, 64.0]];
+  draw.forEach(([i, a]) => { const p = paths[i]; if (!p) return; const L = +p.dataset.len; p.style.markerEnd = t >= a + 1.05 ? '' : 'none'; p.style.strokeDashoffset = `${L * (1 - inOut(span(t, a, a + 1.2)))}`; if (p.classList.contains('dash') && t > a + 1.2) p.style.strokeDasharray = '5 5'; else p.style.strokeDasharray = `${L} ${L}`; });
+  const svg = el.querySelector('svg');
+  if (!PULSE.length) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const defs = svg.querySelector('defs');
+    defs.insertAdjacentHTML('beforeend', '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>');
+    paths.forEach(pth => { const q = document.createElementNS(NS, 'path'); q.setAttribute('d', pth.getAttribute('d')); q.setAttribute('fill', 'none'); q.setAttribute('stroke', '#FFE49C'); q.setAttribute('stroke-width', '3.5'); q.setAttribute('stroke-linecap', 'round'); q.setAttribute('filter', 'url(#glow)'); q.style.opacity = 0; svg.appendChild(q); PULSE.push(q); });
+    rects.forEach(r => { const q = document.createElementNS(NS, 'rect'); ['x', 'y', 'width', 'height', 'rx'].forEach(k => q.setAttribute(k, r.getAttribute(k))); q.setAttribute('fill', 'none'); q.setAttribute('stroke', '#FFD36A'); q.setAttribute('stroke-width', '2.2'); q.setAttribute('pathLength', '1'); q.setAttribute('filter', 'url(#glow)'); q.style.opacity = 0; svg.appendChild(q); RIM.push(q); });
+  }
+  // Gold impulses run along the arrows; when one arrives, its glow runs round the card's frame.
+  const P = [[0, 60.4, 61.5], [1, 60.4, 61.5], [2, 62.3, 63.4], [3, 65.2, 66.4]];
+  P.forEach(([i, a, b]) => {
+    const q = PULSE[i], L = +paths[i].dataset.len, seg = 70;
+    const k = span(t, a, b);
+    q.style.opacity = k > 0 && k < 1 ? Math.min(1, k * 6, (1 - k) * 6) : 0;
+    q.setAttribute('stroke-dasharray', `${seg} ${L + seg}`);
+    q.setAttribute('stroke-dashoffset', `${seg - inOut(k) * (L + seg)}`);
+  });
+  const LIT = [[2, 61.5], [3, 63.4], [4, 66.4]];
+  RIM.forEach(r => r.style.opacity = 0);
+  LIT.forEach(([ri, a]) => {
+    const r = RIM[ri];
+    const k = span(t, a, a + .9);
+    if (t < a) return;
+    const flash = 1 - span(t, a + .9, a + 2.2);
+    r.setAttribute('stroke-dasharray', `${inOut(k)} 1`);
+    r.setAttribute('stroke-dashoffset', `${.12 - .12 * k}`);
+    r.style.opacity = .5 + .5 * flash;
+    r.setAttribute('stroke-width', `${2 + 1.5 * flash}`);
+  });
+}
+
+function counter(id, to, t, a, d = 1.6) { $(id).textContent = Math.round(to * quint(span(t, a, a + d))).toLocaleString('en-US'); }
+
+function markAt(t, a) {
+  const m = $('end').querySelector('.mark');
+  m.style.transform = `scale(${mix(.9, 1, expo(span(t, a, a + 1.6)))})`;
+  m.style.filter = `drop-shadow(0 0 ${mix(0, 14, span(t, a + 1.2, a + 2.2))}px rgba(255,211,106,.45))`;
+  const o = m.querySelector('.mk-o'); o.style.strokeDasharray = '1 1'; o.style.strokeDashoffset = 1 - inOut(span(t, a, a + 1.1));
+  m.querySelectorAll('.mk-r').forEach(r => { r.style.strokeDasharray = '1 1'; r.style.strokeDashoffset = 1 - expo(span(t, a + .7, a + 1.5)); });
+  const i = m.querySelector('.mk-i'), k = expo(span(t, a + 1.2, a + 1.9));
+  i.setAttribute('r', String(5 * k)); i.style.opacity = k > 0 ? 1 : 0;
+}
+window.render = t => {
+  $('orb1').style.transform = `translate(${mix(200, -900, span(t, 0, 90)) + 100 * Math.sin(t / 9)}px, ${-560 + 60 * Math.cos(t / 11)}px)`;
+  $('orb2').style.transform = `translate(${mix(-600, 700, span(t, 0, 90))}px, ${300 + 60 * Math.sin(t / 7)}px)`;
+  $('floor').style.backgroundPosition = `${-t * 10}px ${t * 18}px`;
+  $('warp').style.transform = `translateX(${-t * 6}px)`;
+  $('turb').setAttribute('seed', String(Math.floor(t * 24) % 97));
+
+  const P = pose(t);
+  const breathe = Math.sin(t * 1.1) * 6;
+  const fr = Math.cos(P[5] * Math.PI / 180);
+  $('glass').style.opacity = fr > 0 ? 1 : 0;
+  const sr = Math.sin(P[5] * Math.PI / 180);
+  $('shade').style.opacity = Math.min(.55, Math.abs(sr) * .7);
+  $('shade').style.background = `linear-gradient(${sr > 0 ? 90 : 270}deg, #000, rgba(0,0,0,0) 75%)`;
+  $('phone').style.transform = `translate3d(${P[1]}px, ${P[2] + breathe}px, ${P[3]}px) rotateX(${P[4]}deg) rotateY(${P[5]}deg) rotateZ(${P[6]}deg) scale(${P[7]})`;
+  $('phone').style.opacity = 1 - span(t, 55.85, 56.2);
+  $('flash').style.opacity = .82 * inOut(span(t, 54.9, 55.9)) * (1 - span(t, 56.0, 56.2));
+  ringAt(t);
+  $('shadow').style.transform = `translate(${P[1]}px, ${455 + P[3] * .05}px) scale(${1 - P[4] / 120})`;
+  $('shadow').style.opacity = (1 - span(t, 55.4, 56.1)) * span(t, 3.6, 5.4);
+  $('glass').style.backgroundPosition = `${50 + (((P[5] % 360) + 540) % 360 - 180) * 2.2 + Math.sin(t * .35) * 18}% 0`;
+  $('sheen').style.backgroundPosition = `${50 - ((((P[5] - 180) % 360) + 540) % 360 - 180) * 1.6}% 0`;
+
+  screens(t);
+  highlight(t);
+  lens(t, P);
+  uri(t);
+  scheme(t);
+
+  block('t1', t, .4, 4.3);
+  block('t2b', t, 18.9, 21.0);
+  block('t2', t, 5.6, 17.0);
+  block('t3', t, 21.2, 29.4);
+  block('t4', t, 29.6, 38.6);
+  block('t5', t, 40.4, 54.4);
+  block('t6', t, 56.2, 70.7);
+  block('t6c', t, 67.6, 70.7);
+  journalAt(t);
+  block('t7', t, 70.8, 81.4);
+  block('t8', t, 81.8, 86.6);
+  chaptersAt(t);
+  fliesAt(t);
+  glintAt(t);
+  stripesAt(t);
+  const ke = inOut(span(t, 86.6, 88.0));
+  $('end').style.opacity = ke * (1 - span(t, 89.2, 90));
+  $('end').style.transform = `scale(${mix(.94, 1, ke)})`;
+  knotAt(t);
+  $('site').style.opacity = quint(span(t, 87.60000000000001, 88.5));
+  $('site').style.transform = `translateX(-50%) translateY(${mix(-16, 0, expo(span(t, 87.60000000000001, 88.7)))}px)`;
+  markAt(t, 86.7);
+  const W = [[44.0, 45.1], [48.0, 49.1], [51.6, 52.7]];
+  const lw = W.find(([a, b]) => t >= a - .5 && t <= b + .9);
+  $('lang').style.opacity = lw ? Math.min(quint(span(t, lw[0] - .5, lw[0])), 1 - quint(span(t, lw[1] + .4, lw[1] + .9))) : 0;
+  const lon = lw && t >= (lw[0] + lw[1]) / 2;
+  $('lEn').className = lon ? '' : 'on'; $('lKk').className = lon ? 'on' : '';
+  counter('n1', 907, t, 71.8); counter('n2', 0, t, 72.1); counter('n3', 10, t, 72.4);
+  $('tag').style.opacity = Math.min(span(t, 6, 7), 1 - span(t, 53.6, 54.4));
+  $('fade').style.opacity = Math.max(1 - span(t, 0, .5), span(t, 89, 90));
+};
+const CH = [[5.6, 17.4], [17.4, 29.6], [29.6, 39.4], [39.4, 55.6], [55.6, 71.2], [71.2, 81.4]];
+const NAMES = ['Tenge', 'Request', 'ZIP-321', 'Қазақша', 'Auditor', 'Checked'];
+function chaptersAt(t) {
+  const el = $('chap');
+  el.style.opacity = Math.min(quint(span(t, CH[0][0] - .2, CH[0][0] + .8)), 1 - quint(span(t, CH[CH.length - 1][1] - .4, CH[CH.length - 1][1] + .4)));
+  if (!el.dataset.ok) { CH.forEach(() => $('cDots').appendChild(document.createElement('i'))); el.dataset.ok = 1; }
+  let i = CH.findIndex(([a, b]) => t < b); if (i < 0) i = CH.length - 1;
+  const [a, b] = CH[i];
+  const roll = expo(span(t, a, a + .8));
+  $('cNum').textContent = String(i + 1).padStart(2, '0');
+  $('cNum').style.transform = `translateY(${(1 - roll) * 10}px)`; $('cNum').style.opacity = mix(.2, 1, roll);
+  $('cNm').textContent = NAMES[i];
+  $('cNm').style.opacity = mix(.2, 1, roll); $('cNm').style.letterSpacing = `${mix(.4, .22, roll)}em`;
+  $('cArc').setAttribute('stroke-dasharray', `${clamp((t - a) / (b - a))} 1`);
+  [...$('cDots').children].forEach((d, j) => d.className = j < i ? 'past' : j === i ? 'now' : '');
+}
+function knotAt(t) {
+  const k = $('knot');
+  const show = Math.max(Math.min(quint(span(t, 0, 1.6)), 1 - quint(span(t, 3.6, 5.0))), Math.min(quint(span(t, 86.4, 88.2)), 1 - span(t, 89.2, 90)));
+  k.style.opacity = show * (t > 80 ? .38 : .85);
+  const late = t > 80;
+  k.style.transform = late
+    ? `translate(-380px, 20px) scale(${mix(1.0, 1.08, span(t, 86.4, 90))}) rotate(${mix(-6, 0, span(t, 86.4, 90))}deg)`
+    : `scale(${mix(1.12, 1.0, span(t, 0, 5))}) rotate(${mix(4, -2, span(t, 0, 5))}deg) translateX(${mix(60, 0, span(t, 0, 5))}px)`;
+}
+function glyphAt(t) {
+  const g = $('glyph');
+  let ch = '', o = 0, x = 0;
+  if (t > 5.4 && t < 17.4) { ch = '₸'; o = Math.min(quint(span(t, 5.6, 7)), 1 - quint(span(t, 16.4, 17.4))); x = mix(80, -40, span(t, 5.6, 17.4)); }
+  else if (t > 40 && t < 55) { ch = 'Қ'; o = Math.min(quint(span(t, 40.4, 41.8)), 1 - quint(span(t, 53.6, 54.8))); x = mix(-80, 40, span(t, 40.4, 55)) - 600; }
+  g.textContent = ch; g.style.opacity = o; g.style.transform = `translateX(${x}px)`;
+}
+const FLIES = [];
+(() => {
+  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const host = $('flies');
+  for (let i = 0; i < 30; i++) {
+    const d = document.createElement('div'); d.className = 'fly'; host.appendChild(d);
+    FLIES.push({ d, x: r() * 1920, y: 120 + r() * 860, z: r(), ph: r() * 6.28, sp: .3 + r() * .7 });
+  }
+  const cv = $('stripes'), g = cv.getContext('2d');
+  const tones = ['#FFD36A', '#C9A24A', '#E6BC5A', '#A8863C', '#F2C860'];
+  const w = 1600 / 907;
+  for (let i = 0; i < 907; i++) { g.fillStyle = tones[Math.floor(r() * 5)]; g.fillRect(i * w, 0, w + .6, 64); }
+})();
+function fliesAt(t) {
+  for (const f of FLIES) {
+    const size = 2 + f.z * 7;
+    const x = (f.x + t * (8 + 26 * f.z) * f.sp) % 2000 - 40;
+    const y = f.y + Math.sin(t * .4 * f.sp + f.ph) * 30 * (0.4 + f.z);
+    const tw = .35 + .65 * Math.pow(Math.max(0, Math.sin(t * 1.3 * f.sp + f.ph * 3)), 2);
+    f.d.style.width = f.d.style.height = `${size * 3}px`;
+    f.d.style.transform = `translate(${x}px, ${y}px)`;
+    f.d.style.opacity = (0.12 + .38 * f.z) * tw;
+    f.d.style.filter = f.z < .35 ? `blur(${(0.35 - f.z) * 8}px)` : 'none';
+  }
+}
+function glintAt(t) { $('glint').style.opacity = 0; return;
+  const g = $('glint');
+  const i = CH.findIndex(([a]) => t >= a - .1 && t < a + .9);
+  if (i < 0) { g.style.opacity = 0; return; }
+  const k = inOut(span(t, CH[i][0] - .1, CH[i][0] + .8));
+  const x0 = i === 0 ? 160 : 160 + (i - 1 + .5) * (1600 / 6), x1 = 160 + (i + .5) * (1600 / 6);
+  g.style.left = `${mix(x0, x1, k)}px`;
+  g.style.opacity = Math.sin(k * Math.PI);
+}
+function stripesAt(t) {
+  const c = $('stripes');
+  c.style.clipPath = `inset(0 ${100 * (1 - quint(span(t, 71.8, 73.8)))}% 0 0)`;
+}
+function journalAt(t) {
+  const p = $('phone2');
+  const k = expo(span(t, 67.3, 68.6)), o = inOut(span(t, 70.0, 70.8));
+  p.style.display = t > 67.2 && t < 70.9 ? 'block' : 'none';
+  p.style.opacity = clamp(span(t, 67.3, 67.8)) * (1 - o);
+  p.style.transform = `translate3d(${mix(-120, -260, k)}px, ${mix(360, 110, k) + Math.sin(t * 1.1) * 4}px, ${mix(-700, 0, k) - 400 * o}px) rotateX(${mix(30, 0, k)}deg) rotateY(${mix(-24, 10, k) - 6 * span(t, 68.3, 70.3)}deg) scale(.58)`;
+  $('glass2').style.backgroundPosition = `${mix(140, -40, span(t, 67, 70.5))}% 0`;
+  const sw = inOut(span(t, 69.0, 69.5));
+  $('j2').style.opacity = sw;
+  $('t6d').style.opacity = quint(span(t, 69.1, 69.7));
+  const h = $('hl2'), sx = (440 - 26) / 1080, sy = (978 - 26) / 2400;
+  const hk = Math.min(quint(span(t, 68.0, 68.6)), 1 - quint(span(t, 68.8, 69.1)));
+  h.style.left = `${20 * sx}px`; h.style.top = `${300 * sy}px`; h.style.width = `${1040 * sx}px`; h.style.height = `${150 * sy}px`;
+  h.style.opacity = hk; h.style.setProperty('--b', `${26 * expo(span(t, 68.0, 68.8))}px`);
+}
+function ringAt(t) {
+  const r = $('ring'), k = span(t, 55.85, 57.0);
+  r.style.opacity = k > 0 && k < 1 ? (1 - k) * 1.1 : 0;
+  r.style.transform = `translateY(150px) rotateX(70deg) scale(${mix(.2, 2.6, expo(k))})`;
+  r.style.borderWidth = `${mix(6, 1, k)}px`;
+}
+const COLD = 3.5, MEMO = 'AQ1|test|K7M2QX9P';
+function coldAt(t) {
+  const c = $('cold');
+  if (t >= COLD) { c.style.display = 'none'; return; }
+  c.style.display = 'block';
+  const n = Math.round(MEMO.length * quint(span(t, .3, 1.7)));
+  const enc = span(t, 1.85, 2.55);
+  const hex = 'a9f3c07e15b2d48e6';
+  const sx = enc * (MEMO.length + 2);
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    if (i < sx - 1) html += `<span style="color:#8A8A8F">${hex[(i * 7 + Math.floor(t * 30)) % hex.length]}</span>`;
+    else html += i < 3 ? `<span style="color:#FFD36A">${MEMO[i]}</span>` : MEMO[i];
+  }
+  const caret = Math.floor(t * 3) % 2 && t < 1.85 ? '<span style="color:#FFD36A">▍</span>' : '';
+  $('coldMemo').innerHTML = html + caret;
+  $('coldCount').textContent = `${n} / 512 bytes`;
+  $('coldBar').style.transform = `scaleX(${n / 512 * 6})`;
+  $('coldScan').style.opacity = enc > 0 && enc < 1 ? 1 : 0;
+  $('coldScan').style.left = `${enc * 100}%`;
+  $('coldCap').style.opacity = quint(span(t, 2.1, 2.6)) * (1 - span(t, 2.9, 3.3));
+  $('coldCap').style.letterSpacing = `${mix(.4, .2, expo(span(t, 2.1, 2.9)))}em`;
+  const inn = spring(span(t, 0, 1.0)), out = Math.pow(span(t, 2.75, COLD), 2.2);
+  $('mc').style.opacity = clamp(span(t, 0, .25)) * (1 - span(t, 3.1, COLD));
+  $('mc').style.transform = `translate3d(0, ${mix(80, 0, inn) + 320 * out}px, ${mix(-420, 0, inn) - 1500 * out}px) rotateX(${mix(24, 4, inn) + 62 * out}deg) rotateY(${mix(-14, 0, inn) + Math.sin(t * .8) * 2}deg)`;
+  $('mcSheen').style.backgroundPosition = `${mix(140, -40, span(t, .2, 3))}% 0`;
+  c.style.opacity = 1 - span(t, 3.2, COLD);
+}
+const mainRender = window.render;
+window.render = t => { mainRender(Math.max(t - COLD, 0)); coldAt(t); if (t < COLD) $('fade').style.opacity = Math.max(1 - span(t, 0, .3), 0); };
+window.DURATION = 90 + COLD;
+render(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[
+ "A customer pays a shop in Kazakhstan with Zcash.",
+ "The shop needs three things. A price in tenge. Proof that this order was paid. And nobody at the till who can move the money.",
+ "This is Unstoppable Wallet, Kazakhstan edition. A Zcash cashier for shops.",
+ "The cashier types a price in tenge. The app turns it into ZEC and issues an order with its own number.",
+ "One ZIP-321 link. One QR code. It carries the amount, and a memo that names the shop and the order.",
+ "The customer scans it in a Zcash wallet. The amount and the memo are already filled in.",
+ "The cashier matches each payment by its memo, not by its amount. Two orders of the same amount never mix.",
+ "Underpaid, overpaid, late, or still in the mempool: each case gets its own status. Only a mined payment is Paid.",
+ "The cashier runs on a viewing key. It sees the payments. It cannot spend a single zatoshi.",
+ "When an order is paid, the phone says the amount in tenge. Nothing else. Never an address, never a note.",
+ "The whole cashier also works in Kazakh. Here is a real testnet payment, from invoice to Paid.",
+ "At the end of the day, a Z-report: orders, ZEC and tenge, transaction IDs, and the file's SHA-256.",
+ "Now the proof. 1,819 unit tests pass in one full run. 537 of them test the cashier.",
+ "Sixteen tricky questions, from a double payment to a lying server, each tied to its tests. One script runs them.",
+ "Today, an audit of our own tests found two real bugs, both fixed. One: a ZIP-321 link in capitals, with a memo for a transparent address, was accepted.",
+ "And six real orders, paid live on testnet: seven to twelve, each matched by its memo.",
+ "Privacy stays where it belongs. No memo text reaches the Z-report. The viewing key cannot spend. The voice never says an address.",
+ "Unstoppable Wallet, Kazakhstan edition. Zcash at the counter, in tenge, and in Kazakh."
+]

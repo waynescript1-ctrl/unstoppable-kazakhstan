@@ -1,0 +1,187 @@
+{
+ "video": "unstoppable",
+ "duration": 179.1,
+ "fps": 30,
+ "words_per_second": 2.3,
+ "note": "start = shot start; voice_at = when its narration line should begin",
+ "shots": [
+  {
+   "shot": 1,
+   "id": "cold",
+   "start": 0,
+   "voice_at": 0.75,
+   "dur": 5.31,
+   "words": 9,
+   "text": "A customer pays a shop in Kazakhstan with Zcash."
+  },
+  {
+   "shot": 2,
+   "id": "problem",
+   "chapter": "Problem",
+   "start": 5.31,
+   "voice_at": 6.66,
+   "dur": 12.87,
+   "words": 25,
+   "text": "The shop needs three things. A price in tenge. Proof that this order was paid. And nobody at the till who can move the money."
+  },
+  {
+   "shot": 3,
+   "id": "solution",
+   "chapter": "Solution",
+   "start": 18.18,
+   "voice_at": 19.53,
+   "dur": 11.1,
+   "words": 11,
+   "text": "This is Unstoppable Wallet, Kazakhstan edition. A Zcash cashier for shops."
+  },
+  {
+   "shot": 4,
+   "id": "invoice",
+   "chapter": "How it works",
+   "start": 29.28,
+   "voice_at": 30.63,
+   "dur": 11.13,
+   "words": 21,
+   "text": "The cashier types a price in tenge. The app turns it into ZEC and issues an order with its own number."
+  },
+  {
+   "shot": 5,
+   "id": "qr",
+   "chapter": "How it works",
+   "start": 40.41,
+   "voice_at": 40.66,
+   "dur": 9.6,
+   "words": 20,
+   "text": "One ZIP-321 link. One QR code. It carries the amount, and a memo that names the shop and the order."
+  },
+  {
+   "shot": 6,
+   "id": "pay",
+   "chapter": "How it works",
+   "start": 50.01,
+   "voice_at": 50.26,
+   "dur": 9.5,
+   "words": 17,
+   "text": "The customer scans it in a Zcash wallet. The amount and the memo are already filled in."
+  },
+  {
+   "shot": 7,
+   "id": "match",
+   "chapter": "How it works",
+   "start": 59.51,
+   "voice_at": 59.76,
+   "dur": 9.6,
+   "words": 20,
+   "text": "The cashier matches each payment by its memo, not by its amount. Two orders of the same amount never mix."
+  },
+  {
+   "shot": 8,
+   "id": "status",
+   "chapter": "How it works",
+   "start": 69.1,
+   "voice_at": 69.35,
+   "dur": 9.6,
+   "words": 20,
+   "text": "Underpaid, overpaid, late, or still in the mempool: each case gets its own status. Only a mined payment is Paid."
+  },
+  {
+   "shot": 9,
+   "id": "vkey",
+   "chapter": "How it works",
+   "start": 78.7,
+   "voice_at": 78.95,
+   "dur": 8.29,
+   "words": 17,
+   "text": "The cashier runs on a viewing key. It sees the payments. It cannot spend a single zatoshi."
+  },
+  {
+   "shot": 10,
+   "id": "voice",
+   "chapter": "How it works",
+   "start": 86.99,
+   "voice_at": 87.24,
+   "dur": 9.6,
+   "words": 20,
+   "text": "When an order is paid, the phone says the amount in tenge. Nothing else. Never an address, never a note."
+  },
+  {
+   "shot": 11,
+   "id": "kazakh",
+   "chapter": "How it works",
+   "start": 96.59,
+   "voice_at": 96.84,
+   "dur": 11,
+   "words": 17,
+   "text": "The whole cashier also works in Kazakh. Here is a real testnet payment, from invoice to Paid."
+  },
+  {
+   "shot": 12,
+   "id": "zreport",
+   "chapter": "How it works",
+   "start": 107.59,
+   "voice_at": 107.84,
+   "dur": 8.73,
+   "words": 18,
+   "text": "At the end of the day, a Z-report: orders, ZEC and tenge, transaction IDs, and the file's SHA-256."
+  },
+  {
+   "shot": 13,
+   "id": "tests",
+   "chapter": "Proof",
+   "start": 116.31,
+   "voice_at": 117.66,
+   "dur": 10.7,
+   "words": 17,
+   "text": "Now the proof. 1,819 unit tests pass in one full run. 537 of them test the cashier."
+  },
+  {
+   "shot": 14,
+   "id": "scen",
+   "chapter": "Proof",
+   "start": 127.01,
+   "voice_at": 127.26,
+   "dur": 9.6,
+   "words": 20,
+   "text": "Sixteen tricky questions, from a double payment to a lying server, each tied to its tests. One script runs them."
+  },
+  {
+   "shot": 15,
+   "id": "bugs",
+   "chapter": "Proof",
+   "start": 136.6,
+   "voice_at": 136.85,
+   "dur": 13.07,
+   "words": 28,
+   "text": "Today, an audit of our own tests found two real bugs, both fixed. One: a ZIP-321 link in capitals, with a memo for a transparent address, was accepted."
+  },
+  {
+   "shot": 16,
+   "id": "live",
+   "chapter": "Proof",
+   "start": 149.68,
+   "voice_at": 149.93,
+   "dur": 8.5,
+   "words": 16,
+   "text": "And six real orders, paid live on testnet: seven to twelve, each matched by its memo."
+  },
+  {
+   "shot": 17,
+   "id": "privacy",
+   "chapter": "Privacy",
+   "start": 158.18,
+   "voice_at": 159.53,
+   "dur": 11.57,
+   "words": 22,
+   "text": "Privacy stays where it belongs. No memo text reaches the Z-report. The viewing key cannot spend. The voice never says an address."
+  },
+  {
+   "shot": 18,
+   "id": "end",
+   "start": 169.74,
+   "voice_at": 169.99,
+   "dur": 9.35,
+   "words": 13,
+   "text": "Unstoppable Wallet, Kazakhstan edition. Zcash at the counter, in tenge, and in Kazakh."
+  }
+ ]
+}

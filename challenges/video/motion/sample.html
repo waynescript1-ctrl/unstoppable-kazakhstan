@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Golos Text"; src: url(golos-text.woff2) format("woff2"); font-weight: 400 900; }
+@font-face { font-family: "Literata"; src: url(literata.woff2) format("woff2"); font-weight: 200 900; }
+:root { --paper:#000; --card:#0B0B0C; --ink:#EDEDEF; --ink-2:#A9A9AE; --ink-3:#8A8A8F; --line:#26262A; --gold:#FFD36A; --red:#FF5A46; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Golos Text", sans-serif; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.glow { position: absolute; width: 1400px; height: 1400px; border-radius: 50%; background: radial-gradient(circle, rgba(255,211,106,.16), rgba(255,211,106,0) 60%); left: 900px; top: -300px; }
+.kicker { font-size: 26px; font-weight: 700; letter-spacing: .14em; color: var(--gold); text-transform: uppercase; }
+h1 { font-size: 104px; line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; }
+h2 { font-size: 72px; line-height: 1.05; letter-spacing: -0.025em; font-weight: 600; }
+p { font-size: 34px; line-height: 1.45; color: var(--ink-2); }
+code { font-family: Menlo, monospace; font-size: 30px; color: var(--ink); background: #141416; border: 1px solid var(--line); padding: 4px 12px; border-radius: 8px; }
+.stage { position: absolute; inset: 0; perspective: 1800px; }
+.phone { position: absolute; width: 430px; height: 956px; border-radius: 58px; background: #0B0B0C; border: 2px solid #3A3A3F; padding: 14px; box-shadow: 0 60px 120px rgba(0,0,0,.8), 0 0 0 10px #141416, 0 0 120px rgba(255,211,106,.12); transform-style: preserve-3d; }
+.phone img { width: 100%; height: 100%; border-radius: 44px; display: block; object-fit: cover; }
+.copy { position: absolute; left: 160px; width: 860px; }
+.rule { height: 3px; background: var(--gold); width: 0; margin: 28px 0 32px; }
+.abai { font-family: "Literata", serif; font-style: italic; font-size: 52px; line-height: 1.3; color: var(--ink); }
+.abai-en { font-family: "Literata", serif; font-style: italic; font-size: 30px; color: var(--ink-2); margin-top: 24px; }
+.knot { position: absolute; left: 160px; top: 140px; width: 64px; height: 64px; }
+</style>
+</head>
+<body>
+<section class="scene" id="s1">
+  <div class="glow" id="g1"></div>
+  <div class="copy" style="top:330px;width:1500px">
+    <div class="kicker" id="s1k">Unstoppable Wallet · Kazakhstan edition</div>
+    <div class="rule" id="s1r"></div>
+    <h1 id="s1h">A Zcash wallet for a shop<br>or a fund in Pavlodar</h1>
+  </div>
+</section>
+
+<section class="scene" id="s2">
+  <div class="glow" style="left:-200px;top:100px"></div>
+  <div class="copy" style="top:300px" id="s2c">
+    <div class="kicker">Tenge</div>
+    <div class="rule" style="width:120px"></div>
+    <h2>Prices in ₸</h2>
+    <p style="margin-top:28px">KZT is a base currency. When the rate server has no KZT, the wallet uses the National Bank of Kazakhstan USD rate.</p>
+  </div>
+  <div class="stage"><div class="phone" id="p2" style="left:1240px;top:62px"><img src="../../unstoppable-kazakhstan/docs/kazakhstan-edition/02_main_screen_tenge.png"></div></div>
+</section>
+
+<section class="scene" id="s3">
+  <div class="copy" style="top:280px" id="s3c">
+    <div class="kicker">ZIP-321 payment request</div>
+    <div class="rule" style="width:120px"></div>
+    <h2>Amount, memo, label.<br>One QR.</h2>
+    <p style="margin-top:28px">The shop puts the order number in the memo.<br>A fund puts its donor code:</p>
+    <p style="margin-top:12px"><code>AQ1|campaign|CODE</code></p>
+  </div>
+  <div class="stage">
+    <div class="phone" id="p3a" style="left:960px;top:62px"><img src="../../unstoppable-kazakhstan/docs/kazakhstan-edition/04_receive_memo_label_dialog.png"></div>
+    <div class="phone" id="p3b" style="left:1290px;top:62px"><img src="../../unstoppable-kazakhstan/docs/kazakhstan-edition/05_receive_payment_request_qr.png"></div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <div class="copy" style="top:380px;width:1600px">
+    <div class="abai" id="s4a">«Адамшылықтың алды — махаббат, ғадаләт, сезім.»</div>
+    <div class="abai-en" id="s4b">The foremost of humanity is love, justice, feeling. Abai, Word 45 (translation ours)</div>
+  </div>
+</section>
+
+<script>
+const ease = x => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
+const inOut = x => { x = Math.min(Math.max(x, 0), 1); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2; };
+const span = (t, a, b) => (t - a) / (b - a);
+const $ = id => document.getElementById(id);
+const fade = (t, start, end, d = .6) => Math.min(ease(span(t, start, start + d)), 1 - ease(span(t, end - d, end)));
+
+window.render = t => {
+  $('s1').style.opacity = fade(t, 0, 4);
+  $('s1k').style.transform = `translateY(${30 * (1 - ease(span(t, .2, 1.2)))}px)`;
+  $('s1k').style.opacity = ease(span(t, .2, 1.2));
+  $('s1r').style.width = `${220 * ease(span(t, .6, 1.8))}px`;
+  $('s1h').style.opacity = ease(span(t, .8, 2));
+  $('s1h').style.transform = `translateY(${50 * (1 - ease(span(t, .8, 2)))}px)`;
+  $('g1').style.transform = `translate(${-80 * span(t, 0, 4)}px, ${40 * span(t, 0, 4)}px)`;
+  $('s1').style.transform = `scale(${1 + .04 * ease(span(t, 3.4, 4))})`;
+
+  $('s2').style.opacity = fade(t, 3.6, 8.2);
+  const e2 = inOut(span(t, 3.6, 5));
+  $('p2').style.transform = `translateX(${300 * (1 - e2)}px) rotateY(${-38 + 22 * e2 + 6 * span(t, 5, 8.2)}deg) rotateX(${6 - 4 * e2}deg)`;
+  $('s2c').style.transform = `translateX(${-60 * (1 - ease(span(t, 4, 5.2)))}px)`;
+
+  $('s3').style.opacity = fade(t, 7.8, 13);
+  const e3 = inOut(span(t, 7.8, 9.2)), e4 = inOut(span(t, 9.6, 11));
+  $('p3a').style.transform = `translateZ(${-200 + 120 * e3}px) rotateY(${-30 + 10 * e3}deg) translateX(${200 * (1 - e3)}px)`;
+  $('p3b').style.transform = `translateZ(${-400 + 400 * e4}px) rotateY(${-40 + 30 * e4}deg) translateX(${300 * (1 - e4)}px)`;
+  $('p3b').style.opacity = ease(span(t, 9.6, 10.4));
+  $('s3c').style.transform = `translateY(${40 * (1 - ease(span(t, 8, 9.2)))}px)`;
+
+  $('s4').style.opacity = fade(t, 12.6, 17, .8);
+  $('s4a').style.opacity = ease(span(t, 13, 14.4));
+  $('s4a').style.filter = `blur(${8 * (1 - ease(span(t, 13, 14.4)))}px)`;
+  $('s4b').style.opacity = ease(span(t, 14, 15.2));
+};
+window.DURATION = 17;
+render(0);
+</script>
+</body>
+</html>
