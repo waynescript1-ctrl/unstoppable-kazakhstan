@@ -36,8 +36,7 @@ object CashierBlocks {
      * its QR: the same count as its row ([progress]), and null for anything that is not a waiting
      * invoice with blocks left, or while the tip is unknown.
      */
-    // stub: the rule comes with the next commit
-    fun holding(state: OrderState, tipHeight: Long?): Progress.Left? = if (tipHeight == 0L) Progress.Left(0, 0) else null
+    fun holding(state: OrderState, tipHeight: Long?): Progress.Left? = progress(state, tipHeight) as? Progress.Left
 
     private fun confirmed(state: OrderState, tip: Long): Progress? {
         val block = state.payments.mapNotNull { it.minedHeight }.maxOrNull() ?: return null
