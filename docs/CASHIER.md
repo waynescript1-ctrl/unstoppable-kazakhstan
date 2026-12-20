@@ -611,6 +611,14 @@ screen says to check the date (`CashierLedgerTest.aClockThatJumpedFarAheadDropsN
 already there, so an earlier one is never replaced) and a new ledger starts; the cashier screen
 then says in red that the saved orders could not be read, that their file was kept, and that
 numbering starts again from 1. If the file cannot be moved aside, nothing is saved over it.
+A file is read exactly or not at all: one cut short anywhere, a number with a fraction or past
+its type (never cut or wrapped into another order number), a list where a value belongs, or two
+different orders with one number or one code (which is real cannot be told, so neither is
+dropped) is not read and is kept aside as above. The same order written twice is read once; a
+gap in the order numbers is read as it is and the counter goes past it; an order issued in the
+future is kept and on the book while open; one whose issue time no clock can show (before 1970
+or after 9999) is dropped like any order that could not have been issued
+(`CashierLedgerLoadTest`).
 The memo journal's monthly report of the same wallet reads this file only to value its incoming
 transactions at the rates of issue (`CashierLedgerStore.peek`); it moves, renames and writes
 nothing (`CashierLedgerStoreTest.theMonthReportReadingAMissingOrDamagedBookChangesNoFile`).
