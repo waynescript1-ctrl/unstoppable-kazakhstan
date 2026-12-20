@@ -24,6 +24,23 @@ class CashierTotalsTest {
     }
 
     @Test
+    fun theVoiceIsOnAndTheQuietSignalOffUntilTheCashierSwitchesThem() {
+        val prefs = MemoryPreferences()
+        val settings = CashierVoicePrefs(prefs)
+        assertTrue(settings.isOn("dukeni-almaty"))
+        assertFalse(settings.isSignalOn("dukeni-almaty"))
+        // the quiet signal is a switch of its own: turning it on never turns the voice off
+        settings.setSignal("dukeni-almaty", true)
+        assertTrue(settings.isOn("dukeni-almaty"))
+        settings.set("dukeni-almaty", false)
+        assertTrue(settings.isSignalOn("dukeni-almaty"))
+        // per shop, and kept across a restart
+        assertTrue(settings.isOn("other-shop"))
+        assertFalse(CashierVoicePrefs(prefs).isOn("dukeni-almaty"))
+        assertEquals(setOf("announce:dukeni-almaty", "signal:dukeni-almaty"), prefs.all.keys)
+    }
+
+    @Test
     fun forgettingAShopRemovesItsHiddenTotalsWithItsOtherSwitches() {
         val prefs = MemoryPreferences()
         val settings = CashierVoicePrefs(prefs)
