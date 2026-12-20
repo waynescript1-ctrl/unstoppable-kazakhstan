@@ -47,6 +47,18 @@ class CashierA11yTest {
     }
 
     @Test
+    fun aRemainderPaidAfterAShortFirstPaymentIsReadAsPaidInParts() {
+        val inParts = CashierA11y.Words(
+            order = words.order, status = words.status, awaitingConfirmation = words.awaitingConfirmation,
+            unconfirmed = words.unconfirmed, late = words.late, paidTwice = words.paidTwice, received = words.received,
+            paidInParts = "paid in parts",
+        )
+        val half = { id: String -> OrderPayment(id, order.shop, order.code, BigDecimal("0.01"), true, 10) }
+        val state = CashierMatch.state(order, listOf(half("a"), half("b")), 0)
+        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Paid, paid in parts", CashierA11y.orderLabel(state, "5 000 ₸", "0.02 ZEC", "0.02 ZEC", inParts))
+    }
+
+    @Test
     fun theInvoiceLinkCarriesAmountMemoAndLabel() {
         val address = "u1testaddress"
         val uri = CashierInvoice.uri(address, order)!!
