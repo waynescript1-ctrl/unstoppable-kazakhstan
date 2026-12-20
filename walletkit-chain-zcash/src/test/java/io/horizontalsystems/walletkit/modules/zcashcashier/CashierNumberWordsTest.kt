@@ -39,6 +39,28 @@ class CashierNumberWordsTest {
         999_999_999L to "тоғыз жүз тоқсан тоғыз миллион тоғыз жүз тоқсан тоғыз мың тоғыз жүз тоқсан тоғыз",
     )
 
+    // every Kazakh digit and ten the vectors above leave out, and a hundred inside larger numbers
+    @Test
+    fun kazakhDigitsAndTens() = check(
+        Kk,
+        3L to "үш",
+        4L to "төрт",
+        6L to "алты",
+        7L to "жеті",
+        8L to "сегіз",
+        9L to "тоғыз",
+        30L to "отыз",
+        50L to "елу",
+        60L to "алпыс",
+        70L to "жетпіс",
+        80L to "сексен",
+        90L to "тоқсан",
+        115L to "жүз он бес",
+        300L to "үш жүз",
+        1001L to "бір мың бір",
+        100_001L to "жүз мың бір",
+    )
+
     @Test
     fun russian() = check(
         Ru,
