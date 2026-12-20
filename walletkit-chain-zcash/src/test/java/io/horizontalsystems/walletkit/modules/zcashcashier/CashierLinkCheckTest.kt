@@ -3,6 +3,7 @@ package io.horizontalsystems.walletkit.modules.zcashcashier
 import io.horizontalsystems.walletkit.core.utils.ZcashRequestUri
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
@@ -28,6 +29,18 @@ class CashierLinkCheckTest {
         assertTrue(CashierInvoice.verified(uri, ours, order))
         // pasted with spaces or a line break around it
         assertEquals(CashierLinkCheck.Result.Matches(42), CashierLinkCheck.check(" $uri\n", ours, orders))
+    }
+
+    @Test
+    fun anAddressCarryingLinkParametersGivesNoInvoiceLinkAndSaysSo() {
+        // an address that smuggles in another amount or a second recipient is built but never shown
+        for (address in listOf("$ours?amount=5", "$ours&address.1=$thief", " $ours", "$ours x")) {
+            val shown = CashierInvoice.shown(address, order)
+            assertNull(address, shown.uri)
+            assertTrue(address, shown.failed)
+        }
+        // the shop's own address: shown, nothing failed
+        assertEquals(CashierInvoice.Shown(CashierInvoice.uri(ours, order), failed = false), CashierInvoice.shown(ours, order))
     }
 
     @Test
