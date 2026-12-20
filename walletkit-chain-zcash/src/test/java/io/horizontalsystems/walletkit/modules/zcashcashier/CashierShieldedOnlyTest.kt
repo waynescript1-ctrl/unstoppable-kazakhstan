@@ -46,6 +46,15 @@ class CashierShieldedOnlyTest {
     }
 
     @Test
+    fun noInvoiceOrRemainderGoesToATexAddressWrittenInCapitals() {
+        TRANSPARENT.filter { it.startsWith("tex") }.map { it.uppercase() }.forEach { address ->
+            assertNull(address, CashierInvoice.uri(address, order))
+            assertNull(address, CashierRemainder.uri(address, short))
+            assertEquals(address, CashierInvoice.Shown(null, failed = false), CashierInvoice.shown(address, order))
+        }
+    }
+
+    @Test
     fun aSaplingOrUnifiedAddressGetsEachLink() {
         listOf(SAPLING, "u1testaddress").forEach { address ->
             assertNotNull(address, CashierInvoice.uri(address, order))
