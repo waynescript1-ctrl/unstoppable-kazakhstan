@@ -52,11 +52,11 @@ other features; a real pull request would need them split.
 
 ## Tests
 
-- 385 cashier tests in 70 classes (counted by `@Test`):
+- 386 cashier tests in 70 classes (counted by `@Test`):
   `./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests 'io.horizontalsystems.walletkit.modules.zcashcashier.*'`
 - Network surface, payment rules and privacy rules: `./gradlew :architecture-tests:test`
 - Tenge rate and pasted links: `./gradlew :walletkit:testDebugUnitTest --tests '*FallbackFiatRatesTest' --tests '*NationalBankRequestTest' --tests '*PastedPaymentLinkTest'`
-- Last full run of the fork: 1591 tests, all pass, at `11c1bc91b` (834 walletkit, 723
+- Last full run of the fork: 1592 tests, all pass, at `f6731502e` (834 walletkit, 724
   walletkit-chain-zcash, 34 architecture-tests).
 
 ## Screenshots
