@@ -530,8 +530,10 @@ viewing key sees (`CashierReconcile`):
 - *Payments without an order*: incoming payments of the day that pay no order of the book, as a
   count and a ZEC total; no address, memo or txid (the Z-report rows list them). When one
   transaction pays several orders by outputs of known value, what it brings in an output no order
-  memo names is counted here too, and the Z-report lists it as `no_order_memo`, so no part of a
-  transaction is lost (`CashierEndToEndHolesTest`).
+  memo names is counted here too, and the Z-report lists it as `no_order_memo`; so is another
+  shop's share of a transaction that also pays one of ours (`wrong_shop`). This line and the
+  Z-report's unmatched rows then agree, and no part of a transaction is lost
+  (`CashierEndToEndHolesTest`).
 - A payment is the day's when it was mined between local midnight and the next; an unmined one is
   left out until mined, and a transaction listed twice counts once.
 - A paid order with a payment the wallet no longer sees is a red line, *Paid orders whose payment
