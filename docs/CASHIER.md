@@ -720,6 +720,17 @@ memo's note carries (tests: `CashierAdversarialTest`).
 Nothing is sent
 anywhere: the Z-report leaves the phone only through the Android share sheet.
 
+Nothing the cashier writes or shows to another device depends on the phone's language: the
+ledger file, the invoice link, the Z-report CSV and its hash, the shift QR and the receipt's
+time keep a decimal point and Western digits, and memos and donor codes in capitals are read the
+same on a Turkish or Azerbaijani phone, where *I* and *i* do not pair (tests:
+`CashierLedgerTest.aLedgerSavedInOnePhoneLanguageIsReadTheSameInAnother`,
+`CashierLinkCheckTest.theInvoiceLinkIsTheSameWhateverThePhonesLanguage`,
+`CashierZReportTest.theReportIsTheSameFileWhateverThePhonesLanguage`,
+`CashierShiftHoursTest.theShiftQrIsTheSameTextWhateverThePhonesLanguage`,
+`CashierReceiptTest.theMinedTimeIsInWesternDigitsWhateverThePhonesLanguage`,
+`CashierMemoTextTest.onAPhoneInTurkishOrAzerbaijaniAMemoInCapitalsStillPaysItsOrder`).
+
 When the wallet is deleted (Manage Wallets), its ledger file, a temporary file left by a crash
 and every `.damaged` copy are deleted with the wallet's Zcash data, and so are the voice, quiet signal and *Hide totals* switches of
 its shop unless another wallet's ledger uses the same shop name
