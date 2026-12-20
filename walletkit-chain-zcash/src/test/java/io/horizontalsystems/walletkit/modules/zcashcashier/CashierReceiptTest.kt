@@ -111,7 +111,7 @@ class CashierReceiptTest {
         val later = payment(id = second).copy(timestamp = 1_766_131_500L + 7_200, minedHeight = 107L)
         val state = CashierMatch.state(order, listOf(later, payment()), 0, tipHeight = 107)
         assertTrue("Mined: 19.12.2025 10:05" in text(state)!!.lines())
-        val almaty = CashierReceipt.text(state, words, { "${it.toPlainString()} ₸" }, { "${it.toPlainString()} ZEC" }, ZoneId.of("Asia/Almaty"))!!
+        val almaty = CashierReceipt.text(state, words, { "${it.toPlainString()} ₸" }, { "${it.toPlainString()} ZEC" }, ZoneId.of("+05:00"))!!
         assertEquals(1, almaty.lines().count { it.startsWith("Mined: ") })
         assertTrue("Mined: 19.12.2025 15:05" in almaty.lines())
     }
