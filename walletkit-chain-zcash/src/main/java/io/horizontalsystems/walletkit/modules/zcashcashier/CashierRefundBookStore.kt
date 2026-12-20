@@ -18,12 +18,22 @@ class CashierRefundBookStore(filesDir: File, accountId: String) {
 
     fun load(): CashierRefundBook {
         val book = try {
-            if (file.exists()) CashierRefundBookJson.decode(file.readText()) else CashierRefundBook()
+            if (file.exists()) CashierRefundBookJson.decode(file.readText()) else fromTemporary() ?: CashierRefundBook()
         } catch (_: IOException) {
             null
         }
         damaged = book == null
         return book ?: CashierRefundBook()
+    }
+
+    // a save stopped between removing the old book and renaming the new one left it only in the
+    // temporary file: it is the book, or the refunds in it would be offered again
+    private fun fromTemporary(): CashierRefundBook? {
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        if (!tmp.exists()) return null
+        val book = CashierRefundBookJson.decode(tmp.readText()) ?: return null
+        tmp.renameTo(file)
+        return book
     }
 
     /** Writes [book] through a temporary file; false when it was not written (or the file in the way is unreadable). */
