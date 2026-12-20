@@ -6,6 +6,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.math.BigDecimal
 import java.net.HttpURLConnection
+import java.util.Locale
+import java.util.TimeZone
 
 /**
  * docs/THREAT_MODEL.md: what nationalbank.kz learns from the tenge rate request. The request
@@ -31,6 +33,23 @@ class NationalBankRequestTest {
         val evening = DEC_19_2026_NOON_UTC - 16 * HOUR - 30 * MINUTE
         assertEquals("fdate=19.12.2026", FallbackFiatRates.nationalBankUrl(evening).query)
         assertEquals("fdate=18.12.2026", FallbackFiatRates.nationalBankUrl(evening - HOUR).query)
+    }
+
+    @Test
+    fun theDateIsTheSameWhateverThePhonesLanguageAndTimeZone() {
+        // the bank reads dd.MM.yyyy in Western digits, for Almaty's day, from any phone
+        val defaultLocale = Locale.getDefault()
+        val defaultZone = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"))
+            for (language in listOf("ar", "fa", "kk", "th-TH-u-ca-buddhist")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals(language, "fdate=19.12.2026", FallbackFiatRates.nationalBankUrl(DEC_19_2026_NOON_UTC).query)
+            }
+        } finally {
+            Locale.setDefault(defaultLocale)
+            TimeZone.setDefault(defaultZone)
+        }
     }
 
     @Test
