@@ -99,11 +99,14 @@ class GiftClaimViewModel(
     }
 
     fun onClaim() {
-        (_state.value.step as? GiftClaimStep.OtherWallet)?.takeIf { it.phase is OtherWalletPhase.Ready }?.let {
-            claimOther(it.link)
-            return
+        when (val step = _state.value.step) {
+            is GiftClaimStep.OtherWallet -> if (step.phase is OtherWalletPhase.Ready) claimOther(step.link)
+            is GiftClaimStep.Ready -> claimOwn(step)
+            else -> Unit
         }
-        val ready = _state.value.step as? GiftClaimStep.Ready ?: return
+    }
+
+    private fun claimOwn(ready: GiftClaimStep.Ready) {
         val link = ready.link
         val recipient = wallet?.let { App.adapterManager.getAdapterForWallet<ZcashAdapter>(it)?.receiveAddress }
         if (recipient == null) {

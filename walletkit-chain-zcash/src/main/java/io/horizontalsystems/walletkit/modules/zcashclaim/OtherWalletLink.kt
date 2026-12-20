@@ -80,36 +80,44 @@ class OtherWalletLink private constructor(
         }
 
         private fun parseLink(text: String): OtherWalletLink? {
-            val uri = try {
-                URI(text)
-            } catch (_: URISyntaxException) {
-                return null
-            }
-            val scheme = uri.scheme?.lowercase() ?: return null
-            // a wallet's own scheme (such as unstoppable://) has no web host: what URI calls its host is a path
-            val appScheme = scheme != "https" && scheme.startsWith("unstoppable")
-            if (scheme != "https" && !appScheme) return null
-            val fragment = uri.rawFragment?.takeIf { it.isNotEmpty() } ?: return null
-            val path = (if (appScheme) uri.rawAuthority?.let { "/$it" }.orEmpty() else "") + uri.rawPath.orEmpty()
-            val base = if (appScheme) URI(CODE_LINK_BASE).let { "https://${it.host}" } else "https://${uri.rawAuthority ?: return null}"
-            val https = "$base${path.ifEmpty { "/" }}#$fragment"
-            val params = fragment.split('&').map { it.substringBefore('=') to it.substringAfter('=', "") }
-            val names = params.map { it.first.lowercase() }
+            val https = httpsForm(text) ?: return null
+            val path = https.substringAfter("://").substringAfter('/', "").substringBefore('#').let { "/$it" }
+            val params = https.substringAfter('#').split('&').map { it.substringBefore('=') to it.substringAfter('=', "") }
             return when {
-                isZip324(params, names) -> OtherWalletLink(
-                    OtherWalletFormat.Zip324,
-                    https,
-                    params.first { it.first.equals("height", ignoreCase = true) }.second.toLong(),
-                )
+                isZip324(params) -> OtherWalletLink(OtherWalletFormat.Zip324, https, field(params, "height")?.toLong())
                 isLegacy(path, params) -> OtherWalletLink(OtherWalletFormat.LegacyPaymentLink, https, null)
                 else -> null
             }
         }
 
+        /**
+         * [text] as `https://<host><path>#<fragment>`, or null when it is no https or app-scheme
+         * link with a fragment. A wallet's own scheme (such as unstoppable://) has no web host:
+         * what URI calls its host is a path there, and the link gets the host of [CODE_LINK_BASE].
+         */
+        private fun httpsForm(text: String): String? {
+            val uri = try {
+                URI(text)
+            } catch (_: URISyntaxException) {
+                null
+            }
+            val scheme = uri?.scheme?.lowercase()
+            val appScheme = scheme != null && scheme != "https" && scheme.startsWith("unstoppable")
+            val fragment = uri?.rawFragment?.takeIf { it.isNotEmpty() }
+            val host = if (appScheme) URI(CODE_LINK_BASE).host else uri?.rawAuthority
+            val path = (if (appScheme) uri?.rawAuthority?.let { "/$it" }.orEmpty() else "") + uri?.rawPath.orEmpty()
+            val readable = (scheme == "https" || appScheme) && fragment != null && host != null
+            return if (readable) "https://$host${path.ifEmpty { "/" }}#$fragment" else null
+        }
+
+        private fun field(params: List<Pair<String, String>>, name: String): String? =
+            params.singleOrNull { it.first.equals(name, ignoreCase = true) }?.second
+
         // each name once, a valid zgift key and a birthday height; other fields are the SDK's to read
-        private fun isZip324(params: List<Pair<String, String>>, names: List<String>): Boolean {
-            val key = params.singleOrNull { it.first.equals("key", ignoreCase = true) }?.second
-            val height = params.singleOrNull { it.first.equals("height", ignoreCase = true) }?.second
+        private fun isZip324(params: List<Pair<String, String>>): Boolean {
+            val names = params.map { it.first.lowercase() }
+            val key = field(params, "key")
+            val height = field(params, "height")
             return names.size == names.toSet().size && key != null && validKey(key) &&
                 height != null && heightPattern.matches(height)
         }
