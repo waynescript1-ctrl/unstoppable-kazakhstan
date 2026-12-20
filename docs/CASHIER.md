@@ -464,8 +464,9 @@ day without orders the line is not shown. The CSV is unchanged: each order row a
     total_zec: 0.1
     csv_sha256: <64 hex digits>
 
-The figures are those of the day's summary (*paid*: orders paid and mined; the totals: what came
-in for the day's orders, at each order's rate of issue), and the hash is the SHA-256 of the
+The figures are those of the day's summary (*paid*: orders paid and mined; the totals: the money
+mined for the day's orders, at each order's rate of issue: the mined part of an underpaid order is
+in it, a payment not mined yet is not, as it may still drop out; `CashierShiftTotalsTest`), and the hash is the SHA-256 of the
 Z-report file the export writes at that moment, so the CSV sent later can be checked against it.
 The `first_order` and `last_order` lines are left out on a day without orders.
 It carries no address, memo, invoice code or txid (tests: `CashierShareTest`, `CashierShiftHoursTest`).
