@@ -1,5 +1,6 @@
 package io.horizontalsystems.walletkit.core.utils
 
+import io.horizontalsystems.walletkit.entities.AddressUri
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -72,5 +73,12 @@ class Zip321EdgeTest {
         assertEquals(sapling, result.addressUri.address)
         assertNull(result.addressUri.amount)
         assertEquals(emptyMap<Any, Any>(), result.addressUri.parameters)
+    }
+
+    @Test
+    fun anOptionalNameWithDigitsAndDashesIsIgnored() {
+        val result = parser.parse("zcash:$sapling?amount=1&x-2=a&flag-9") as AddressUriResult.Uri
+        assertEquals(setOf(AddressUri.Field.Amount), result.addressUri.parameters.keys)
+        assertEquals(emptyMap<String, String>(), result.addressUri.unhandledParameters)
     }
 }
