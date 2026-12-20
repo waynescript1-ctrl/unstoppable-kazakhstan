@@ -46,6 +46,14 @@ class CashierProductTest {
     }
 
     @Test
+    fun aNameTakenInKazakhCapitalsOrWithMoreSpacesIsTheSameProduct() {
+        // two buttons that read the same would sell at two prices
+        val one = CashierProducts.add(emptyList(), "Шұбат 1 л", "1500")!!
+        listOf("ШҰБАТ 1 Л", "  шұбат   1 л ", "Шұбат\n1 л").forEach { assertNull(it, CashierProducts.add(one, it, "900")) }
+        assertEquals(2, CashierProducts.add(one, "Шұбат 2 л", "2900")!!.size)
+    }
+
+    @Test
     fun aTappedProductIssuesAnOrderAtItsPriceWithItsNameInTheLabelNotTheMemo() {
         val ledger = shop.withProduct("Шұбат 1 л", "1500")!!
         val product = ledger.products.single()
