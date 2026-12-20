@@ -2051,6 +2051,7 @@
     <string name="Zcash_Cashier_RoundedUp">به بالا تا زاتوشی گرد شد</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">نرخ تنگه در دسترس نیست. صورت‌حساب به نرخ کنونی نیاز دارد.</string>
+    <string name="Zcash_Cashier_RateJump">قیمت ZEC بیش از دو برابر یا کمتر از نصف نرخ آخرین سفارشِ صادرشده در یک ساعت گذشته است: استفاده نمی‌شود و صورت‌حسابی صادر نمی‌شود.</string>
     <string name="Zcash_Cashier_RateSource">قیمت ZEC: سرور قیمت، %1$s؛ نرخ ₸: بانک ملی قزاقستان، %2$s</string>
     <string name="Zcash_Cashier_RateFrom">نرخ ₸ مربوط به %1$s است و بیش از یک روز به‌روز نشده است</string>
     <string name="Zcash_Cashier_PriceAgeNow">همین حالا</string>

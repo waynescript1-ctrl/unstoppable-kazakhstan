@@ -2068,6 +2068,7 @@
     <string name="Zcash_Cashier_RoundedUp">auf den Zatoshi aufgerundet</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge-Kurs nicht verfügbar. Eine Rechnung braucht einen aktuellen Kurs.</string>
+    <string name="Zcash_Cashier_RateJump">Der ZEC-Preis ist mehr als doppelt oder weniger als halb so hoch wie der Kurs der letzten Bestellung dieser Stunde: Er wird nicht verwendet, es wird keine Rechnung ausgestellt.</string>
     <string name="Zcash_Cashier_RateSource">ZEC-Preis: Preisserver, %1$s; ₸-Kurs: Nationalbank Kasachstans, %2$s</string>
     <string name="Zcash_Cashier_RateFrom">₸-Kurs vom %1$s, seit über einem Tag nicht aktualisiert</string>
     <string name="Zcash_Cashier_PriceAgeNow">gerade eben</string>

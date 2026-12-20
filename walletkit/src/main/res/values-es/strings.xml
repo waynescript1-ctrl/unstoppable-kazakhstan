@@ -2063,6 +2063,7 @@
     <string name="Zcash_Cashier_RoundedUp">redondeado al alza al zatoshi</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tipo de cambio del tenge no disponible. Una factura necesita un tipo actual.</string>
+    <string name="Zcash_Cashier_RateJump">El precio de ZEC es más del doble o menos de la mitad del tipo del último pedido, emitido en la última hora: no se usa y no se emite ninguna factura.</string>
     <string name="Zcash_Cashier_RateSource">Precio de ZEC: servidor de precios, %1$s; tipo del ₸: Banco Nacional de Kazajistán, %2$s</string>
     <string name="Zcash_Cashier_RateFrom">Tipo de cambio de ₸ del %1$s, sin actualizar desde hace más de un día</string>
     <string name="Zcash_Cashier_PriceAgeNow">ahora mismo</string>

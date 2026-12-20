@@ -2064,6 +2064,7 @@
     <string name="Zcash_Cashier_RoundedUp">zatoshi\'ye yukarı yuvarlandı</string>
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge kuru alınamadı. Fatura için güncel kur gerekir.</string>
+    <string name="Zcash_Cashier_RateJump">ZEC fiyatı, son bir saat içinde kesilen son siparişin kurunun iki katından fazla ya da yarısından az: kullanılmıyor ve fatura kesilmiyor.</string>
     <string name="Zcash_Cashier_RateSource">ZEC fiyatı: fiyat sunucusu, %1$s; ₸ kuru: Kazakistan Ulusal Bankası, %2$s</string>
     <string name="Zcash_Cashier_RateFrom">%1$s tarihli ₸ kuru, bir günden uzun süredir güncellenmedi</string>
     <string name="Zcash_Cashier_PriceAgeNow">az önce</string>
