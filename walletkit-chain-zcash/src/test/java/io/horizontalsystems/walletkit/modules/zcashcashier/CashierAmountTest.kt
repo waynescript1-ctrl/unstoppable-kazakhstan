@@ -108,4 +108,16 @@ class CashierAmountTest {
         assertEquals(CashierAmount.Check.TooSmall, CashierAmount.preview("0.05", 0, BigDecimal("10000000")).check)
         assertNull(CashierAmount.preview("1500", 5, null).zec)
     }
+
+    @Test
+    fun belowTheShopsMinimumIsSaidBeforeTooSmallAndAnEmptyFieldIsJustEmpty() {
+        // worth less than a zatoshi and under the minimum: the cashier is told the minimum, the rule they set
+        val dear = BigDecimal("10000000")
+        assertEquals(CashierAmount.Check.BelowMinimum, CashierAmount.preview("0.05", 0, dear, BigDecimal("100")).check)
+        // nothing typed: no amount, no ZEC, and no complaint about the minimum
+        val empty = CashierAmount.preview("", 10, dear, BigDecimal("100"))
+        assertEquals(CashierAmount.Check.Empty, empty.check)
+        assertNull(empty.totalKzt)
+        assertNull(empty.zec)
+    }
 }
