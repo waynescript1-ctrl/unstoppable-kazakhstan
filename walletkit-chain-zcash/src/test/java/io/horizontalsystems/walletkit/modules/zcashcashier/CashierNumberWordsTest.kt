@@ -150,6 +150,26 @@ class CashierNumberWordsTest {
         999_999_999L to "nine hundred ninety-nine million nine hundred ninety-nine thousand nine hundred ninety-nine",
     )
 
+    // the English digits, teens and tens the vectors above leave out (forty, not fourty)
+    @Test
+    fun englishDigitsTeensAndTens() = check(
+        En,
+        3L to "three",
+        4L to "four",
+        8L to "eight",
+        9L to "nine",
+        12L to "twelve",
+        13L to "thirteen",
+        15L to "fifteen",
+        18L to "eighteen",
+        30L to "thirty",
+        40L to "forty",
+        50L to "fifty",
+        80L to "eighty",
+        110L to "one hundred ten",
+        12_345L to "twelve thousand three hundred forty-five",
+    )
+
     @Test
     fun everyNumberIsWordsOnlyInEveryLanguage() {
         val samples = (0L..2100L) + (0L..999L).map { it * 1_000_003L % CashierNumberWords.MAX }
