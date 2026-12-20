@@ -72,6 +72,13 @@ class CashierLinkCheckTest {
     }
 
     @Test
+    fun theSameAmountWrittenWithTrailingZerosIsTheSameInvoice() {
+        // another wallet's link generator may write 0.0200: the amount is compared, not its text
+        val uri = CashierInvoice.uri(ours, order)!!
+        assertEquals(CashierLinkCheck.Result.Matches(42), CashierLinkCheck.check(uri.replace("amount=0.02", "amount=0.0200"), ours, orders))
+    }
+
+    @Test
     fun aLinkWithTheOrdersCodeButAnotherNoteIsChanged() {
         val edited = link(ours, memo = "AQ1|dukeni-almaty|7KQ2M9XD|#42 50 KZT")
         assertEquals(CashierLinkCheck.Result.Changed(42), CashierLinkCheck.check(edited, ours, orders))
