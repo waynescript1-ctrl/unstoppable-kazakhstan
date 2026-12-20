@@ -65,6 +65,14 @@ class CashierA11yTest {
     }
 
     @Test
+    fun aShortPaymentNotMinedYetIsReadAsUnconfirmedWithWhatCameIn() {
+        val short = OrderPayment("a", order.shop, order.code, BigDecimal("0.01"), false, 0)
+        val state = CashierMatch.state(order, listOf(short), 0)
+        val read = CashierA11y.orderLabel(state, "5 000 ₸", "0.02 ZEC", "0.01 ZEC", words)
+        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Underpaid, unconfirmed, received 0.01 ZEC", read)
+    }
+
+    @Test
     fun theInvoiceLinkCarriesAmountMemoAndLabel() {
         val address = "u1testaddress"
         val uri = CashierInvoice.uri(address, order)!!
