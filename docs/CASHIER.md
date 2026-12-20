@@ -154,7 +154,8 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
   decimal or more than the limit (also once a tip is added) turns the field red with *Enter an
   amount from 0.01 to 100 000 000 ₸ with at most two decimals*; an amount worth less than one
   zatoshi at the rate with *Too small: worth less than 1 zatoshi*. Neither can be issued
-  (`CashierAmount.check`, `CashierAmount.preview`; tests: `CashierAmountTest`).
+  (`CashierAmount.check`, `CashierAmount.preview`; tests: `CashierAmountTest`). An amount worth
+  exactly one zatoshi, 0.00000001 ZEC, is the smallest invoice (`CashierSmallestOrderTest`).
 - The ZEC amount is `tenge / rate`, rounded **up** to the next zatoshi, so rounding never pays the
   shop less than it asked; the line under the amount then says *rounded up to the zatoshi*. An
   amount worth less than one zatoshi is refused, not rounded up to one. *Rate* is the price of
