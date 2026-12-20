@@ -38,6 +38,14 @@ class CashierShieldedOnlyTest {
     }
 
     @Test
+    fun noShopLinkGoesToATexAddressWrittenInCapitals() {
+        // the all-capitals form an alphanumeric QR code carries is the same transparent address
+        TRANSPARENT.filter { it.startsWith("tex") }.map { it.uppercase() }.forEach { address ->
+            assertNull(address, CashierShopLink.uri(address, SHOP))
+        }
+    }
+
+    @Test
     fun aSaplingOrUnifiedAddressGetsEachLink() {
         listOf(SAPLING, "u1testaddress").forEach { address ->
             assertNotNull(address, CashierInvoice.uri(address, order))
