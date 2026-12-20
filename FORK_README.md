@@ -113,7 +113,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 20 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 840 tests, `:walletkit-chain-zcash:testDebugUnitTest` 764 tests, `:architecture-tests:test` 34 tests; all 1638 pass, in one full run at `930a8c64c`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 840, 764 and 34. The fork's own test classes:
+Last run on 20 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 843 tests, `:walletkit-chain-zcash:testDebugUnitTest` 766 tests, `:architecture-tests:test` 34 tests; all 1643 pass, in one full run at `5568d61bf`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 843, 766 and 34. The fork's own test classes:
 
 `walletkit`:
 
@@ -254,6 +254,7 @@ Last run on 20 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 840 tests, `
 - `CashierReceiptFuzzTest`: 2 tests (3000 seeded random product names with bidi overrides and isolates, zero-width characters, controls, line breaks, lone surrogate halves and combining marks: every accepted name gives the same six receipt lines, the name only on the order line, none of those characters; a lone surrogate half or more than three marks on one letter is no product name)
 - `CashierReceiptPrivacyTest`: 7 tests (the exact lines of a paid, a paid-after-expiry and an overpaid receipt, and of one with the screen's block lines, whose only heights are its payments' blocks; fields off the list do not change it; no memo, code, full txid, address or key on it; the classes it reads have no address or key field)
 - `CashierRefundTest`: 2 tests (the extra is what came in above the invoice; no refund amount unless overpaid and mined)
+- `CashierRefundScenariosTest`: 2 tests (the amount offered back is exactly what came in above the invoice, for one or two payments, and nothing for an exact or short order; a refund sent partly, wholly or twice changes no order and not the extra shown)
 - `MemoJournalCsvShareTest`: 5 tests (exports left from an earlier run deleted at start, an export is one file in the cache's export folder, replaces the last one, cannot leave the folder; the file provider shares that folder only and is not exported)
 
 `architecture-tests`:
