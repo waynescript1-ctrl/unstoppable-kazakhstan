@@ -169,6 +169,11 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
   wallet's usual path (`MarketKitWrapper.refreshCoinPrices`: the price server, and the National
   Bank only when its saved rate is older than 12 hours); no other server is asked, and it can be
   tapped once every 30 seconds (`CashierRefresh`, tests: `CashierRefreshTest`).
+  When the saved National Bank rate was loaded more than 24 hours ago, a red line under it adds
+  *₸ rate from 19.12, not updated for over a day* (the Almaty day, `CashierRateAge`, tests:
+  `CashierRateAgeTest`). It only informs: issuing still stops at the 3-day limit above. The
+  invoice memo carries no rate, and an order keeps its rate but not the day that rate was loaded,
+  so the Z-report has no rate day to show.
 - The rate is **fixed in the order at the moment of issue**. Matching, the tolerance and the tenge
   value of what came in all use that rate, whatever the rate does later.
 - An invoice holds its rate for **12 blocks**, about 15 minutes at Zcash's 75-second block

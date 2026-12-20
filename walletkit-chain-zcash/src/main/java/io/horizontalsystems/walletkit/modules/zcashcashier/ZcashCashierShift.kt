@@ -42,17 +42,25 @@ internal fun RateSourceLine(priceTime: Long?, rateLoadedAtMs: Long?, canRefresh:
         noRate = stringResource(R.string.Zcash_Cashier_TengeRateNone),
     )
     // recomposed with every state the screen gets (at least every 15 seconds), so the age moves on
-    val text = CashierRateSource.text(priceTime, System.currentTimeMillis() / 1000, rateLoadedAtMs, words)
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        caption_grey(text = text, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(12.dp))
-        HSButton(
-            variant = ButtonVariant.Secondary,
-            size = ButtonSize.Small,
-            title = stringResource(R.string.Button_Refresh),
-            enabled = canRefresh,
-            onClick = onRefresh,
-        )
+    val nowMs = System.currentTimeMillis()
+    val text = CashierRateSource.text(priceTime, nowMs / 1000, rateLoadedAtMs, words)
+    // a National Bank rate more than a day old: its day, in red, under the sources
+    val staleDay = CashierRateAge.of(rateLoadedAtMs, nowMs)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            caption_grey(text = text, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            HSButton(
+                variant = ButtonVariant.Secondary,
+                size = ButtonSize.Small,
+                title = stringResource(R.string.Button_Refresh),
+                enabled = canRefresh,
+                onClick = onRefresh,
+            )
+        }
+        if (staleDay != null) {
+            caption_lucian(text = stringResource(R.string.Zcash_Cashier_RateFrom, staleDay))
+        }
     }
 }
 

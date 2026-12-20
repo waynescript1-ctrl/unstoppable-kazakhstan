@@ -1853,6 +1853,7 @@
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Теңге бағамы қолжетімсіз. Шотқа ағымдағы бағам керек.</string>
     <string name="Zcash_Cashier_RateSource">ZEC бағасы: баға сервері, %1$s; ₸ бағамы: Қазақстан Ұлттық Банкі, %2$s</string>
+    <string name="Zcash_Cashier_RateFrom">₸ бағамы %1$s күнгі, бір тәуліктен астам жаңартылмаған</string>
     <string name="Zcash_Cashier_PriceAgeNow">жаңа ғана</string>
     <string name="Zcash_Cashier_PriceAgeMinutes">%1$d мин бұрын</string>
     <string name="Zcash_Cashier_PriceAgeHours">%1$d сағ бұрын</string>

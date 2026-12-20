@@ -2416,6 +2416,7 @@
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Tenge rate not available. An invoice needs a current rate.</string>
     <string name="Zcash_Cashier_RateSource">ZEC price: price server, %1$s; ₸ rate: National Bank of Kazakhstan, %2$s</string>
+    <string name="Zcash_Cashier_RateFrom">₸ rate from %1$s, not updated for over a day</string>
     <string name="Zcash_Cashier_PriceAgeNow">just now</string>
     <string name="Zcash_Cashier_PriceAgeMinutes">%1$d min ago</string>
     <string name="Zcash_Cashier_PriceAgeHours">%1$d h ago</string>
