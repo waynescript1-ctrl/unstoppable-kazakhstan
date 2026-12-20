@@ -314,7 +314,7 @@ Per feature, with every txid: [What ran where](#what-ran-where). In short: the c
 
 ## 8. Demo
 
-- **Video:** _link added once the video is published_
+- **Video:** [2-minute demo](https://t.me/zcashkz/595/1742)
 - **APK:** [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc5) (testnet and mainnet builds, debug-signed); install steps in [4. Installation](#4-installation).
 - **Recorded runs:** [30 s cashier payment](docs/video/cashier-e2e.mp4) (testnet, emulator), [Kazakh run](docs/video/cashier-e2e-kk.mp4), [real phone screenshots](docs/DEVICE_TEST.md) (testnet and mainnet gift link).
 
