@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Runs exactly the tests docs/SCENARIOS.md names, one per row cell, and prints how many passed.
 # Usage: scripts/check-scenarios.sh   (from the repository root; needs JDK 21 and the Android SDK)
+# Gradle finds the SDK through ANDROID_HOME or sdk.dir in local.properties, e.g.
+#   ANDROID_HOME=$HOME/Library/Android/sdk scripts/check-scenarios.sh
 set -u
 cd "$(dirname "$0")/.."
 
