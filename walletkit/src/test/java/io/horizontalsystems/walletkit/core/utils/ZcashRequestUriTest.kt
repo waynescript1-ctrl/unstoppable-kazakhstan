@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.Locale
 
 class ZcashRequestUriTest {
     private val parser = AddressUriParser(null, null)
@@ -104,6 +105,24 @@ class ZcashRequestUriTest {
         }
         // a shielded address in capitals is still no transparent one
         assertFalse(ZcashRequestUri.isTransparent(sapling.uppercase()))
+    }
+
+    @Test
+    fun theRequestIsTheSameWhateverThePhonesLanguage() {
+        // the payer's wallet reads it: no decimal comma, no other digits, no dotless i in the escapes
+        fun request() = uri(build(amount = "1234.56789", memo = "Қайырымдылық #1", label = "DUKENI Iİı", address = sapling))
+        val expected = request()
+        val default = Locale.getDefault()
+        try {
+            for (language in listOf("ru", "kk", "ar", "fa", "tr")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals(language, expected, request())
+            }
+        } finally {
+            Locale.setDefault(default)
+        }
+        assertTrue(expected, expected.contains("amount=1234.56789&"))
+        assertEquals("DUKENI Iİı", parse(expected).label)
     }
 
     @Test
