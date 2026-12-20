@@ -1,6 +1,22 @@
-<div align="center">
-
 # Unstoppable Wallet: Kazakhstan edition
+
+**An Android Zcash wallet for families and shops in Kazakhstan: gift links, a cashier priced in tenge, the whole app in Kazakh.** A grandmother in Pavlodar sends her grandson ZEC as a gift link he opens with one tap, and the corner shop shows a tenge price as a ZIP-321 QR and sees *Paid ✓* once the shielded payment carrying its order's memo is mined.
+
+**Proven today**
+- **Gift link on mainnet, real phone** (Redmi Note 12 Pro, 20 Dec 2026): the wallet was funded ([`f45ff9ab…aca76c6`](https://cipherscan.app/tx/f45ff9ab8c56d21d3eeb7df4bf9ed654d8e3fbfc4bad277e7a1751094aca76c6), block 3696623), a 0.005 ZEC link was created and funded from it, then claimed ([`263f52b8…c36be2`](https://cipherscan.app/tx/263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2), block 3696678). One person on both ends, tiny amounts ([DEVICE_TEST](docs/DEVICE_TEST.md#mainnet-gift-link-20-dec-2026)).
+- **The same cycle on testnet, same phone:** created, funded and claimed ([`ee909382…a8e460`](https://testnet.cipherscan.app/tx/ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460), block 4765606).
+- **Tenge cashier:** six testnet orders, #7 to #12, paid from other wallets turned *Paid ✓* on the emulator, and `verifyPayments` checks them against the chain: `PASS 6/6`. Refunds of an overpaid order are recorded on the cashier screen (JVM-tested only). The cashier did not run on the phone.
+- **1825 unit tests pass** (855 + 936 + 34, one full run at `ddd42ac5e`), the 147 zip321-kit vectors included. The ZIP 321 fixes went upstream as PRs [#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) and [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081) (open, no review yet).
+
+**Try it in 2 minutes**
+1. From the pre-release [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc5) download `unstoppable-kazakhstan-rc5-testnet.apk` (Android 9+, ARM, debug-signed) and check it: `shasum -a 256` gives `489b58925d59563c3d97c465512d9233ed1bbb35c2dfd97518916ff3b1497ccb`. The mainnet APK of the same release: `34387f102bb4b37827d3ec7d3bd049b6d2d8ec4042c910f30a36bbca9d4c9e1b`.
+2. `adb install -r unstoppable-kazakhstan-rc5-testnet.apk`, create a wallet, Settings → Language → Қазақша, base currency KZT.
+3. Gift link: Balance → ZEC → *Gift link*, amount and message → *Create link* → share, then *Fund the link*; the receiver pastes it into *Open a gift link* → *Take it to my wallet* (needs a little TAZ; two later claim fixes are not in rc5).
+4. Cashier: *Watch Wallet* with a viewing key, then Balance → ZEC → *Cashier*, a price in ₸ → QR → *Paid ✓* ([full steps](#try-the-cashier-2-minutes-after-sync)).
+
+**Submitted to** Category I Payments and the Unstoppable Open-Source Challenge: [Category I ideas](#category-i-what-is-asked--where-it-is) · [Challenge items](#challenge-items-status) · [Existing work and AI assistance](#existing-work-and-ai-assistance) · [8. Demo](#8-demo)
+
+<div align="center">
 
 **A Zcash cashier for shops in Kazakhstan: priced in tenge, matched by memo, spoken in Kazakh.**
 
