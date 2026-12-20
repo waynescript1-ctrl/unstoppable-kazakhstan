@@ -47,6 +47,15 @@ class CashierRefundBookStoreTest {
     }
 
     @Test
+    fun aDamagedBookRecordsNoRefundAndSaysItFailed() {
+        val filesDir = tmp.newFolder("files")
+        File(filesDir, "cashier-refunds/account-1.json").apply { parentFile.mkdirs(); writeText("not json") }
+        val store = CashierRefundBookStore(filesDir, "account-1")
+        val book = store.load()
+        assertEquals(CashierRefund.Recorded.Failed, CashierRefund.record(state, book, BUYER, SHOP_ADDRESS, store::save))
+    }
+
+    @Test
     fun deletingTheWalletDeletesItsBook() {
         val filesDir = tmp.newFolder("files")
         val store = CashierRefundBookStore(filesDir, "../account-1")

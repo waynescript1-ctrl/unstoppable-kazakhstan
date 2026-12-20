@@ -40,22 +40,40 @@ class CashierRefundTest {
         assertEquals(BigDecimal("0.004"), CashierRefund.extra(state))
     }
 
+    private fun requested(state: OrderState, amount: String, book: CashierRefundBook = CashierRefundBook()) =
+        (book.request(state, BUYER, BigDecimal(amount), 1_000, SHOP_ADDRESS) as CashierRefundBook.Result.Ok).book
+
+    private fun confirmed(book: CashierRefundBook) = book.copy(
+        refunds = book.refunds.map { it.copy(stage = RefundStage.Confirmed, sentTxId = TX_SENT, minedHeight = 120, minedAt = 2_000) },
+    )
+
     @Test
-    fun anExtraRecordedAsRefundedIsNotOfferedAgain() {
+    fun anExtraWhoseRefundIsRequestedIsNotOfferedAgainAndNotShownRefunded() {
         val overpaid = state(payment("a", "0.01"))
-        assertFalse(CashierRefund.refunded(overpaid, CashierRefundBook()))
+        assertNull(CashierRefund.shown(overpaid, CashierRefundBook()))
         assertEquals(BigDecimal("0.004"), CashierRefund.extra(overpaid, CashierRefundBook()))
-        val book = (CashierRefundBook().request(overpaid, BUYER, BigDecimal("0.004"), 1_000, SHOP_ADDRESS) as CashierRefundBook.Result.Ok).book
-        // the screen shows it refunded, not overpaid, and has no extra left to offer
-        assertTrue(CashierRefund.refunded(overpaid, book))
+        val book = requested(overpaid, "0.004")
+        // asked for, not sent yet: "Refund requested", never "Refunded", and no extra left to offer
+        assertEquals(CashierRefund.Shown.Requested, CashierRefund.shown(overpaid, book))
         assertNull(CashierRefund.extra(overpaid, book))
+        val sent = book.markSent(book.refunds.single().id, TX_SENT)!!
+        assertEquals(CashierRefund.Shown.Requested, CashierRefund.shown(overpaid, sent))
+    }
+
+    @Test
+    fun onlyAConfirmedRefundIsShownRefunded() {
+        val overpaid = state(payment("a", "0.01"))
+        assertEquals(CashierRefund.Shown.Refunded, CashierRefund.shown(overpaid, confirmed(requested(overpaid, "0.004"))))
+        // one part confirmed, the rest only asked for: still requested
+        val first = confirmed(requested(overpaid, "0.001"))
+        assertEquals(CashierRefund.Shown.Requested, CashierRefund.shown(overpaid, requested(overpaid, "0.003", first)))
     }
 
     @Test
     fun aPartRefundedLeavesTheRestOfTheExtra() {
         val overpaid = state(payment("a", "0.01"))
-        val book = (CashierRefundBook().request(overpaid, BUYER, BigDecimal("0.001"), 1_000, SHOP_ADDRESS) as CashierRefundBook.Result.Ok).book
-        assertFalse(CashierRefund.refunded(overpaid, book))
+        val book = requested(overpaid, "0.001")
+        assertNull(CashierRefund.shown(overpaid, book))
         assertEquals(BigDecimal("0.003"), CashierRefund.extra(overpaid, book))
     }
 
@@ -64,13 +82,45 @@ class CashierRefundTest {
         val overpaid = state(payment("a", "0.01"))
         val other = order.copy(number = 4, code = "9ZZZ2M9X")
         val otherState = CashierMatch.state(other, listOf(OrderPayment("b", other.shop, other.code, BigDecimal("0.01"), true, 10, 105L)), 60, tipHeight = 105)
-        val book = (CashierRefundBook().request(otherState, BUYER, BigDecimal("0.004"), 1_000, SHOP_ADDRESS) as CashierRefundBook.Result.Ok).book
-        assertFalse(CashierRefund.refunded(overpaid, book))
+        val book = requested(otherState, "0.004")
+        assertNull(CashierRefund.shown(overpaid, book))
         assertEquals(BigDecimal("0.004"), CashierRefund.extra(overpaid, book))
+    }
+
+    @Test
+    fun recordingARefundSavesTheBookAndGivesItsRequest() {
+        val overpaid = state(payment("a", "0.01"))
+        var saved: CashierRefundBook? = null
+        val recorded = CashierRefund.record(overpaid, CashierRefundBook(), BUYER, SHOP_ADDRESS) { saved = it; true }
+        recorded as CashierRefund.Recorded.Ok
+        assertTrue(recorded.uri.startsWith("zcash:$BUYER?"))
+        assertEquals(recorded.book, saved)
+        assertEquals(BigDecimal("0.004"), recorded.book.refunded(order))
+    }
+
+    @Test
+    fun aBadAddressIsSaidAsSuchAndNothingIsSaved() {
+        val overpaid = state(payment("a", "0.01"))
+        val recorded = CashierRefund.record(overpaid, CashierRefundBook(), "not an address", SHOP_ADDRESS) { error("not saved") }
+        assertEquals(CashierRefund.Recorded.BadAddress, recorded)
+    }
+
+    @Test
+    fun aBookThatCouldNotBeSavedIsAFailureNotABadAddress() {
+        val overpaid = state(payment("a", "0.01"))
+        assertEquals(CashierRefund.Recorded.Failed, CashierRefund.record(overpaid, CashierRefundBook(), BUYER, SHOP_ADDRESS) { false })
+    }
+
+    @Test
+    fun nothingLeftToRefundIsAFailureAndNothingIsSaved() {
+        val overpaid = state(payment("a", "0.01"))
+        val book = requested(overpaid, "0.004")
+        assertEquals(CashierRefund.Recorded.Failed, CashierRefund.record(overpaid, book, BUYER, SHOP_ADDRESS) { error("not saved") })
     }
 
     private companion object {
         const val SHOP_ADDRESS = "u1shopshopshopshopshopshopshopshop"
         const val BUYER = "u1qpzry9x8gf2tvdw0s3jn54khce6mua7lqpzry9x8gf2tvdw0s3jn54khce6mua7l"
+        const val TX_SENT = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
     }
 }
