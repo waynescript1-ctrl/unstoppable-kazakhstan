@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 /**
  * The day's figures as one QR code for the accountant: the shop, the date, the number of orders
- * and of paid ones, the times of the first and last orders, the totals in tenge and ZEC as the day's summary shows them, and the SHA-256
+ * and of paid ones (with how they were paid when not all came in one payment, [CashierMixLine]), the times of the first and last orders, the totals in tenge and ZEC as the day's summary shows them, and the SHA-256
  * of the day's Z-report file, so the CSV sent later can be checked against it. It never carries an
  * address, a memo, an invoice code or a txid: those stay in the CSV.
  */
@@ -20,6 +20,7 @@ object CashierShiftQr {
             "date: $date",
             "orders: ${summary.orders}",
             "paid: ${summary.paidOrders}",
+            CashierMixLine.qr(summary.mix),
             hours?.let { "first_order: ${it.firstText}" },
             hours?.let { "last_order: ${it.lastText}" },
             "total_kzt: ${OrderMemo.plainKzt(summary.paidKzt)}",

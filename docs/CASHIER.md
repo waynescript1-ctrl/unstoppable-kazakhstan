@@ -28,7 +28,7 @@ none asks a server.
 | ₸ rate | the National Bank rate is usable (at most 3 days old) | missing or older |
 | ZEC price | priced at most 4 minutes ago, not more than a minute ahead | missing, older, or dated ahead |
 | Voice | the speech engine is ready with a Kazakh, Russian or English offline voice | no such voice; grey while the switch is off or the engine starts |
-| Synced | the wallet reports *Synced* | anything else |
+| Synced | the wallet reports *Synced* and its scan is less than 12 blocks behind the network (`CashierShiftCheck.synced`, `CashierShiftCheckTest.aWalletTooFarBehindTheNetworkIsNotSyncedWhateverItSays`) | anything else, an unknown lag included |
 
 A closer clock check runs too (`CashierShiftCheck.clockOff`): while the wallet is synced and its
 newest block with a time is at most 12 blocks (about 15 minutes) below the tip, a clock more than
@@ -181,7 +181,13 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
   as `issuedHeight`). The phone's clock does not decide it: once the tip reaches
   `issuedHeight + 12` an unpaid order shows *Expired*, and moving the clock forward or back changes
   nothing (`CashierLedger.EXPIRY_BLOCKS`, `CashierMatch.isExpired`). Without a known chain tip no
-  invoice is issued: the screen says *Waiting for the block height*.
+  invoice is issued: the screen says *Waiting for the block height*. Nor is one issued while the
+  wallet's scan is 12 blocks or more behind the network height its synchronizer last heard of, or
+  while either height is not known yet: a payment would only be seen after the invoice expired.
+  The line under the amount says *Wallet is N blocks behind the network; wait for sync before
+  issuing.* (or that the sync position is not known yet), the Issue and product buttons are off,
+  and the check is made again at the moment of issue (`CashierSyncLag`, tests:
+  `CashierSyncLagTest`; the screen wiring is read from the code, not tested).
 - A payment that still arrives pays the order and is marked *Paid after expiry*, so the cashier
   decides. *Late* is judged by the block the payment was mined in (after `issuedHeight + 12`),
   never by its timestamp; an unmined payment is late once the tip has reached the expiry height,
@@ -450,6 +456,14 @@ time zone, HH:mm. An order issued at 23:59 belongs to its own day, one at 00:00 
 day without orders the line is not shown. The CSV is unchanged: each order row already has its
 `issued_at` (tests: `CashierShiftHoursTest`).
 
+**How the paid orders came in.** Once an order of the day is paid, two lines under *paid of* say
+how (`CashierPaymentMix`, `CashierMixLine`): *By one payment: 8 · in parts: 1* in grey, counting
+orders paid by one transaction of their own and those paid by several (a remainder, or a second
+payment on top), and, when there are any, *Paid together with other orders: 1. Check the split by
+hand.* in yellow: one transaction named several orders and how it splits among them is not known.
+Only paid and mined orders count, so the numbers add up to *paid*. Both lines are masked while
+*Hide totals* is on (tests: `CashierPaymentMixTest`, `CashierMixLineTest`).
+
 **Shift report QR.** Under the day's summary, *Show QR* builds one QR code for the accountant
 (`CashierShiftQr`), as text:
 
@@ -458,6 +472,7 @@ day without orders the line is not shown. The CSV is unchanged: each order row a
     date: 2026-12-19
     orders: 12
     paid: 10
+    paid_by: one 8, parts 1, together 1
     first_order: 09:12
     last_order: 18:40
     total_kzt: 25000
@@ -468,7 +483,9 @@ The figures are those of the day's summary (*paid*: orders paid and mined; the t
 mined for the day's orders, at each order's rate of issue: the mined part of an underpaid order is
 in it, a payment not mined yet is not, as it may still drop out; `CashierShiftTotalsTest`), and the hash is the SHA-256 of the
 Z-report file the export writes at that moment, so the CSV sent later can be checked against it.
-The `first_order` and `last_order` lines are left out on a day without orders.
+The `first_order` and `last_order` lines are left out on a day without orders. The `paid_by` line
+is left out when every paid order came in one payment of its own, so the QR of such a day is as it
+was before the line existed (`CashierMixLineTest`).
 It carries no address, memo, invoice code or txid (tests: `CashierShareTest`, `CashierShiftHoursTest`).
 
 ### Shift reconciliation
