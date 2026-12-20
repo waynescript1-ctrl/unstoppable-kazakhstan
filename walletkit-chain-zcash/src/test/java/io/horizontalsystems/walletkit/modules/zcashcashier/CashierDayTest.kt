@@ -44,6 +44,15 @@ class CashierDayTest {
     }
 
     @Test
+    fun anUnpaidInvoiceThatRanOutExactlyAtMidnightStaysOnTheOldDay() {
+        // its 15 minutes end at 00:00: nothing of it is open on the new day
+        val closed = order(1, "7KQ2M9XD", midnight - CashierLedger.TTL_SECONDS)
+        val open = order(2, "05VA0QHP", midnight - CashierLedger.TTL_SECONDS + 1)
+        val book = CashierDay.book(CashierLedger(SHOP, 3, listOf(closed, open)), emptyList(), midnight + 60, almaty)
+        assertEquals(listOf(2), book.orders.map { it.order.number })
+    }
+
+    @Test
     fun aLatePaymentForYesterdaysExpiredOrderIsMatchedAndMarkedLate() {
         val order = order(1, "7KQ2M9XD", midnight - 60 * 60)
         val ledger = CashierLedger(SHOP, 2, listOf(order))
