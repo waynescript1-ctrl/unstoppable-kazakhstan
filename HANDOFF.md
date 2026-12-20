@@ -153,3 +153,8 @@ gradlew.bat :app:assembleBaseDebug                        :: mainnet
 - Карточка тестов в готовом ролике показывает 1,819 и 537; актуально — **1,822** (855 + 933 + 34) и **540** для кассы, прогон на `3e70e99ca` (`VIDEO_SCRIPT.md` уже исправлен).
 - Голос строки 13 (`v2/voice_unstoppable/line13.mp3`) говорит 1,819 / 537 — при перезаписи сказать 1,822 / 540.
 - В ролик можно добавить проверку на настоящем телефоне (Redmi Note 12 Pro, `docs/DEVICE_TEST.md`, скриншоты в `docs/device/`).
+
+## Подозрения, не исправлены (нужно решение)
+- `ClaimLinkMachine`: после reorg `FundingDropped` переводит ссылку из Funded в Created, а повторно намайненный `FundingMined` из Created игнорируется (так зафиксировано в `ClaimLinkMachineTest`, около строк 81–91). Тогда ссылку нельзя забрать назад, а «Cancel» даёт Cancelled — ключ можно забыть, пока на заметке лежат деньги. На testnet не воспроизводилось. Вариант: принимать `FundingMined` из Created/Cancelled.
+- `ClaimIndexBook.nextIndex()` теоретически переполняется после `Int.MAX_VALUE`.
+- Исправление `b7274323f` (ветка `night/bugs2`, поздний результат проверки не подменяет новую ссылку) — тест не запускался, в `kazakhstan-edition` не влито.
