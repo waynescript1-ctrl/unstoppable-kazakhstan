@@ -153,7 +153,7 @@ Last run on 20 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 851 tests, `
 - `JournalA11yTest`: 9 tests (what TalkBack reads: a journal row as one sentence, a milestone spend, the copy and campaign actions)
 - `JournalLayoutTest`: 9 tests (what the journal screen shows: campaign chip, empty wallet versus no match, sent totals, export hash, check symbol hint, row and memo lines)
 - `MemoDirectionTest`: 10 tests (direction rule, outgoing and to-self amounts)
-- `MemoJournalCsvTest`: 11 tests (columns, RFC 4180 quoting, formula guard)
+- `MemoJournalCsvTest`: 12 tests (columns, RFC 4180 quoting, formula guard; the export is the same file whatever the phone's language)
 - `MemoJournalCsvInjectionTest`: 4 tests (a tab or carriage return in front neutralized too; the `'` kept inside a quoted cell; only the cell's first character decides; the wallet's own columns never start a formula)
 - `MemoJournalExportTest`: 8 tests (exported bytes and SHA-256, vectors checked against Python's `hashlib`)
 - `MemoJournalMonthKztTest`: 5 tests (a shop wallet's monthly report: a payment of an invoice worth its ZEC at the invoice's rate; an unknown code, no memo or an outgoing transaction has no rate and stays out of the tenge total; two invoices of one day each with its own rate, one transaction naming both with none; the same code under another shop has none; without a book the file is as before)

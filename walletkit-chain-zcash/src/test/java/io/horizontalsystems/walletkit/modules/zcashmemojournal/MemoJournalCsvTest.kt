@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.Locale
 
 class MemoJournalCsvTest {
 
@@ -24,6 +25,26 @@ class MemoJournalCsvTest {
                 "aa11,2023-11-14T22:13:20Z,in,0.5,donation,baspana-almaty,7KQ2M9XD,AQ1|baspana-almaty|7kq2-m9xd|for the shelter\r\n",
             csv
         )
+    }
+
+    @Test
+    fun theExportIsTheSameFileWhateverThePhonesLanguage() {
+        // its hash is what two auditors compare: a decimal comma, other digits or a dotless i would change it
+        val entries = listOf(
+            entry("aa11", "1234.5", "AQ1|BASPANA-ALMATY|7kq2-m9xd|for the shelter"),
+            entry("bb22", "0.00000001", "AQ1|auyl-mektep|OUT|invoice 118", incoming = false),
+        )
+        val expected = MemoJournalCsv.build(entries)
+        val default = Locale.getDefault()
+        try {
+            for (language in listOf("ru", "kk", "de", "ar", "tr")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals(language, expected, MemoJournalCsv.build(entries))
+            }
+        } finally {
+            Locale.setDefault(default)
+        }
+        assertTrue(expected.contains(",1234.5,donation,baspana-almaty,7KQ2M9XD,"))
     }
 
     @Test
