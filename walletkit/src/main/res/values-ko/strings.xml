@@ -2120,6 +2120,7 @@
     <string name="Zcash_Cashier_Refund_Title">청구서보다 %1$s 더 결제됨</string>
     <string name="Zcash_Cashier_Refund_Description">이 휴대폰은 보낼 수 없습니다. 초과분을 환불하려면 가게의 지출 키 지갑에서 구매자가 알려 준 주소로 보내세요. 보호된 결제에는 회신할 주소가 없습니다.</string>
     <string name="Zcash_Cashier_Refund_Copy">금액 복사</string>
+    <string name="Zcash_Cashier_RefundRequested">환불 요청됨</string>
     <string name="Zcash_Cashier_InvoiceCode">청구서 코드 %1$s</string>
     <string name="Zcash_Cashier_Today">오늘, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d건 중 %1$d건 결제됨</string>

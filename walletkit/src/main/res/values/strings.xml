@@ -2510,6 +2510,7 @@
     <string name="Zcash_Cashier_Refund_Title">Paid %1$s more than the invoice</string>
     <string name="Zcash_Cashier_Refund_Description">This phone cannot send. To refund the extra, send it from the shop\'s spending wallet to an address the buyer gives you: a shielded payment carries no address to reply to.</string>
     <string name="Zcash_Cashier_Refund_Copy">Copy amount</string>
+    <string name="Zcash_Cashier_RefundRequested">Refund requested</string>
     <string name="Zcash_Cashier_InvoiceCode">Invoice code %1$s</string>
     <string name="Zcash_Cashier_Today">Today, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d of %2$d paid</string>

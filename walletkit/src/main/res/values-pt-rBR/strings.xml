@@ -2132,6 +2132,7 @@
     <string name="Zcash_Cashier_Refund_Title">Pago %1$s a mais que a fatura</string>
     <string name="Zcash_Cashier_Refund_Description">Este telefone não pode enviar. Para devolver o excedente, envie-o da carteira de gasto da loja para um endereço que o comprador informar: um pagamento protegido não tem endereço de resposta.</string>
     <string name="Zcash_Cashier_Refund_Copy">Copiar valor</string>
+    <string name="Zcash_Cashier_RefundRequested">Reembolso solicitado</string>
     <string name="Zcash_Cashier_InvoiceCode">Código da fatura %1$s</string>
     <string name="Zcash_Cashier_Today">Hoje, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d de %2$d pagos</string>

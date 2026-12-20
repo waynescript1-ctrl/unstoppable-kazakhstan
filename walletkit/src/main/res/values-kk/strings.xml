@@ -1947,6 +1947,7 @@
     <string name="Zcash_Cashier_Refund_Title">Шоттан %1$s артық төленді</string>
     <string name="Zcash_Cashier_Refund_Description">Бұл телефоннан жіберу мүмкін емес. Артығын қайтару үшін оны дүкеннің жұмсау кілті бар әмиянынан сатып алушы берген мекенжайға жіберіңіз: қорғалған төлемде жауап беретін мекенжай жоқ.</string>
     <string name="Zcash_Cashier_Refund_Copy">Соманы көшіру</string>
+    <string name="Zcash_Cashier_RefundRequested">Қайтару сұралды</string>
     <string name="Zcash_Cashier_InvoiceCode">Шот коды %1$s</string>
     <string name="Zcash_Cashier_Today">Бүгін, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d ішінен %1$d төленді</string>

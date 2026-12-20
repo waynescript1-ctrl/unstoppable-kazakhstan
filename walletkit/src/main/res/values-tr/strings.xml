@@ -2128,6 +2128,7 @@
     <string name="Zcash_Cashier_Refund_Title">Faturadan %1$s fazla ödendi</string>
     <string name="Zcash_Cashier_Refund_Description">Bu telefon gönderemez. Fazlayı iade etmek için mağazanın harcama cüzdanından alıcının verdiği bir adrese gönderin: korumalı ödemenin yanıt adresi yoktur.</string>
     <string name="Zcash_Cashier_Refund_Copy">Tutarı kopyala</string>
+    <string name="Zcash_Cashier_RefundRequested">İade istendi</string>
     <string name="Zcash_Cashier_InvoiceCode">Fatura kodu %1$s</string>
     <string name="Zcash_Cashier_Today">Bugün, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d siparişten %1$d ödendi</string>

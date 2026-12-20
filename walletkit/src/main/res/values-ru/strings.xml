@@ -2171,6 +2171,7 @@
     <string name="Zcash_Cashier_Refund_Title">Оплачено на %1$s больше счёта</string>
     <string name="Zcash_Cashier_Refund_Description">С этого телефона нельзя отправлять. Чтобы вернуть излишек, отправьте его из кошелька магазина с ключом расходования на адрес, который даст покупатель: у защищённого платежа нет обратного адреса.</string>
     <string name="Zcash_Cashier_Refund_Copy">Скопировать сумму</string>
+    <string name="Zcash_Cashier_RefundRequested">Возврат запрошен</string>
     <string name="Zcash_Cashier_InvoiceCode">Код счёта %1$s</string>
     <string name="Zcash_Cashier_Today">Сегодня, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">Оплачено %1$d из %2$d</string>

@@ -2124,6 +2124,7 @@
     <string name="Zcash_Cashier_Refund_Title">比账单多付了 %1$s</string>
     <string name="Zcash_Cashier_Refund_Description">此手机无法发送。如需退还多付部分，请从店铺有花费密钥的钱包发送到买家提供的地址：屏蔽付款没有可回复的地址。</string>
     <string name="Zcash_Cashier_Refund_Copy">复制金额</string>
+    <string name="Zcash_Cashier_RefundRequested">已申请退款</string>
     <string name="Zcash_Cashier_InvoiceCode">账单代码 %1$s</string>
     <string name="Zcash_Cashier_Today">今天，%1$s</string>
     <string name="Zcash_Cashier_PaidOf">已付 %1$d / %2$d</string>

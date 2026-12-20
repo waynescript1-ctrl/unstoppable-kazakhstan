@@ -2115,6 +2115,7 @@
     <string name="Zcash_Cashier_Refund_Title">%1$s بیش از صورت‌حساب پرداخت شد</string>
     <string name="Zcash_Cashier_Refund_Description">این گوشی نمی‌تواند ارسال کند. برای بازگرداندن مازاد، آن را از کیف پول خرج فروشگاه به نشانی‌ای که خریدار می‌دهد بفرستید: پرداخت محافظت‌شده نشانی برای پاسخ ندارد.</string>
     <string name="Zcash_Cashier_Refund_Copy">کپی مبلغ</string>
+    <string name="Zcash_Cashier_RefundRequested">بازپرداخت درخواست شد</string>
     <string name="Zcash_Cashier_InvoiceCode">کد صورت‌حساب %1$s</string>
     <string name="Zcash_Cashier_Today">امروز، %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d از %2$d پرداخت شده</string>
