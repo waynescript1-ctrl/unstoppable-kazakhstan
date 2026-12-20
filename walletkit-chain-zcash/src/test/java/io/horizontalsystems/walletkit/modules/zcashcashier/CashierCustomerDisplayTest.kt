@@ -38,6 +38,14 @@ class CashierCustomerDisplayTest {
     }
 
     @Test
+    fun anOverpaidOrderIsShownAsPaidToo() {
+        // the customer paid at least the invoice: the extra is the cashier's to settle, not the screen's
+        val state = CashierMatch.state(order, listOf(payment(confirmed = true, amount = "0.009")), 60, tipHeight = 105)
+        assertEquals(OrderStatus.Overpaid, state.status)
+        assertTrue(CashierCustomerDisplay.of(state, uri)!!.paid)
+    }
+
+    @Test
     fun nothingIsShownWithoutAnOrderALinkOrAWaitingOrSettledState() {
         assertNull(CashierCustomerDisplay.of(null, uri))
         // the link did not pass its check, or the height is unknown: no QR to the customer
