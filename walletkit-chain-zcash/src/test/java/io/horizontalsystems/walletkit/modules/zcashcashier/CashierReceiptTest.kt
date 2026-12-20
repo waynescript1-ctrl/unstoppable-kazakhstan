@@ -128,6 +128,15 @@ class CashierReceiptTest {
     }
 
     @Test
+    fun aMinedPaymentWithoutABlockTimeGivesNoMinedLine() {
+        // no "Mined: 01.01.1970": the time is left out rather than made up
+        val state = CashierMatch.state(order, listOf(payment().copy(timestamp = 0)), 0, tipHeight = 105)
+        val lines = text(state)!!.lines()
+        assertTrue(lines.none { it.startsWith("Mined: ") })
+        assertEquals("Transaction: a1b2c3d4…6d7e8f90", lines.last())
+    }
+
+    @Test
     fun aShortIdIsKeptWhole() {
         assertEquals("abc", CashierReceipt.shortTxId("abc"))
         assertEquals("0123456789abcdefg", CashierReceipt.shortTxId("0123456789abcdefg"))
