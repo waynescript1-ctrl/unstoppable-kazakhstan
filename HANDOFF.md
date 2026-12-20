@@ -12,7 +12,7 @@
 | `ideas` | `e6dffa8cd` | только чтение, ничего оттуда не вливать |
 | `night/cat1b` | см. `git log` | рабочая ветка этого документа, вливается в `kazakhstan-edition` |
 | `handoff/wip` | `4846154fa` | незаконченные края парсера ZIP-321; не влиты, не проверены |
-| `handoff/video` | `19327aa91` | набор видео для обоих роликов, README внутри; ветка с тем же именем есть в форке Zingo |
+| `handoff/video` | `a3dfcb5` | набор видео для обоих роликов, README внутри; ветка с тем же именем есть в форке Zingo |
 
 Открытые PR в апстрим `horizontalsystems/unstoppable-wallet-android` (открыты раньше, не трогать):
 #10080 `zip321-memo` и #10081 `zcash-remove-dead-memo-decoder`, оба OPEN.
@@ -122,7 +122,7 @@ gradlew.bat :app:assembleBaseDebug                        :: mainnet
 ## 9. Что осталось владельцу (только по его слову в 22:00)
 
 - Открыть репозиторий, отправить upstream PR, заполнить форму.
-- Удалить мусорные ветки (список добавит ноутбук).
+- Удалить мусорные ветки — список ниже, только по слову владельца.
 - Видео — на ПК (материалы в `handoff/video`).
 
 ## 10. Известные расхождения
@@ -132,3 +132,19 @@ gradlew.bat :app:assembleBaseDebug                        :: mainnet
   («слово в сообщении старого коммита»); история не переписывалась.
 - Риски кассы (смена часового пояса, два телефона одной кассы) — в `docs/CASHIER.md`. Казахское
   «1100» озвучивается как «бір мың жүз»; носителем языка не проверено.
+
+## Мусорные ветки (удалять только по слову владельца)
+
+Полностью влиты в `kazakhstan-edition` — 45 веток:
+
+- add-kzt-currency, debug-testnet, edition-fixes, edition-fixes-2, kazakh-locale, kzt-fallback-rate, memo-journal, receive-request-memo
+- night/a11y, night/a11y-layout, night/campaign-shares, night/cashier, night/cat1b, night/cat1c, night/doc-pass, night/donor-lookup, night/donor-vectors, night/fund-requests, night/journal-direction, night/journal-query, night/journal-tools, night/kazakh-complete, night/kazakh-shots, night/kk-format, night/polish, night/pr2-note, night/pr2-note2, night/pr2-readme, night/readme-pass, night/readme-template, night/review, night/review-4, night/screens-and-docs, night/screens-refresh, night/shared-vectors, night/tenge-input, night/test-gaps, night/threat-model, night/translations, night/ui-tests, night/upstream-bugs, night/vector-parity
+- pc/claim-vote, pc/refund-accounting, pc/verify-gift, pc/device-test (влита 20.12 в `kazakhstan-edition`)
+
+Сохранять: kazakhstan-edition, status, ideas, handoff/*, develop, pr/*, pr2/*, zip321-memo, zcash-remove-dead-memo-decoder (открытые PR), night/pr2-all, night/per-output, zcash-uri-amount-strict, zcash-uri-duplicate-params.
+
+## Заметки по утечкам (проверено 20.12)
+
+- Сидов, ключей, паролей, телефонов и личных почт в файлах веток нет. `testKeystore123` в `app/build.gradle.kts` — из upstream.
+- В первом коммите `handoff/video` (`19327aa`) были два сгенерированных HTML с локальным путём ноутбука (имя пользователя macOS). В `a3dfcb5` они удалены, но в истории ветки остались. Если это важно — владелец может удалить ветку и выложить заново (это переписывание истории, только по его слову).
+- Слово про событие есть в заметках `ideas` (ветку пишет ПК) и в сообщении старого коммита.
