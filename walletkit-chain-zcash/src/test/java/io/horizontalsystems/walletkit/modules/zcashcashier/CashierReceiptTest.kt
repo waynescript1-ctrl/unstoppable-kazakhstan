@@ -117,6 +117,17 @@ class CashierReceiptTest {
     }
 
     @Test
+    fun anExtraNoteNotMinedYetIsNotOnTheReceipt() {
+        // it may still drop out: the receipt states only what is mined
+        val extra = payment(confirmed = false, id = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100", amount = "0.001")
+        val state = CashierMatch.state(order, listOf(payment(), extra), 0, tipHeight = 105)
+        assertTrue(CashierReceipt.available(state))
+        val lines = text(state)!!.lines()
+        assertTrue("Paid: 0.006 ZEC" in lines)
+        assertEquals(listOf("Transaction: a1b2c3d4…6d7e8f90"), lines.filter { it.startsWith("Transaction") })
+    }
+
+    @Test
     fun aShortIdIsKeptWhole() {
         assertEquals("abc", CashierReceipt.shortTxId("abc"))
         assertEquals("0123456789abcdefg", CashierReceipt.shortTxId("0123456789abcdefg"))
