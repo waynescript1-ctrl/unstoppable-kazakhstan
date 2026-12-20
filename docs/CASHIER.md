@@ -343,8 +343,9 @@ after it appears on both days' reports with all its payments.
   not refunded by the cashier (a refund needs the spending key).
 - **Waiting for confirmation**: an order paid in full by a payment that is not mined yet shows
   *Waiting for confirmation* (yellow, no check mark), never *Paid*: an unmined transaction can
-  still expire and drop out. It turns *Paid ✓* (green) only when every payment of the order is
-  mined, and only then counts in the day's *paid* figure. Other statuses with an unmined payment
+  still expire and drop out. It turns *Paid ✓* (green) only when its mined payments reach the
+  invoice (an unmined note on top is extra, see above), and only then counts in the day's *paid*
+  figure (`OrderState.confirmed`, `CashierDustNoteTest.anUnminedDustNoteNextToAMinedFullPaymentDoesNotHoldItBack`). Other statuses with an unmined payment
   show *Unconfirmed* under them.
 - **Payment without an order** is listed under *Payments without an order*, with the reason:
   *No order with this code* (this shop, unknown code), *Memo names another shop* (another slug,
