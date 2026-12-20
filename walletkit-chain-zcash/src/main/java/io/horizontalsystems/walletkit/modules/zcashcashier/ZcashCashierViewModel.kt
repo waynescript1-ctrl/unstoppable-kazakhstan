@@ -298,22 +298,20 @@ class ZcashCashierViewModel(
 
     /**
      * Records a refund of order [number]'s extra (what is left of it after earlier refunds) to the
-     * buyer's [address] and returns its ZIP-321 request, for the owner to open in the shop's
-     * spending wallet. Null, with nothing recorded, when no extra is left, the address is not one
-     * of the shop's network, or the book could not be saved: a refund is never offered twice.
+     * buyer's [address] ([CashierRefund.record]): its ZIP-321 request, for the owner to open in the
+     * shop's spending wallet, or why nothing was recorded (a bad address; no extra left, or the
+     * book not saved). A refund is never offered twice.
      */
-    suspend fun refund(number: Int, address: String): String? = mutex.withLock {
-        val now = now()
-        val state = CashierDay.book(ledger, entries, now, zone, tipHeight).orders.firstOrNull { it.order.number == number }
-        val ok = state?.let { s ->
-            CashierRefund.extra(s, refundBook)?.let { refundBook.request(s, address, it, now, adapter.receiveAddress) }
-        } as? CashierRefundBook.Result.Ok
-        val saved = ok != null && withContext(Dispatchers.IO) { refundStore.save(ok.book) }
-        if (ok != null && saved) {
-            refundBook = ok.book
+    suspend fun refund(number: Int, address: String): CashierRefund.Recorded = mutex.withLock {
+        val state = CashierDay.book(ledger, entries, now(), zone, tipHeight).orders.firstOrNull { it.order.number == number }
+        val recorded = state?.let { s ->
+            withContext(Dispatchers.IO) { CashierRefund.record(s, refundBook, address, adapter.receiveAddress, refundStore::save) }
+        } ?: CashierRefund.Recorded.Failed
+        if (recorded is CashierRefund.Recorded.Ok) {
+            refundBook = recorded.book
             emitState()
         }
-        ok?.uri?.takeIf { saved }
+        recorded
     }
 
     /** Adds or removes a product; false when an added one is not valid (name, price, a name taken, a full list). */

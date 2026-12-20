@@ -197,7 +197,7 @@ private fun CashierList(
     onCustomerView: (() -> Unit)?,
     onShiftQr: suspend () -> String,
     onTotalsHiddenChange: (Boolean) -> Unit,
-    onRefund: suspend (number: Int, address: String) -> String?,
+    onRefund: suspend (number: Int, address: String) -> CashierRefund.Recorded,
 ) {
     LazyColumn(state = listState) {
         item { form() }
@@ -232,7 +232,7 @@ private fun CashierList(
                 state,
                 selected = state.order.number == uiState.current?.order?.number,
                 tipHeight = uiState.tipHeight,
-                refunded = CashierRefund.refunded(state, uiState.refunds),
+                refund = CashierRefund.shown(state, uiState.refunds),
             ) {
                 onOrderTap(state.order.number)
             }
@@ -351,7 +351,7 @@ private fun CurrentInvoice(
     state: OrderState,
     uiState: ZcashCashierUiState,
     onCustomerView: (() -> Unit)?,
-    onRefund: suspend (address: String) -> String?,
+    onRefund: suspend (address: String) -> CashierRefund.Recorded,
 ) {
     val order = state.order
     val uri = uiState.currentUri
@@ -365,7 +365,7 @@ private fun CurrentInvoice(
         subhead1_leah(stringResource(R.string.Zcash_Cashier_Order, order.number) + " · " + formatKzt(order.amountKzt))
         subhead2_grey(listOfNotNull(order.item, formatZec(order.amountZec)).joinToString(" · "))
         order.tipKzt?.let { caption_grey(stringResource(R.string.Zcash_Cashier_TipLine, formatKzt(it))) }
-        StatusLine(state, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, refunded = CashierRefund.refunded(state, uiState.refunds))
+        StatusLine(state, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, refund = CashierRefund.shown(state, uiState.refunds))
         // always shown: Paid comes only from the wallet's own received notes (CashierMatch.state)
         caption_grey(stringResource(R.string.Zcash_Cashier_NoScreenshots))
         // paid and mined: the buyer's receipt (no address, no memo), before the link of the invoice

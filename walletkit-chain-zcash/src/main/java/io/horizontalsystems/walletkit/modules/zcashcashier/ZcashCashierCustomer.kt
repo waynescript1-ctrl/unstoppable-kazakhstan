@@ -86,12 +86,13 @@ internal fun CustomerDisplayScreen(display: CashierCustomerDisplay.Display, onBa
  * Under an overpaid order whose payments are mined: the extra not refunded yet, which this phone
  * cannot send back, with Copy for the owner who refunds it by hand from the spending wallet, and
  * the buyer's address to record the refund in [book] and copy its ZIP-321 request. Once [book]'s
- * refunds cover the extra, only *Refunded* is shown: the same overpayment is never offered twice.
+ * refunds cover the extra, only *Refund requested* (or *Refunded*, once every one is confirmed
+ * mined) is shown: the same overpayment is never offered twice.
  */
 @Composable
-internal fun RefundNote(state: OrderState, book: CashierRefundBook, onRefund: suspend (address: String) -> String?) {
-    if (CashierRefund.refunded(state, book)) {
-        subhead1_leah(stringResource(R.string.SwapInfo_StatusRefunded))
+internal fun RefundNote(state: OrderState, book: CashierRefundBook, onRefund: suspend (address: String) -> CashierRefund.Recorded) {
+    CashierRefund.shown(state, book)?.let {
+        subhead1_leah(stringResource(refundTitle(it)))
         return
     }
     val extra = CashierRefund.extra(state, book) ?: return
@@ -116,9 +117,12 @@ internal fun RefundNote(state: OrderState, book: CashierRefundBook, onRefund: su
     }
 }
 
-/** The buyer's address, and the button that records the refund and copies its request; an address that is not one says so. */
+/**
+ * The buyer's address, and the button that records the refund and copies its request; an address
+ * that is not one says so, and a refund not recorded (nothing left, the book not saved) says it failed.
+ */
 @Composable
-private fun RefundRequest(onRefund: suspend (address: String) -> String?) {
+private fun RefundRequest(onRefund: suspend (address: String) -> CashierRefund.Recorded) {
     var address by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val view = LocalView.current
@@ -135,12 +139,13 @@ private fun RefundRequest(onRefund: suspend (address: String) -> String?) {
         enabled = address.isNotBlank(),
         onClick = {
             scope.launch {
-                val uri = onRefund(address)
-                if (uri != null) {
-                    TextHelper.copyText(uri)
-                    HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
-                } else {
-                    HudHelper.showErrorMessage(view, R.string.Send_Address_Error_InvalidAddress)
+                when (val recorded = onRefund(address)) {
+                    is CashierRefund.Recorded.Ok -> {
+                        TextHelper.copyText(recorded.uri)
+                        HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
+                    }
+                    CashierRefund.Recorded.BadAddress -> HudHelper.showErrorMessage(view, R.string.Send_Address_Error_InvalidAddress)
+                    CashierRefund.Recorded.Failed -> HudHelper.showErrorMessage(view, R.string.WalletConnect_RequestFailedDescription)
                 }
             }
         },
