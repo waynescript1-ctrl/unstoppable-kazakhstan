@@ -20,7 +20,7 @@ This page is for someone deciding whether to take the cashier and the rest of th
 
 ## What to do
 
-**Try it.** Install the testnet APK of [build-weekend-2026-rc4](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc4) (`unstoppable-kazakhstan-debug-testnet.apk`, SHA-256 `ac8711fce42561599ca0e921740899a99346315dfc94f722f96c28998ee472c1`). Add a watch wallet from a viewing key (Manage Wallets > Watch Wallet), then open Balance > ZEC > Cashier. This APK runs on Zcash testnet only. A shop that takes real ZEC needs a mainnet build from source (README, section 4) until a mainnet release with the cashier exists.
+**Try it.** Install the testnet APK of [build-weekend-2026-rc5](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc5) (built from `3e70e99ca`, SHA-256 `489b58925d59563c3d97c465512d9233ed1bbb35c2dfd97518916ff3b1497ccb`). Add a watch wallet from a viewing key (Manage Wallets > Watch Wallet), then open Balance > ZEC > Cashier. This APK runs on Zcash testnet only. The same pre-release also has a mainnet APK (SHA-256 `34387f102bb4b37827d3ec7d3bd049b6d2d8ec4042c910f30a36bbca9d4c9e1b`); the cashier was checked on testnet only, so try it there before taking real ZEC.
 
 **Merge it.** The size of the change, counted with `git diff --stat 214feb1d0..HEAD` at commit `9129a68fa`:
 
