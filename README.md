@@ -1,4 +1,24 @@
+<div align="center">
+
 # Unstoppable Wallet: Unstoppable Kazakhstan edition
+
+**A Zcash cashier for shops in Kazakhstan: priced in tenge, matched by memo, spoken in Kazakh.**
+
+<img src="docs/img/readme/hero.jpg" width="100%" alt="Title card: Unstoppable Wallet · Kazakhstan edition. Cashier with a viewing key only, a ZIP-321 QR with amount and memo, the customer pays from any Zcash wallet, Paid ✓ matched by memo">
+
+[Check it in 5 minutes](#check-it-in-5-minutes-no-phone-needed) · [Try the cashier](#try-the-cashier-2-minutes-after-sync) · [What is proven](#what-is-proven--what-is-not) · [Shop guide](docs/SHOP_GUIDE.md) · [Release rc4](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc4)
+
+</div>
+
+<details>
+<summary><b>Contents</b></summary>
+
+- [Check it in 5 minutes (no phone needed)](#check-it-in-5-minutes-no-phone-needed) · [Found in Zcash, and fixed](#found-in-zcash-and-fixed) · [What is proven / what is not](#what-is-proven--what-is-not) · [Try the cashier](#try-the-cashier-2-minutes-after-sync)
+- [1. Team](#1-team) · [2. Project Description](#2-project-description) · [3. Zcash Integration](#3-zcash-integration) · [Category I: what is asked → where it is](#category-i-what-is-asked--where-it-is) · [Part of a pipeline](#part-of-a-pipeline)
+- [4. Installation](#4-installation) · [5. Running the Project](#5-running-the-project) · [6. Testing](#6-testing) · [7. Project Limitations](#7-project-limitations)
+- [Before and during the event](#before-and-during-the-event) · [Upstream contributions](#upstream-contributions) · [Challenge items: status](#challenge-items-status) · [Existing work and AI assistance](#existing-work-and-ai-assistance) · [License and credits](#license-and-credits)
+
+</details>
 
 A Zcash cashier for shops in Kazakhstan, built into an Android fork of Unstoppable Wallet: prices in tenge (₸), a ZIP-321 QR per order, each payment matched to its order by the memo, the whole app in Kazakh, a cashier phone that holds only a watch-only viewing key, and an end-of-day Z-report.
 
