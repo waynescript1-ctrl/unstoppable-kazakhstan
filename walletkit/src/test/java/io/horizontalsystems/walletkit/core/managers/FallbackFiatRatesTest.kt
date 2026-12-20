@@ -8,6 +8,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.Locale
 
 class FallbackFiatRatesTest {
     private class MemoryStore(override var rate: BigDecimal? = null, override var updatedAt: Long = 0) : FallbackRateStore
@@ -85,6 +86,25 @@ class FallbackFiatRatesTest {
         assertEquals(0, BigDecimal("464.16").compareTo(FallbackFiatRates.parseNationalBankRss(xml, "USD")))
         val perHundred = "<item><title>JPY</title><description>300</description><quant>100</quant></item>"
         assertEquals(0, BigDecimal("3").compareTo(FallbackFiatRates.parseNationalBankRss(perHundred, "JPY")))
+    }
+
+    @Test
+    fun theBanksRateIsReadTheSameInAnyPhoneLanguage() {
+        // the bank writes a decimal point: a phone whose language uses a comma must not misread it
+        val xml = "<item><title>USD</title><description>464.16</description><quant>1</quant></item>"
+        val default = Locale.getDefault()
+        try {
+            for (language in listOf("ru", "kk", "de", "ar", "fa")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals(language, 0, BigDecimal("464.16").compareTo(FallbackFiatRates.parseNationalBankRss(xml, "USD")))
+            }
+        } finally {
+            Locale.setDefault(default)
+        }
+        // and a comma from the bank is no rate at all, never read as 46 416
+        assertThrows(NumberFormatException::class.java) {
+            FallbackFiatRates.parseNationalBankRss("<item><title>USD</title><description>464,16</description></item>", "USD")
+        }
     }
 
     @Test(expected = IllegalArgumentException::class)
