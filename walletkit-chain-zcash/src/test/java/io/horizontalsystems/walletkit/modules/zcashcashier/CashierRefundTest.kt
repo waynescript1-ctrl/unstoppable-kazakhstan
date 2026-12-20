@@ -2,6 +2,7 @@ package io.horizontalsystems.walletkit.modules.zcashcashier
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 
@@ -27,5 +28,14 @@ class CashierRefundTest {
         assertNull(CashierRefund.extra(state(payment("a", "0.003"))))
         assertNull(CashierRefund.extra(state(payment("a", "0.01", confirmed = false))))
         assertNull(CashierRefund.extra(state(payment("a", "0.01", shared = true))))
+    }
+
+    @Test
+    fun anOverpaymentThatCameLateIsStillRefundedInFull() {
+        // mined after the invoice's expiry height: marked late, but the extra is still the buyer's
+        val late = OrderPayment("a", order.shop, order.code, BigDecimal("0.01"), true, 10, order.expiryHeight!! + 5)
+        val state = CashierMatch.state(order, listOf(late), 60, tipHeight = order.expiryHeight!! + 6)
+        assertTrue(state.late)
+        assertEquals(BigDecimal("0.004"), CashierRefund.extra(state))
     }
 }
