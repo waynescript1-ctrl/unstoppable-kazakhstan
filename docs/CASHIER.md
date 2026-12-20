@@ -93,6 +93,13 @@ the limit) or a name the list refuses is dropped; `CashierLedger.issue` also ref
 amount with a third decimal, so the invoice and its memo always name the same amount.
 The Z-report lists the product in its `product` column.
 
+A product's QR is issued fresh for each sale: every tap is a new order with a new random code at
+the rate of that moment. There is no static counter QR per product, on purpose. With one order's
+code in it, every customer would pay that same order (the second payment makes it *Overpaid*,
+later ones *Paid after expiry*, and its rate would drift from the tenge price); without a code,
+the payment would match no order and land under *payments without an order*, with no *Paid*,
+receipt or announcement for the cashier.
+
 ## Minimum invoice
 
 Under the shop name the cashier may set the shop's minimum invoice in tenge (empty: none, the
