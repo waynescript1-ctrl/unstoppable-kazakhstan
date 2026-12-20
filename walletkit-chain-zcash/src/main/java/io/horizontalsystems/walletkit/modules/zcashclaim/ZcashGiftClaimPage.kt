@@ -118,7 +118,7 @@ class GiftClaimViewModel(
     }
 
     private fun progress(link: ClaimLink, percent: Int) {
-        _state.update { s -> if (s.step is GiftClaimStep.Checking) s.copy(step = GiftClaimStep.Checking(link, percent)) else s }
+        _state.update { it.copy(step = GiftClaimFlow.afterProgress(it.step, link, percent)) }
     }
 
     private fun linkOf(step: GiftClaimStep): ClaimLink? = when (step) {

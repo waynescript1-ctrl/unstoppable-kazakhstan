@@ -128,6 +128,9 @@ object GiftClaimFlow {
      */
     fun afterScan(current: GiftClaimStep, link: ClaimLink, result: GiftClaimStep): GiftClaimStep =
         if (current is GiftClaimStep.Checking && current.link.key == link.key) result else current
+
+    fun afterProgress(current: GiftClaimStep, link: ClaimLink, percent: Int): GiftClaimStep =
+        afterScan(current, link, GiftClaimStep.Checking(link, percent))
 }
 
 /**

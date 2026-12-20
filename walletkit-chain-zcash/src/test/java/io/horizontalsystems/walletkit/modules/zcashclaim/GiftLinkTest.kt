@@ -122,4 +122,14 @@ class GiftLinkTest {
         val checkingOther = GiftClaimStep.Checking(other, null)
         assertEquals(checkingOther, GiftClaimFlow.afterScan(checkingOther, old, ready))
     }
+
+    @Test
+    fun progressOfAnOldScanLeavesTheCheckOfTheNewLinkOnScreen() {
+        val old = ClaimLink.create(ClaimNetwork.Mainnet, BigDecimal("0.5"), null, key)
+        val other = ClaimLink.create(ClaimNetwork.Mainnet, BigDecimal("0.2"), null, ClaimKey.random())
+        val checkingOther = GiftClaimStep.Checking(other, null)
+        assertEquals(checkingOther, GiftClaimFlow.afterProgress(checkingOther, old, 40))
+        val checkingOld = GiftClaimStep.Checking(old, 10)
+        assertEquals(GiftClaimStep.Checking(old, 40), GiftClaimFlow.afterProgress(checkingOld, old, 40))
+    }
 }
