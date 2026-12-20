@@ -105,6 +105,14 @@ class CashierReceiptFuzzTest {
         assertNull(problem("Order #1 · cafe\u0301"))
     }
 
+    @Test
+    fun asManyMarksAsAllowedAreKeptOnEveryLetter() {
+        // the count starts again at each letter: Vietnamese stacks two on many letters of a word
+        val three = "t" + "\u0301".repeat(CashierProducts.MAX_MARKS) + "ea"
+        assertEquals(three, CashierProducts.name(three))
+        assertEquals("Phe\u0323\u0302 ca\u0300 phe\u0302", CashierProducts.name("Phe\u0323\u0302 ca\u0300 phe\u0302"))
+    }
+
     private companion object {
         const val NOW = 1_766_000_000L
         const val HEIGHT = 3_000_000L
