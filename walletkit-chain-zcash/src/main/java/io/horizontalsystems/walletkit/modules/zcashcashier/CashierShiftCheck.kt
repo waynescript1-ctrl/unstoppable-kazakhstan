@@ -93,8 +93,7 @@ object CashierShiftCheck {
      * Whether the Synced row is green: the wallet says it is synced and its scan is not too far
      * behind the network to issue ([CashierSyncLag]); an unknown lag counts as too far.
      */
-    // stub: the rule comes with the next commit
-    fun synced(walletSynced: Boolean, lag: CashierSyncLag): Boolean = walletSynced || lag.tooFarBehind
+    fun synced(walletSynced: Boolean, lag: CashierSyncLag): Boolean = walletSynced && !lag.tooFarBehind
 
     fun voice(state: SpeakerState?): Mark = when (state) {
         null, SpeakerState.Starting -> Mark.Unknown
