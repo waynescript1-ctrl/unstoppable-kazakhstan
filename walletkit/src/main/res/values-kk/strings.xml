@@ -1930,6 +1930,7 @@
     <string name="Zcash_Cashier_Received">Алынды: %1$s</string>
     <string name="Zcash_Cashier_Confirmations">төленді · растау саны: %1$d · блок %2$d</string>
     <string name="Zcash_Cashier_BlocksLeft">қалған блок: шамамен %1$d (~%2$d мин)</string>
+    <string name="Zcash_Cashier_InvoiceHolds">Бағам сақталады · қалған блок: %1$d (~%2$d мин)</string>
     <string name="Zcash_Cashier_Unconfirmed">Расталмаған</string>
     <string name="Zcash_Cashier_Late">Мерзімнен кейін төленді</string>
     <string name="Zcash_Cashier_PaidTwice">Екі рет төленді</string>

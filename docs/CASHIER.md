@@ -93,6 +93,14 @@ the limit) or a name the list refuses is dropped; `CashierLedger.issue` also ref
 amount with a third decimal, so the invoice and its memo always name the same amount.
 The Z-report lists the product in its `product` column.
 
+A product's QR is issued fresh for each sale: every tap is a new order with a new random code at
+the rate of that moment. There is no static counter QR per product, on purpose. With one order's
+code in it, every customer would pay that same order (the second payment makes it *Overpaid*,
+later ones *Paid after expiry*, and its rate would drift from the tenge price); without a code,
+the payment would match no order and land under *payments without an order*, with no *Paid*,
+receipt or announcement for the cashier (tests: `CashierLedgerTest.aCodeIsNeverUsedTwice`,
+`CashierMatchTest.paidTwiceIsOverpaidAndFlagged`).
+
 ## Minimum invoice
 
 Under the shop name the cashier may set the shop's minimum invoice in tenge (empty: none, the
@@ -207,7 +215,10 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
   (~9 min)* (its expiry height minus the tip, at 75 s a block, never more than 12, also after a
   reorg below its issue height); a settled order says *paid · confirmations: 3 · block H* (H the
   newest payment's block, confirmations = tip − H + 1). Nothing is said while the tip is unknown,
-  or while the tip is below the payment's block.
+  or while the tip is below the payment's block. The open invoice says the same count under its
+  QR: *Rate held · blocks left: 7 (~9 min)*, from 12 at issue to 1 in its last block, and nothing
+  at its expiry height, once paid or while the tip is unknown (`CashierBlocks.holding`, test:
+  `CashierBlocksTest.theOpenInvoiceSaysHowManyBlocksItStillHoldsItsRate`).
 - An unmined transaction has no block time; the wallet dates it with the phone's clock at every
   reading, a time that moves. The cashier takes no time for it at all: an unmined payment is on
   the day's book because it is unmined, judged late only by heights, and its Z-report row (as a

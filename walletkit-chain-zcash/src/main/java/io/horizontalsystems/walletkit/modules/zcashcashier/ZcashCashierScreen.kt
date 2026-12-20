@@ -386,6 +386,10 @@ private fun CurrentInvoice(state: OrderState, uiState: ZcashCashierUiState, onCu
         if (state.status == OrderStatus.Waiting) {
             KeepScreenOn()
             InvoiceQr(uri, stringResource(R.string.Zcash_Cashier_QrDescription, order.number))
+            // how long the rate in the QR still holds, counted in blocks from the tip the wallet knows
+            CashierBlocks.holding(state, uiState.tipHeight)?.let {
+                caption_grey(stringResource(R.string.Zcash_Cashier_InvoiceHolds, it.blocks, it.minutes))
+            }
             caption_grey(stringResource(R.string.Zcash_Cashier_FeeHint))
         }
         caption_grey(stringResource(R.string.Zcash_Cashier_InvoiceCode, Aq1DonationMemo.displayCode(order.code)))

@@ -2146,6 +2146,7 @@
     <string name="Zcash_Cashier_Received">Erhalten: %1$s</string>
     <string name="Zcash_Cashier_Confirmations">bezahlt · Bestätigungen: %1$d · Block %2$d</string>
     <string name="Zcash_Cashier_BlocksLeft">verbleibende Blöcke: etwa %1$d (~%2$d Min.)</string>
+    <string name="Zcash_Cashier_InvoiceHolds">Kurs gilt noch · verbleibende Blöcke: %1$d (~%2$d Min.)</string>
     <string name="Zcash_Cashier_Unconfirmed">Unbestätigt</string>
     <string name="Zcash_Cashier_Late">Nach Ablauf bezahlt</string>
     <string name="Zcash_Cashier_PaidTwice">Zweimal bezahlt</string>

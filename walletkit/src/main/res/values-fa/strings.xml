@@ -2129,6 +2129,7 @@
     <string name="Zcash_Cashier_Received">دریافت شد: %1$s</string>
     <string name="Zcash_Cashier_Confirmations">پرداخت شد · تأییدها: %1$d · بلوک %2$d</string>
     <string name="Zcash_Cashier_BlocksLeft">بلوک‌های باقی‌مانده: حدود %1$d (~%2$d دقیقه)</string>
+    <string name="Zcash_Cashier_InvoiceHolds">نرخ ثابت است · بلوک‌های باقی‌مانده: %1$d (~%2$d دقیقه)</string>
     <string name="Zcash_Cashier_Unconfirmed">تأییدنشده</string>
     <string name="Zcash_Cashier_Late">پرداخت پس از انقضا</string>
     <string name="Zcash_Cashier_PaidTwice">دو بار پرداخت شده</string>

@@ -2142,6 +2142,7 @@
     <string name="Zcash_Cashier_Received">Alınan: %1$s</string>
     <string name="Zcash_Cashier_Confirmations">ödendi · onay: %1$d · blok %2$d</string>
     <string name="Zcash_Cashier_BlocksLeft">kalan blok: yaklaşık %1$d (~%2$d dk)</string>
+    <string name="Zcash_Cashier_InvoiceHolds">Kur sabit · kalan blok: %1$d (~%2$d dk)</string>
     <string name="Zcash_Cashier_Unconfirmed">Onaylanmadı</string>
     <string name="Zcash_Cashier_Late">Süresi dolduktan sonra ödendi</string>
     <string name="Zcash_Cashier_PaidTwice">İki kez ödendi</string>

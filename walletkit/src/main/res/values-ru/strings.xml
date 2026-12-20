@@ -2154,6 +2154,7 @@
     <string name="Zcash_Cashier_Received">Получено %1$s</string>
     <string name="Zcash_Cashier_Confirmations">оплачен · подтверждений: %1$d · блок %2$d</string>
     <string name="Zcash_Cashier_BlocksLeft">осталось блоков: около %1$d (~%2$d мин)</string>
+    <string name="Zcash_Cashier_InvoiceHolds">Курс удерживается · осталось блоков: %1$d (~%2$d мин)</string>
     <string name="Zcash_Cashier_Unconfirmed">Не подтверждено</string>
     <string name="Zcash_Cashier_Late">Оплачен после срока</string>
     <string name="Zcash_Cashier_PaidTwice">Оплачен дважды</string>
