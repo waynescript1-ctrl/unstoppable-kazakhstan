@@ -1,5 +1,6 @@
 package io.horizontalsystems.walletkit.modules.zcashmemojournal
 
+import io.horizontalsystems.walletkit.modules.zcashcashier.OrderMemo
 import io.horizontalsystems.walletkit.modules.zcashcashier.ShopOrder
 import java.math.BigDecimal
 import java.time.Instant
@@ -25,8 +26,9 @@ data class MemoJournalMonthReport(
 /**
  * The monthly report of the memo journal. A month is counted in the phone's time zone, from the
  * first day's midnight up to the next month's. Only mined transactions count: an unmined one has
- * no block time yet and may never be mined. There is no tenge column: the app keeps no tenge rate
- * for past dates, and fetching one would be a new request.
+ * no block time yet and may never be mined. Only a shop wallet's report has a tenge column, from
+ * the rates fixed in its cashier orders ([MemoJournalMonthKzt]): the app keeps no tenge rate for
+ * past dates, and fetching one would be a new request.
  */
 object MemoJournalMonth {
     val HEADER = listOf("month", "date", "txid", "direction", "amount_zec")
@@ -58,18 +60,26 @@ object MemoJournalMonth {
      * The report as CSV, as MemoJournalCsv writes it: one record per transaction, then the totals.
      * [orders], the cashier book of a shop wallet, adds the tenge columns; null (no book) leaves them out.
      */
-    // stub: orders are read with the next commit
     fun csv(report: MemoJournalMonthReport, zone: ZoneId, orders: List<ShopOrder>? = null): String = buildString {
-        orders?.size
         val month = report.month.toString()
-        appendRecord(HEADER)
+        val rates = orders?.let { MemoJournalMonthKzt.rates(report.rows, it) }
+        // with a book every record has the two tenge columns; the totals leave them empty
+        val blank = if (rates == null) emptyList() else listOf("", "")
+        appendRecord(HEADER + if (rates == null) emptyList() else MemoJournalMonthKzt.HEADER)
         report.rows.forEach { entry ->
             val date = OffsetDateTime.ofInstant(Instant.ofEpochSecond(entry.timestamp), zone).format(DATE)
-            appendRecord(listOf(month, date, entry.txId, if (entry.incoming) "in" else "out", zec(entry.amount)))
+            val kzt = rates?.let { MemoJournalMonthKzt.columns(entry, it) }.orEmpty()
+            appendRecord(listOf(month, date, entry.txId, if (entry.incoming) "in" else "out", zec(entry.amount)) + kzt)
         }
-        appendRecord(listOf(month, "", "", "total_in", zec(report.incoming)))
-        appendRecord(listOf(month, "", "", "total_out", zec(report.outgoing)))
-        appendRecord(listOf(month, "", "", "change", zec(report.change)))
+        appendRecord(listOf(month, "", "", "total_in", zec(report.incoming)) + blank)
+        appendRecord(listOf(month, "", "", "total_out", zec(report.outgoing)) + blank)
+        appendRecord(listOf(month, "", "", "change", zec(report.change)) + blank)
+        if (rates != null) {
+            val (ratedZec, tenge) = MemoJournalMonthKzt.rated(report.rows, rates)
+            appendRecord(
+                listOf(month, "", "", MemoJournalMonthKzt.RATED_TOTAL, zec(ratedZec), OrderMemo.plainKzt(tenge), MemoJournalMonthKzt.RATED_NOTE),
+            )
+        }
     }
 
     // always with seconds: toString() drops ":00", which would give one column two formats
