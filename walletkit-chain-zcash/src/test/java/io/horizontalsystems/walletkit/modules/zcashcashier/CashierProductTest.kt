@@ -27,6 +27,13 @@ class CashierProductTest {
     }
 
     @Test
+    fun aLineBreakOrATabPastedInsideANameBecomesOneSpace() {
+        // a name pasted from a note may carry a line break: one line on the button, not a refusal
+        assertEquals("Шұбат 1 л", CashierProducts.name("Шұбат\n1 л"))
+        assertEquals("Шұбат 1 л", CashierProducts.name("Шұбат\r\n\t1 л"))
+    }
+
+    @Test
     fun productsAreAddedWithAValidPriceAndADistinctName() {
         val one = CashierProducts.add(emptyList(), "Шұбат", "1 500")!!
         assertEquals(listOf(CashierProduct("Шұбат", BigDecimal("1500"))), one)
