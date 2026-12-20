@@ -63,6 +63,14 @@ class CashierPaymentMixTest {
     }
 
     @Test
+    fun anOrderPaidTogetherButShortIsNotCountedAsTogether() {
+        // only paid orders are counted: a short share of a shared payment leaves it out of all three
+        val orders = listOf(state(d, pay(d, "d1", "0.01", shared = true)))
+        assertEquals(OrderStatus.Underpaid, orders.single().status)
+        assertEquals(CashierPaymentMix(), CashierPaymentMix.of(orders))
+    }
+
+    @Test
     fun oneTransactionPayingTwoOrdersWithKnownSharesIsOnePaymentForEach() {
         val entries = listOf(
             MemoJournal.entry("ab", HEIGHT + 1, ISSUED + 30, BigDecimal("0.04"), listOf(a.memo, b.memo), memoValues = listOf(BigDecimal("0.02"), BigDecimal("0.02"))),
