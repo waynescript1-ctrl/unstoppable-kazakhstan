@@ -51,6 +51,23 @@ class CashierEndToEndHolesTest {
     }
 
     @Test
+    fun anotherShopsPartOfASplitTransactionCountsAsMoneyWithoutAnOrder() {
+        val elsewhere = OrderMemo.build("other-shop", "Q4RT6YZ0", 1, BigDecimal("2500"))
+        val entries = listOf(
+            MemoJournal.entry(
+                "ax", HEIGHT + 1, ISSUED + 30, BigDecimal("0.03"), listOf(a.memo, elsewhere),
+                memoValues = listOf(BigDecimal("0.02"), BigDecimal("0.01")),
+            ),
+        )
+        val book = CashierDay.book(ledger, entries, ISSUED + 60, ALMATY, HEIGHT + 2)
+        assertEquals(UnmatchedReason.WrongShop, book.unmatched.single().reason)
+        val reconciliation = CashierReconcile.of(book, entries, CashierDay.of(ISSUED, ALMATY), ALMATY)
+        assertEquals(0, BigDecimal("0.02").compareTo(reconciliation.ordersZec))
+        assertEquals(1, reconciliation.other)
+        assertEquals(0, BigDecimal("0.01").compareTo(reconciliation.otherZec))
+    }
+
+    @Test
     fun aTransactionThatPaysOneOrderWholeLeavesNothingOver() {
         val entries = listOf(MemoJournal.entry("a", HEIGHT + 1, ISSUED + 30, BigDecimal("0.025"), listOf(a.memo, "thanks")))
         val book = CashierDay.book(ledger, entries, ISSUED + 60, ALMATY, HEIGHT + 2)
