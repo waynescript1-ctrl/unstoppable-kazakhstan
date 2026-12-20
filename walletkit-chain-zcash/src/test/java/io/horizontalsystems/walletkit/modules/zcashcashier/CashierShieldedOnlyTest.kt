@@ -1,5 +1,6 @@
 package io.horizontalsystems.walletkit.modules.zcashcashier
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -25,6 +26,14 @@ class CashierShieldedOnlyTest {
             assertNull(address, CashierInvoice.uri(address, order))
             assertNull(address, CashierRemainder.uri(address, short))
             assertNull(address, CashierShopLink.uri(address, SHOP))
+        }
+    }
+
+    @Test
+    fun aTransparentAddressShowsNoInvoiceAndIsNotCalledAFailedLink() {
+        // the screen's public-address notice says why; "did not read back" would point the cashier wrong
+        TRANSPARENT.forEach { address ->
+            assertEquals(address, CashierInvoice.Shown(null, failed = false), CashierInvoice.shown(address, order))
         }
     }
 
