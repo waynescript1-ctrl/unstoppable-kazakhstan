@@ -740,5 +740,11 @@ anyone who has the link; it is encrypted only inside the transaction on chain. P
 - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a scanned one does; on the emulator it had kept only the address (upstream behaviour). With the rc4 APK, pasting order #9's link filled both and the order turned *Paid ✓* (txid `9ae84df8…`, block 4763123). A link the strict parser refuses still fills nothing (`PastedPaymentLinkTest`). Changing the recipient from the send screen itself still takes only the address of a link.
 - One phone, one ledger: two cashier phones of one shop each keep their own orders and numbers.
   A code shared by both is unlikely (40 random bits) but not excluded, and each Z-report covers only its own
-  phone's orders.
+  phone's orders. What the shop owner sees with two phones on one viewing key: both number from
+  #1, so each has an order #1; a payment pays the order whose code it carries, so it turns *Paid*
+  only on the phone that issued it, and the other phone lists it under payments without an order
+  as an unknown order, never as its own order of the same number. Each phone's reconciliation
+  agrees with its own Z-report: the other phone's sales are its "payments without an order". The
+  shop's day is the two Z-reports together, each phone's paid orders once
+  (`CashierTwoPhonesTest`).
 - Refunds are not part of the cashier: a refund needs the spending key.
