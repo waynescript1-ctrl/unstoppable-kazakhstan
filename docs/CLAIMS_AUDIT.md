@@ -173,7 +173,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 204 | - ZIP-321 send side, verified against what a public wallet-compatibility table lists for upstream Unstoppable (the `address` parameter ignored, an empty recipient; … | `Zip321SendSideTest` | proven by test |
 | 211 | - The release APK `build-weekend-2026-rc4` is built from `5693d9d41`; commits after it are only in a build from source. The rc1 APK predates the cashier. | GitHub release page, SHA-256 in README | states a limit |
 | 212 | - Android only. The iOS Unstoppable Wallet is not covered. | not shown | states a limit |
-| 213 | - The cashier (added during the event, 19 Dec) is checked by JVM tests (426 tests in 85 classes under `walletkit-chain-zcash/src/test/.../zcashcashier/`, counted by … | emulator run (HOW_WE_TESTED.md) | states a limit |
+| 213 | - The cashier (added during the event, 19 Dec) is checked by JVM tests (428 tests in 85 classes under `walletkit-chain-zcash/src/test/.../zcashcashier/`, counted by … | emulator run (HOW_WE_TESTED.md) | states a limit |
 | 217 | - Verified on the Android emulator (debug build; screenshots and recordings in FORK_README.md): Kazakh interface, tenge, payment and donation requests, a request from a … | emulator run (HOW_WE_TESTED.md) | states a limit |
 | 218 | - Fixed after the live run and checked live: a `zcash:` link pasted into the recipient field of Send (the first step of a send) now fills the amount and the memo as a … | `PastedPaymentLinkTest` | states a limit |
 | 219 | - The memo journal reads the newest 1000 transactions (`MemoJournal.MAX_ENTRIES`). | `MemoJournalTest` | states a limit |
