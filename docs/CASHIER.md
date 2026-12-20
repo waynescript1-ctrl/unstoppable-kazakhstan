@@ -28,7 +28,7 @@ none asks a server.
 | ₸ rate | the National Bank rate is usable (at most 3 days old) | missing or older |
 | ZEC price | priced at most 4 minutes ago, not more than a minute ahead | missing, older, or dated ahead |
 | Voice | the speech engine is ready with a Kazakh, Russian or English offline voice | no such voice; grey while the switch is off or the engine starts |
-| Synced | the wallet reports *Synced* | anything else |
+| Synced | the wallet reports *Synced* and its scan is less than 12 blocks behind the network (`CashierShiftCheck.synced`, `CashierShiftCheckTest.aWalletTooFarBehindTheNetworkIsNotSyncedWhateverItSays`) | anything else, an unknown lag included |
 
 A closer clock check runs too (`CashierShiftCheck.clockOff`): while the wallet is synced and its
 newest block with a time is at most 12 blocks (about 15 minutes) below the tip, a clock more than
