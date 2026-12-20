@@ -29,6 +29,16 @@ class CashierAmountTest {
     }
 
     @Test
+    fun theToleranceIsHalfATengeRoundedUpAndOneZatoshiWithoutAUsableRate() {
+        // 0.5 ₸ at 250 000 ₸/ZEC is exactly 0.000002 ZEC; at 243 517.89 it is rounded up to the zatoshi
+        assertEquals(0, BigDecimal("0.000002").compareTo(CashierAmount.tolerance(BigDecimal("250000"))))
+        assertEquals(0, BigDecimal("0.00000206").compareTo(CashierAmount.tolerance(BigDecimal("243517.89"))))
+        // a rate of 0 or below (never issued with, but read from a damaged file) leaves no slack but one zatoshi
+        assertEquals(CashierAmount.ZATOSHI, CashierAmount.tolerance(BigDecimal.ZERO))
+        assertEquals(CashierAmount.ZATOSHI, CashierAmount.tolerance(BigDecimal("-1")))
+    }
+
+    @Test
     fun tengeOfZecAtTheRateOfIssue() {
         assertEquals(0, BigDecimal("1250.50").compareTo(CashierAmount.kztFor(BigDecimal("0.00513515"), BigDecimal("243517.89"))))
     }
