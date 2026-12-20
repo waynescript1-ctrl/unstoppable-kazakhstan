@@ -6,7 +6,7 @@
 set -u
 cd "$(dirname "$0")/.."
 
-# Class.method, as docs/SCENARIOS.md lists them (all in :walletkit-chain-zcash)
+# Class.method, as docs/SCENARIOS.md lists them, in :walletkit-chain-zcash
 TESTS=(
   CashierMatchTest.paidTwiceIsOverpaidAndFlagged
   CashierAnnouncerTest.overpaidAndMinedIsAnnouncedAndAPaidOrderThatTurnsOverpaidIsNotAnnouncedAgain
@@ -30,6 +30,8 @@ TESTS=(
   ZcashEndpointPingerTest.serverOfAnotherNetwork_isUnreachableEvenWhenCatchingUp
   ZcashNetworkSelectorTest.releaseBuildIgnoresSwitch
   CashierLinkCheckTest.aLinkToAnotherAddressIsRefusedEvenWithTheOrdersAmountAndMemo
+  CashierShieldedOnlyTest.noShopLinkGoesToATexAddressWrittenInCapitals
+  CashierShieldedOnlyTest.noInvoiceOrRemainderGoesToATexAddressWrittenInCapitals
   CashierDetectionAdversarialTest.aReorgThatRemovesTheNoteTakesTheOrderBackFromPaid
   CashierMatchTest.anUnminedPaymentIsPaidButNotConfirmed
   CashierAnnouncerTest.anUnminedPaymentIsAnnouncedOnlyOnceMined
@@ -58,25 +60,40 @@ TESTS=(
   CashierProductTest.aDamagedProductInTheFileIsDroppedAloneAndTheOrdersAreKept
 )
 
-FILTERS=()
-for t in "${TESTS[@]}"; do FILTERS+=(--tests "*.$t"); done
+# and in :walletkit (the wallet's own ZIP-321 reading and building)
+WALLETKIT_TESTS=(
+  Zip321EdgeTest.aMemoToATexAddressInCapitalsIsRefusedAsInLowerCase
+  ZcashRequestUriTest.aMemoToATexAddressInCapitalsIsRejectedAsInLowerCase
+)
 
-./gradlew -q :walletkit-chain-zcash:testDebugUnitTest "${FILTERS[@]}" >/dev/null 2>&1
-STATUS=$?
-
-# count each named test in the JUnit XML: passed when it has a testcase without a failure or error
-RESULTS=walletkit-chain-zcash/build/test-results/testDebugUnitTest
+STATUS=0
 PASSED=0
-for t in "${TESTS[@]}"; do
-  class=${t%%.*}
-  method=${t#*.}
-  file=$(ls "$RESULTS"/TEST-*."$class".xml 2>/dev/null | head -1)
-  if [ -n "$file" ] && grep -q "<testcase name=\"$method\" classname=\"[^\"]*\.$class\" time=\"[^\"]*\"/>" "$file"; then
-    PASSED=$((PASSED + 1))
-  else
-    echo "not passed: $t"
-  fi
-done
-[ "$STATUS" -eq 0 ] || echo "gradle exited with $STATUS: run the gradle line without -q to see why"
-echo "$PASSED/${#TESTS[@]} scenario tests passed"
-[ "$STATUS" -eq 0 ] && [ "$PASSED" -eq "${#TESTS[@]}" ]
+TOTAL=0
+
+# runs the named tests of one module, then counts each in the JUnit XML: passed when it has a
+# testcase without a failure or error
+run_module() {
+  local module=$1; shift
+  local filters=()
+  for t in "$@"; do filters+=(--tests "*.$t"); done
+  ./gradlew -q ":$module:testDebugUnitTest" "${filters[@]}" >/dev/null 2>&1 || STATUS=$?
+  local results="$module/build/test-results/testDebugUnitTest"
+  for t in "$@"; do
+    local class=${t%%.*}
+    local method=${t#*.}
+    local file
+    file=$(ls "$results"/TEST-*."$class".xml 2>/dev/null | head -1)
+    TOTAL=$((TOTAL + 1))
+    if [ -n "$file" ] && grep -q "<testcase name=\"$method\" classname=\"[^\"]*\.$class\" time=\"[^\"]*\"/>" "$file"; then
+      PASSED=$((PASSED + 1))
+    else
+      echo "not passed: $t"
+    fi
+  done
+}
+
+run_module walletkit-chain-zcash "${TESTS[@]}"
+run_module walletkit "${WALLETKIT_TESTS[@]}"
+[ "$STATUS" -eq 0 ] || echo "gradle exited with $STATUS: run the gradle lines without -q to see why"
+echo "$PASSED/$TOTAL scenario tests passed"
+[ "$STATUS" -eq 0 ] && [ "$PASSED" -eq "$TOTAL" ]
