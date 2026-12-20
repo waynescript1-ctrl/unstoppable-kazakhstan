@@ -1,6 +1,6 @@
 <div align="center">
 
-# Unstoppable Wallet: Unstoppable Kazakhstan edition
+# Unstoppable Wallet: Kazakhstan edition
 
 **A Zcash cashier for shops in Kazakhstan: priced in tenge, matched by memo, spoken in Kazakh.**
 
