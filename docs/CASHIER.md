@@ -597,7 +597,8 @@ viewing key sees (`CashierReconcile`):
 
 Tests: `CashierReconcileTest` (all match, a payment without an order, a duplicate listing,
 underpaid then its remainder, another day's and an unmined payment, an underpaid order alone, a
-paid order whose payment is gone). The line on screen is Compose code (`CashierReconcileLine`);
+paid order whose payment is gone, what the shop sent out, a payment listed once mined and once
+unmined, a payment at local midnight and one a second before). The line on screen is Compose code (`CashierReconcileLine`);
 it was not seen on a device yet.
 
 ## Talking cashier
