@@ -46,7 +46,7 @@ Glossary used: әмиян = wallet, қалпына келтіру фразасы
 | 40 | DuressPin_Title | Duress Mode | Қысым режимі |
 | 41 | Hud_Text_AddressCopied | Address copied | Мекенжай көшірілді |
 
-Full file: walletkit/src/main/res/values-kk/strings.xml (1934 strings on 19 Dec 2026).
+Full file: walletkit/src/main/res/values-kk/strings.xml (1934 strings on 19 Dec 2026; 1989 strings, all translated, at `3e70e99ca`).
 
 ## Memo journal (Zcash watch-only) / Мемо журналы: 14 new strings to review
 
