@@ -20,4 +20,15 @@ object CashierRefund {
             ?.takeIf { s -> s.payments.all { it.confirmed } }
             ?.let { (it.paid - it.order.amountZec).takeIf { extra -> extra.signum() > 0 } }
             ?.stripTrailingZeros()
+
+    /**
+     * The extra still to refund once [book]'s refunds of the order (any stage) are taken off:
+     * null when there is none, so the screen never offers the same overpayment twice.
+     */
+    fun extra(state: OrderState, book: CashierRefundBook): BigDecimal? =
+        extra(state)?.let { it - book.refunded(state.order) }?.takeIf { it.signum() > 0 }?.stripTrailingZeros()
+
+    /** True once [book]'s refunds of an overpaid order cover its extra: shown *Refunded*, not *Overpaid*. */
+    fun refunded(state: OrderState, book: CashierRefundBook): Boolean =
+        extra(state) != null && book.of(state.order).isNotEmpty() && extra(state, book) == null
 }
