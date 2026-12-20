@@ -2509,6 +2509,17 @@
     <string name="Zcash_Cashier_CheckLink_Changed">Do not use this link: it names order #%1$d, but its amount or memo differ from the order.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">This link pays this cashier but names no order of this phone. Do not take it as a paid order.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">This link is order #%1$d as issued: this cashier\'s address, amount and memo.</string>
+    <string name="Zcash_Cashier_Pickup_Title">Check before handing over</string>
+    <string name="Zcash_Cashier_Pickup_Hint">Order number or the buyer\'s receipt</string>
+    <string name="Zcash_Cashier_Pickup_Description">Type the order number the buyer names, or paste the receipt this phone gave them, to see whether the goods may be handed over.</string>
+    <string name="Zcash_Cashier_Pickup_NotAnOrder">No order number here. Type a number such as 42, or paste the receipt.</string>
+    <string name="Zcash_Cashier_Pickup_NoOrder">This phone has no order #%1$d. Do not hand over the goods.</string>
+    <string name="Zcash_Cashier_Pickup_HandOver">Order #%1$d is paid in full and mined. Hand over the goods.</string>
+    <string name="Zcash_Cashier_Pickup_ReceiptMismatch">Do not hand over: this receipt\'s transaction is not a payment of order #%1$d.</string>
+    <string name="Zcash_Cashier_Pickup_NotMined">Order #%1$d is paid but not mined yet. Wait until it is mined.</string>
+    <string name="Zcash_Cashier_Pickup_Underpaid">Order #%1$d is paid in part: %2$s still due (≈ %3$s). Do not hand over the goods yet.</string>
+    <string name="Zcash_Cashier_Pickup_NotPaid">Nothing received for order #%1$d yet. Do not hand over the goods.</string>
+    <string name="Zcash_Cashier_Pickup_CheckByHand">Order #%1$d was paid together with other orders. Check the split by hand before handing over.</string>
     <string name="Zcash_Cashier_QrDescription">Payment QR code of order #%1$d</string>
     <string name="Zcash_Cashier_CustomerView">Show to customer</string>
     <string name="Zcash_Cashier_CustomerView_Scan">Scan to pay with Zcash</string>

@@ -2120,6 +2120,17 @@
     <string name="Zcash_Cashier_CheckLink_Changed">Bu bağlantıyı kullanmayın: #%1$d siparişini anıyor ama tutarı ya da notu siparişle uyuşmuyor.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Bu bağlantı bu kasaya ödüyor ama bu telefonun hiçbir siparişini anmıyor. Ödenmiş sipariş saymayın.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Bu bağlantı, kesildiği haliyle #%1$d siparişi: bu kasanın adresi, tutarı ve notu.</string>
+    <string name="Zcash_Cashier_Pickup_Title">Teslimden önce kontrol</string>
+    <string name="Zcash_Cashier_Pickup_Hint">Sipariş numarası veya alıcının fişi</string>
+    <string name="Zcash_Cashier_Pickup_Description">Alıcının söylediği sipariş numarasını yazın ya da bu telefonun verdiği fişi yapıştırın; malın teslim edilip edilemeyeceğini görün.</string>
+    <string name="Zcash_Cashier_Pickup_NotAnOrder">Sipariş numarası yok. 42 gibi bir numara yazın ya da fişi yapıştırın.</string>
+    <string name="Zcash_Cashier_Pickup_NoOrder">Bu telefonda #%1$d numaralı sipariş yok. Malı teslim etmeyin.</string>
+    <string name="Zcash_Cashier_Pickup_HandOver">#%1$d numaralı sipariş tamamen ödendi ve onaylandı. Malı teslim edin.</string>
+    <string name="Zcash_Cashier_Pickup_ReceiptMismatch">Teslim etmeyin: bu fişteki işlem #%1$d numaralı siparişin ödemesi değil.</string>
+    <string name="Zcash_Cashier_Pickup_NotMined">#%1$d numaralı sipariş ödendi ama henüz onaylanmadı. Onayı bekleyin.</string>
+    <string name="Zcash_Cashier_Pickup_Underpaid">#%1$d numaralı sipariş kısmen ödendi: %2$s kaldı (≈ %3$s). Malı henüz teslim etmeyin.</string>
+    <string name="Zcash_Cashier_Pickup_NotPaid">#%1$d numaralı sipariş için henüz bir şey gelmedi. Malı teslim etmeyin.</string>
+    <string name="Zcash_Cashier_Pickup_CheckByHand">#%1$d numaralı sipariş diğer siparişlerle birlikte ödendi. Teslimden önce paylaşımı elle kontrol edin.</string>
     <string name="Zcash_Cashier_QrDescription">#%1$d siparişinin ödeme QR kodu</string>
     <string name="Zcash_Cashier_CustomerView">Müşteriye göster</string>
     <string name="Zcash_Cashier_CustomerView_Scan">Zcash ile ödemek için tarayın</string>

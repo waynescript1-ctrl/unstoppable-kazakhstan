@@ -2170,6 +2170,17 @@
     <string name="Zcash_Cashier_CheckLink_Changed">Не используйте эту ссылку: в ней заказ №%1$d, но сумма или мемо не совпадают с заказом.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Оплата по этой ссылке придёт в эту кассу, но в ней нет ни одного заказа этого телефона. Не считайте её оплаченным заказом.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Это заказ №%1$d в том виде, в каком он выставлен: адрес этой кассы, сумма и мемо.</string>
+    <string name="Zcash_Cashier_Pickup_Title">Проверка перед выдачей</string>
+    <string name="Zcash_Cashier_Pickup_Hint">Номер заказа или чек покупателя</string>
+    <string name="Zcash_Cashier_Pickup_Description">Введите номер заказа, который называет покупатель, или вставьте чек, выданный этим телефоном, чтобы увидеть, можно ли отдать товар.</string>
+    <string name="Zcash_Cashier_Pickup_NotAnOrder">Здесь нет номера заказа. Введите номер, например 42, или вставьте чек.</string>
+    <string name="Zcash_Cashier_Pickup_NoOrder">На этом телефоне нет заказа №%1$d. Не отдавайте товар.</string>
+    <string name="Zcash_Cashier_Pickup_HandOver">Заказ №%1$d оплачен полностью и попал в блок. Отдайте товар.</string>
+    <string name="Zcash_Cashier_Pickup_ReceiptMismatch">Не отдавайте: транзакция в этом чеке — не оплата заказа №%1$d.</string>
+    <string name="Zcash_Cashier_Pickup_NotMined">Заказ №%1$d оплачен, но ещё не попал в блок. Дождитесь подтверждения.</string>
+    <string name="Zcash_Cashier_Pickup_Underpaid">Заказ №%1$d оплачен частично: осталось %2$s (≈ %3$s). Пока не отдавайте товар.</string>
+    <string name="Zcash_Cashier_Pickup_NotPaid">По заказу №%1$d ещё ничего не пришло. Не отдавайте товар.</string>
+    <string name="Zcash_Cashier_Pickup_CheckByHand">Заказ №%1$d оплачен вместе с другими заказами. Проверьте разбивку вручную перед выдачей.</string>
     <string name="Zcash_Cashier_QrDescription">QR-код оплаты заказа №%1$d</string>
     <string name="Zcash_Cashier_CustomerView">Показать покупателю</string>
     <string name="Zcash_Cashier_CustomerView_Scan">Отсканируйте, чтобы оплатить в Zcash</string>

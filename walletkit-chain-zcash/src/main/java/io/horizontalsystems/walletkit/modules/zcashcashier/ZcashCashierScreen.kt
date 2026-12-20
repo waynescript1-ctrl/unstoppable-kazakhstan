@@ -207,6 +207,8 @@ private fun CashierList(
         }
         item { HsDivider() }
         item { LinkCheck(uiState.linkCheckText, uiState.linkCheck, onLinkCheckChange) }
+        item { HsDivider() }
+        item { PickupCheck(uiState.orders) }
         uiState.shopLink?.let { link ->
             item { HsDivider() }
             item { ShopLinkCard(link, uiState.shopInput) }

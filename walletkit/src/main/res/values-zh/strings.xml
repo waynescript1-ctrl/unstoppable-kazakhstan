@@ -2116,6 +2116,17 @@
     <string name="Zcash_Cashier_CheckLink_Changed">请勿使用此链接：它指向订单 #%1$d，但金额或备注与订单不符。</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">此链接付款到本收银台，但未指向本手机的任何订单。不要将其视为已付订单。</string>
     <string name="Zcash_Cashier_CheckLink_Matches">此链接就是开出的订单 #%1$d：本收银台的地址、金额和备注。</string>
+    <string name="Zcash_Cashier_Pickup_Title">交货前核对</string>
+    <string name="Zcash_Cashier_Pickup_Hint">订单号或买家收据</string>
+    <string name="Zcash_Cashier_Pickup_Description">输入买家报出的订单号，或粘贴本机开出的收据，查看是否可以交货。</string>
+    <string name="Zcash_Cashier_Pickup_NotAnOrder">这里没有订单号。请输入数字（如 42）或粘贴收据。</string>
+    <string name="Zcash_Cashier_Pickup_NoOrder">本机没有订单 #%1$d。请勿交货。</string>
+    <string name="Zcash_Cashier_Pickup_HandOver">订单 #%1$d 已全额支付并已确认。请交货。</string>
+    <string name="Zcash_Cashier_Pickup_ReceiptMismatch">请勿交货：此收据中的交易不是订单 #%1$d 的付款。</string>
+    <string name="Zcash_Cashier_Pickup_NotMined">订单 #%1$d 已支付但尚未确认。请等待确认。</string>
+    <string name="Zcash_Cashier_Pickup_Underpaid">订单 #%1$d 部分支付：还差 %2$s（≈ %3$s）。暂勿交货。</string>
+    <string name="Zcash_Cashier_Pickup_NotPaid">订单 #%1$d 尚未收到任何款项。请勿交货。</string>
+    <string name="Zcash_Cashier_Pickup_CheckByHand">订单 #%1$d 与其他订单一起支付。交货前请手动核对分配。</string>
     <string name="Zcash_Cashier_QrDescription">订单 #%1$d 的付款二维码</string>
     <string name="Zcash_Cashier_CustomerView">展示给顾客</string>
     <string name="Zcash_Cashier_CustomerView_Scan">扫码用 Zcash 付款</string>

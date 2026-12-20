@@ -2121,6 +2121,17 @@
     <string name="Zcash_Cashier_CheckLink_Changed">N\'utilisez pas ce lien : il nomme la commande n° %1$d, mais son montant ou son mémo diffèrent de la commande.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Ce lien paie cette caisse mais ne nomme aucune commande de ce téléphone. Ne le considérez pas comme une commande payée.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Ce lien est la commande n° %1$d telle qu\'émise : adresse de cette caisse, montant et mémo.</string>
+    <string name="Zcash_Cashier_Pickup_Title">Vérifier avant de remettre</string>
+    <string name="Zcash_Cashier_Pickup_Hint">Numéro de commande ou reçu de l\'acheteur</string>
+    <string name="Zcash_Cashier_Pickup_Description">Saisissez le numéro de commande donné par l\'acheteur ou collez le reçu remis par ce téléphone pour savoir si la marchandise peut être remise.</string>
+    <string name="Zcash_Cashier_Pickup_NotAnOrder">Aucun numéro de commande. Saisissez un nombre comme 42 ou collez le reçu.</string>
+    <string name="Zcash_Cashier_Pickup_NoOrder">Ce téléphone n\'a pas de commande #%1$d. Ne remettez pas la marchandise.</string>
+    <string name="Zcash_Cashier_Pickup_HandOver">La commande #%1$d est payée en entier et confirmée. Remettez la marchandise.</string>
+    <string name="Zcash_Cashier_Pickup_ReceiptMismatch">Ne remettez pas : la transaction de ce reçu n\'est pas un paiement de la commande #%1$d.</string>
+    <string name="Zcash_Cashier_Pickup_NotMined">La commande #%1$d est payée mais pas encore confirmée. Attendez la confirmation.</string>
+    <string name="Zcash_Cashier_Pickup_Underpaid">La commande #%1$d est payée en partie : il reste %2$s (≈ %3$s). Ne remettez pas encore la marchandise.</string>
+    <string name="Zcash_Cashier_Pickup_NotPaid">Rien n\'a encore été reçu pour la commande #%1$d. Ne remettez pas la marchandise.</string>
+    <string name="Zcash_Cashier_Pickup_CheckByHand">La commande #%1$d a été payée avec d\'autres commandes. Vérifiez la répartition à la main avant de remettre.</string>
     <string name="Zcash_Cashier_QrDescription">QR code de paiement de la commande n° %1$d</string>
     <string name="Zcash_Cashier_CustomerView">Montrer au client</string>
     <string name="Zcash_Cashier_CustomerView_Scan">Scannez pour payer en Zcash</string>

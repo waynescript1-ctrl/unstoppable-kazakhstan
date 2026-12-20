@@ -2107,6 +2107,17 @@
     <string name="Zcash_Cashier_CheckLink_Changed">از این پیوند استفاده نکنید: سفارش #%1$d را نام می‌برد، اما مبلغ یا یادداشت آن با سفارش فرق دارد.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">این پیوند به این صندوق پرداخت می‌کند اما هیچ سفارشی از این گوشی را نام نمی‌برد. آن را سفارش پرداخت‌شده ندانید.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">این پیوند همان سفارش #%1$d است که صادر شد: نشانی این صندوق، مبلغ و یادداشت.</string>
+    <string name="Zcash_Cashier_Pickup_Title">بررسی پیش از تحویل</string>
+    <string name="Zcash_Cashier_Pickup_Hint">شماره سفارش یا رسید خریدار</string>
+    <string name="Zcash_Cashier_Pickup_Description">شماره سفارشی را که خریدار می‌گوید وارد کنید یا رسیدی را که این تلفن داده جای‌گذاری کنید تا ببینید کالا قابل تحویل است یا نه.</string>
+    <string name="Zcash_Cashier_Pickup_NotAnOrder">شماره سفارشی پیدا نشد. عددی مانند 42 وارد کنید یا رسید را جای‌گذاری کنید.</string>
+    <string name="Zcash_Cashier_Pickup_NoOrder">این تلفن سفارش #%1$d ندارد. کالا را تحویل ندهید.</string>
+    <string name="Zcash_Cashier_Pickup_HandOver">سفارش #%1$d کامل پرداخت و تأیید شده است. کالا را تحویل دهید.</string>
+    <string name="Zcash_Cashier_Pickup_ReceiptMismatch">تحویل ندهید: تراکنش این رسید پرداختِ سفارش #%1$d نیست.</string>
+    <string name="Zcash_Cashier_Pickup_NotMined">سفارش #%1$d پرداخت شده اما هنوز تأیید نشده است. منتظر تأیید بمانید.</string>
+    <string name="Zcash_Cashier_Pickup_Underpaid">سفارش #%1$d بخشی پرداخت شده: %2$s باقی است (≈ %3$s). هنوز کالا را تحویل ندهید.</string>
+    <string name="Zcash_Cashier_Pickup_NotPaid">هنوز چیزی برای سفارش #%1$d دریافت نشده است. کالا را تحویل ندهید.</string>
+    <string name="Zcash_Cashier_Pickup_CheckByHand">سفارش #%1$d همراه با سفارش‌های دیگر پرداخت شده است. پیش از تحویل، تقسیم را دستی بررسی کنید.</string>
     <string name="Zcash_Cashier_QrDescription">کد QR پرداخت سفارش #%1$d</string>
     <string name="Zcash_Cashier_CustomerView">نمایش به مشتری</string>
     <string name="Zcash_Cashier_CustomerView_Scan">برای پرداخت با Zcash اسکن کنید</string>

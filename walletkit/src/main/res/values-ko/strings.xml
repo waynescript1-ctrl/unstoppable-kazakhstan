@@ -2112,6 +2112,17 @@
     <string name="Zcash_Cashier_CheckLink_Changed">이 링크를 사용하지 마세요: 주문 #%1$d를 가리키지만 금액이나 메모가 주문과 다릅니다.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">이 링크는 이 계산대로 결제되지만 이 휴대폰의 주문을 가리키지 않습니다. 결제된 주문으로 보지 마세요.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">이 링크는 발행된 그대로의 주문 #%1$d입니다: 이 계산대의 주소, 금액, 메모.</string>
+    <string name="Zcash_Cashier_Pickup_Title">인도 전 확인</string>
+    <string name="Zcash_Cashier_Pickup_Hint">주문 번호 또는 구매자 영수증</string>
+    <string name="Zcash_Cashier_Pickup_Description">구매자가 말한 주문 번호를 입력하거나 이 휴대폰이 발행한 영수증을 붙여 넣어 상품을 건네도 되는지 확인하세요.</string>
+    <string name="Zcash_Cashier_Pickup_NotAnOrder">주문 번호가 없습니다. 42 같은 번호를 입력하거나 영수증을 붙여 넣으세요.</string>
+    <string name="Zcash_Cashier_Pickup_NoOrder">이 휴대폰에는 주문 #%1$d이(가) 없습니다. 상품을 건네지 마세요.</string>
+    <string name="Zcash_Cashier_Pickup_HandOver">주문 #%1$d은(는) 전액 결제되고 확인되었습니다. 상품을 건네세요.</string>
+    <string name="Zcash_Cashier_Pickup_ReceiptMismatch">건네지 마세요: 이 영수증의 거래는 주문 #%1$d의 결제가 아닙니다.</string>
+    <string name="Zcash_Cashier_Pickup_NotMined">주문 #%1$d은(는) 결제되었지만 아직 확인되지 않았습니다. 확인을 기다리세요.</string>
+    <string name="Zcash_Cashier_Pickup_Underpaid">주문 #%1$d은(는) 일부만 결제되었습니다: %2$s 남음 (≈ %3$s). 아직 상품을 건네지 마세요.</string>
+    <string name="Zcash_Cashier_Pickup_NotPaid">주문 #%1$d에 대해 아직 받은 것이 없습니다. 상품을 건네지 마세요.</string>
+    <string name="Zcash_Cashier_Pickup_CheckByHand">주문 #%1$d은(는) 다른 주문과 함께 결제되었습니다. 건네기 전에 분배를 직접 확인하세요.</string>
     <string name="Zcash_Cashier_QrDescription">주문 #%1$d 결제 QR 코드</string>
     <string name="Zcash_Cashier_CustomerView">고객에게 보여주기</string>
     <string name="Zcash_Cashier_CustomerView_Scan">스캔하여 Zcash로 결제</string>

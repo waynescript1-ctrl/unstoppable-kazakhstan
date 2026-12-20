@@ -1946,6 +1946,17 @@
     <string name="Zcash_Cashier_CheckLink_Changed">Бұл сілтемені қолданбаңыз: онда №%1$d тапсырыс аталған, бірақ сомасы не мемосы тапсырыспен сәйкес емес.</string>
     <string name="Zcash_Cashier_CheckLink_NoOrder">Бұл сілтеме бойынша төлем осы кассаға түседі, бірақ онда бұл телефонның бірде-бір тапсырысы аталмаған. Оны төленген тапсырыс деп санамаңыз.</string>
     <string name="Zcash_Cashier_CheckLink_Matches">Бұл сілтеме №%1$d тапсырыстың шығарылған күйіндегі шоты: осы кассаның мекенжайы, сомасы және мемосы.</string>
+    <string name="Zcash_Cashier_Pickup_Title">Бермес бұрын тексеру</string>
+    <string name="Zcash_Cashier_Pickup_Hint">Тапсырыс нөмірі не сатып алушының чегі</string>
+    <string name="Zcash_Cashier_Pickup_Description">Сатып алушы айтқан тапсырыс нөмірін жазыңыз не осы телефон берген чекті қойыңыз: тауарды беруге бола ма, көресіз.</string>
+    <string name="Zcash_Cashier_Pickup_NotAnOrder">Мұнда тапсырыс нөмірі жоқ. 42 сияқты нөмір жазыңыз не чекті қойыңыз.</string>
+    <string name="Zcash_Cashier_Pickup_NoOrder">Бұл телефонда №%1$d тапсырыс жоқ. Тауарды бермеңіз.</string>
+    <string name="Zcash_Cashier_Pickup_HandOver">№%1$d тапсырыс толық төленді және блокқа түсті. Тауарды беріңіз.</string>
+    <string name="Zcash_Cashier_Pickup_ReceiptMismatch">Бермеңіз: бұл чектің транзакциясы №%1$d тапсырыстың төлемі емес.</string>
+    <string name="Zcash_Cashier_Pickup_NotMined">№%1$d тапсырыс төленді, бірақ әлі блокқа түскен жоқ. Түскенін күтіңіз.</string>
+    <string name="Zcash_Cashier_Pickup_Underpaid">№%1$d тапсырыс ішінара төленді: тағы %2$s қалды (≈ %3$s). Тауарды әзірге бермеңіз.</string>
+    <string name="Zcash_Cashier_Pickup_NotPaid">№%1$d тапсырысқа әлі ештеңе түскен жоқ. Тауарды бермеңіз.</string>
+    <string name="Zcash_Cashier_Pickup_CheckByHand">№%1$d тапсырыс басқа тапсырыстармен бірге төленді. Бермес бұрын бөлінісін қолмен тексеріңіз.</string>
     <string name="Zcash_Cashier_QrDescription">№%1$d тапсырыстың төлем QR-коды</string>
     <string name="Zcash_Cashier_CustomerView">Сатып алушыға көрсету</string>
     <string name="Zcash_Cashier_CustomerView_Scan">Zcash-пен төлеу үшін сканерлеңіз</string>
