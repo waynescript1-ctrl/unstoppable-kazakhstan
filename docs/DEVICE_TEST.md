@@ -15,9 +15,10 @@ APK: `app-base-debug`, built from branch `pc/verify-gift`. Every step below was 
 | Receive 0.02 TAZ | arrived, txid `cf9377054b4775b258f09c97b6abac640c05cc8f21a16911bdd98d4f1162225d` | [08](device/08-received-0.02-taz.jpg) |
 | Gift link before the funds confirm | refused with "Больше баланса с учётом комиссий": the form uses the confirmed balance only | [09](device/09-gift-unconfirmed-guard.jpg) |
 | Gift link after confirmation | link and QR created; the screen states the 0.0001 ZEC claim fee and warns that the link is not stored on the phone | [10](device/10-gift-link-created.jpg) |
+| Fund the gift link | the app filled the link's own address, 0.0051 ZEC and the memo; sent | [11](device/11-gift-fund-confirm.jpg), [12](device/12-gift-funded-sent.jpg) |
 
 There were no crashes or freezes during the session.
 
 One thing to improve: before the funds confirm, the error says "more than the balance", even though the balance shows 0.02. A clearer message would say the funds are not confirmed yet.
 
-The funding and claim of that gift link on the phone are recorded below once they confirm.
+Claiming that funded link on the phone is recorded below once the funding confirms.
