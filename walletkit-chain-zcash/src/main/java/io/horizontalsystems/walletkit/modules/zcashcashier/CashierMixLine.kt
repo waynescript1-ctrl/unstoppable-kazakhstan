@@ -7,13 +7,12 @@ package io.horizontalsystems.walletkit.modules.zcashcashier
  */
 object CashierMixLine {
     /** Whether the shift screen shows the line: once an order of the day is paid. */
-    // stub: the rule comes with the next commit
-    fun shown(mix: CashierPaymentMix): Boolean = mix.total < 0
+    fun shown(mix: CashierPaymentMix): Boolean = mix.total > 0
 
     /**
      * The shift QR's `paid_by:` line, or null when every paid order came in one payment of its
      * own: then `paid:` already says it all, and the QR stays as it was.
      */
-    // stub: the rule comes with the next commit
-    fun qr(mix: CashierPaymentMix): String? = if (mix.total < 0) "" else null
+    fun qr(mix: CashierPaymentMix): String? =
+        if (mix.inParts == 0 && mix.together == 0) null else "paid_by: one ${mix.onePayment}, parts ${mix.inParts}, together ${mix.together}"
 }
