@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Instant
+import java.util.TimeZone
 
 /** docs/CASHIER.md#amounts-and-the-rate: a tenge rate more than a day old shows its day. */
 class CashierRateAgeTest {
@@ -22,6 +23,18 @@ class CashierRateAgeTest {
     fun aRateMoreThanADayOldShowsTheAlmatyDayItWasLoaded() {
         assertEquals("19.12", CashierRateAge.of(loaded, loaded + CashierRateAge.STALE_AFTER_MS + 1))
         assertEquals("19.12", CashierRateAge.of(loaded, loaded + 30 * 24 * hour))
+    }
+
+    @Test
+    fun thePhonesOwnTimeZoneDoesNotChangeTheDayShown() {
+        // the National Bank's day is Almaty's: a phone set to Los Angeles (still the 18th there) says 19.12 too
+        val default = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"))
+            assertEquals("19.12", CashierRateAge.of(loaded, loaded + 2 * CashierRateAge.STALE_AFTER_MS))
+        } finally {
+            TimeZone.setDefault(default)
+        }
     }
 
     @Test
