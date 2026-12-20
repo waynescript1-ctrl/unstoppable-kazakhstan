@@ -27,6 +27,17 @@ class CashierTipTest {
     }
 
     @Test
+    fun aHalfTiynIsRoundedUpAndATipBelowItIsNoTip() {
+        // half a tiyn goes to the shop, as a cashier rounds by hand
+        assertEquals(kzt("0.01"), CashierTip.of(kzt("0.10"), 5))
+        assertEquals(kzt("0.62"), CashierTip.of(kzt("12.30"), 5))
+        assertEquals(0, kzt("12.92").compareTo(CashierTip.total(kzt("12.30"), 5)))
+        // under half a tiyn: no tip at all, and the total is the price
+        assertNull(CashierTip.of(kzt("0.09"), 5))
+        assertEquals(0, kzt("0.09").compareTo(CashierTip.total(kzt("0.09"), 5)))
+    }
+
+    @Test
     fun noTipOrAPercentNotOfferedAddsNothing() {
         assertNull(CashierTip.of(kzt("1500"), 0))
         assertEquals(0, kzt("1500").compareTo(CashierTip.total(kzt("1500"), 0)))
