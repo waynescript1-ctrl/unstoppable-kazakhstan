@@ -445,11 +445,13 @@ Mined: 19.12.2026 14:05
   buyer's address and taps *Request Refund*: the refund of the extra not refunded yet is recorded
   and its ZIP-321 request copied. The book is kept in `cashier-refunds/<account>.json`
   (`CashierRefundBookStore`), apart from the ledgers, deleted with the wallet and never saved
-  over when unreadable (then no refund is recorded). Once the book's refunds cover the extra, the
-  order row and the invoice show *Refunded*, not *Overpaid*, and no second refund is offered
-  (`CashierRefund.extra(state, book)`, `CashierRefund.refunded`, `CashierRefundTest`). *Refunded*
-  is shown from the request on, before the owner sends it. Marking a refund sent or confirmed has
-  no screen yet. JVM-tested only, not seen on a device.
+  over when unreadable. Once the book's refunds cover the extra, the order row, the invoice and
+  the TalkBack label show *Refund requested*, not *Overpaid*, and no second refund is offered
+  (`CashierRefund.extra(state, book)`, `CashierRefund.shown`, `CashierRefundTest`); *Refunded*
+  only once every refund of the order is confirmed mined. Marking a refund sent or confirmed has
+  no screen yet, so the screen does not show *Refunded* today. A refund that could not be
+  recorded (nothing left, the book not saved or unreadable) shows a generic failure, an address
+  that is not one *Invalid Address* (`CashierRefund.record`). JVM-tested only, not seen on a device.
 - **Monthly accounts** (`CashierMonthAccounts`, `CashierMonthCsv`, `CashierMonthAccountsTest`). A
   shop's month by block time in the phone's zone: each mined payment of a cashier order as a sale,
   each confirmed refund as a return, in ZEC and in tenge at the order's rate of issue (the rate
