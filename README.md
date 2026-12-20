@@ -1,13 +1,52 @@
+<div align="center">
+
 # Unstoppable Wallet: Unstoppable Kazakhstan edition
+
+**A Zcash cashier for shops in Kazakhstan: priced in tenge, matched by memo, spoken in Kazakh.**
+
+<img src="docs/img/readme/hero.jpg" width="100%" alt="Title card: Unstoppable Wallet · Kazakhstan edition. Cashier with a viewing key only, a ZIP-321 QR with amount and memo, the customer pays from any Zcash wallet, Paid ✓ matched by memo">
+
+[Check it in 5 minutes](#check-it-in-5-minutes-no-phone-needed) · [Try the cashier](#try-the-cashier-2-minutes-after-sync) · [What is proven](#what-is-proven--what-is-not) · [Shop guide](docs/SHOP_GUIDE.md) · [Release rc4](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc4)
+
+</div>
+
+<details>
+<summary><b>Contents</b></summary>
+
+- [Check it in 5 minutes (no phone needed)](#check-it-in-5-minutes-no-phone-needed) · [Found in Zcash, and fixed](#found-in-zcash-and-fixed) · [What is proven / what is not](#what-is-proven--what-is-not) · [Try the cashier](#try-the-cashier-2-minutes-after-sync)
+- [1. Team](#1-team) · [2. Project Description](#2-project-description) · [3. Zcash Integration](#3-zcash-integration) · [Category I: what is asked → where it is](#category-i-what-is-asked--where-it-is) · [Part of a pipeline](#part-of-a-pipeline)
+- [4. Installation](#4-installation) · [5. Running the Project](#5-running-the-project) · [6. Testing](#6-testing) · [7. Project Limitations](#7-project-limitations)
+- [Before and during the event](#before-and-during-the-event) · [Upstream contributions](#upstream-contributions) · [Challenge items: status](#challenge-items-status) · [Existing work and AI assistance](#existing-work-and-ai-assistance) · [License and credits](#license-and-credits)
+
+</details>
 
 A Zcash cashier for shops in Kazakhstan, built into an Android fork of Unstoppable Wallet: prices in tenge (₸), a ZIP-321 QR per order, each payment matched to its order by the memo, the whole app in Kazakh, a cashier phone that holds only a watch-only viewing key, and an end-of-day Z-report.
 
-<p><img src="docs/video/cashier-issue-to-paid.gif" width="270" alt="The cashier on an Android emulator: order #10 issued with its QR, the link sent from another wallet, then Paid with the receipt"><br><sub>Android emulator, testnet, rc4 APK: order #10 issued, its QR, the link sent from Wallet 1, then <i>Paid ✓</i> with the receipt. Three cuts of <a href="docs/video/cashier-e2e.mp4">docs/video/cashier-e2e.mp4</a> (2–9 s, 19–23 s, 25–30 s); the wait for the block is cut.</sub></p>
+<p align="center"><img src="docs/video/cashier-issue-to-paid.gif" width="270" alt="The cashier on an Android emulator: order #10 issued with its QR, the link sent from another wallet, then Paid with the receipt"><br><sub>Android emulator, testnet, rc4 APK: order #10 issued, its QR, the link sent from Wallet 1, then <i>Paid ✓</i> with the receipt. Three cuts of <a href="docs/video/cashier-e2e.mp4">docs/video/cashier-e2e.mp4</a> (2–9 s, 19–23 s, 25–30 s); the wait for the block is cut.</sub></p>
 
 **Proven live on testnet** (Android emulator, testnet build; details in [What is proven](#what-is-proven--what-is-not)):
 
-- Six cashier orders, #7 to #12, were paid from other wallets and turned *Paid ✓*: #7 (`29e605fd…`, block 4763011), #8 after it expired (`7001c619…`), #9 to #11 by pasting their links into Send (`9ae84df8…`, block 4763123; `370056eb…`; `7e40ad37…` with the app in Kazakh, block 4763232), and #12 underpaid, then paid in full through its remainder QR (`3bcf4a34…`, `785b650a…`).
+Six cashier orders, #7 to #12, were paid from other wallets and turned *Paid ✓*:
+
+| Order | Tenge | How it was paid | Tx | Block |
+|:-----:|------:|-----------------|----|------:|
+| #7 | 1 000 ₸ | from Unstoppable | `29e605fd…` | 4763011 |
+| #8 | 300 ₸ | from Zingo, after it expired | `7001c619…` | |
+| #9 | 200 ₸ | its link pasted into Send | `9ae84df8…` | 4763123 |
+| #10 | 150 ₸ | its link pasted into Send | `370056eb…` | |
+| #11 | 500 ₸ | its link pasted into Send, the app in Kazakh | `7e40ad37…` | 4763232 |
+| #12 | 400 ₸ | underpaid, then paid in full through its remainder QR | `3bcf4a34…`, `785b650a…` | |
+
 - A gift link of 0.001 TAZ was created, funded (`90f9e6…b3411c`) and taken by a second wallet (`291c6f2f…b558c2`) on 20 Dec 2026 ([run](docs/runs/README.md#gift-links-create-fund-open-take)).
+
+<p align="center">
+<img src="docs/kazakhstan-edition/08_main_screen_kazakh_tenge.png" width="200" alt="Main screen in Kazakh with balances in tenge, Wallet 1 on Zcash testnet">&nbsp;
+<img src="docs/img/live-k1-invoice-kk.png" width="200" alt="Cashier in Kazakh: order #11, 500 ₸ = 0.00160844 ZEC, its QR, Waiting">&nbsp;
+<img src="docs/img/live-k2-paste-filled-kk.png" width="200" alt="Send ZEC in Kazakh: the pasted link of order #11 filled 0.00160844 ZEC, a testnet address and the memo">&nbsp;
+<img src="docs/img/live-k4-paid11-kk.png" width="200" alt="Cashier in Kazakh: orders #7 to #11 Paid ✓ with their blocks">
+<br>
+<sub>Kazakh, end to end on testnet: the balance in tenge → order #11 with its QR → its link pasted into Send → <i>Төленді ✓</i> in block 4763232.</sub>
+</p>
 
 **Not done, or only in tests:** coinholder voting has no screen (code and JVM tests only); gift link steps 8 to 10 (reopen, wrong network, take-back) were not run; a recorded refund shows *Refund requested* (JVM-tested, not run on a device); nothing was checked on a real phone, only on the emulator. Full list: [7. Project Limitations](#7-project-limitations).
 
@@ -60,7 +99,7 @@ Proven, each by the test or recorded run named:
 - Live testnet payments of orders #7 to #9 on the Android emulator (ARM64 system image). With the build installed 19 Dec 14:50 (debug, testnet): order #7 (1 000 ₸ = 0.00323821 ZEC) paid from Unstoppable, txid `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137`, turned *Paid ✓* in block 4763011; order #8 (300 ₸ = 0.00097291 ZEC) paid from Zingo, txid `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7`, turned *Paid ✓ · Paid after expiry* with a receipt citing the txid. With the rc4 APK, order #9 (200 ₸ = 0.0006524 ZEC, memo `AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT`) was paid by pasting its link into Send, which filled the amount and the memo: txid `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053`, *Paid ✓* in block 4763123 ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)).
 - On an ARM emulator with the testnet build and the fund's viewing key: sync, the rate, an order issued with its QR, the order turning *Expired*, and the Z-report export with its SHA-256 ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#emulator-runs-arm-emulator-debug-build)).
 
-<p><img src="docs/img/live-u-cashier-invoice-qr.png" width="230" alt="Cashier: order #7, 1,000 ₸ = 0.00323821 ZEC, its QR and invoice code, Waiting"> <img src="docs/img/live-p2-paste-filled.png" width="230" alt="Send ZEC: the pasted link of order #9 filled 0.0006524 ZEC, a testnet address and the memo AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT"> <img src="docs/img/live-p4-paid9.png" width="230" alt="Cashier: orders #9, #8 and #7 Paid ✓ with their blocks; #8 Paid after expiry"><br>QR of order #7 → order #9's link pasted into Send, amount and memo filled → orders #7 to #9 <i>Paid ✓</i> (testnet, emulator).</p>
+<p align="center"><img src="docs/img/live-u-cashier-invoice-qr.png" width="230" alt="Cashier: order #7, 1,000 ₸ = 0.00323821 ZEC, its QR and invoice code, Waiting"> <img src="docs/img/live-p2-paste-filled.png" width="230" alt="Send ZEC: the pasted link of order #9 filled 0.0006524 ZEC, a testnet address and the memo AQ1|dukeni-almaty|CS5ZNJHB|#9 200 KZT"> <img src="docs/img/live-p4-paid9.png" width="230" alt="Cashier: orders #9, #8 and #7 Paid ✓ with their blocks; #8 Paid after expiry"><br>QR of order #7 → order #9's link pasted into Send, amount and memo filled → orders #7 to #9 <i>Paid ✓</i> (testnet, emulator).</p>
 
 Not proven:
 
