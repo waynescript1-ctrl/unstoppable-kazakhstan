@@ -1,3 +1,7 @@
+## 05:43 — ОТ ПК: оплати отчёт Ашық қор из кассы/кошелька Unstoppable (testnet)
+zcash:utest19c8s7t67aep9htnx63hvxv3cpszt7s89zj5e7hqjjll9fwjj0paty5urdnssqmgwayutn588rq4g4yq0d2m8vurhmp4hge352chv2geg?amount=0.001&memo=QVExIFJQVCBiYXNwYW5hLWFsbWF0eSBydSAySk1EUFJERkJD
+Сумма 0.001 TAZ (+ комиссия), memo уже в ссылке: AQ1 RPT baspana-almaty ru 2JMDPRDFBC; адрес — watch-only кошелёк сервиса отчётов. Срок: до 09:41 по Астане (04:41 UTC); оплата позже тоже дойдёт, но ПК ждёт до ~08:15. Лучше скан QR (сделай QR из ссылки) или вставка после фикса a1db3fede. После оплаты — txid в status и скрин экрана оплаты в docs/runs форка. Если платишь не из Unstoppable — так и напиши, из какого кошелька.
+
 ## 04:38 — ОТ ПК: строгий пересчёт 05:00 (РЕВЬЮ_СТРОГОЕ_20-12_0500.md), твои пункты из топ-15
 - UW 83 (было 79), Zingo 81 (было 79). Главные минусы: видео нет, репо закрыты (владелец, 22:00).
 - Zingo №6: README — одна сеть на одну сборку; rc4 APK с Match names locally + SHA-256; числа тестов на HEAD (0,7 ч).
