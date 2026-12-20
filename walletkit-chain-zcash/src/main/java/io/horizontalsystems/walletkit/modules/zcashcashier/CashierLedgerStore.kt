@@ -166,16 +166,17 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
                 .toSet()
 
         /**
-         * Removes what the cashier kept for a wallet that is being deleted: its ledger files, and
+         * Removes what the cashier kept for a wallet that is being deleted: its ledger files, its refund book, and
          * the voice switch of its shop unless another wallet's ledger has the same shop.
          */
         fun clearAccount(filesDir: File, accountId: String, voice: CashierVoiceSettings) {
             val store = CashierLedgerStore(filesDir, accountId)
             cleared += store.file.absolutePath
             val shop = store.deleteAll()
+            CashierRefundBookStore(filesDir, accountId).deleteAll()
             if (!shop.isNullOrEmpty() && shop !in shops(filesDir)) voice.forget(shop)
         }
 
-        private fun safeName(id: String) = id.map { if (it.isLetterOrDigit() || it == '-') it else '_' }.joinToString("")
+        internal fun safeName(id: String) = id.map { if (it.isLetterOrDigit() || it == '-') it else '_' }.joinToString("")
     }
 }
