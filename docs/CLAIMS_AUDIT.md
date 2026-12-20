@@ -194,7 +194,7 @@ No sentence is left as plain "stated only": each one found was rewritten to say 
 | 245 | \| Memos \| Done \| An order memo per invoice and a memo journal for a viewing-key wallet (`MemoJournalTest`). \| | `MemoJournalTest` | proven by test |
 | 246 | \| Kazakh interface and tenge \| Done \| Every string in Kazakh; ₸ at the National Bank rate (`CashierRateSourceTest`); order #11 paid with the app in Kazakh. \| | `CashierRateSourceTest` | proven by test |
 | 247 | \| Privacy features \| Partly \| The cashier holds no spending key (`CashierCannotSpendTest`); no network privacy of the fork's own. \| | `CashierCannotSpendTest` | proven by test |
-| 248 | \| Universal claim links \| Not done \| Not built: a claim link carries a spending key, a new risk next to a cashier that cannot spend. \| | not shown | states a limit |
+| 248 | \| Universal claim links \| Partly (code, screens and JVM tests; on-device run pending) \| Merged from the branches `pc/claim-vote` (link format, key, one-time state machine) and `pc/verify-gift` (the two screens). … \| | `ClaimLinkTest`, `ClaimLinkMachineTest`, `GiftLinkTest`; not run on a device | states a limit |
 | 249 | \| Coinholder voting \| Not done \| Not built: memo votes are donor votes by code, not weighted by ZEC held (docs/COMPARISON.md). \| | `FundMemoTest.malformedVotesArePlain`, `MemoDirectionTest.donationsAndVotesCountOnIncomingRowsOnly`; docs/COMPARISON.md | states a limit |
 
 ## [FORK_README.md](../FORK_README.md)
