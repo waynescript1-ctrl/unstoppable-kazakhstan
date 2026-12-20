@@ -118,8 +118,12 @@ data class UnmatchedPayment(
     val timestamp: Long,
 )
 
-/** The orders with their payments, newest first, and the payments of the period no order claims. */
-data class CashierBook(val orders: List<OrderState>, val unmatched: List<UnmatchedPayment>)
+/**
+ * The orders with their payments, newest first, and the payments of the period no order claims.
+ * [day], the epoch seconds of the day's book ([CashierDay.book]), is what its totals count: only
+ * payments mined in it. Null for a book of no single day: every mined payment counts.
+ */
+data class CashierBook(val orders: List<OrderState>, val unmatched: List<UnmatchedPayment>, val day: LongRange? = null)
 
 object CashierMatch {
 
