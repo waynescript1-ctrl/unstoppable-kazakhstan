@@ -1,6 +1,7 @@
 package io.horizontalsystems.walletkit.modules.zcashcashier
 
 import io.horizontalsystems.walletkit.core.utils.Aq1DonationMemo
+import io.horizontalsystems.walletkit.modules.zcashmemojournal.MemoJournal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -95,6 +96,24 @@ class CashierVoiceTest {
             assertTrue("$language: $text", text.none { it.isDigit() })
             val expected = language.sentence(1500)
             assertEquals(expected, text)
+        }
+    }
+
+    @Test
+    fun whatTheBuyerWroteTheProductAndTheTipAreNeverSaid() {
+        // a sale with a product and a tip, paid by a transaction that also carries the buyer's own note
+        val sale = ShopOrder(
+            7, "dukeni-almaty", "05VA0QHP", BigDecimal("1650"), BigDecimal("250000"), BigDecimal("0.0066"),
+            0, 900, 100, item = "Бауырсақ", tipKzt = BigDecimal("150"),
+        )
+        val note = "call me back zs1buyeraddress"
+        val entry = MemoJournal.entry("ffee00112233", 105, 60, BigDecimal("0.0066"), listOf(sale.memo, note))
+        val state = CashierMatch.book(listOf(sale), listOf(entry), sale.shop, 120, 0, tipHeight = 106).orders.single()
+        assertTrue(state.settled)
+        VoiceLanguage.entries.forEach { language ->
+            val text = CashierVoice.forOrder(state, language)!!
+            assertEquals(language.sentence(1650), text)
+            listOf("call", "zs1", "buyer", "Бауырсақ", "ffee00", "05VA").forEach { assertTrue("$language says $it", !text.contains(it, ignoreCase = true)) }
         }
     }
 
