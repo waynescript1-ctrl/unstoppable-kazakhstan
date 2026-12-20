@@ -366,7 +366,7 @@ after it appears on both days' reports with all its payments.
 
 ## Buyer receipt
 
-Once an order is paid in full (or more) and every payment of it is mined, the current invoice
+Once an order's mined payments reach the invoice (`OrderState.settled`), the current invoice
 shows a receipt for the buyer (`CashierReceipt`):
 
 ```
@@ -393,8 +393,10 @@ Mined: 19.12.2026 14:05
 - It never carries the shop's address, the payment link, the memo or the invoice code: it says
   what was paid, not where to pay or how to match a payment
   (`CashierReceiptTest.theReceiptCarriesNoAddressNoMemoAndNoCode`).
-- No receipt while a payment is unmined, for an underpaid order, or for an order paid together
-  with other orders by one transaction (its split is a guess the cashier checks first).
+- No receipt while the payment that pays the invoice is unmined, for an underpaid order, or for
+  an order paid together with other orders by one transaction (its split is a guess the cashier
+  checks first). An extra note not mined yet on a paid order is left off it: neither listed nor
+  in *Paid* (`CashierReceiptTest.anExtraNoteNotMinedYetIsNotOnTheReceipt`).
 - The product name is the one text on it the cashier typed. 3000 seeded random names mixing bidi
   overrides and isolates, zero-width characters, controls, line breaks, lone surrogate halves and
   combining marks with Kazakh, Arabic and emoji text give, whenever the list accepts the name, a
