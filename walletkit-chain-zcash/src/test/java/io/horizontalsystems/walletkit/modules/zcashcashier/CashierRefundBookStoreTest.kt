@@ -56,6 +56,17 @@ class CashierRefundBookStoreTest {
     }
 
     @Test
+    fun aBookLeftOnlyInTheTemporaryFileIsNotForgotten() {
+        val filesDir = tmp.newFolder("files")
+        // a save stopped after removing the old book and before renaming the new one
+        File(filesDir, "cashier-refunds/account-1.json.tmp").apply { parentFile.mkdirs(); writeText(CashierRefundBookJson.encode(book)) }
+        val store = CashierRefundBookStore(filesDir, "account-1")
+        assertEquals(book, store.load())
+        assertFalse(store.damaged)
+        assertEquals(null, CashierRefund.extra(state, store.load()))
+    }
+
+    @Test
     fun deletingTheWalletDeletesItsBook() {
         val filesDir = tmp.newFolder("files")
         val store = CashierRefundBookStore(filesDir, "../account-1")
