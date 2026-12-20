@@ -2493,6 +2493,7 @@
     <string name="Zcash_Cashier_Received">Received %1$s</string>
     <string name="Zcash_Cashier_Confirmations">paid · confirmations: %1$d · block %2$d</string>
     <string name="Zcash_Cashier_BlocksLeft">blocks left: about %1$d (~%2$d min)</string>
+    <string name="Zcash_Cashier_InvoiceHolds">Rate held · blocks left: %1$d (~%2$d min)</string>
     <string name="Zcash_Cashier_Unconfirmed">Unconfirmed</string>
     <string name="Zcash_Cashier_Late">Paid after expiry</string>
     <string name="Zcash_Cashier_PaidTwice">Paid twice</string>

@@ -2134,6 +2134,7 @@
     <string name="Zcash_Cashier_Received">받음: %1$s</string>
     <string name="Zcash_Cashier_Confirmations">결제됨 · 확인 수: %1$d · 블록 %2$d</string>
     <string name="Zcash_Cashier_BlocksLeft">남은 블록: 약 %1$d개 (~%2$d분)</string>
+    <string name="Zcash_Cashier_InvoiceHolds">환율 유지 중 · 남은 블록: %1$d (~%2$d분)</string>
     <string name="Zcash_Cashier_Unconfirmed">미확인</string>
     <string name="Zcash_Cashier_Late">만료 후 결제됨</string>
     <string name="Zcash_Cashier_PaidTwice">두 번 결제됨</string>

@@ -1,6 +1,6 @@
 # Unstoppable Wallet: Unstoppable Kazakhstan edition
 
-<p><img src="docs/video/cashier-e2e-20s.gif" width="270" alt="The cashier on an Android emulator: shift check, an order with its QR, the link pasted into Send"><br><sub>Android emulator, testnet. First 20 s of <a href="docs/video/cashier-e2e.mp4">docs/video/cashier-e2e.mp4</a></sub></p>
+<p><img src="docs/video/cashier-issue-to-paid.gif" width="270" alt="The cashier on an Android emulator: order #10 issued with its QR, the link sent from another wallet, then Paid with the receipt"><br><sub>Android emulator, testnet, rc4 APK: order #10 issued, its QR, the link sent from Wallet 1, then <i>Paid ✓</i> with the receipt. Three cuts of <a href="docs/video/cashier-e2e.mp4">docs/video/cashier-e2e.mp4</a> (2–9 s, 19–23 s, 25–30 s); the wait for the block is cut.</sub></p>
 
 > **What stays hidden:** who paid the shop or the fund. The payment is shielded Zcash, and its memo (order or campaign, donor code) travels encrypted inside it on chain (the Zcash SDK's encryption, not tested by this fork). The payment link or QR itself shows the memo in clear text to whoever sees it: [who learns what](docs/WHO_LEARNS_WHAT.md).\
 > **What can be checked:** whoever holds the payee's viewing key sees every payment with its memo and the order or campaign it pays: the shop owner for the shop, and anyone for the Ashyq Qor fund, which publishes its key. A cashier phone with that key cannot spend (`CashierCannotSpendTest`).\
