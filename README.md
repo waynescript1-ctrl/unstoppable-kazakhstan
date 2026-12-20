@@ -39,6 +39,15 @@ Six cashier orders, #7 to #12, were paid from other wallets and turned *Paid ✓
 
 - A gift link of 0.001 TAZ was created, funded (`90f9e6…b3411c`) and taken by a second wallet (`291c6f2f…b558c2`) on 20 Dec 2026 ([run](docs/runs/README.md#gift-links-create-fund-open-take)).
 
+<p align="center">
+<img src="docs/kazakhstan-edition/08_main_screen_kazakh_tenge.png" width="200" alt="Main screen in Kazakh with balances in tenge, Wallet 1 on Zcash testnet">&nbsp;
+<img src="docs/img/live-k1-invoice-kk.png" width="200" alt="Cashier in Kazakh: order #11, 500 ₸ = 0.00160844 ZEC, its QR, Waiting">&nbsp;
+<img src="docs/img/live-k2-paste-filled-kk.png" width="200" alt="Send ZEC in Kazakh: the pasted link of order #11 filled 0.00160844 ZEC, a testnet address and the memo">&nbsp;
+<img src="docs/img/live-k4-paid11-kk.png" width="200" alt="Cashier in Kazakh: orders #7 to #11 Paid ✓ with their blocks">
+<br>
+<sub>Kazakh, end to end on testnet: the balance in tenge → order #11 with its QR → its link pasted into Send → <i>Төленді ✓</i> in block 4763232.</sub>
+</p>
+
 **Not done, or only in tests:** coinholder voting has no screen (code and JVM tests only); gift link steps 8 to 10 (reopen, wrong network, take-back) were not run; a recorded refund shows *Refund requested* (JVM-tested, not run on a device); nothing was checked on a real phone, only on the emulator. Full list: [7. Project Limitations](#7-project-limitations).
 
 **Try it:** [check it in 5 minutes without a phone](#check-it-in-5-minutes-no-phone-needed), or [install the APK and run the cashier](#try-the-cashier-2-minutes-after-sync).
