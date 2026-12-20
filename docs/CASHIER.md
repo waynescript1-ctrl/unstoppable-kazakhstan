@@ -71,6 +71,14 @@ Why this shape and not a new `ORDER|…` prefix:
   cashiers' phones of the same shop are unlikely to draw the same code (about 1 in 10^12 per
   pair of orders; one phone never reuses a code, `CashierLedgerTest.aCodeIsNeverUsedTwice`). The note is for people and is
   never trusted (a vector checks that a note naming order 1 pays the order whose code it carries).
+- What a wallet does to the memo text does not change the match: emoji, Cyrillic or Kazakh words
+  in the note, spaces or tabs around the fields, a lower-case or hyphenated code still pay the
+  order. A code that only looks like it (Cyrillic or full-width letters, a letter outside the
+  alphabet, a no-break space beside it, one symbol off) pays nothing and is listed as money
+  without an order; the Latin O, I and L are read as 0, 1 and 1, as Crockford base32 defines
+  (`CashierMemoTextTest`). Two orders of the same amount issued in the same minute each take only
+  the payment whose memo names them, and a payment of exactly that amount without an order memo
+  is put on neither (`CashierSameAmountSameMinuteTest`).
 
 `OrderMemo.build` / `OrderMemo.parse` are the builder and parser; the vectors are in
 `walletkit-chain-zcash/src/test/resources/cashierVectors.json`.
