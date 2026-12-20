@@ -9,8 +9,8 @@ import java.time.ZoneId
  * The shift reconciliation of one day: counts and ZEC amounts only, never an address, a memo or
  * a txid. [orders] paid orders of the day's book whose every payment the wallet sees, with
  * [ordersZec] received for them that day (each order's own share of a transaction that paid
- * several); [other] payments received that day that pay no order (or the part of one that its
- * order memos leave unnamed),
+ * several); [other] payments received that day that pay no order (or the parts of one that the
+ * book lists as unmatched: another shop's share, or what its order memos leave unnamed),
  * with [otherZec]; [missing] paid orders with a payment the wallet no longer sees (none expected).
  */
 data class CashierReconciliation(
@@ -41,10 +41,14 @@ object CashierReconcile {
         // each paid order's own share of the day's transactions: a transaction that also pays an
         // order still short counts only with what it brought the paid ones
         val forOrders = complete.flatMap { state -> state.payments.filter { it.confirmed && it.txId in todayTx } }
-        // a transaction that pays no order of the book counts whole; one that does, only with what
+        // a transaction that pays no order of the book counts whole; one that does, only with the
+        // parts the book lists as unmatched: another shop's or an unknown code's share, and what
         // its order memos left unnamed ([CashierMatch.unnamed])
-        val unnamed = CashierMatch.unnamed(entries)
-        val other = today.mapNotNull { if (it.txId !in orderTx) it.amount else unnamed[it.txId] }
+        val unmatchedOf = book.unmatched.groupBy { it.txId }
+            .mapValues { (_, parts) -> parts.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount } }
+        val other = today.mapNotNull { entry ->
+            if (entry.txId !in orderTx) entry.amount else unmatchedOf[entry.txId]?.takeIf { it.signum() > 0 }
+        }
         val ordersZec = forOrders.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
         val otherZec = other.fold(BigDecimal.ZERO) { acc, zec -> acc + zec }
         return CashierReconciliation(complete.size, ordersZec, other.size, otherZec, missing.size)
