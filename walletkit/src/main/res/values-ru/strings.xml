@@ -2098,6 +2098,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">Кошелёк синхронизирован</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">Кошелёк не синхронизирован: новые платежи могут ещё не показываться</string>
     <string name="Zcash_Cashier_NoHeight">Ждём высоту блока. Срок счёта считается в блоках.</string>
+    <string name="Zcash_Cashier_SyncBehind">Кошелёк отстаёт от сети (блоков: %1$d); дождитесь синхронизации, прежде чем выставлять счёт.</string>
+    <string name="Zcash_Cashier_SyncUnknown">Положение синхронизации кошелька ещё неизвестно; дождитесь синхронизации, прежде чем выставлять счёт.</string>
     <string name="Zcash_Cashier_Issue">Выставить счёт №%1$d</string>
     <string name="Zcash_Cashier_Products">Товары</string>
     <string name="Zcash_Cashier_ProductsDescription">Нажмите на товар, чтобы выставить счёт по его цене. Название попадёт в подпись запроса на оплату, которую видит кошелёк покупателя, а не в мемо.</string>
@@ -2140,6 +2142,9 @@
     <string name="Zcash_Cashier_InvoiceCode">Код счёта %1$s</string>
     <string name="Zcash_Cashier_Today">Сегодня, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">Оплачено %1$d из %2$d</string>
+    <string name="Zcash_Cashier_MixOne">Одним платежом: %1$d</string>
+    <string name="Zcash_Cashier_MixParts">частями: %1$d</string>
+    <string name="Zcash_Cashier_MixTogether">Оплачено вместе с другими заказами: %1$d. Проверьте разбивку вручную.</string>
     <string name="Zcash_Cashier_ZReport">Z-отчёт (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 последнего Z-отчёта</string>
     <string name="Zcash_Cashier_ShiftHours">Первый заказ в %1$s, последний в %2$s</string>

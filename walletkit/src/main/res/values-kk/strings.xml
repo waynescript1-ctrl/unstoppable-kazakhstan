@@ -1874,6 +1874,8 @@
     <string name="Zcash_Cashier_Shift_SyncedOk">Әмиян синхрондалған</string>
     <string name="Zcash_Cashier_Shift_SyncedBad">Әмиян синхрондалмаған: жаңа төлемдер әлі көрінбеуі мүмкін</string>
     <string name="Zcash_Cashier_NoHeight">Блок биіктігі күтілуде. Шоттың мерзімі блокпен есептеледі.</string>
+    <string name="Zcash_Cashier_SyncBehind">Әмиян желіден %1$d блокқа артта қалды; шот шығармас бұрын синхрондауды күтіңіз.</string>
+    <string name="Zcash_Cashier_SyncUnknown">Әмиянның синхрондау күйі әлі белгісіз; шот шығармас бұрын синхрондауды күтіңіз.</string>
     <string name="Zcash_Cashier_Issue">№%1$d тапсырысқа шот шығару</string>
     <string name="Zcash_Cashier_Products">Тауарлар</string>
     <string name="Zcash_Cashier_ProductsDescription">Тауарды басып, оның бағасымен шот шығарыңыз. Атауы мемоға емес, сатып алушының әмияны көрсететін төлем сұрауының белгісіне жазылады.</string>
@@ -1916,6 +1918,9 @@
     <string name="Zcash_Cashier_InvoiceCode">Шот коды %1$s</string>
     <string name="Zcash_Cashier_Today">Бүгін, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d ішінен %1$d төленді</string>
+    <string name="Zcash_Cashier_MixOne">Бір төлеммен: %1$d</string>
+    <string name="Zcash_Cashier_MixParts">бөліп: %1$d</string>
+    <string name="Zcash_Cashier_MixTogether">Басқа тапсырыстармен бірге төленді: %1$d. Бөлінуін қолмен тексеріңіз.</string>
     <string name="Zcash_Cashier_ZReport">Z-есеп (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">Соңғы Z-есептің SHA-256 хэші</string>
     <string name="Zcash_Cashier_ShiftHours">Алғашқы тапсырыс %1$s, соңғысы %2$s</string>

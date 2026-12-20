@@ -43,8 +43,8 @@ data class ZcashCashierUiState(
     val newestBlock: CashierShiftCheck.Block?,
     val tengeRateUsable: Boolean,
     val synced: Boolean,
-    /** The wallet knows the chain tip: an invoice counts its time in blocks from it. */
-    val heightKnown: Boolean,
+    /** How far the wallet's scan lags behind the network; too far (or unknown) and no invoice is issued. */
+    val syncLag: CashierSyncLag,
     val nextNumber: Int,
     val canIssue: Boolean,
     val current: OrderState?,
@@ -94,6 +94,9 @@ data class ZcashCashierUiState(
     val tipKzt: BigDecimal? get() = typed.tipKzt
     val totalKzt: BigDecimal? get() = typed.totalKzt
     val previewZec: BigDecimal? get() = typed.zec
+
+    /** The wallet knows the chain tip: an invoice counts its time in blocks from it. */
+    val heightKnown: Boolean get() = tipHeight != null
 
     /** [previewZec] was rounded up to the next zatoshi: worth a little more than the tenge typed. */
     val previewRoundedUp: Boolean get() = typed.roundedUp
@@ -253,7 +256,8 @@ class ZcashCashierViewModel(
      * name in the label) or else for the amount typed; false when it cannot.
      */
     suspend fun issue(product: CashierProduct? = null): Boolean = mutex.withLock {
-        if (!loaded || addressShielded != true) return false
+        // a wallet far behind would see the payment only after the invoice expired: fails closed
+        if (!loaded || addressShielded != true || adapter.syncLag.tooFarBehind) return false
         val base = product?.priceKzt ?: CashierAmount.parseKzt(amountText) ?: return false
         // the invoice is for the price and the tip together; the memo names that total
         val amount = CashierTip.total(base, tipPercent) ?: return false
@@ -377,9 +381,9 @@ class ZcashCashierViewModel(
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
         val current = book.orders.firstOrNull { it.order.number == currentNumber }
         val (announce, signal) = voiceSettings.isOn(ledger.shop) to voiceSettings.isSignalOn(ledger.shop)
-        val address = adapter.receiveAddress
-        // a public address gets no invoice, nor does an unknown tip (an invoice's time is in blocks)
-        val issuable = addressShielded == true && tipHeight != null
+        val (address, syncLag) = adapter.receiveAddress to adapter.syncLag
+        // no invoice to a public address, with an unknown tip (its time is in blocks) or far behind the network
+        val issuable = addressShielded == true && tipHeight != null && !syncLag.tooFarBehind
         val link = current?.let { linkOf(it, address) }
         queueSettled(book.orders, now, announce, signal)
         return ZcashCashierUiState(
@@ -396,7 +400,7 @@ class ZcashCashierViewModel(
             newestBlock = newestBlock,
             tengeRateUsable = App.marketKit.fiatRateUsable(KZT),
             synced = adapter.balanceState == AdapterState.Synced,
-            heightKnown = tipHeight != null,
+            syncLag = syncLag,
             nextNumber = ledger.nextNumber,
             canIssue = issuable && shopValid && typed.zec != null && typed.check == CashierAmount.Check.Ok,
             minimumText = minimumText,
