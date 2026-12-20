@@ -8,11 +8,11 @@ names its test; this page says how far those tests reach.
 | Module | Command | Last full run |
 |--------|---------|---------------|
 | `walletkit` | `./gradlew :walletkit:testDebugUnitTest` | 855 tests, all pass |
-| `walletkit-chain-zcash` | `./gradlew :walletkit-chain-zcash:testDebugUnitTest` | 936 tests, all pass |
+| `walletkit-chain-zcash` | `./gradlew :walletkit-chain-zcash:testDebugUnitTest` | 970 tests, all pass |
 | `architecture-tests` | `./gradlew :architecture-tests:test` | 34 tests, all pass |
 
-The last full run (20 Dec 2026, JDK 21), of all three modules at commit `ddd42ac5e`, gave 1825
-tests (855 + 936 + 34), none failing; every string is translated at `ddd42ac5e` (1989 strings,
+The last full run (20 Dec 2026, JDK 21), of all three modules at commit `f14bcc888`, gave 1859
+tests (855 + 970 + 34), none failing; every string is translated at `f14bcc888` (2007 strings,
 10 locales), and `scripts/check-scenarios.sh` gave 52/52 at `78c42c43e`.
 
 What the unit tests reach: everything the cashier decides (memo, amounts, rate age, matching,
