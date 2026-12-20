@@ -2132,6 +2132,9 @@
     <string name="Zcash_Cashier_InvoiceCode">Rechnungscode %1$s</string>
     <string name="Zcash_Cashier_Today">Heute, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d von %2$d bezahlt</string>
+    <string name="Zcash_Cashier_MixOne">Mit einer Zahlung: %1$d</string>
+    <string name="Zcash_Cashier_MixParts">in Teilen: %1$d</string>
+    <string name="Zcash_Cashier_MixTogether">Zusammen mit anderen Bestellungen bezahlt: %1$d. Aufteilung von Hand prüfen.</string>
     <string name="Zcash_Cashier_ZReport">Z-Bericht (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 des letzten Z-Berichts</string>
     <string name="Zcash_Cashier_ShiftHours">Erste Bestellung %1$s, letzte %2$s</string>

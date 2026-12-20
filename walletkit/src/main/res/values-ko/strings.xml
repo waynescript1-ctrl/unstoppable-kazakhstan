@@ -2120,6 +2120,9 @@
     <string name="Zcash_Cashier_InvoiceCode">청구서 코드 %1$s</string>
     <string name="Zcash_Cashier_Today">오늘, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d건 중 %1$d건 결제됨</string>
+    <string name="Zcash_Cashier_MixOne">한 번에 결제: %1$d</string>
+    <string name="Zcash_Cashier_MixParts">나누어 결제: %1$d</string>
+    <string name="Zcash_Cashier_MixTogether">다른 주문과 함께 결제됨: %1$d. 분배를 직접 확인하세요.</string>
     <string name="Zcash_Cashier_ZReport">Z 리포트 (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">마지막 Z 리포트의 SHA-256</string>
     <string name="Zcash_Cashier_ShiftHours">첫 주문 %1$s, 마지막 주문 %2$s</string>

@@ -2115,6 +2115,9 @@
     <string name="Zcash_Cashier_InvoiceCode">کد صورت‌حساب %1$s</string>
     <string name="Zcash_Cashier_Today">امروز، %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d از %2$d پرداخت شده</string>
+    <string name="Zcash_Cashier_MixOne">با یک پرداخت: %1$d</string>
+    <string name="Zcash_Cashier_MixParts">در چند بخش: %1$d</string>
+    <string name="Zcash_Cashier_MixTogether">پرداخت‌شده همراه با سفارش‌های دیگر: %1$d. تقسیم را دستی بررسی کنید.</string>
     <string name="Zcash_Cashier_ZReport">گزارش Z (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 آخرین گزارش Z</string>
     <string name="Zcash_Cashier_ShiftHours">نخستین سفارش %1$s، آخرین %2$s</string>

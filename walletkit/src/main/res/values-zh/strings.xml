@@ -2124,6 +2124,9 @@
     <string name="Zcash_Cashier_InvoiceCode">账单代码 %1$s</string>
     <string name="Zcash_Cashier_Today">今天，%1$s</string>
     <string name="Zcash_Cashier_PaidOf">已付 %1$d / %2$d</string>
+    <string name="Zcash_Cashier_MixOne">一次付清：%1$d</string>
+    <string name="Zcash_Cashier_MixParts">分次支付：%1$d</string>
+    <string name="Zcash_Cashier_MixTogether">与其他订单一起支付：%1$d。请手动核对分配。</string>
     <string name="Zcash_Cashier_ZReport">Z 报表 (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">上一份 Z 报表的 SHA-256</string>
     <string name="Zcash_Cashier_ShiftHours">首单 %1$s，末单 %2$s</string>

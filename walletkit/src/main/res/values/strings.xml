@@ -2479,6 +2479,9 @@
     <string name="Zcash_Cashier_InvoiceCode">Invoice code %1$s</string>
     <string name="Zcash_Cashier_Today">Today, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%1$d of %2$d paid</string>
+    <string name="Zcash_Cashier_MixOne">By one payment: %1$d</string>
+    <string name="Zcash_Cashier_MixParts">in parts: %1$d</string>
+    <string name="Zcash_Cashier_MixTogether">Paid together with other orders: %1$d. Check the split by hand.</string>
     <string name="Zcash_Cashier_ZReport">Z-report (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 of the last Z-report</string>
     <string name="Zcash_Cashier_ShiftHours">First order %1$s, last order %2$s</string>

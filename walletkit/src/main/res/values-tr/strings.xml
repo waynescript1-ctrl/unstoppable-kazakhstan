@@ -2128,6 +2128,9 @@
     <string name="Zcash_Cashier_InvoiceCode">Fatura kodu %1$s</string>
     <string name="Zcash_Cashier_Today">Bugün, %1$s</string>
     <string name="Zcash_Cashier_PaidOf">%2$d siparişten %1$d ödendi</string>
+    <string name="Zcash_Cashier_MixOne">Tek ödemeyle: %1$d</string>
+    <string name="Zcash_Cashier_MixParts">parça parça: %1$d</string>
+    <string name="Zcash_Cashier_MixTogether">Başka siparişlerle birlikte ödenen: %1$d. Bölüşümü elle kontrol edin.</string>
     <string name="Zcash_Cashier_ZReport">Z raporu (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">Son Z raporunun SHA-256 değeri</string>
     <string name="Zcash_Cashier_ShiftHours">İlk sipariş %1$s, son sipariş %2$s</string>
