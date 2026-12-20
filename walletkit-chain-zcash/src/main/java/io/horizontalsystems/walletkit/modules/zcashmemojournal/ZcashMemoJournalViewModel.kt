@@ -5,11 +5,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.horizontalsystems.walletkit.core.ViewModelUiState
 import io.horizontalsystems.walletkit.core.adapters.zcash.ZcashAdapter
+import io.horizontalsystems.walletkit.modules.zcashcashier.CashierLedgerStore
+import io.horizontalsystems.walletkit.modules.zcashcashier.ShopOrder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.YearMonth
 import java.time.ZoneId
 
@@ -28,7 +31,14 @@ data class ZcashMemoJournalUiState(
     val monthExportSha256: String? = null,
 )
 
-class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUiState<ZcashMemoJournalUiState>() {
+/**
+ * The memo journal of one wallet. [book] reads the orders of the wallet's cashier book, if it has
+ * one with orders, for the tenge column of the monthly report; null for a wallet that is no shop.
+ */
+class ZcashMemoJournalViewModel(
+    private val adapter: ZcashAdapter,
+    private val book: () -> List<ShopOrder>? = { null },
+) : ViewModelUiState<ZcashMemoJournalUiState>() {
     private var all = emptyList<MemoJournalEntry>()
     private var tipHeight: Long? = null
     private var query = ""
@@ -82,7 +92,7 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         val zone = ZoneId.systemDefault()
         return withContext(Dispatchers.Default) {
             val report = MemoJournalMonth.report(adapter.memoJournal.monthEntries(month, zone), month, zone)
-            MonthReportCsv(month, MemoJournalMonth.csv(report, zone), MemoJournalMonth.fileName(month))
+            MonthReportCsv(month, MemoJournalMonth.csv(report, zone, book()), MemoJournalMonth.fileName(month))
         }
     }
 
@@ -127,8 +137,12 @@ class ZcashMemoJournalViewModel(private val adapter: ZcashAdapter) : ViewModelUi
         )
     }
 
-    class Factory(private val adapter: ZcashAdapter) : ViewModelProvider.Factory {
+    class Factory(private val adapter: ZcashAdapter, private val filesDir: File, private val accountId: String) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = ZcashMemoJournalViewModel(adapter) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            val store = CashierLedgerStore(filesDir, accountId)
+            // read when a month is exported, so orders issued since the journal opened count
+            return ZcashMemoJournalViewModel(adapter) { store.peek()?.orders?.takeIf { it.isNotEmpty() } } as T
+        }
     }
 }

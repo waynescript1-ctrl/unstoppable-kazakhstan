@@ -43,6 +43,17 @@ class CashierLedgerStore(filesDir: File, accountId: String) {
     }
 
     /**
+     * The ledger as saved, for a reader that is not the cashier screen (the memo journal's monthly
+     * report): null when there is none, it cannot be read or its wallet was deleted. It changes no file and sets no flag.
+     */
+    fun peek(): CashierLedger? =
+        try {
+            if (file.isFile && !deleted()) CashierLedgerJson.decode(file.readText()) else null
+        } catch (_: IOException) {
+            null
+        }
+
+    /**
      * Writes [ledger] to a temporary file first, so a crash never leaves half a ledger. Refused
      * (IOException) while an unreadable ledger is in the way, and once the wallet was deleted.
      */

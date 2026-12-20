@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.horizontalsystems.walletkit.R
@@ -30,12 +31,13 @@ data class ZcashMemoJournalPage(val input: Input) : HSPage() {
         val lookup = { App.adapterManager.getAdapterForWallet<ZcashAdapter>(input.wallet) }
         val sources = remember(input.wallet) { JournalSources.of(App.adapterManager.adaptersReadyFlow, lookup) }
         val source by sources.collectAsState(initial = JournalSources.current(lookup))
+        val filesDir = LocalContext.current.applicationContext.filesDir
         when (val current = source) {
             JournalSource.Waiting -> WaitingForAdapter(navigation)
             is JournalSource.Ready -> {
                 val viewModel = viewModel<ZcashMemoJournalViewModel>(
                     key = "memo-journal-${System.identityHashCode(current.adapter)}",
-                    factory = ZcashMemoJournalViewModel.Factory(current.adapter),
+                    factory = ZcashMemoJournalViewModel.Factory(current.adapter, filesDir, input.wallet.account.id),
                 )
                 ZcashMemoJournalScreen(navigation, viewModel)
             }

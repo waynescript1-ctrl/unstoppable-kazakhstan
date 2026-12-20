@@ -589,6 +589,9 @@ screen says to check the date (`CashierLedgerTest.aClockThatJumpedFarAheadDropsN
 already there, so an earlier one is never replaced) and a new ledger starts; the cashier screen
 then says in red that the saved orders could not be read, that their file was kept, and that
 numbering starts again from 1. If the file cannot be moved aside, nothing is saved over it.
+The memo journal's monthly report of the same wallet reads this file only to value its incoming
+transactions at the rates of issue (`CashierLedgerStore.peek`); it moves, renames and writes
+nothing (`CashierLedgerStoreTest.theMonthReportReadingAMissingOrDamagedBookChangesNoFile`).
 If a save fails (a full disk, a folder that cannot be written), the cashier screen says in red
 that orders could not be saved and that the latest ones are lost if the app is closed, until a
 later save works (`CashierLedgerStoreTest.aLedgerThatCouldNotBeSavedIsReportedUntilASaveWorks`);
