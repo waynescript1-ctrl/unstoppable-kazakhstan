@@ -73,6 +73,18 @@ class CashierA11yTest {
     }
 
     @Test
+    fun anOrderPaidTogetherWithOthersIsReadWithTheCheckByHandWarning() {
+        val together = CashierA11y.Words(
+            order = words.order, status = words.status, awaitingConfirmation = words.awaitingConfirmation,
+            unconfirmed = words.unconfirmed, late = words.late, paidTwice = words.paidTwice, received = words.received,
+            paidTogether = "paid together, check by hand",
+        )
+        val shared = OrderPayment("a", order.shop, order.code, BigDecimal("0.02"), true, 10, shared = true)
+        val state = CashierMatch.state(order, listOf(shared), 0)
+        assertEquals("Order 42, 5 000 ₸, 0.02 ZEC, Paid, paid together, check by hand", CashierA11y.orderLabel(state, "5 000 ₸", "0.02 ZEC", "0.02 ZEC", together))
+    }
+
+    @Test
     fun theInvoiceLinkCarriesAmountMemoAndLabel() {
         val address = "u1testaddress"
         val uri = CashierInvoice.uri(address, order)!!
