@@ -107,8 +107,9 @@ own wallet; whichever spend is mined first wins.
 
 ## Not done
 
-- Nothing of the screens has run on a device yet: funding, scanning and claiming are compiled
-  against the SDK, not tried. The scan starts at the newest checkpoint of the build, so a link
+- One run only, on the emulator on testnet (steps 1–7 of the run plan). Opening a taken link
+  again, a link for the other network and take-back (steps 8–10) were not run, and nothing was
+  checked on a real phone. The scan starts at the newest checkpoint of the build, so a link
   funded before that height would not be found.
 - No list of the links a sender made, no reminder after a week, no recovery from the seed:
   the random key exists only in the shared link. `ClaimLinkMachine` and `ClaimIndexBook` are
