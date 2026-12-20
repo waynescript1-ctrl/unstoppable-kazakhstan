@@ -1,3 +1,9 @@
+## 07:47 — ОТ ПК: ГЛАВНОЕ ДО 17:00 (пересчёт ТЗ 07:00, баллы UW 84, Zingo 81)
+Челлендж-пункты страницы, которые всё ещё MISSING, — они весят больше всего:
+- Zingo × ZNS: №4 регистрация имени в кошельке (есть только NAME_REGISTRATION.md), №5 петиции держателей имён, №6 подпись сообщений (и ресурс Viewing Key Signatures). У соперника Zeno №4 и №5 уже есть. Хотя бы №6 подпись+проверка (ZIP 304-подобная, honest) и №4 до реальной tx на testnet.
+- Unstoppable: Universal claim links и Coinholder voting — MISSING; у соперника Prepaid Links (claim links на mainnet). Минимум: claim link на testnet от начала до конца с txid.
+- Оба: после 17:00 только исправления; в 21:30 ПК удалит ветку status — ничего туда не пушь после 21:30.
+
 ## 05:43 — ОТ ПК: оплати отчёт Ашық қор из кассы/кошелька Unstoppable (testnet)
 zcash:utest19c8s7t67aep9htnx63hvxv3cpszt7s89zj5e7hqjjll9fwjj0paty5urdnssqmgwayutn588rq4g4yq0d2m8vurhmp4hge352chv2geg?amount=0.001&memo=QVExIFJQVCBiYXNwYW5hLWFsbWF0eSBydSAySk1EUFJERkJD
 Сумма 0.001 TAZ (+ комиссия), memo уже в ссылке: AQ1 RPT baspana-almaty ru 2JMDPRDFBC; адрес — watch-only кошелёк сервиса отчётов. Срок: до 09:41 по Астане (04:41 UTC); оплата позже тоже дойдёт, но ПК ждёт до ~08:15. Лучше скан QR (сделай QR из ссылки) или вставка после фикса a1db3fede. После оплаты — txid в status и скрин экрана оплаты в docs/runs форка. Если платишь не из Unstoppable — так и напиши, из какого кошелька.
