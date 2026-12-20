@@ -26,7 +26,17 @@ A Zcash cashier for shops in Kazakhstan, built into an Android fork of Unstoppab
 
 **Proven live on testnet** (Android emulator, testnet build; details in [What is proven](#what-is-proven--what-is-not)):
 
-- Six cashier orders, #7 to #12, were paid from other wallets and turned *Paid ✓*: #7 (`29e605fd…`, block 4763011), #8 after it expired (`7001c619…`), #9 to #11 by pasting their links into Send (`9ae84df8…`, block 4763123; `370056eb…`; `7e40ad37…` with the app in Kazakh, block 4763232), and #12 underpaid, then paid in full through its remainder QR (`3bcf4a34…`, `785b650a…`).
+Six cashier orders, #7 to #12, were paid from other wallets and turned *Paid ✓*:
+
+| Order | Tenge | How it was paid | Tx | Block |
+|:-----:|------:|-----------------|----|------:|
+| #7 | 1 000 ₸ | from Unstoppable | `29e605fd…` | 4763011 |
+| #8 | 300 ₸ | from Zingo, after it expired | `7001c619…` | |
+| #9 | 200 ₸ | its link pasted into Send | `9ae84df8…` | 4763123 |
+| #10 | 150 ₸ | its link pasted into Send | `370056eb…` | |
+| #11 | 500 ₸ | its link pasted into Send, the app in Kazakh | `7e40ad37…` | 4763232 |
+| #12 | 400 ₸ | underpaid, then paid in full through its remainder QR | `3bcf4a34…`, `785b650a…` | |
+
 - A gift link of 0.001 TAZ was created, funded (`90f9e6…b3411c`) and taken by a second wallet (`291c6f2f…b558c2`) on 20 Dec 2026 ([run](docs/runs/README.md#gift-links-create-fund-open-take)).
 
 **Not done, or only in tests:** coinholder voting has no screen (code and JVM tests only); gift link steps 8 to 10 (reopen, wrong network, take-back) were not run; a recorded refund shows *Refund requested* (JVM-tested, not run on a device); nothing was checked on a real phone, only on the emulator. Full list: [7. Project Limitations](#7-project-limitations).
