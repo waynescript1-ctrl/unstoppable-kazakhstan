@@ -144,6 +144,9 @@ data class CashierLedger(
 object CashierLedgerJson {
     private const val VERSION = 1
 
+    // 9999-12-31T23:59:59Z: later than any phone's clock, well inside what a date can hold
+    private const val LAST_SECOND = 253_402_300_799L
+
     fun encode(ledger: CashierLedger): String {
         val root = JsonObject()
         root.addProperty("version", VERSION)
@@ -182,21 +185,32 @@ object CashierLedgerJson {
         return root.toString()
     }
 
-    /** The ledger [text] holds; null when it is not a ledger this version wrote. */
+    /**
+     * The ledger [text] holds; null when it is not a ledger this version wrote, a value has the
+     * wrong type, or two different orders share a number or a code (which one is real cannot be
+     * told, so neither is dropped: the store keeps the file aside).
+     */
     @Suppress("SwallowedException", "TooGenericExceptionCaught")
     fun decode(text: String): CashierLedger? = try {
-        val root = JsonParser.parseString(text).asJsonObject
-        if (root.get("version").asInt != VERSION) {
+        ledger(JsonParser.parseString(text).asJsonObject)
+    } catch (e: RuntimeException) {
+        // a damaged or foreign file is not read; the caller starts a new ledger
+        null
+    }
+
+    private fun ledger(root: JsonObject): CashierLedger? {
+        if (exactInt(root.get("version")) != VERSION) return null
+        // the same order written twice is read once: nothing is lost
+        val orders = root.getAsJsonArray("orders").map { order(it.asJsonObject) }.filter(::isConsistent).distinct()
+        val clash = orders.distinctBy { it.number }.size != orders.size ||
+            orders.distinctBy { it.shop to it.code }.size != orders.size
+        return if (clash) {
             null
         } else {
-            val orders = root.getAsJsonArray("orders").map { order(it.asJsonObject) }
-                .filter(::isConsistent)
-                .distinctBy { it.number }
-                .distinctBy { it.shop to it.code }
             CashierLedger(
-                shop = root.get("shop").asString,
+                shop = text(root.get("shop")),
                 // never below the orders kept, so no order number is given twice
-                nextNumber = maxOf(root.get("nextNumber").asInt, (orders.maxOfOrNull { it.number } ?: 0) + 1, 1),
+                nextNumber = maxOf(exactInt(root.get("nextNumber")), (orders.maxOfOrNull { it.number } ?: 0) + 1, 1),
                 orders = orders,
                 // absent in a ledger saved before products were kept; a damaged product is dropped
                 // alone, never the orders with it
@@ -206,24 +220,29 @@ object CashierLedgerJson {
                 minKzt = root.get("minKzt")?.takeIf { !it.isJsonNull }?.asString?.let { CashierAmount.parseKzt(it) },
             )
         }
-    } catch (e: RuntimeException) {
-        // a damaged or foreign file is not read; the caller starts a new ledger
-        null
     }
 
+    // a whole number exactly as written: a fraction or one past the type's range is refused,
+    // never cut or wrapped into another number; a list or an object is never read as its element
+    private fun exactInt(e: JsonElement): Int = e.asJsonPrimitive.asBigDecimal.intValueExact()
+
+    private fun exactLong(e: JsonElement): Long = e.asJsonPrimitive.asBigDecimal.longValueExact()
+
+    private fun text(e: JsonElement): String = e.asJsonPrimitive.asString
+
     private fun order(o: JsonObject): ShopOrder {
-        val amountKzt = BigDecimal(o.get("amountKzt").asString)
+        val amountKzt = BigDecimal(text(o.get("amountKzt")))
         return ShopOrder(
-            number = o.get("number").asInt,
-            shop = o.get("shop").asString,
-            code = o.get("code").asString,
+            number = exactInt(o.get("number")),
+            shop = text(o.get("shop")),
+            code = text(o.get("code")),
             amountKzt = amountKzt,
-            rateKztPerZec = BigDecimal(o.get("rateKztPerZec").asString),
-            amountZec = BigDecimal(o.get("amountZec").asString),
-            issuedAt = o.get("issuedAt").asLong,
-            expiresAt = o.get("expiresAt").asLong,
+            rateKztPerZec = BigDecimal(text(o.get("rateKztPerZec"))),
+            amountZec = BigDecimal(text(o.get("amountZec"))),
+            issuedAt = exactLong(o.get("issuedAt")),
+            expiresAt = exactLong(o.get("expiresAt")),
             // absent in a ledger saved before heights were kept
-            issuedHeight = o.get("issuedHeight")?.takeIf { !it.isJsonNull }?.asLong,
+            issuedHeight = o.get("issuedHeight")?.takeIf { !it.isJsonNull }?.let(::exactLong),
             // a name edited in the file to carry control or hidden characters is dropped
             item = o.get("item")?.takeIf { !it.isJsonNull }?.asString?.takeIf { CashierProducts.name(it) == it },
             // absent before tips; a tip edited in the file to more than a tenth of the order is dropped
@@ -236,7 +255,8 @@ object CashierLedgerJson {
      * Whether [order], as read from the file, could have been issued by [CashierLedger.issue]: a
      * number and a memo it can build, a positive rate and tenge amount within the limit, and a ZEC
      * amount that is a valid ZIP-321 amount within one zatoshi of the tenge at the rate (ledgers
-     * written before rounding up rounded to the nearest zatoshi).
+     * written before rounding up rounded to the nearest zatoshi), and an issue time a phone's
+     * clock can show, which the day's book and the Z-report can turn into a date.
      */
     private fun isConsistent(order: ShopOrder): Boolean {
         val rate = order.rateKztPerZec
@@ -245,7 +265,8 @@ object CashierLedgerJson {
             Aq1DonationMemo.isDonorCode(order.code) && rate.signum() > 0 &&
             order.amountKzt.signum() > 0 && order.amountKzt <= CashierAmount.MAX_KZT &&
             zec.signum() > 0 && ZcashRequestUri.isValidAmount(zec) &&
-            (zec.multiply(rate) - order.amountKzt).abs() <= rate.multiply(CashierAmount.ZATOSHI)
+            (zec.multiply(rate) - order.amountKzt).abs() <= rate.multiply(CashierAmount.ZATOSHI) &&
+            order.issuedAt in 0..LAST_SECOND
     }
 
     @Suppress("SwallowedException", "TooGenericExceptionCaught")
