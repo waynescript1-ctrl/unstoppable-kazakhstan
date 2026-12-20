@@ -41,4 +41,12 @@ class Zip321EdgeTest {
             assertEquals(query, AddressUriResult.WrongUri, parser.parse("zcash:$sapling?$query"))
         }
     }
+
+    @Test
+    fun aReqNameInCapitalsIsRefusedAsInLowerCase() {
+        // names are compared without case: `REQ-` is a required parameter the wallet cannot meet
+        for (name in listOf("REQ-fee", "Req-fee", "rEq-x")) {
+            assertEquals(name, AddressUriResult.WrongUri, parser.parse("zcash:$sapling?amount=1&$name=1"))
+        }
+    }
 }
