@@ -3,6 +3,7 @@ package io.horizontalsystems.walletkit.modules.zcashcashier
 import io.horizontalsystems.walletkit.modules.zcashcashier.CashierBlocks.Progress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 
@@ -45,6 +46,14 @@ class CashierBlocksTest {
         val part = { id: String, mined: Long -> OrderPayment(id, order.shop, order.code, BigDecimal("0.003"), true, 10, mined) }
         val state = CashierMatch.state(order, listOf(part("a", issued + 2), part("b", issued + 5)), 60, issued + 6)
         assertEquals(Progress.Confirmed(2, issued + 5), CashierBlocks.progress(state, issued + 6))
+    }
+
+    @Test
+    fun aSettledOrderWhosePaymentHasNoKnownBlockHasNoBlockLine() {
+        // a payment read before blocks were kept: settled, but its depth is not known
+        val state = CashierMatch.state(order, listOf(OrderPayment("tx", order.shop, order.code, BigDecimal("0.006"), true, 10)), 60, issued + 5)
+        assertTrue(state.settled)
+        assertNull(CashierBlocks.progress(state, issued + 5))
     }
 
     @Test
