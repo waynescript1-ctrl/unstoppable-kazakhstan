@@ -42,6 +42,7 @@ https://pay.withzcash.com:65536/v1#amount=1.23&desc=Lunch&key=zkey1…
   share sheet (ZIP 324 asks for the platform share API rather than the clipboard).
 - The fingerprint is 8 bytes of BLAKE2b-256 under this fork's own personalisation, not the key.
 - `ClaimLinkTest.claimCodeHasNoLogging`: no `Log.`, `Timber.`, `println` in the package.
+- The create and claim screens set `screenshotEnabled = false`, as the PIN and backup screens do: Android blocks screenshots and screen recording there (`GiftLinkTest.theGiftScreensCannotBeCapturedInAScreenshot`). E2E builds stay capturable. Not checked on a device.
 
 ## States
 

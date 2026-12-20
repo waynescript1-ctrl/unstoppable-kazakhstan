@@ -56,7 +56,7 @@ other features; a real pull request would need them split.
   `./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests 'io.horizontalsystems.walletkit.modules.zcashcashier.*'`
 - Network surface, payment rules and privacy rules: `./gradlew :architecture-tests:test`
 - Tenge rate and pasted links: `./gradlew :walletkit:testDebugUnitTest --tests '*FallbackFiatRatesTest' --tests '*NationalBankRequestTest' --tests '*PastedPaymentLinkTest'`
-- Last full run of the fork: 1824 tests, all pass, at `63ef82f4c` (855 walletkit, 935
+- Last full run of the fork: 1825 tests, all pass, at `ddd42ac5e` (855 walletkit, 936
   walletkit-chain-zcash, 34 architecture-tests).
 
 ## Screenshots

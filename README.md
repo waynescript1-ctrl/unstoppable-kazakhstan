@@ -176,6 +176,7 @@ Every claim below is listed with the observer it is about and the test that chec
 - The memo journal and the cashier open no network connection, and their logs are fixed text only: no memo, key or address; files are written only by the export actions, and the app's files are kept out of Android backups ([PrivacyRulesTest.kt](architecture-tests/src/test/kotlin/io/horizontalsystems/architecture/PrivacyRulesTest.kt)).
 - The National Bank request carries only the date, with a fixed User-Agent, no cache and no redirect, and is made only for tenge ([FallbackFiatRates.kt](walletkit/src/main/java/io/horizontalsystems/walletkit/core/managers/FallbackFiatRates.kt); `NationalBankRequestTest`).
 - A gift link's key is never printed: logs and `toString` show the link with `key=…` ([ClaimLink.kt](walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/modules/zcashclaim/ClaimLink.kt); `ClaimLinkTest.theKeyIsNeverPrinted`).
+- The two gift link screens block screenshots and screen recording, as the PIN and backup screens do (`GiftLinkTest.theGiftScreensCannotBeCapturedInAScreenshot`). Not checked on a device.
 
 Not a privacy feature of this fork: network privacy (no Tor or Nym of its own) and the memo's encryption, which is the Zcash SDK's.
 
@@ -231,7 +232,7 @@ Expected results (last run 20 Dec 2026, JDK 21):
 - `detekt`: no new findings (pre-existing ones are in `config/detekt/baseline.xml`); `BUILD SUCCESSFUL`.
 - What ran where, and what never ran: [docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md); each factual sentence of the main docs with its test, txid or limit: [docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md).
 - Optional, from scratch: `scripts/verify-from-clone.sh [--offline] [--keep] [URL [BRANCH]]` clones the repository (default: this fork, `kazakhstan-edition`) into a new temporary folder, runs the commands above (the APK with `-PzcashTestnet=true`), prints the tests per module and failures from the JUnit XML, the translation line and the APK's SHA-256, and deletes the folder. It needs the JDK, the Android SDK and several GB of disk and RAM; `--offline` only if the Gradle cache already holds the dependencies.
-- Unit tests: `:walletkit:testDebugUnitTest` 855, `:walletkit-chain-zcash:testDebugUnitTest` 935, `:architecture-tests:test` 34; 1824 tests, all pass (one full run at `63ef82f4c`). The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
+- Unit tests: `:walletkit:testDebugUnitTest` 855, `:walletkit-chain-zcash:testDebugUnitTest` 936, `:architecture-tests:test` 34; 1825 tests, all pass (one full run at `ddd42ac5e`). The fork's own test classes are listed in [FORK_README.md](FORK_README.md#tests).
 - Fixed on 20 Dec, each with a test and inside the counts above: the refund book is recovered from its temporary file; the refund book refuses fractional and overflowing numbers; the reconciliation counts a mined payment without a block time as the Z-report does.
 - `assembleBaseDebug`: `BUILD SUCCESSFUL`, the APK in `app/build/outputs/apk/base/debug/`.
 - `check_translations.py`: `1989 strings checked against 10 locales` and `All strings are translated.` (at `3e70e99ca`)
