@@ -1,9 +1,9 @@
 package io.horizontalsystems.walletkit.modules.zcashmemojournal
 
+import io.horizontalsystems.walletkit.modules.zcashcashier.CashierAmount
 import io.horizontalsystems.walletkit.modules.zcashcashier.OrderMemo
 import io.horizontalsystems.walletkit.modules.zcashcashier.ShopOrder
 import java.math.BigDecimal
-import java.math.RoundingMode
 
 /**
  * The tenge side of the monthly report of a shop's wallet: an incoming transaction whose memos
@@ -27,8 +27,8 @@ object MemoJournalMonthKzt {
         }.toMap()
     }
 
-    /** [zec] at [rate], half up to the tiyn. */
-    fun kzt(zec: BigDecimal, rate: BigDecimal): BigDecimal = zec.multiply(rate).setScale(2, RoundingMode.HALF_UP)
+    /** [zec] at [rate], half up to the tiyn, as the cashier values a payment ([CashierAmount.kztFor]). */
+    fun kzt(zec: BigDecimal, rate: BigDecimal): BigDecimal = CashierAmount.kztFor(zec, rate)
 
     /** The tenge columns of one transaction: its tenge and its rate, or nothing and [NO_RATE]. */
     fun columns(entry: MemoJournalEntry, rates: Map<String, BigDecimal>): List<String> {
