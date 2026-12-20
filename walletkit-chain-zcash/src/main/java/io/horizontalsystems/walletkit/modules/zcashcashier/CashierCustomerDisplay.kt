@@ -28,12 +28,14 @@ object CashierCustomerDisplay {
     /**
      * The display for [current] with its verified link [uri]: while it waits, with the QR; once
      * settled, *Paid* without a QR. Null in every other case (no order, no verified link, expired,
-     * underpaid, a payment not mined yet): the cashier's own screen is then the place to look.
+     * underpaid, a payment not mined yet, paid together with other orders by a payment whose split
+     * is not known): the cashier's own screen is then the place to look.
      */
     fun of(current: OrderState?, uri: String?): Display? {
         val order = current?.order ?: return null
         val waiting = current.status == OrderStatus.Waiting && uri != null
-        val paid = current.settled
+        // paid together with other orders, split unknown: a guess the cashier checks by hand first
+        val paid = CashierAnnouncer.announceable(current)
         return if (waiting || paid) {
             Display(order.number, order.item, order.amountKzt, order.amountZec, uri.takeIf { waiting }, paid)
         } else {

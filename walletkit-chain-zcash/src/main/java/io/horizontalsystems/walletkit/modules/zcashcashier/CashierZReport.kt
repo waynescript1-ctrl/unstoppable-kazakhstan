@@ -44,6 +44,7 @@ object CashierDay {
             }
         }
         return CashierMatch.book(orders, entries, ledger.shop, now, from, known = ledger.orders, tipHeight = tipHeight)
+            .copy(day = from until to)
     }
 
     private fun stillOpen(order: ShopOrder, tipHeight: Long?): Boolean {
@@ -61,8 +62,11 @@ object CashierDay {
 
 /**
  * The day's figures the cashier screen and the Z-report show. [paidZec] and [paidKzt] are the
- * money mined for the day's orders (an Underpaid order's mined part included, an unmined payment
- * left out), in tenge at the rate of each order's issue.
+ * money mined that day for the day's orders (an Underpaid order's mined part included, an unmined
+ * payment or one mined on another day left out), in tenge at the rate of each order's issue.
+ * [paidOrders] counts an order on the day the payment with which its mined payments reached the
+ * invoice was mined: an order paid in parts across midnight is paid on the second day, and a
+ * second payment the next day adds its money then, not the order again.
  */
 data class CashierSummary(
     val orders: Int,
@@ -94,7 +98,7 @@ object CashierZReport {
         "expected_zec", "paid_zec", "paid_kzt_at_issue_rate", "confirmed", "txids", "product",
         // the tip included in amount_kzt, added last so the earlier columns keep their place
         "tip_kzt",
-        // the mined part of paid_zec, what the day's totals count; last, for the same reason
+        // the part of paid_zec mined on the report's day, what the day's totals count; last, for the same reason
         "mined_zec",
     )
 
@@ -106,11 +110,12 @@ object CashierZReport {
 
     fun build(book: CashierBook): String = buildString {
         appendRecord(HEADER)
-        book.orders.sortedBy { it.order.number }.forEach { appendRecord(orderRecord(it)) }
+        book.orders.sortedBy { it.order.number }.forEach { appendRecord(orderRecord(it, book.day)) }
         book.unmatched.forEach { appendRecord(unmatchedRecord(it)) }
     }
 
-    fun orderRecord(state: OrderState): List<String> {
+    /** The record of [state]; its mined_zec counts only payments mined in [day] when one is given. */
+    fun orderRecord(state: OrderState, day: LongRange? = null): List<String> {
         val order = state.order
         return listOf(
             "order",
@@ -129,7 +134,7 @@ object CashierZReport {
             // the one field a person typed: made harmless if it starts like a formula
             MemoJournalCsv.neutralize(order.item.orEmpty()),
             order.tipKzt?.let { OrderMemo.plainKzt(it) }.orEmpty(),
-            state.minedZec.stripTrailingZeros().toPlainString(),
+            state.minedZecIn(day).stripTrailingZeros().toPlainString(),
         )
     }
 
@@ -158,12 +163,14 @@ object CashierZReport {
         reconciliation: CashierReconciliation = CashierReconciliation(),
         hours: CashierShiftHours? = null,
     ): CashierSummary {
-        // the money mined for each order: a payment not mined yet may drop out, so it is in no total
-        val mined = book.orders.map { state -> state to state.minedZec }
+        // the money mined for each order on the book's day: a payment not mined yet may drop out,
+        // and one mined on another day is that day's, so neither is in this total
+        val mined = book.orders.map { state -> state to state.minedZecIn(book.day) }
+        val paid = book.orders.filter { it.paidOn(book.day) }
         return CashierSummary(
             orders = book.orders.size,
             // an order paid by a payment not mined yet is not counted as paid
-            paidOrders = book.orders.count { it.settled },
+            paidOrders = paid.size,
             waitingOrders = book.orders.count { it.status == OrderStatus.Waiting },
             paidZec = mined.fold(BigDecimal.ZERO) { acc, (_, zec) -> acc + zec },
             paidKzt = mined.fold(BigDecimal.ZERO) { acc, (s, zec) -> acc + CashierAmount.kztFor(zec, s.order.rateKztPerZec) },
@@ -171,7 +178,7 @@ object CashierZReport {
             unmatchedZec = book.unmatched.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount },
             reconciliation = reconciliation,
             hours = hours,
-            mix = CashierPaymentMix.of(book.orders),
+            mix = CashierPaymentMix.of(paid),
         )
     }
 
@@ -207,6 +214,19 @@ object CashierZReport {
     }
 }
 
-// what came in for the order in mined payments: an unmined one may still drop out
-private val OrderState.minedZec: BigDecimal
-    get() = payments.filter { it.confirmed }.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
+// what came in for the order in payments mined in [day] (every mined one with no day): an unmined
+// one may still drop out
+private fun OrderState.minedZecIn(day: LongRange?): BigDecimal =
+    payments.filter { it.minedOn(day) }.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
+
+// mined, in [day] when one is given; a block time not known yet (0) is taken as the book's day,
+// so the payment is counted somewhere rather than nowhere
+private fun OrderPayment.minedOn(day: LongRange?): Boolean =
+    confirmed && (day == null || timestamp <= 0 || timestamp in day)
+
+// settled, and with no day or on [day]: the payment with which the mined ones reached the
+// invoice was mined in it
+private fun OrderState.paidOn(day: LongRange?): Boolean {
+    val reached = CashierMatch.covering(order, payments)?.lastOrNull()
+    return settled && reached?.minedOn(day) == true
+}
