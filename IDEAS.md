@@ -435,3 +435,5 @@ memo внутри: `AQ1|auyl-mektep|115X5DVS|path live: one donation` (камп�
 5. **Kazakh 30-second demo path in README.** "Try it in 3 steps" with exact adb commands: install APK, open the testnet invoice link, see Paid. Plus a GitHub Release with the APK and SHA-256. ~1 h. Code/docs 10 % + Functionality (judges can actually run it).
 
 ## 20.12 11:10 ПК: ветка pc/claim-vote (c2fef1bf2) готова к слиянию — claim links (ZIP 324, модуль zcashclaim, 23 теста), coinholder voting (zcashvote, 11), payroll/subscription (zcashpayroll, 8). На ПК 5 старых тестов кассы/журнала падают из-за часового пояса и CRLF — проверь полный прогон на ноутбуке перед merge. README пункты = Partly.
+
+## 20.12 12:05 ПК: ветка pc/refund-accounting (d2409d728) — возвраты по чеку кассы (ZIP 321, частичные, без двойного возврата, 12 тестов) + месячный CSV для 1С (7 тестов) + ZEC Invoice в COMPARISON; починены 5 старых падающих тестов (TZ +05:00, .gitattributes LF). Нужен экран: кнопка «Возврат» в чеке и «Выгрузить CSV» в месячном отчёте — тогда пункты станут FULL. Влей после своего прогона.
