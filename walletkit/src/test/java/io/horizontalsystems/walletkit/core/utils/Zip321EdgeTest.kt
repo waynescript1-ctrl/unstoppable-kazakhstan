@@ -49,4 +49,12 @@ class Zip321EdgeTest {
             assertEquals(name, AddressUriResult.WrongUri, parser.parse("zcash:$sapling?amount=1&$name=1"))
         }
     }
+
+    @Test
+    fun theSchemeIsReadInAnyCase() {
+        for (scheme in listOf("zcash", "Zcash", "zCaSh", "ZCASH")) {
+            val result = parser.parse("$scheme:$sapling?amount=1") as AddressUriResult.Uri
+            assertEquals(scheme, sapling, result.addressUri.address)
+        }
+    }
 }
