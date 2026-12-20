@@ -30,9 +30,8 @@ class CashierRefundBookStore(filesDir: File, accountId: String) {
     // temporary file: it is the book, or the refunds in it would be offered again
     private fun fromTemporary(): CashierRefundBook? {
         val tmp = File(file.parentFile, file.name + ".tmp")
-        if (!tmp.exists()) return null
-        val book = CashierRefundBookJson.decode(tmp.readText()) ?: return null
-        tmp.renameTo(file)
+        val book = if (tmp.exists()) CashierRefundBookJson.decode(tmp.readText()) else null
+        if (book != null) tmp.renameTo(file)
         return book
     }
 
