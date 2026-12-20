@@ -21,7 +21,8 @@ import java.util.Locale
  *   index (`address.`, `.-1`, `.a`, `.0`) too; a `req-` name is refused;
  * - values hold only ZIP-321 `qchar`s; `amount` and `memo` hold no escape; `amount` is
  *   `1*DIGIT ["." 1*8DIGIT]` up to 21 000 000; `memo` is canonical base64url without padding, at
- *   most 512 bytes of UTF-8 text without hidden characters; `label` and `message` are decoded as
+ *   most 512 bytes of UTF-8 text without hidden characters, and never for a transparent address
+ *   (`TEX1...` in capitals included); `label` and `message` are decoded as
  *   strict UTF-8;
  * - an empty segment (`&&`) is skipped; a name without `=` is allowed only for a parameter the
  *   wallet does not read (it is ignored), never for one it reads.
@@ -87,8 +88,10 @@ internal object Zip321Parser {
         val memo = memoText?.let { decodeMemo(it) }
         val label = params["label"]?.let { decodeText(it) }
         val message = params["message"]?.let { decodeText(it) }
+        // a bech32 address may be written in capitals (`TEX1...`): the transparent check reads it in lower case
+        val transparent = ZcashRequestUri.isTransparent(address.lowercase(Locale.ROOT))
         val valid = (amount == null || ZcashRequestUri.isValidAmountText(amount)) &&
-            (memoText == null || (memo != null && !ZcashRequestUri.isTransparent(address))) &&
+            (memoText == null || (memo != null && !transparent)) &&
             (params["label"] == null || label != null) &&
             (params["message"] == null || message != null)
         return if (valid) Request(address, amount, memo, label, message) else null
