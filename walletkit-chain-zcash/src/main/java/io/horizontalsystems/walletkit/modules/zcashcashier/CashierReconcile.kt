@@ -36,7 +36,9 @@ object CashierReconcile {
         val paid = book.orders.filter { it.settled }
         // an extra note still unmined next to the mined payments that paid an order is not counted yet
         val (complete, missing) = paid.partition { state -> state.payments.filter { it.confirmed }.all { it.txId in seen } }
-        val todayTx = today.map { it.txId }.toSet()
+        // a mined payment whose block time is not known yet (0) is the day's, as the day's totals
+        // count it (CashierZReport), so the paid orders and their ZEC agree with those totals
+        val todayTx = seen.values.filter { it.timestamp <= 0 || it.timestamp in from until to }.map { it.txId }.toSet()
         val orderTx = book.orders.flatMap { state -> state.payments.map { it.txId } }.toSet()
         // each paid order's own share of the day's transactions: a transaction that also pays an
         // order still short counts only with what it brought the paid ones

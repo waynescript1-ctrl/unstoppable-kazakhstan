@@ -44,6 +44,17 @@ class CashierReconcileTest {
     }
 
     @Test
+    fun aMinedPaymentWithoutBlockTimeCountsAsInTheDaysTotals() {
+        val entries = listOf(paidBy("tx1", first, "0.02", time = 0))
+        val book = CashierDay.book(ledger, entries, ISSUED + 600, ALMATY)
+        val result = CashierReconcile.of(book, entries, DAY, ALMATY)
+        assertEquals(0, CashierZReport.summary(book).paidZec.compareTo(BigDecimal("0.02")))
+        assertEquals(1, result.orders)
+        assertEquals(0, result.ordersZec.compareTo(BigDecimal("0.02")))
+        assertEquals(0, result.other)
+    }
+
+    @Test
     fun aPaymentListedTwiceCountsOnce() {
         val result = reconcile(
             listOf(paidBy("tx1", first, "0.02"), paidBy("tx1", first, "0.02", height = 101), note("gift", "0.5"), note("gift", "0.5", height = 101)),
