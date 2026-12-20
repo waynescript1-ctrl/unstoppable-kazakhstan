@@ -8,6 +8,7 @@ import org.junit.Test
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 
 class CashierZReportTest {
     private val rate = BigDecimal("250000")
@@ -28,6 +29,22 @@ class CashierZReportTest {
             "unmatched,,,,,no_order_memo,,,,0.5,,no,tx2,,,",
         ).joinToString("\r\n", postfix = "\r\n")
         assertEquals(expected, CashierZReport.build(book))
+    }
+
+    @Test
+    fun theReportIsTheSameFileWhateverThePhonesLanguage() {
+        // a comma as decimal separator (ru, kk, de) or other digits (ar) would break the CSV and its hash
+        val default = Locale.getDefault()
+        val expected = CashierZReport.build(book)
+        try {
+            for (language in listOf("ru", "kk", "de", "ar", "tr")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals(language, expected, CashierZReport.build(book))
+            }
+        } finally {
+            Locale.setDefault(default)
+        }
+        assertTrue(expected.contains(",5000.00,"))
     }
 
     @Test
