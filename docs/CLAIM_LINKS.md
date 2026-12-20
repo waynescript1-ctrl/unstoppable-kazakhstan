@@ -109,8 +109,8 @@ own wallet; whichever spend is mined first wins.
 ## Not done
 
 - On 20 Dec the gift screens ran on a real phone (Redmi Note 12 Pro, testnet): the form, the
-  confirmed-balance guard, link creation and funding through Send, see
-  [DEVICE_TEST.md](DEVICE_TEST.md). Claiming on the phone is recorded there once confirmed. The scan starts at the newest checkpoint of the build, so a link
+  confirmed-balance guard, link creation, funding through Send and the claim
+  (txid `ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460`), see [DEVICE_TEST.md](DEVICE_TEST.md). The scan starts at the newest checkpoint of the build, so a link
   funded before that height would not be found.
 - No list of the links a sender made, no reminder after a week, no recovery from the seed:
   the random key exists only in the shared link. `ClaimLinkMachine` and `ClaimIndexBook` are
