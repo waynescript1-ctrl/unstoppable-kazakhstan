@@ -39,8 +39,8 @@ bash scripts/check-scenarios.sh
 python .github/scripts/check_translations.py
 ```
 
-- Полный прогон на `3e70e99ca`: walletkit 855 + walletkit-chain-zcash 933 + architecture-tests 34 =
-  **1822, все зелёные**; detekt чистый; переводы полные.
+- Полный прогон на `63ef82f4c`: walletkit 855 + walletkit-chain-zcash 935 + architecture-tests 34 =
+  **1824, все зелёные**; detekt чистый; переводы полные.
 - `check-scenarios.sh`: **52/52** на `78c42c43e`.
 - `check_translations.py` сейчас проверяет **1989 строк** (на `b83652e63` было 1988):
   «All strings are translated.»
@@ -150,8 +150,8 @@ gradlew.bat :app:assembleBaseDebug                        :: mainnet
 - Слово про событие есть в заметках `ideas` (ветку пишет ПК) и в сообщении старого коммита.
 
 ## Видео: что обновить на ПК
-- Карточка тестов в готовом ролике показывает 1,819 и 537; актуально — **1,822** (855 + 933 + 34) и **540** для кассы, прогон на `3e70e99ca` (`VIDEO_SCRIPT.md` уже исправлен).
-- Голос строки 13 (`v2/voice_unstoppable/line13.mp3`) говорит 1,819 / 537 — при перезаписи сказать 1,822 / 540.
+- Карточка тестов в готовом ролике показывает 1,819 и 537; актуально — **1,824** (855 + 935 + 34) и **540** для кассы, прогон на `3e70e99ca` (`VIDEO_SCRIPT.md` уже исправлен).
+- Голос строки 13 (`v2/voice_unstoppable/line13.mp3`) говорит 1,819 / 537 — при перезаписи сказать 1,824 / 540.
 - В ролик можно добавить проверку на настоящем телефоне (Redmi Note 12 Pro, `docs/DEVICE_TEST.md`, скриншоты в `docs/device/`).
 
 ## Подозрения, не исправлены (нужно решение)
