@@ -192,6 +192,13 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
   before 20 Dec any fresh, positive price was used; now such a price is refused while a recent
   order says it is off by more than twofold. A real move of more than twofold within an hour also
   stops invoices until an hour has passed since the last order.
+  The hour ends at the same second for the amount line, the product buttons and the issue: they
+  take one rate, the price unless it jumped against the ledger's orders, refused up to and
+  including an hour after the last order and taken by all three a second later
+  (`CashierRateJumpCallersTest`; the view model's wiring is read, not run). An invoice already
+  issued keeps its own rate whatever the price does after: it is paid by its ZEC amount within its
+  blocks, its remainder and its row in the Z-report are in tenge at its rate of issue, and so is
+  the day's tenge total (`CashierIssuedRateKeptTest`).
 - **Where the rate comes from.** Under the amount a grey line names both sources and their age:
   *ZEC price: price server, 2 min ago; ₸ rate: National Bank of Kazakhstan, 19.12.2026*
   (`CashierRateSource`). The age is the price's own time against the phone's clock, in minutes,
