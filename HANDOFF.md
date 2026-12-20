@@ -1,7 +1,7 @@
 # Передача проекта на Windows-ПК
 
 Ветка `kazakhstan-edition`. Состояние на 20.12.2026: последний полный прогон тестов был на
-`025581fce` (слияние веток с ПК), после него добавлены только переводы (8 коммитов, до `b83652e63`).
+`fd42e51df` (ветки ПК, переводы, учёт возвратов на экране кассы), 1819 тестов, все зелёные.
 Здесь только проверенные факты; где не проверено, так и написано.
 
 ## 1. Что сделано
@@ -91,8 +91,8 @@ bash scripts/check-scenarios.sh
 python .github/scripts/check_translations.py
 ```
 
-Последний полный прогон на `025581fce`: walletkit 855 + walletkit-chain-zcash 918 +
-architecture-tests 34 = **1807, все зелёные**. `check-scenarios.sh`: **52/52** на `78c42c43e`.
+Последний полный прогон на `fd42e51df`: walletkit 855 + walletkit-chain-zcash 930 +
+architecture-tests 34 = **1819, все зелёные**. `check-scenarios.sh`: **52/52** на `78c42c43e`.
 `check_translations.py` на `b83652e63`: «All strings are translated.». На Windows `.sh`-скрипты нужно
 запускать через Git Bash или WSL — не проверено.
 
