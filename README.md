@@ -253,6 +253,8 @@ Expected results (last run 20 Dec 2026, JDK 21):
 
 **What ran on a real phone, and what did not**
 
+One mainnet transaction: on 20 Dec 2026 the owner sent 0.0003 ZEC from Zodl to Wallet 1 of the mainnet build on the emulator. It arrived as *Received, Completed* in block 3,696,037, txid `669486ac3ce4811520bb0dcae9faf82e72fb210e0f7f022aefa409f6d170011c` ([screenshot](docs/img/mainnet-receive.png)). It is an ordinary receive. The cashier was not run on mainnet.
+
 One real phone run: a Redmi Note 12 Pro on testnet, 20 Dec 2026 ([docs/DEVICE_TEST.md](docs/DEVICE_TEST.md)): onboarding, the Kazakh interface, receive with an amount, 0.02 TAZ received, and the whole gift link cycle (create, fund through Send, claim `ee909382…a8e460`). The cashier itself was not run on a phone. Nothing ran on mainnet. The rest ran on the Android emulator (ARM64 system image, testnet) or not at all:
 
 - Ran on the emulator only: the cashier with a viewing key, the six paid orders #7 to #12 and their txids, the Kazakh interface, tenge prices, payment and donation requests, the memo journal and its CSV export ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md)).

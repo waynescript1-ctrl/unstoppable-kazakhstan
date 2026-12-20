@@ -4,6 +4,7 @@ This table collects every Zcash testnet transaction that the README and the docs
 
 | What | Network | Amount | Memo (if cited) | Txid, as cited | Block (if cited) | Where | Source |
 |---|---|---|---|---|---|---|---|
+| Mainnet receive (Wallet 1, not a cashier invoice) | **Zcash mainnet** | 0.0003 ZEC | not cited | `669486ac3ce4811520bb0dcae9faf82e72fb210e0f7f022aefa409f6d170011c` | 3696037 | emulator, mainnet build; sent by the owner from Zodl | [screenshot](img/mainnet-receive.png) |
 | Order #7 | Zcash testnet | 1 000 ₸ = 0.00323821 ZEC | typed by hand, not cited | `29e605fdb89f5eefebf6276632b5f8d4491c46da255ff4fb9ee7f30fa281f137` | 4763011 | emulator | [HOW_WE_TESTED](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026) |
 | Order #8 (paid after expiry, from Zingo) | Zcash testnet | 300 ₸ = 0.00097291 ZEC | not cited | `7001c6198300ff7777a1cd91093ccbc73c3b1b9e8aadaff73eeaf2f2b959cde7` | not cited | emulator | [HOW_WE_TESTED](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026) |
 | Order #9 (link pasted into Send) | Zcash testnet | 200 ₸ = 0.0006524 ZEC | `AQ1\|dukeni-almaty\|CS5ZNJHB\|#9 200 KZT` | `9ae84df89438e56f15cee40a15fca55802a8aa518ead7cecf43548aedfa0a053` | 4763123 | emulator | [HOW_WE_TESTED](HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026) |

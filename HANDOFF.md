@@ -158,3 +158,6 @@ gradlew.bat :app:assembleBaseDebug                        :: mainnet
 - `ClaimLinkMachine`: после reorg `FundingDropped` переводит ссылку из Funded в Created, а повторно намайненный `FundingMined` из Created игнорируется (так зафиксировано в `ClaimLinkMachineTest`, около строк 81–91). Тогда ссылку нельзя забрать назад, а «Cancel» даёт Cancelled — ключ можно забыть, пока на заметке лежат деньги. На testnet не воспроизводилось. Вариант: принимать `FundingMined` из Created/Cancelled.
 - `ClaimIndexBook.nextIndex()` теоретически переполняется после `Int.MAX_VALUE`.
 - Исправления `b7274323f` и `011b4a824` (поздний результат или прогресс старой проверки не подменяют новую ссылку) влиты 20.12: detekt чистый, `:walletkit-chain-zcash:testDebugUnitTest` — 935 тестов, 0 ошибок. Полный прогон всех модулей и `assembleBaseDebug` после них не запускались.
+
+## Mainnet
+- Приём 0,0003 ZEC из Zodl на Wallet 1 mainnet-сборки (эмулятор, пакет `appcenter.e2e`): txid `669486ac3ce4811520bb0dcae9faf82e72fb210e0f7f022aefa409f6d170011c`, блок 3 696 037, «Completed». Txid взят из базы транзакций кошелька (байты развёрнуты), совпадает с Zodl `66948…0011c`. Это обычный приём, не счёт кассы. Скриншот `docs/img/mainnet-receive.png`.
