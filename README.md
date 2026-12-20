@@ -264,9 +264,24 @@ Submitted to the **Unstoppable Open-Source Challenge**, category **I Payments**;
 | Payroll and subscriptions (category I ideas) | Partly (code and JVM tests; on-device run pending) | Payroll in ₸ paid in ZEC: a ZIP 321 multi-payment request plus one single link per person, since some wallets mishandle multi-payment links; recurring invoices with month-end anchoring and Due/Lapsed status from memos (`PayrollTest`, `SubscriptionTest`, 8 tests). No screen ([docs/COINHOLDER_VOTING.md](docs/COINHOLDER_VOTING.md#payroll-and-subscriptions-same-branch)). |
 
 ## Existing work and AI assistance
-- **Upstream (not ours):** Unstoppable Wallet (Horizontal Systems): the whole wallet, its Zcash support included; see License and credits.
-- **Ours:** every commit on this branch after the upstream base named in *Before and during the event*.
-- **AI:** The code, tests and documentation of this fork were written with Claude Code (Anthropic) under the direction of the project's single author. Commits made from the second computer are signed "Wayne (laptop)".
+**What existed before (not ours)**
+
+- Unstoppable Wallet Android by Horizontal Systems: the whole wallet, its Zcash support included, from upstream `develop` (see *Before and during the event* and License and credits).
+- The Zcash Android SDK as upstream uses it: Horizontal Systems' build of the Zodl wallet SDK at `c611f90700` (`gradle/libs.versions.toml`), which does the shielded sync, decryption and sending.
+- The 147 ZIP-321 test vectors in `walletkit/src/test/resources/zip321-vectors.json`, copied unchanged from zip321-kit (a separate project by the same author, `ideas` branch at `65ff5b623`).
+
+**What we built**
+
+Every commit on this branch after the upstream base: the cashier, the tenge rate, strict ZIP-321 reading and building, the memo journal, the Kazakh translation, and the gift links, coinholder voting, payroll, refund book and `verifyPayments` merged from the author's other computer (`pc/*` branches). The diff: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition).
+
+**AI tools and what for**
+
+- Claude Code (Anthropic): code, tests and documentation. Each of the fork's 680 non-merge commits up to `b36b986d7` carries a `Co-Authored-By: Claude` line (`git log --no-merges 7427c0698..b36b986d7`). Commits made from the second computer are signed "Wayne (laptop)".
+- ElevenLabs, through vidIQ: the voice-over of the video (its end card says so, [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)).
+
+**What a person did**
+
+The project's single author chose the scope and the order of work, merged the branches of both computers and decided what was published. The repository does not record which lines a person read, so treat each claim as backed only by the test, txid or file named for it ([docs/CLAIMS_AUDIT.md](docs/CLAIMS_AUDIT.md)).
 
 ## License and credits
 Unstoppable Wallet is by [Horizontal Systems](https://github.com/horizontalsystems/unstoppable-wallet-android), under the MIT License ([LICENSE](LICENSE)). Our changes are under the same MIT License. Our changes only: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). The upstream README: [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md).
