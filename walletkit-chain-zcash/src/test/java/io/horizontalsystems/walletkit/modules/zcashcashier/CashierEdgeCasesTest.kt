@@ -43,7 +43,8 @@ class CashierEdgeCasesTest {
         val paid = state(pay("a", "0.02", HEIGHT + 1, time = UTC_2330))
         fun mined(zone: ZoneId) =
             CashierReceipt.text(paid, WORDS, { it.toPlainString() }, { it.toPlainString() }, zone)!!.lines().last()
-        assertEquals("Mined: 18.12.2025 04:30", mined(ZoneId.of("Asia/Almaty")))
+        // a fixed UTC+5, not "Asia/Almaty": a JDK with a tz database older than 2024a still puts Almaty at UTC+6
+        assertEquals("Mined: 18.12.2025 04:30", mined(ZoneId.of("+05:00")))
         assertEquals("Mined: 17.12.2025 23:30", mined(ZoneId.of("UTC")))
     }
 

@@ -429,6 +429,30 @@ Mined: 19.12.2026 14:05
   reply to. The owner sends the extra from the shop's spending wallet to an address the buyer
   gives. Nothing is sent on its own, and no Send screen is opened from the cashier (a watch-only
   wallet has none). No amount is offered for an order paid together with others.
+- **Refund by receipt** (`CashierRefundBook`, `CashierRefundBookTest`). Any order whose payments
+  are mined can be refunded, in full or in parts: the overpaid extra, or the whole sale when goods
+  come back. A refund names its order and the order's mined payments (their txids), and goes to an
+  address the buyer gives: typed or pasted, read from the buyer's own `zcash:` link, or from a
+  memo of theirs that names a reply address (`CashierRefundAddress`); an address of the other
+  network (testnet against mainnet) is refused. The refund is a ZIP-321 request for the shop's
+  spending wallet, with the memo `Refund <shop> #<order> R<n> of tx <txid>` (none to a transparent
+  address, which cannot carry one). Its status goes *requested* → *sent* (the txid the spending
+  wallet gives, recorded by hand) → *confirmed* (that txid seen outgoing and mined by the viewing
+  key, with its fee: what left the wallet beyond the refund). Together the refunds of an order never
+  pass what its mined payments brought, so a second full refund is refused with the amount left;
+  one txid is never two refunds' nor the refunded payment's; only a refund not yet sent can be
+  cancelled. Not wired to the cashier screen yet, and not seen on a device: the logic, its JSON
+  and its tests only.
+- **Monthly accounts** (`CashierMonthAccounts`, `CashierMonthCsv`, `CashierMonthAccountsTest`). A
+  shop's month by block time in the phone's zone: each mined payment of a cashier order as a sale,
+  each confirmed refund as a return, in ZEC and in tenge at the order's rate of issue (the rate
+  and its date are columns: the only dated rate the app holds; it keeps no tenge rate for past
+  dates), and the fee each refund cost the shop, flagged when it is not a ZIP-317 fee
+  (`Zip317Fee`: 5 000 zatoshi per logical action, at least 2). Each tenge total is the sum of its
+  rounded column. The CSV is for 1C and Excel with Russian or Kazakh settings: UTF-8 with a BOM,
+  `;`, a decimal comma, dd.MM.yyyy, refunds and fees negative so a column's sum is the net. Payments
+  without an order are not sales here; they stay in the memo journal's monthly report. Not on a
+  screen yet: the logic and its tests only.
 
 ## Swapped QR codes and links
 
@@ -855,4 +879,5 @@ check by hand; the fork does not do it.
   agrees with its own Z-report: the other phone's sales are its "payments without an order". The
   shop's day is the two Z-reports together, each phone's paid orders once
   (`CashierTwoPhonesTest`).
-- Refunds are not part of the cashier: a refund needs the spending key.
+- The cashier never sends a refund: it needs the spending key. It prepares the request and
+  tracks its status (*Refund by receipt* above); the owner sends it from the spending wallet.

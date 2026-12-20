@@ -125,7 +125,8 @@ class CashierReconcileTest {
         const val SHOP = "dukeni-almaty"
         // 00:33 on 18 Dec 2025 in Almaty (UTC+5)
         const val ISSUED = 1_766_000_000L
-        val ALMATY: ZoneId = ZoneId.of("Asia/Almaty")
+        // Almaty as a fixed UTC+5: Kazakhstan moved to it in March 2024, and a JDK with an older tz database still says UTC+6
+        val ALMATY: ZoneId = ZoneId.of("+05:00")
         val DAY: LocalDate = LocalDate.of(2025, 12, 18)
     }
 }
