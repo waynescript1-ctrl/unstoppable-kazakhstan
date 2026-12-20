@@ -91,6 +91,16 @@ class CashierReconcileTest {
         assertEquals(0, result.ordersZec.signum())
     }
 
+    @Test
+    fun whatTheShopSentOutThatDayIsNotCounted() {
+        // a refund or a transfer to the owner's spending wallet is no money received
+        val sent = MemoJournal.entry("out", 100, ISSUED + 50, BigDecimal("0.4"), listOf("refund"), incoming = false)
+        val result = reconcile(listOf(paidBy("tx1", first, "0.02"), sent))
+        assertEquals(1, result.orders)
+        assertEquals(0, result.other)
+        assertEquals(0, result.otherZec.signum())
+    }
+
     private companion object {
         const val SHOP = "dukeni-almaty"
         // 00:33 on 18 Dec 2025 in Almaty (UTC+5)
