@@ -2,6 +2,7 @@ package io.horizontalsystems.walletkit.core.utils
 
 import java.math.BigDecimal
 import java.util.Base64
+import java.util.Locale
 
 /**
  * Builds a ZIP-321 payment request: `zcash:<address>?amount=..&memo=..&label=..`.
@@ -26,7 +27,13 @@ object ZcashRequestUri {
     // validator is asynchronous and unavailable to this pure parser.
     private val transparentPrefixes = listOf("t1", "t3", "tex1", "tm", "t2", "textest1")
 
-    fun isTransparent(address: String) = transparentPrefixes.any { address.startsWith(it) }
+    // A bech32 address may be written all in capitals (`TEX1...`, as an alphanumeric QR code
+    // carries it): the prefix is compared in lower case. A base58 address in capitals is no
+    // address at all, so counting it as transparent only refuses more.
+    fun isTransparent(address: String): Boolean {
+        val lower = address.lowercase(Locale.ROOT)
+        return transparentPrefixes.any { lower.startsWith(it) }
+    }
 
     /** ZIP-321 amount: non-negative, at most 8 decimal places, at most 21 000 000 ZEC. */
     fun isValidAmount(amount: BigDecimal): Boolean =
