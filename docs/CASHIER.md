@@ -177,6 +177,11 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
   The National Bank rate the price was converted with must be usable too: one loaded more than
   3 days ago (every reload since failed) counts as no rate (`FallbackFiatRates.MAX_RATE_AGE_MS`),
   so the screen shows *rate unavailable* and no tenge invoice is issued.
+  A National Bank answer that is no plausible rate is refused and the last good rate kept: no
+  number (NaN, infinity), zero or below, outside 50 to 5000 tenge per dollar (a value a thousand
+  times off), or more than twice or less than half the rate still in use
+  (`FallbackFiatRates.plausible`, `FallbackRateAbsurdTest`). A ZEC price of zero or below is no
+  rate and issues nothing (`CashierRateRefusedTest`).
 - **Where the rate comes from.** Under the amount a grey line names both sources and their age:
   *ZEC price: price server, 2 min ago; ₸ rate: National Bank of Kazakhstan, 19.12.2026*
   (`CashierRateSource`). The age is the price's own time against the phone's clock, in minutes,
@@ -461,6 +466,9 @@ names the day it was loaded, `rate_from: 19.12` (`CashierRateAge`, tests: `Cashi
 Saved to a file, the share text is checked with `shasum -a 256 -c` (or `sha256sum -c`): the file is
 reported `OK` and the records line (and a `rate_from` line) as improperly formatted lines, exit
 status 0 (run by hand with macOS `shasum` and `sha256sum`, with one and with both lines).
+A day without orders still gives a file: the header alone, `records: 0 (orders: 0, unmatched: 0)`,
+zero totals and a shift QR without order times; on a day whose orders all expired unpaid, each is
+an `expired` row with `paid_zec` 0 and the totals stay zero (`CashierZReportEmptyDayTest`).
 
 | Column | Value |
 |--------|-------|
