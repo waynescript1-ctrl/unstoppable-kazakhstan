@@ -2057,6 +2057,7 @@
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">텡게 환율을 사용할 수 없습니다. 청구서에는 현재 환율이 필요합니다.</string>
     <string name="Zcash_Cashier_RateSource">ZEC 가격: 가격 서버, %1$s; ₸ 환율: 카자흐스탄 국립은행, %2$s</string>
+    <string name="Zcash_Cashier_RateFrom">%1$s 기준 ₸ 환율, 하루 넘게 업데이트되지 않음</string>
     <string name="Zcash_Cashier_PriceAgeNow">방금</string>
     <string name="Zcash_Cashier_PriceAgeMinutes">%1$d분 전</string>
     <string name="Zcash_Cashier_PriceAgeHours">%1$d시간 전</string>

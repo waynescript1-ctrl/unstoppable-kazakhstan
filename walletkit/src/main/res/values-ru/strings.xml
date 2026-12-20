@@ -2077,6 +2077,7 @@
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">Курс тенге недоступен. Для счёта нужен текущий курс.</string>
     <string name="Zcash_Cashier_RateSource">Цена ZEC: сервер цен, %1$s; курс ₸: Национальный банк Казахстана, %2$s</string>
+    <string name="Zcash_Cashier_RateFrom">Курс ₸ от %1$s, не обновлялся больше суток</string>
     <string name="Zcash_Cashier_PriceAgeNow">только что</string>
     <string name="Zcash_Cashier_PriceAgeMinutes">%1$d мин назад</string>
     <string name="Zcash_Cashier_PriceAgeHours">%1$d ч назад</string>

@@ -2061,6 +2061,7 @@
     <string name="Zcash_Cashier_Rate">1 ZEC = %1$s</string>
     <string name="Zcash_Cashier_RateUnavailable">坚戈汇率不可用。开具账单需要当前汇率。</string>
     <string name="Zcash_Cashier_RateSource">ZEC 价格：价格服务器，%1$s；₸ 汇率：哈萨克斯坦国家银行，%2$s</string>
+    <string name="Zcash_Cashier_RateFrom">₸ 汇率为 %1$s 的数据，已超过一天未更新</string>
     <string name="Zcash_Cashier_PriceAgeNow">刚刚</string>
     <string name="Zcash_Cashier_PriceAgeMinutes">%1$d 分钟前</string>
     <string name="Zcash_Cashier_PriceAgeHours">%1$d 小时前</string>
