@@ -6,7 +6,7 @@
 
 <img src="docs/img/readme/hero.jpg" width="100%" alt="Title card: Unstoppable Wallet · Kazakhstan edition. Cashier with a viewing key only, a ZIP-321 QR with amount and memo, the customer pays from any Zcash wallet, Paid ✓ matched by memo">
 
-[Check it in 5 minutes](#check-it-in-5-minutes-no-phone-needed) · [Try the cashier](#try-the-cashier-2-minutes-after-sync) · [What is proven](#what-is-proven--what-is-not) · [Shop guide](docs/SHOP_GUIDE.md) · [Release rc5](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc5)
+[Check it in 5 minutes](#check-it-in-5-minutes-no-phone-needed) · [Try the cashier](#try-the-cashier-2-minutes-after-sync) · [What is proven](#what-is-proven--what-is-not) · [Txids](docs/PROOF.md) · [Shop guide](docs/SHOP_GUIDE.md) · [Release rc5](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc5)
 
 </div>
 
@@ -82,6 +82,8 @@ An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/uns
 - **Payment detection in the fork's own cashier.** Before: a transaction listed twice could be read from the wrong copy, and a cashier screen left open on a deleted wallet could write its orders back. After: an unmined copy wins, otherwise the copy in the highest block, and nothing is written once the wallet is deleted (`1b1cf08b8`, `CashierDetectionAdversarialTest`).
 
 ## What is proven / what is not
+
+Every txid cited in this repository, in one table: [docs/PROOF.md](docs/PROOF.md).
 
 Proven, each by the test or recorded run named:
 
