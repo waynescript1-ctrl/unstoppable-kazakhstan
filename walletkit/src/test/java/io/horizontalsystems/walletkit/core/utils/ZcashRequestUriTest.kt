@@ -96,6 +96,17 @@ class ZcashRequestUriTest {
     }
 
     @Test
+    fun aMemoToATexAddressInCapitalsIsRejectedAsInLowerCase() {
+        // the all-capitals form an alphanumeric QR code carries is the same transparent address
+        for (tex in listOf("tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte", "textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53")) {
+            assertTrue(tex, ZcashRequestUri.isTransparent(tex.uppercase()))
+            assertTrue(tex, build(memo = "hi", address = tex.uppercase()) is ZcashRequestUri.Result.MemoOnTransparentAddress)
+        }
+        // a shielded address in capitals is still no transparent one
+        assertFalse(ZcashRequestUri.isTransparent(sapling.uppercase()))
+    }
+
+    @Test
     fun unreservedCharactersOfTheLabelStayAsTheyAre() {
         // RFC 3986 unreserved: ALPHA / DIGIT / "-" / "." / "_" / "~"
         assertEquals("aZ09-._~", ZcashRequestUri.percentEncode("aZ09-._~"))
