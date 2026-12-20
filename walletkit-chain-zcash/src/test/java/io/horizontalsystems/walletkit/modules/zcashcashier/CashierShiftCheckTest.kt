@@ -118,4 +118,13 @@ class CashierShiftCheckTest {
         // a clock before any block it holds is off, however old that block
         assertTrue(CashierShiftCheck.clockOff(blockTime - 3600, block, block.height + 10_000, synced = false))
     }
+
+    @Test
+    fun aWalletTooFarBehindTheNetworkIsNotSyncedWhateverItSays() {
+        assertTrue(CashierShiftCheck.synced(true, CashierSyncLag.of(3_000_000, 3_000_000)))
+        assertTrue(CashierShiftCheck.synced(true, CashierSyncLag.of(2_999_989, 3_000_000)))
+        assertFalse(CashierShiftCheck.synced(true, CashierSyncLag.of(2_999_988, 3_000_000)))
+        assertFalse(CashierShiftCheck.synced(true, CashierSyncLag.of(null, 3_000_000)))
+        assertFalse(CashierShiftCheck.synced(false, CashierSyncLag.of(3_000_000, 3_000_000)))
+    }
 }
