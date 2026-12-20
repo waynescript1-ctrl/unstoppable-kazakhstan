@@ -86,7 +86,9 @@ internal fun PaymentMixLines(mix: CashierPaymentMix, hidden: Boolean) {
 @Composable
 internal fun ShiftCheck(uiState: ZcashCashierUiState, voiceState: SpeakerState?) {
     val now = System.currentTimeMillis() / 1000
-    val clockOff = CashierShiftCheck.clockOff(now, uiState.newestBlock, uiState.tipHeight, uiState.synced)
+    // a wallet that says it is synced but lags too far to issue is not synced here either
+    val synced = CashierShiftCheck.synced(uiState.synced, uiState.syncLag)
+    val clockOff = CashierShiftCheck.clockOff(now, uiState.newestBlock, uiState.tipHeight, synced)
     val rows = CashierShiftCheck.rows(
         CashierShiftCheck.Input(
             now = now,
@@ -96,7 +98,7 @@ internal fun ShiftCheck(uiState: ZcashCashierUiState, voiceState: SpeakerState?)
             tengeRateUsable = uiState.tengeRateUsable,
             priceTime = uiState.priceTime,
             voice = if (uiState.announce) voiceState else null,
-            synced = uiState.synced,
+            synced = synced,
         )
     )
     Column(
