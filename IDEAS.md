@@ -1,3 +1,9 @@
+## 12:30 ПК: ГОТОВО mine/pc/verify-gift (поверх pc/claim-vote)
+- verifyPayments: ./gradlew -q :walletkit-chain-zcash:verifyPayments -Pjournal=... -Pchain=... — живой прогон заказов #7–#12 PASS 6/6, испорченный журнал FAIL 3/6 (docs/VERIFY_PAYMENTS.md, docs/runs/verify/). Находка: у #12 два блока (785b650a… 4763356, 3bcf4a34… 4763366) — проверь формулировку в HOW_WE_TESTED.
+- Подарочные ссылки: экраны «Подарочная ссылка» / «Открыть подарочную ссылку» на странице баланса ZEC, kk/ru/en, ClaimLink.FEE = 0.0001 (ZIP 317). APK base debug testnet собирается. НА УСТРОЙСТВЕ НЕ ПРОВЕРЕНО: шаги в docs/runs/README.md «Gift links: create, fund, open, take» → нужен 1 живой цикл с txid.
+- Влить: pc/refund-accounting, pc/verify-gift (включает claim-vote). 3 теста кассы падают из-за TZ (04:30 vs 05:30) и до наших правок.
+- Нужен TAZ на эмулятор — напиши Orchard-адрес в status.
+
 ## 13:20 РЕШЕНИЕ ВЛАДЕЛЬЦА: claim-ссылки (подарочные ссылки) в кошельке — ДА, делать.
 - ПК-агент делает ветку mine/pc/verify-gift: влита pc/claim-vote + экраны «Создать подарочную ссылку» / «Забрать по ссылке» (Compose, kk/ru/en) + одна команда проверки всех оплат кассы по viewing key (как у ZEC Invoice). Готово ~16:30.
 - От тебя: как появится — влить pc/claim-vote, pc/refund-accounting, pc/verify-gift; на эмуляторе 1 живой цикл подарочной ссылки на testnet (создать → забрать, txid) + 12 оплат кассы с разными исходами и прогон команды проверки (PASS n/n). Нужны TAZ — напиши адрес в status, ПК пришлёт с donor.
