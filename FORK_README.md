@@ -10,7 +10,7 @@ This fork is one of three parts that share one memo format (`AQ1`) and one ZNS c
 
 | Feature | Why for Kazakhstan |
 |---|---|
-| Kazakh interface for the whole app: all 1988 strings in `values-kk` (at `b83652e63`), language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
+| Kazakh interface for the whole app: all 1989 strings in `values-kk` (at `3e70e99ca`), language list entry "Қазақша" with flag | Users read prices, fees, swaps, dApp requests and security warnings in their own language, on every screen. |
 | Tenge (KZT, ₸) as base currency, written after the number (`12 461 ₸`), with the National Bank of Kazakhstan rate as a fallback | A shop or a donor thinks in tenge, not dollars. |
 | Zcash payment request on Receive: amount (up to the 21 000 000 ZEC supply), memo (up to 512 bytes, live byte counter) and label, encoded as a ZIP-321 link and QR; Confirm stays grey for a request that cannot be built | A shop or a fund can issue "pay 0.05 ZEC, memo = order number" and match the shielded payment by memo. |
 | Fund campaign field in the payment request: builds an AQ1 donation memo with a fresh donor code | A donor gives to a named campaign and later finds the gift in the fund's public journal by a code that says nothing about them. |
