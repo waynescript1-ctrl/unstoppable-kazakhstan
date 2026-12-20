@@ -53,6 +53,16 @@ class CashierDayTest {
     }
 
     @Test
+    fun onADaylightSavingDayTheBookSpansTheDaysRealLength() {
+        // a phone set to a zone that moves its clocks: 23 hours in spring, 25 in autumn
+        val berlin = ZoneId.of("Europe/Berlin")
+        val spring = CashierDay.start(LocalDate.of(2026, 3, 29), berlin)
+        val autumn = CashierDay.start(LocalDate.of(2026, 10, 25), berlin)
+        assertEquals(23 * 3600L, CashierDay.book(CashierLedger(SHOP), emptyList(), spring + 60, berlin).day!!.let { it.last + 1 - it.first })
+        assertEquals(25 * 3600L, CashierDay.book(CashierLedger(SHOP), emptyList(), autumn + 60, berlin).day!!.let { it.last + 1 - it.first })
+    }
+
+    @Test
     fun aLatePaymentForYesterdaysExpiredOrderIsMatchedAndMarkedLate() {
         val order = order(1, "7KQ2M9XD", midnight - 60 * 60)
         val ledger = CashierLedger(SHOP, 2, listOf(order))
