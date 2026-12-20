@@ -1,12 +1,25 @@
 # Unstoppable Wallet: Unstoppable Kazakhstan edition
 
+A Zcash cashier for shops in Kazakhstan, built into an Android fork of Unstoppable Wallet: prices in tenge (₸), a ZIP-321 QR per order, each payment matched to its order by the memo, the whole app in Kazakh, a cashier phone that holds only a watch-only viewing key, and an end-of-day Z-report.
+
 <p><img src="docs/video/cashier-issue-to-paid.gif" width="270" alt="The cashier on an Android emulator: order #10 issued with its QR, the link sent from another wallet, then Paid with the receipt"><br><sub>Android emulator, testnet, rc4 APK: order #10 issued, its QR, the link sent from Wallet 1, then <i>Paid ✓</i> with the receipt. Three cuts of <a href="docs/video/cashier-e2e.mp4">docs/video/cashier-e2e.mp4</a> (2–9 s, 19–23 s, 25–30 s); the wait for the block is cut.</sub></p>
+
+**Proven live on testnet** (Android emulator, testnet build; details in [What is proven](#what-is-proven--what-is-not)):
+
+- Six cashier orders, #7 to #12, were paid from other wallets and turned *Paid ✓*: #7 (`29e605fd…`, block 4763011), #8 after it expired (`7001c619…`), #9 to #11 by pasting their links into Send (`9ae84df8…`, block 4763123; `370056eb…`; `7e40ad37…` with the app in Kazakh, block 4763232), and #12 underpaid, then paid in full through its remainder QR (`3bcf4a34…`, `785b650a…`).
+- A gift link of 0.001 TAZ was created, funded (`90f9e6…b3411c`) and taken by a second wallet (`291c6f2f…b558c2`) on 20 Dec 2026 ([run](docs/runs/README.md#gift-links-create-fund-open-take)).
+
+**Not done, or only in tests:** coinholder voting has no screen (code and JVM tests only); gift link steps 8 to 10 (reopen, wrong network, take-back) were not run; a recorded refund shows *Refund requested* (JVM-tested, not run on a device); nothing was checked on a real phone, only on the emulator. Full list: [7. Project Limitations](#7-project-limitations).
+
+**Try it:** [check it in 5 minutes without a phone](#check-it-in-5-minutes-no-phone-needed), or [install the APK and run the cashier](#try-the-cashier-2-minutes-after-sync).
+
+An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/unstoppable-wallet-android) for the Zcash Build Weekend ([buildz.cash](https://buildz.cash)). Branch: `kazakhstan-edition`. Only our changes: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). Full feature notes, screenshots and video: [FORK_README.md](FORK_README.md). The upstream README is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md). Who can use it, what it costs and what it protects: [docs/ADOPTER_VALUE.md](docs/ADOPTER_VALUE.md).
 
 > **What stays hidden:** who paid the shop or the fund. The payment is shielded Zcash, and its memo (order or campaign, donor code) travels encrypted inside it on chain (the Zcash SDK's encryption, not tested by this fork). The payment link or QR itself shows the memo in clear text to whoever sees it: [who learns what](docs/WHO_LEARNS_WHAT.md).\
 > **What can be checked:** whoever holds the payee's viewing key sees every payment with its memo and the order or campaign it pays: the shop owner for the shop, and anyone for the Ashyq Qor fund, which publishes its key. A cashier phone with that key cannot spend (`CashierCannotSpendTest`).\
 > **Why both:** [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
-### Check it in 5 minutes (no phone needed)
+## Check it in 5 minutes (no phone needed)
 
 1. Watch the [30 s recorded payment](docs/video/cashier-e2e.mp4): invoice, link pasted into Send, *Paid ✓* with the receipt (testnet, Android emulator).
 2. Run these and compare:
@@ -24,7 +37,7 @@
 
 **Step 2 of the path of one donation** ([docs/path-of-money.svg](docs/path-of-money.svg)): the wallet that pays in tenge terms. The other steps are separate submissions: 1 [zip321-kit](https://github.com/waynescript1-ctrl/zip321-kit), 3 [zingo-zns-profile](https://github.com/waynescript1-ctrl/zingo-zns-profile), 4 [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor), 5 [Mör](https://github.com/waynescript1-ctrl/mor). The path donation was paid from this app: Wallet 1 scanned the fund's ZIP-321 QR from the gallery and sent 0.002 TAZ with the memo `AQ1|auyl-mektep|115X5DVS|path live: one donation`, txid `37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019` ([HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md#live-testnet-payments-emulator-19-dec-2026)). The fund's own link (0.01 TAZ to `auyl-mektep`) is read by this wallet's strict ZIP-321 parser with its address, amount and memo (`CashierFundLinkTest`).
 
-### Found in Zcash, and fixed
+## Found in Zcash, and fixed
 
 - **A pasted payment link lost its amount and memo.** Before: a `zcash:` link pasted into Send kept only the address (upstream behaviour, found on the emulator), so a pasted invoice could not match its order. After: it fills the same address, amount and memo as a scanned one, and order #9 was paid that way (`a1db3fede`, `PastedPaymentLinkTest`).
 - **ZIP 321 MUST violations, 17 → 0.** Before: the wallet's link parser (this branch at `13327a9`) accepted 17 zip321-kit vectors that a MUST of ZIP 321 forbids. After: all 17 are refused (`667bbfdfd`, `Zip321StrictTest`, `Zip321ConformanceTest`; [docs/ZIP321_MUST.md](docs/ZIP321_MUST.md)).
@@ -77,8 +90,6 @@ python3 .github/scripts/check_translations.py                                   
 6. Leave the order unpaid: it shows *Waiting*, then *Expired* 12 blocks later.
 7. Paste the order's link into *Check a payment link* with its amount changed: the warning turns red.
 8. Pay the QR from another testnet wallet by scanning it or pasting its link into Send: the order turns *Waiting for confirmation*, then *Paid ✓*. This was done on the emulator for orders #7 to #12; #9 to #12 by pasting the link (txids in *What is proven*).
-
-An Android fork of [Unstoppable Wallet](https://github.com/horizontalsystems/unstoppable-wallet-android) for the Zcash Build Weekend ([buildz.cash](https://buildz.cash)). Branch: `kazakhstan-edition`. Only our changes: [compare `7427c0698...kazakhstan-edition`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/compare/7427c0698...kazakhstan-edition). Full feature notes, screenshots and video: [FORK_README.md](FORK_README.md). The upstream README is kept in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md). Who can use it, what it costs and what it protects: [docs/ADOPTER_VALUE.md](docs/ADOPTER_VALUE.md).
 
 ## 1. Team
 
