@@ -103,7 +103,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Video
 
-**The cashier, 19 Dec 2026 (30 s, no sound):** [docs/video/cashier-e2e.mp4](docs/video/cashier-e2e.mp4): with the rc4 APK on the emulator the cashier issues order #10 (150 ₸), Wallet 1 pastes its link into Send, and the order turns *Paid ✓* with the receipt (txid `370056eb…`). In Kazakh, order #11: [docs/video/cashier-e2e-kk.mp4](docs/video/cashier-e2e-kk.mp4).
+**The cashier, 19 Dec 2026 (30 s, no sound):** [docs/video/cashier-e2e.mp4](docs/video/cashier-e2e.mp4): with the rc4 APK on the emulator the cashier issues order #10 (150 ₸), Wallet 1 pastes its link into Send, and the order turns *Paid ✓* with the receipt (txid `370056eb…`). In Kazakh, order #11: [docs/video/cashier-e2e-kk.mp4](docs/video/cashier-e2e-kk.mp4). The GIF at the top of the README, [docs/video/cashier-issue-to-paid.gif](docs/video/cashier-issue-to-paid.gif) (16 s, 360 px, 10 fps), is cut from cashier-e2e.mp4 at 2–9 s (the amount, *Issue order #10*, the QR), 19–23 s (Wallet 1's *Send ZEC* and *Confirm Send*) and 25–30 s (*Paid ✓* and the receipt), with `ffmpeg` (trim, concat, `fps=10`, `scale=360:-1`, a 128-colour palette); nothing else is changed, and the minutes between *Send* and the mined block are not in it.
 
 **The older overview video, recorded 18 Dec 2026, before the cashier existed (93 s):** it shows the Kazakh interface, tenge, payment and donation requests and the memo journal; it has no cashier in it.
 
