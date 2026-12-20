@@ -652,8 +652,9 @@ payment came in and how much, so the cashier does not have to look at the screen
   installed voices that work without the network are used. Without one, the switch shows *No
   Kazakh, Russian or English voice is installed for offline speech* and nothing is said.
 - **The switch.** *Announce payments aloud* under the Issue button, on by default, kept per shop
-  name in the app's private preferences (`cashier_voice`). The default is read from the code
-  (`CashierVoiceSettings`), not tested.
+  name in the app's private preferences (`cashier_voice`): on until turned off, the quiet signal
+  off until turned on, neither changing the other (`CashierVoicePrefs`, test:
+  `CashierTotalsTest.theVoiceIsOnAndTheQuietSignalOffUntilTheCashierSwitchesThem`).
 - **Lifetime.** Android's `TextToSpeech` is created when the cashier screen opens with the switch
   on, and shut down when the screen closes or the switch is turned off (read from the code; the
   `TextToSpeech` calls are not tested). Nothing is said while
