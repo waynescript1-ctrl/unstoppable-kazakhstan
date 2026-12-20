@@ -206,14 +206,20 @@ with this document.
 |---|---|---|---|
 | 68 | The monthly report counts each mined transaction of the month once (a transaction listed more than once by its copy in the highest block, whatever the order of the listing), from local midnight to local midnight, and its file holds no memo text; the hash shown after its export is the SHA-256 of the exact bytes written, for the month exported only. Only a shop wallet's file has tenge columns: an incoming transaction naming exactly one invoice of its cashier book is valued at that invoice's rate of issue, every other row says *no rate* and the tenge total counts rated rows only; the book is read without changing any file; the app keeps no tenge rate for past dates and fetches none for it. | holders of the exported file, network observer | `MemoJournalMonthTest.theRowsComeOldestFirstAndTheFileCarriesNoMemo`, `MemoJournalMonthTest.aTransactionListedTwiceCountsOnce`, `MemoJournalMonthFuzzTest.theFileDoesNotDependOnTheOrderTheWalletListsItsTransactionsIn`, `MemoJournalMonthTest.anUnminedTransactionIsLeftOut`, `MemoJournalMonthTest.theMonthStartsAtLocalMidnightNotAtUtcMidnight`, `MemoJournalMonthKztTest.aPaymentOfAnInvoiceIsWorthItsZecAtTheInvoicesRate`, `MemoJournalMonthKztTest.aTransactionNamingNoInvoiceOfTheBookHasNoRateAndStaysOutOfTheTengeTotal`, `MemoJournalMonthKztTest.twoInvoicesOfOneDayEachUseTheirOwnRateAndOneTransactionNamingBothHasNone`, `MemoJournalMonthKztTest.theSameCodeUnderAnotherShopHasNoRate`, `MemoJournalMonthKztTest.withoutABookTheFileIsAsBefore`, `CashierLedgerStoreTest.theMonthReportReadingAMissingOrDamagedBookChangesNoFile`, `ZcashMemoJournalMonthEntriesTest.theMonthHoldsItsMinedTransactionsFromLocalMidnightToLocalMidnight`, `MonthExportHashTest.theHashShownIsTheSha256OfTheExactBytesWritten`, `MonthExportHashTest.theHashOfAnotherMonthIsNotShownUnderThisOne`; no new request: `PrivacyRulesTest.memoJournalAndCashierOpenNoNetworkConnection`. |
 
-**Count:** 68 claims. 38 are checked by unit tests in full and 28 in part (claims 1, 8, 14, 19,
-20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60, 61, 64, 65, 66 and 67: the rest of each is listed below); 2 have no unit test
+### Price jumps
+
+| # | Claim | About | Check |
+|---|---|---|---|
+| 69 | While an order was issued within the last hour, a new ZEC price more than twice or less than half its rate fixes no invoice; the cashier says so. With no such order the price is used as before. | price server (a wrong price) | `CashierRateJumpTest.aThousandfoldRiseWithinAnHourOfAnOrderIsRefused`, `CashierRateJumpTest.aThousandfoldFallWithinAnHourOfAnOrderIsRefused`, `CashierRateJumpTest.aChangeOfUpToTwofoldEitherWayIsUsed`, `CashierRateJumpTest.withoutAnOrderAnyPriceIsUsedAsBefore`, `CashierRateJumpTest.anOrderOlderThanAnHourIsNotAReference`, `CashierRateJumpTest.theNewestOrderOfTheHourIsTheReference`. |
+
+**Count:** 69 claims. 38 are checked by unit tests in full and 29 in part (claims 1, 8, 14, 19,
+20, 21, 27, 28, 30, 32, 34, 40, 48, 49, 50, 51, 52, 55, 56, 57, 58, 59, 60, 61, 64, 65, 66, 67 and 69: the rest of each is listed below); 2 have no unit test
 (claims 9 and 39). 26 tests were added with this document: 9 in `walletkit`, 12 in `walletkit-chain-zcash`
 and 5 in `architecture-tests` (`PrivacyRulesTest`); the talking cashier's claims (47 to 49), the
 expiry claim (50), the swapped-link claim (51), the leftovers claim (52), the products claim (53), the receipt, address and customer
 display claims (54 to 56), the strict ZIP-321 claim (57) and the tips and quiet signal claims
 (58 and 59), the shop link, shift QR and minimum claim (60) and the screenshot and clock claim
-(61), the remainder claim (62), the ledger file claim (63), the pasted-link claim (64), the network surface claim (65), the claim on orders not saved (67) and the monthly report claim (68) came with their own tests; the claim on an address not ready (66) came with a test changed to expect it.
+(61), the remainder claim (62), the ledger file claim (63), the pasted-link claim (64), the network surface claim (65), the claim on orders not saved (67), the monthly report claim (68) and the price jump claim (69) came with their own tests; the claim on an address not ready (66) came with a test changed to expect it.
 
 ## Not covered by tests
 
@@ -290,6 +296,9 @@ They were checked by reading the code; a device run or the SDK's own tests would
   under the pasted link (Compose code).
 - **Claim 67**, the screen: `ZcashCashierScreen` shows the red line while
   `CashierLedgerStore.saveFailed` is set, and a screen reader announces it at once (Compose code).
+- **Claim 69**, the wiring: `ZcashCashierViewModel` passes the kept orders to `CashierRateJump`
+  for the preview, the product buttons and `issue`, and the screen shows the line when
+  `rateJumped` is set (ViewModel and Compose code that reads the app's market kit).
 
 ## What the fork does not protect
 

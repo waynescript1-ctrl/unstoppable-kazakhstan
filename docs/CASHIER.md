@@ -182,6 +182,16 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
   times off), or more than twice or less than half the rate still in use
   (`FallbackFiatRates.plausible`, `FallbackRateAbsurdTest`). A ZEC price of zero or below is no
   rate and issues nothing (`CashierRateRefusedTest`).
+  A ZEC price in tenge more than twice, or less than half, the rate of the last order issued
+  within the hour is not used either: no preview, no invoice typed or tapped, and the line under
+  the amount says *The ZEC price is more than twice or less than half the rate of the last order,
+  issued within the hour: it is not used and no invoice is issued.* A price a thousand times off
+  from the price server is caught this way; with no order in the last hour nothing is compared
+  and the price is used as before. An order dated after the phone's clock counts as recent, so
+  the check fails closed (`CashierRateJump`, tests: `CashierRateJumpTest`). **Deliberate change:**
+  before 20 Dec any fresh, positive price was used; now such a price is refused while a recent
+  order says it is off by more than twofold. A real move of more than twofold within an hour also
+  stops invoices until an hour has passed since the last order.
 - **Where the rate comes from.** Under the amount a grey line names both sources and their age:
   *ZEC price: price server, 2 min ago; ₸ rate: National Bank of Kazakhstan, 19.12.2026*
   (`CashierRateSource`). The age is the price's own time against the phone's clock, in minutes,
