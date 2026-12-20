@@ -90,7 +90,7 @@ data class ZcashCashierUiState(
     val clockAhead: Boolean,
     /** The last change could not be saved: orders issued since are lost if the app is closed. */
     val saveFailed: Boolean = false,
-    /** The shop's refunds: an overpaid order whose extra they cover shows *Refunded* and offers no second refund. */
+    /** The shop's refunds: an overpaid order whose extra they cover shows *Refund requested* (*Refunded* once every refund is confirmed) and offers no second refund. */
     val refunds: CashierRefundBook = CashierRefundBook(),
 ) {
     val amountKzt: BigDecimal? get() = typed.amountKzt
