@@ -39,6 +39,18 @@ class CashierTipTest {
     }
 
     @Test
+    fun everyTipOfferedFitsItsOwnTotalEvenRoundedUp() {
+        // a tip rounded up to the tiyn may be a little over a tenth of the total: it must still be issued
+        for (tiyn in 5..2_000) {
+            val price = BigDecimal(tiyn).movePointLeft(2)
+            for (percent in listOf(5, 10)) {
+                val tip = CashierTip.of(price, percent) ?: continue
+                assertTrue("$price $percent", CashierTip.fits(tip, CashierTip.total(price, percent)!!))
+            }
+        }
+    }
+
+    @Test
     fun aTotalAboveTheLargestInvoiceIsRefused() {
         assertNull(CashierTip.total(CashierAmount.MAX_KZT, 5))
         assertEquals(0, CashierAmount.MAX_KZT.compareTo(CashierTip.total(CashierAmount.MAX_KZT, 0)))
