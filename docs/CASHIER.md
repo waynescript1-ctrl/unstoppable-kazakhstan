@@ -375,7 +375,9 @@ Mined: 19.12.2026 14:05
 
 - **Show to customer** under the current invoice turns the whole screen to the buyer
   (`CashierCustomerDisplay`): the order number and product, the tenge amount large, the ZEC below,
-  the QR, and once the order settles *✓ Paid* without a QR. It draws nothing else: no balance, no
+  the QR, and once the order settles *✓ Paid* without a QR; never for an order paid together with
+  other orders whose split is not known, which the cashier checks by hand first: the cashier screen
+  comes back instead (`CashierEndToEndHolesTest`). It draws nothing else: no balance, no
   history, no other order, no day's total. Back returns to the cashier. It is offered only while
   the order waits with a verified link (shielded address, known height) or has settled; when the
   order expires or the link is withdrawn the cashier screen comes back by itself. Its words are
@@ -460,10 +462,17 @@ status 0 (run by hand with macOS `shasum` and `sha256sum`, with one and with bot
 | txids | its payments, separated by `;` |
 | product | the product it was issued for, empty for a typed amount or an unmatched row; added after `txids` so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front, so a spreadsheet does not read it as a formula; one starting with `'` gets one too, so removing the one leading `'` always gives the name back (`CashierZReportFuzzTest`: 3000 random names with quotes, commas, line breaks and those characters parse back as RFC 4180, one record per order, no cell starting a formula) |
 | tip_kzt | the tip included in `amount_kzt`, empty without one and for unmatched rows |
-| mined_zec | the part of `paid_zec` already mined, empty for unmatched rows; the last column. The order rows' `mined_zec` add up to the day's ZEC total and the shift QR's `total_zec`, while `paid_zec` also holds payments not mined yet (`CashierZReportMinedTest`) |
+| mined_zec | the part of `paid_zec` mined on the report's day, empty for unmatched rows; the last column. The order rows' `mined_zec` add up to the day's ZEC total and the shift QR's `total_zec`, while `paid_zec` also holds payments not mined yet and, for an order with payments on two days, the other day's (`CashierZReportMinedTest`, `CashierAcrossMidnightTotalsTest`) |
 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
 formula. The day runs from local midnight on the phone.
+
+**Orders paid across midnight.** An order with payments on two days is on both days' books. Each
+day's totals (screen, Z-report, shift QR) count only the payments mined that day, and the order
+counts as paid on the day the payment with which its mined payments reached the invoice was mined:
+an order paid in parts across midnight is paid on the second day, and a second payment the next
+day adds its money then but not the order again. Added up, the daily reports give what came in,
+each payment and each paid order once (`CashierAcrossMidnightTotalsTest`).
 
 **First and last order.** Under the day's summary the cashier shows *First order 09:12, last order
 18:40*: when the day's first and last orders were issued (not paid), by issue time, in the phone's
@@ -519,7 +528,10 @@ viewing key sees (`CashierReconcile`):
   paying it and an order of the new day counts once, with both orders, or, when the split is not
   known, with the order that took it (`CashierCrossDayPaymentTest`).
 - *Payments without an order*: incoming payments of the day that pay no order of the book, as a
-  count and a ZEC total; no address, memo or txid (the Z-report rows list them).
+  count and a ZEC total; no address, memo or txid (the Z-report rows list them). When one
+  transaction pays several orders by outputs of known value, what it brings in an output no order
+  memo names is counted here too, and the Z-report lists it as `no_order_memo`, so no part of a
+  transaction is lost (`CashierEndToEndHolesTest`).
 - A payment is the day's when it was mined between local midnight and the next; an unmined one is
   left out until mined, and a transaction listed twice counts once.
 - A paid order with a payment the wallet no longer sees is a red line, *Paid orders whose payment
