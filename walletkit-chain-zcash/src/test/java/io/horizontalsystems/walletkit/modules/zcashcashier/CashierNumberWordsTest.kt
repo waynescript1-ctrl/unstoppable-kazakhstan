@@ -69,6 +69,17 @@ class CashierNumberWordsTest {
         999_999_999L to "девятьсот девяносто девять миллионов девятьсот девяносто девять тысяч девятьсот девяносто девять",
     )
 
+    // millions are masculine and take the same three forms as thousands, 11–14 included
+    @Test
+    fun russianMillions() = check(
+        Ru,
+        11_000_000L to "одиннадцать миллионов",
+        21_000_000L to "двадцать один миллион",
+        22_000_000L to "двадцать два миллиона",
+        112_000_000L to "сто двенадцать миллионов",
+        2_002_002L to "два миллиона две тысячи два",
+    )
+
     @Test
     fun english() = check(
         En,
