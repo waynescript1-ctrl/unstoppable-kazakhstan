@@ -16,10 +16,10 @@ data class CashierSyncLag(val blocksBehind: Long?, val tooFarBehind: Boolean) {
         const val MAX_BLOCKS_BEHIND = CashierLedger.EXPIRY_BLOCKS
 
         fun of(walletHeight: Long?, networkTip: Long?): CashierSyncLag {
-            if (walletHeight == null || networkTip == null || walletHeight <= 0 || networkTip <= 0) {
-                return CashierSyncLag(null, tooFarBehind = true)
-            }
-            val behind = (networkTip - walletHeight).coerceAtLeast(0)
+            val wallet = walletHeight?.takeIf { it > 0 }
+            val tip = networkTip?.takeIf { it > 0 }
+            if (wallet == null || tip == null) return CashierSyncLag(null, tooFarBehind = true)
+            val behind = (tip - wallet).coerceAtLeast(0)
             return CashierSyncLag(behind, tooFarBehind = behind >= MAX_BLOCKS_BEHIND)
         }
     }
