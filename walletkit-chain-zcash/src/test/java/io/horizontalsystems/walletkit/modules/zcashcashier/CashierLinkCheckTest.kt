@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.Locale
 
 /**
  * docs/CASHIER.md#swapped-qr-codes-and-links: a link passes only when it pays this wallet's address
@@ -29,6 +30,25 @@ class CashierLinkCheckTest {
         assertTrue(CashierInvoice.verified(uri, ours, order))
         // pasted with spaces or a line break around it
         assertEquals(CashierLinkCheck.Result.Matches(42), CashierLinkCheck.check(" $uri\n", ours, orders))
+    }
+
+    @Test
+    fun theInvoiceLinkIsTheSameWhateverThePhonesLanguage() {
+        // its amount, memo and label are read by the buyer's wallet: no decimal comma, no other digits
+        val odd = order.copy(number = 1234, amountKzt = BigDecimal("1250.5"), amountZec = BigDecimal("0.005002"))
+        val expected = CashierInvoice.uri(ours, odd)!!
+        val default = Locale.getDefault()
+        try {
+            for (language in listOf("ru", "kk", "ar", "fa", "tr")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals(language, expected, CashierInvoice.uri(ours, odd))
+                assertEquals(language, CashierLinkCheck.Result.Matches(1234), CashierLinkCheck.check(expected, ours, listOf(odd)))
+            }
+        } finally {
+            Locale.setDefault(default)
+        }
+        assertTrue(expected, expected.contains("amount=0.005002&"))
+        assertEquals("AQ1|dukeni-almaty|7KQ2M9XD|#1234 1250.5 KZT", odd.memo)
     }
 
     @Test
