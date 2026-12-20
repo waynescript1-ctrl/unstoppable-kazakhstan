@@ -41,6 +41,15 @@ class CashierReceiverTest {
     }
 
     @Test
+    fun anAddressInCapitalsIsNeverCalledShielded() {
+        // the wallet's own address comes in lower case; capitals are no address it gave out:
+        // a TEX one is transparent, and the others fail closed rather than pass as shielded
+        listOf("TEX1ABC", "TEXTEST1ABC", "ZS1ABC", "ZTESTSAPLING1ABC", "U1ABC").forEach {
+            assertFalse(it, shielded(it) { true })
+        }
+    }
+
+    @Test
     fun cancellingTheCheckIsNotTakenAsAnAnswer() {
         assertThrows(CancellationException::class.java) { shielded("u1abc") { throw CancellationException("closed") } }
     }
