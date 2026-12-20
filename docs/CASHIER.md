@@ -440,12 +440,13 @@ improperly formatted line, exit status 0 (run by hand with macOS `shasum` and `s
 | issued_at | ISO 8601 UTC; for an unmatched payment the block time |
 | status | `waiting`, `expired`, `paid`, `underpaid`, `overpaid`; for unmatched rows `unknown_order`, `wrong_shop`, `no_order_memo`, `shop_not_set` |
 | amount_kzt, rate_kzt_per_zec, expected_zec | the invoice and its rate of issue |
-| paid_zec | the sum of its payments |
+| paid_zec | the sum of its payments, mined or not |
 | paid_kzt_at_issue_rate | `paid_zec × rate_kzt_per_zec`, to the tiyn |
 | confirmed | `yes` when every payment is mined, or the mined ones already reach the invoice |
 | txids | its payments, separated by `;` |
 | product | the product it was issued for, empty for a typed amount or an unmatched row; added after `txids` so the columns before it keep their places. A name starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front, so a spreadsheet does not read it as a formula; one starting with `'` gets one too, so removing the one leading `'` always gives the name back (`CashierZReportFuzzTest`: 3000 random names with quotes, commas, line breaks and those characters parse back as RFC 4180, one record per order, no cell starting a formula) |
-| tip_kzt | the tip included in `amount_kzt`, empty without one and for unmatched rows; the last column |
+| tip_kzt | the tip included in `amount_kzt`, empty without one and for unmatched rows |
+| mined_zec | the part of `paid_zec` already mined, empty for unmatched rows; the last column. The order rows' `mined_zec` add up to the day's ZEC total and the shift QR's `total_zec`, while `paid_zec` also holds payments not mined yet (`CashierZReportMinedTest`) |
 
 The report never contains memo text written by a payer, so nothing in it can start a spreadsheet
 formula. The day runs from local midnight on the phone.

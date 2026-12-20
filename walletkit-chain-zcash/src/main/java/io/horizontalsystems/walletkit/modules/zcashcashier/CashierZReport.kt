@@ -94,6 +94,8 @@ object CashierZReport {
         "expected_zec", "paid_zec", "paid_kzt_at_issue_rate", "confirmed", "txids", "product",
         // the tip included in amount_kzt, added last so the earlier columns keep their place
         "tip_kzt",
+        // the mined part of paid_zec, what the day's totals count; last, for the same reason
+        "mined_zec",
     )
 
     fun fileName(shop: String, date: LocalDate) = "z-report-$shop-$date.csv"
@@ -127,8 +129,10 @@ object CashierZReport {
             // the one field a person typed: made harmless if it starts like a formula
             MemoJournalCsv.neutralize(order.item.orEmpty()),
             order.tipKzt?.let { OrderMemo.plainKzt(it) }.orEmpty(),
+            state.minedZec.stripTrailingZeros().toPlainString(),
         )
     }
+
 
     fun unmatchedRecord(payment: UnmatchedPayment): List<String> = listOf(
         "unmatched",
@@ -146,6 +150,7 @@ object CashierZReport {
         payment.txId,
         "",
         "",
+        "",
     )
 
     fun summary(
@@ -154,9 +159,7 @@ object CashierZReport {
         hours: CashierShiftHours? = null,
     ): CashierSummary {
         // the money mined for each order: a payment not mined yet may drop out, so it is in no total
-        val mined = book.orders.map { state ->
-            state to state.payments.filter { it.confirmed }.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
-        }
+        val mined = book.orders.map { state -> state to state.minedZec }
         return CashierSummary(
             orders = book.orders.size,
             // an order paid by a payment not mined yet is not counted as paid
@@ -203,3 +206,7 @@ object CashierZReport {
         append("\r\n")
     }
 }
+
+// what came in for the order in mined payments: an unmined one may still drop out
+private val OrderState.minedZec: BigDecimal
+    get() = payments.filter { it.confirmed }.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
