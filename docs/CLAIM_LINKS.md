@@ -107,9 +107,11 @@ own wallet; whichever spend is mined first wins.
 
 ## Not done
 
-- One run only, on the emulator on testnet (steps 1–7 of the run plan). Opening a taken link
-  again, a link for the other network and take-back (steps 8–10) were not run, and nothing was
-  checked on a real phone. The scan starts at the newest checkpoint of the build, so a link
+- Two runs on testnet. On the emulator: steps 1–7 of the run plan. On a real phone (Redmi Note 12
+  Pro, 20 Dec): the form, the confirmed-balance guard, link creation, funding through Send and the
+  claim (txid `ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460`), see
+  [DEVICE_TEST.md](DEVICE_TEST.md). Opening a taken link again, a link for the other network and
+  take-back (steps 8–10) were not run. The scan starts at the newest checkpoint of the build, so a link
   funded before that height would not be found.
 - No list of the links a sender made, no reminder after a week, no recovery from the seed:
   the random key exists only in the shared link. `ClaimLinkMachine` and `ClaimIndexBook` are

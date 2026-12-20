@@ -47,7 +47,7 @@ Six cashier orders, #7 to #12, were paid from other wallets and turned *Paid ✓
 <sub>Kazakh, end to end on testnet: the balance in tenge → order #11 with its QR → its link pasted into Send → <i>Төленді ✓</i> in block 4763232.</sub>
 </p>
 
-**Not done, or only in tests:** coinholder voting has no screen (code and JVM tests only); gift link steps 8 to 10 (reopen, wrong network, take-back) were not run; a recorded refund shows *Refund requested* (JVM-tested, not run on a device); nothing was checked on a real phone, only on the emulator. Full list: [7. Project Limitations](#7-project-limitations).
+**Not done, or only in tests:** coinholder voting has no screen (code and JVM tests only); gift link steps 8 to 10 (reopen, wrong network, take-back) were not run; a recorded refund shows *Refund requested* (JVM-tested, not run on a device); on a real phone (Redmi Note 12 Pro) only the wallet basics and the gift link were run, the cashier was not ([docs/DEVICE_TEST.md](docs/DEVICE_TEST.md)). Full list: [7. Project Limitations](#7-project-limitations).
 
 **Try it:** [check it in 5 minutes without a phone](#check-it-in-5-minutes-no-phone-needed), or [install the APK and run the cashier](#try-the-cashier-2-minutes-after-sync).
 
@@ -248,9 +248,9 @@ Expected results (last run 20 Dec 2026, JDK 21):
 - Android only. The iOS Unstoppable Wallet is not covered.
 - The cashier (added during the event, 19 Dec) is checked by JVM tests (537 tests in 90 classes under `walletkit-chain-zcash/src/test/.../zcashcashier/`, counted by `@Test`: memo vectors, products, the link check, expiry by block height, the journal read, amounts, the rate's age and the tenge rate's, matching, the day around midnight, Z-report, TalkBack labels, the viewing-key gate, the ledger file and its damage notice, the confirmation rule, the talking cashier's words, language, when it speaks and its queue, tips, the quiet signal's queue, the minimum invoice, the shop link, the shift QR, paid only from received notes, the 10-minute clock check, the remainder of an underpaid order, the two-language customer display, hiding the totals and the adversarial checks of the ledger file, the order counter and the clock). It was run on the emulator with the testnet build and a fund's viewing key (sync, rate, orders issued with their QR, an order turning *Expired*, the list of payments without an order, the Z-report export); paying an order end to end was run on the emulator only (orders #7 to #12); the midnight carry-over and the TalkBack labels were not run on a device or the emulator. The milestone label of the memo journal is checked by unit tests only. The talking cashier has not been heard on a device: its words, language choice and timing are unit-tested, the Android text-to-speech calls are not. Each cashier phone keeps its own orders: two phones of one shop see each other's orders as payments without an order.
 
-**Not checked on a real phone**
+**What ran on a real phone, and what did not**
 
-Every device run of this fork was on an Android emulator (ARM64 system image, testnet); none was on a phone, and none on mainnet. So on a real phone nothing is checked, and some parts were not run on the emulator either:
+One real phone run: a Redmi Note 12 Pro on testnet, 20 Dec 2026 ([docs/DEVICE_TEST.md](docs/DEVICE_TEST.md)): onboarding, the Kazakh interface, receive with an amount, 0.02 TAZ received, and the whole gift link cycle (create, fund through Send, claim `ee909382…a8e460`). The cashier itself was not run on a phone. Nothing ran on mainnet. The rest ran on the Android emulator (ARM64 system image, testnet) or not at all:
 
 - Ran on the emulator only: the cashier with a viewing key, the six paid orders #7 to #12 and their txids, the Kazakh interface, tenge prices, payment and donation requests, the memo journal and its CSV export ([docs/HOW_WE_TESTED.md](docs/HOW_WE_TESTED.md)).
 - Gift links, create to take, ran once on the emulator on testnet on 20 Dec 2026: funding `90f9e6…b3411c`, taken by a second wallet in `291c6f2f…b558c2` ([run](docs/runs/README.md#gift-links-create-fund-open-take)). Steps 8 to 10 (reopen, wrong network, take-back) were not run.
@@ -265,6 +265,7 @@ Every device run of this fork was on an Android emulator (ARM64 system image, te
 - Tenge prices depend on the National Bank of Kazakhstan rate; if it cannot be loaded, or the last rate was loaded more than 3 days ago, prices in ₸ are missing, a note under the balance says so and the cashier issues no tenge invoice.
 - The testnet switch exists only in debug builds; the published APKs are debug-signed.
 - The Zcash SDK build used by upstream ships only ARM ABIs, so x86_64 emulators cannot run the Zcash parts (its `zcash-android-backend` AAR at `c611f90700` holds only `jni/arm64-v8a` and `jni/armeabi-v7a`).
+- **Real phone, 20 Dec:** the build ran on a Redmi Note 12 Pro on the testnet: onboarding, the Kazakh interface, receive with an amount, the shielded testnet address, 0.02 TAZ received (`cf9377054b4775b258f09c97b6abac640c05cc8f21a16911bdd98d4f1162225d`), the gift link form, its confirmed-balance guard, and a full gift link cycle: created, funded and claimed on the phone (claim `ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460`). Steps and screenshots: [docs/DEVICE_TEST.md](docs/DEVICE_TEST.md).
 - [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md): every upstream bug listed there is shown by a test that fails on upstream code. The app steps in its last column come from reading the code. On the emulator, only the refused payment links and the memo journal were recorded. Showing all memos in transaction details and the Block Date fix (19 Dec) were not run on a device.
 
 ## Category I: what is asked → where it is
