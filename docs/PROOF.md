@@ -1,6 +1,6 @@
 # Proof: every txid in this repository
 
-This table collects every Zcash testnet transaction that the README and the docs already cite, each copied exactly as its source writes it, with the source next to it. The cashier itself (orders #7 to #12) ran only on an Android emulator; on the real phone (Redmi Note 12 Pro) only the wallet basics and a gift link ran.
+This table collects every Zcash transaction that the README and the docs already cite (one on mainnet, the rest on testnet), each copied exactly as its source writes it, with the source next to it. The cashier itself (orders #7 to #12) ran only on an Android emulator; on the real phone (Redmi Note 12 Pro) only the wallet basics and a gift link ran.
 
 | What | Network | Amount | Memo (if cited) | Txid, as cited | Block (if cited) | Where | Source |
 |---|---|---|---|---|---|---|---|
