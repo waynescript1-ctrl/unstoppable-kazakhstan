@@ -56,6 +56,13 @@ class CashierPaymentMixTest {
     }
 
     @Test
+    fun twoOutputsOfOneTransactionToTheSameOrderAreOnePayment() {
+        // a wallet that splits the amount into two notes still paid with one transaction
+        val orders = listOf(state(a, pay(a, "a1", "0.01"), pay(a, "a1", "0.01")))
+        assertEquals(CashierPaymentMix(onePayment = 1), CashierPaymentMix.of(orders))
+    }
+
+    @Test
     fun oneTransactionPayingTwoOrdersWithKnownSharesIsOnePaymentForEach() {
         val entries = listOf(
             MemoJournal.entry("ab", HEIGHT + 1, ISSUED + 30, BigDecimal("0.04"), listOf(a.memo, b.memo), memoValues = listOf(BigDecimal("0.02"), BigDecimal("0.02"))),
