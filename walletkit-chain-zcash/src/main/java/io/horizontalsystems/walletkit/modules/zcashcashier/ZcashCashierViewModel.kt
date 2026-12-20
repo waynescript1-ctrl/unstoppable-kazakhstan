@@ -242,7 +242,11 @@ class ZcashCashierViewModel(
         val book = CashierDay.book(ledger, entries, now, zone, tipHeight)
         val date = CashierDay.of(now, zone)
         val hours = CashierShiftHours.of(ledger.orders, date, zone)
-        return withContext(Dispatchers.Default) { CashierShiftQr.of(ledger.shop.ifEmpty { "shop" }, date, book, hours) }
+        // a tenge rate more than a day old: its day on a last line
+        val rateMs = App.marketKit.fallbackRateLoadedAt(KZT)
+        return withContext(Dispatchers.Default) {
+            CashierRateAge.withLine(CashierShiftQr.of(ledger.shop.ifEmpty { "shop" }, date, book, hours), rateMs, now * 1000)
+        }
     }
 
     /** The tip for the next invoice, in percent: one of [CashierTip.PERCENTS]; anything else is ignored. */
@@ -353,7 +357,10 @@ class ZcashCashierViewModel(
     /** The Z-report of today with its records line, built off the main thread. */
     suspend fun zReport(): ZReportExport {
         val book = CashierDay.book(ledger, entries, now(), zone, tipHeight)
-        return withContext(Dispatchers.Default) { ZReportExport(CashierZReport.build(book), CashierZReport.recordsLine(book)) }
+        val (rateMs, nowMs) = App.marketKit.fallbackRateLoadedAt(KZT) to System.currentTimeMillis()
+        return withContext(Dispatchers.Default) {
+            ZReportExport(CashierZReport.build(book), CashierRateAge.withLine(CashierZReport.recordsLine(book), rateMs, nowMs))
+        }
     }
 
     fun onExported(sha256: String) {
