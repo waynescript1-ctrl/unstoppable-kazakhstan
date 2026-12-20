@@ -2224,6 +2224,10 @@
     <string name="Zcash_GiftClaim_OtherWallet">Um link pré-pago de outra carteira</string>
     <string name="Zcash_GiftClaim_CheckingOther">Verificando o link…</string>
     <string name="Zcash_GiftClaim_Pending">%1$s ZEC estão a caminho deste link. Verifique de novo quando confirmar</string>
+    <string name="Zcash_GiftClaim_SendToHint">Enviar para (opcional): um nome Zcash ou um endereço blindado</string>
+    <string name="Zcash_GiftClaim_SendToNotShielded">Apenas um endereço blindado (u1… ou zs1…) desta rede</string>
+    <string name="Zcash_GiftClaim_SendToNameOnTestnet">Nomes Zcash existem apenas na mainnet</string>
+    <string name="Zcash_GiftClaim_SendToNameNotFound">Este nome não está registrado ou não aponta para um endereço blindado</string>
     <string name="Zcash_GiftClaim_Ready">Você vai receber %1$s ZEC</string>
     <string name="Zcash_GiftClaim_Claim">Levar para minha carteira</string>
     <string name="Zcash_GiftClaim_Claiming">Movendo para sua carteira</string>

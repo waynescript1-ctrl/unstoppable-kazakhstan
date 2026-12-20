@@ -1871,6 +1871,10 @@
     <string name="Zcash_GiftClaim_OtherWallet">Басқа әмияннан келген алдын ала төленген сілтеме</string>
     <string name="Zcash_GiftClaim_CheckingOther">Сілтеме тексерілуде…</string>
     <string name="Zcash_GiftClaim_Pending">Бұл сілтемеге %1$s ZEC келе жатыр. Расталған соң қайта тексеріңіз</string>
+    <string name="Zcash_GiftClaim_SendToHint">Кімге жіберу (міндетті емес): Zcash аты немесе жасырын мекенжай</string>
+    <string name="Zcash_GiftClaim_SendToNotShielded">Тек осы желінің жасырын мекенжайы (u1… немесе zs1…)</string>
+    <string name="Zcash_GiftClaim_SendToNameOnTestnet">Zcash аттары тек негізгі желіде бар</string>
+    <string name="Zcash_GiftClaim_SendToNameNotFound">Бұл ат тіркелмеген немесе жасырын мекенжайға сілтемейді</string>
     <string name="Zcash_GiftClaim_Ready">Сіз %1$s ZEC аласыз</string>
     <string name="Zcash_GiftClaim_Claim">Әмияныма алу</string>
     <string name="Zcash_GiftClaim_Claiming">Әмияныңызға аударылуда</string>

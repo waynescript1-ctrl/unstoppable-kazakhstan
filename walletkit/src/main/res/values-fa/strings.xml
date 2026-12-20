@@ -2207,6 +2207,10 @@
     <string name="Zcash_GiftClaim_OtherWallet">پیوند پیش‌پرداخت از کیف پول دیگر</string>
     <string name="Zcash_GiftClaim_CheckingOther">در حال بررسی پیوند…</string>
     <string name="Zcash_GiftClaim_Pending">%1$s ZEC در راه این پیوند است. پس از تأیید دوباره بررسی کنید</string>
+    <string name="Zcash_GiftClaim_SendToHint">ارسال به (اختیاری): نام Zcash یا آدرس محافظت‌شده</string>
+    <string name="Zcash_GiftClaim_SendToNotShielded">فقط آدرس محافظت‌شده (u1… یا zs1…) همین شبکه</string>
+    <string name="Zcash_GiftClaim_SendToNameOnTestnet">نام‌های Zcash فقط در شبکه اصلی وجود دارند</string>
+    <string name="Zcash_GiftClaim_SendToNameNotFound">این نام ثبت نشده یا به آدرس محافظت‌شده‌ای اشاره نمی‌کند</string>
     <string name="Zcash_GiftClaim_Ready">%1$s ZEC دریافت خواهید کرد</string>
     <string name="Zcash_GiftClaim_Claim">انتقال به کیف پول من</string>
     <string name="Zcash_GiftClaim_Claiming">در حال انتقال به کیف پول شما</string>

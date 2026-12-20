@@ -2212,6 +2212,10 @@
     <string name="Zcash_GiftClaim_OtherWallet">다른 지갑에서 만든 선불 링크</string>
     <string name="Zcash_GiftClaim_CheckingOther">링크 확인 중…</string>
     <string name="Zcash_GiftClaim_Pending">%1$s ZEC가 이 링크로 오는 중입니다. 확인된 후 다시 확인하세요</string>
+    <string name="Zcash_GiftClaim_SendToHint">보낼 곳(선택): Zcash 이름 또는 차폐 주소</string>
+    <string name="Zcash_GiftClaim_SendToNotShielded">이 네트워크의 차폐 주소(u1… 또는 zs1…)만 가능합니다</string>
+    <string name="Zcash_GiftClaim_SendToNameOnTestnet">Zcash 이름은 메인넷에만 있습니다</string>
+    <string name="Zcash_GiftClaim_SendToNameNotFound">등록되지 않았거나 차폐 주소를 가리키지 않는 이름입니다</string>
     <string name="Zcash_GiftClaim_Ready">%1$s ZEC를 받게 됩니다</string>
     <string name="Zcash_GiftClaim_Claim">내 지갑으로 받기</string>
     <string name="Zcash_GiftClaim_Claiming">지갑으로 옮기는 중</string>

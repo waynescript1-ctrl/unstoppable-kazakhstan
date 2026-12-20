@@ -33,11 +33,15 @@ import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
 import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
 import io.horizontalsystems.walletkit.ui.compose.components.headline2_leah
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
+import io.horizontalsystems.walletkit.chain.zcash.ZnsResolver
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 /**
@@ -59,6 +63,7 @@ data class ZcashGiftClaimPage(val input: Input) : HSPage(screenshotEnabled = fal
             onText = viewModel::onText,
             onCheck = viewModel::onCheck,
             onClaim = viewModel::onClaim,
+            onDestination = viewModel::onDestination,
         )
     }
 
@@ -67,16 +72,33 @@ data class ZcashGiftClaimPage(val input: Input) : HSPage(screenshotEnabled = fal
     data class Input(val wallet: Wallet?)
 }
 
-data class GiftClaimState(val text: String = "", val step: GiftClaimStep = GiftClaimStep.NoLink, val hasWallet: Boolean = true)
+data class GiftClaimState(
+    val text: String = "",
+    val step: GiftClaimStep = GiftClaimStep.NoLink,
+    val hasWallet: Boolean = true,
+    /** The optional "Send to" field: empty for this wallet, else a Zcash name or a shielded address. */
+    val destination: String = "",
+    val destinationError: GiftDestinationError? = null,
+) {
+    /** The link's funds can be taken now, so the screen asks where to. */
+    val readyToTake: Boolean
+        get() = step is GiftClaimStep.Ready || (step is GiftClaimStep.OtherWallet && step.phase is OtherWalletPhase.Ready)
+
+    /** A typed destination needs no wallet of this account; a refused one blocks the claim. */
+    val canClaim: Boolean get() = (hasWallet || destination.isNotBlank()) && destinationError == null
+}
 
 class GiftClaimViewModel(
     private val wallet: Wallet?,
     private val giftWallet: ZcashGiftWallet,
     private val claimed: ClaimedLinksStore,
     private val otherWallets: OtherWalletRedeemer,
+    private val recipients: GiftRecipients,
 ) : ViewModel() {
     private val _state = MutableStateFlow(GiftClaimState(hasWallet = wallet != null))
     val state: StateFlow<GiftClaimState> = _state
+
+    private var claimJob: Job? = null
 
     init {
         GiftLinkInbox.take()?.let(::onText)
@@ -86,9 +108,13 @@ class GiftClaimViewModel(
         _state.update { it.copy(text = text, step = GiftClaimFlow.open(text, GiftNetwork.current(), claimed.load())) }
     }
 
+    fun onDestination(text: String) {
+        _state.update { it.copy(destination = text, destinationError = GiftDestinations.error(text, GiftNetwork.isTestnet())) }
+    }
+
     fun onCheck() {
         (_state.value.step as? GiftClaimStep.OtherWallet)?.let { checkOther(it.link); return }
-        val link = linkOf(_state.value.step) ?: return
+        val link = checkableLinkOf(_state.value.step) ?: return
         _state.update { it.copy(step = GiftClaimStep.Checking(link, null)) }
         viewModelScope.launch {
             val scan = runCatching { giftWallet.spendable(link.key) { p -> progress(link, p) } }
@@ -99,31 +125,41 @@ class GiftClaimViewModel(
     }
 
     fun onClaim() {
-        when (val step = _state.value.step) {
-            is GiftClaimStep.OtherWallet -> if (step.phase is OtherWalletPhase.Ready) claimOther(step.link)
-            is GiftClaimStep.Ready -> claimOwn(step)
-            else -> Unit
+        // a second tap while a Zcash name is resolved must not send the claim twice
+        if (claimJob?.isActive == true) return
+        claimJob = when (val step = _state.value.step) {
+            is GiftClaimStep.OtherWallet -> if (step.phase is OtherWalletPhase.Ready) {
+                viewModelScope.launch { claimOther(step.link) }
+            } else {
+                null
+            }
+            is GiftClaimStep.Ready -> viewModelScope.launch { claimOwn(step) }
+            else -> null
         }
     }
 
-    private fun claimOwn(ready: GiftClaimStep.Ready) {
+    /** The address the claim goes to, or null with the reason shown: no wallet, or a name that leads nowhere. */
+    private suspend fun recipient(noWallet: GiftClaimStep): String? =
+        when (val found = recipients.find(_state.value.destination, GiftNetwork.isTestnet())) {
+            is GiftRecipients.Found.To -> found.address
+            GiftRecipients.Found.NoWallet -> null.also { _state.update { it.copy(step = noWallet, hasWallet = false) } }
+            GiftRecipients.Found.NameNotFound ->
+                null.also { _state.update { it.copy(destinationError = GiftDestinationError.NameNotFound) } }
+            GiftRecipients.Found.Refused -> null
+        }
+
+    private suspend fun claimOwn(ready: GiftClaimStep.Ready) {
         val link = ready.link
-        val recipient = wallet?.let { App.adapterManager.getAdapterForWallet<ZcashAdapter>(it)?.receiveAddress }
-        if (recipient == null) {
-            _state.update { it.copy(step = GiftClaimStep.Failed(link, null), hasWallet = false) }
-            return
-        }
+        val recipient = recipient(GiftClaimStep.Failed(link, null)) ?: return
         _state.update { it.copy(step = GiftClaimStep.Claiming(link)) }
-        viewModelScope.launch {
-            val sweep = runCatching { giftWallet.sweep(link.key, recipient) { } }
-            val error = sweep.exceptionOrNull()
-            if (error is CancellationException) throw error
-            // an unanswered claim may still be mined: the link is marked taken so it is not sent twice
-            val txid = sweep.getOrNull() ?: (error as? GiftClaimUnanswered)?.txid
-            if (txid != null) claimed.add(link)
-            val step = if (txid != null) GiftClaimStep.Claimed(link, txid) else GiftClaimStep.Failed(link, error?.message)
-            _state.update { it.copy(step = step) }
-        }
+        val sweep = runCatching { giftWallet.sweep(link.key, recipient) { } }
+        val error = sweep.exceptionOrNull()
+        if (error is CancellationException) throw error
+        // an unanswered claim may still be mined: the link is marked taken so it is not sent twice
+        val txid = sweep.getOrNull() ?: (error as? GiftClaimUnanswered)?.txid
+        if (txid != null) claimed.add(link)
+        val step = if (txid != null) GiftClaimStep.Claimed(link, txid) else GiftClaimStep.Failed(link, error?.message)
+        _state.update { it.copy(step = step) }
     }
 
     private fun checkOther(link: OtherWalletLink) {
@@ -135,18 +171,12 @@ class GiftClaimViewModel(
         }
     }
 
-    private fun claimOther(link: OtherWalletLink) {
-        val recipient = wallet?.let { App.adapterManager.getAdapterForWallet<ZcashAdapter>(it)?.receiveAddress }
-        if (recipient == null) {
-            _state.update { it.copy(step = GiftClaimStep.OtherWallet(link, OtherWalletPhase.Failed(null)), hasWallet = false) }
-            return
-        }
+    private suspend fun claimOther(link: OtherWalletLink) {
+        val recipient = recipient(GiftClaimStep.OtherWallet(link, OtherWalletPhase.Failed(null))) ?: return
         setOther(link, OtherWalletPhase.Claiming)
-        viewModelScope.launch {
-            val sweep = runCatching { otherWallets.redeem(link, recipient) }
-            sweep.exceptionOrNull()?.let { if (it is CancellationException) throw it }
-            setOther(link, sweep.fold({ OtherWalletPhase.Claimed(it) }, { OtherWalletPhase.Failed(it.message) }))
-        }
+        val sweep = runCatching { otherWallets.redeem(link, recipient) }
+        sweep.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+        setOther(link, sweep.fold({ OtherWalletPhase.Claimed(it) }, { OtherWalletPhase.Failed(it.message) }))
     }
 
     private fun setOther(link: OtherWalletLink, phase: OtherWalletPhase) {
@@ -155,19 +185,13 @@ class GiftClaimViewModel(
 
     override fun onCleared() {
         // the SDK's redeemer closes its wallet on its own scope; the screen's scope is gone by now
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { otherWallets.close() }
+        kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { otherWallets.close() }
     }
 
     private fun progress(link: ClaimLink, percent: Int) {
         _state.update { it.copy(step = GiftClaimFlow.afterProgress(it.step, link, percent)) }
     }
 
-    private fun linkOf(step: GiftClaimStep): ClaimLink? = when (step) {
-        is GiftClaimStep.Opened -> step.link
-        is GiftClaimStep.Empty -> step.link
-        is GiftClaimStep.Failed -> step.link
-        else -> null
-    }
 
     class Factory(private val wallet: Wallet?, private val context: Context) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
@@ -177,6 +201,7 @@ class GiftClaimViewModel(
                 GiftNetwork.giftWallet(context),
                 ClaimedLinksStore(context),
                 GiftNetwork.otherWalletRedeemer(context),
+                GiftRecipients(wallet, ZnsResolver()),
             ) as T
     }
 }
@@ -188,6 +213,7 @@ private fun GiftClaimScreen(
     onText: (String) -> Unit,
     onCheck: () -> Unit,
     onClaim: () -> Unit,
+    onDestination: (String) -> Unit,
 ) {
     HSScaffold(title = DebugZcashTestnetBadge.titled(stringResource(R.string.Zcash_GiftClaim_Title)), onBack = onBack) {
         Column(
@@ -213,7 +239,8 @@ private fun GiftClaimScreen(
                 link.desc?.let { caption_grey(text = stringResource(R.string.Zcash_GiftClaim_Message, it)) }
             }
             if (!state.hasWallet) caption_lucian(text = stringResource(R.string.Zcash_GiftClaim_NoWallet))
-            StepBody(step, state.hasWallet, onCheck, onClaim)
+            if (state.readyToTake) DestinationInput(state, onDestination)
+            StepBody(step, state.canClaim, onCheck, onClaim)
         }
     }
 }
@@ -246,6 +273,23 @@ private fun StepBody(step: GiftClaimStep, hasWallet: Boolean, onCheck: () -> Uni
         is GiftClaimStep.OtherWallet -> OtherWalletBody(step.phase, hasWallet, onCheck, onClaim)
         GiftClaimStep.NoLink, GiftClaimStep.NotALink, is GiftClaimStep.OtherNetwork -> Unit
     }
+}
+
+@Composable
+private fun DestinationInput(state: GiftClaimState, onDestination: (String) -> Unit) {
+    HSInput(
+        value = state.destination,
+        onValueChange = onDestination,
+        hint = stringResource(R.string.Zcash_GiftClaim_SendToHint),
+        state = if (state.destinationError != null) InputState.Error else InputState.Default,
+        description = when (state.destinationError) {
+            GiftDestinationError.NotShielded -> stringResource(R.string.Zcash_GiftClaim_SendToNotShielded)
+            GiftDestinationError.NameOnTestnet -> stringResource(R.string.Zcash_GiftClaim_SendToNameOnTestnet)
+            GiftDestinationError.NameNotFound -> stringResource(R.string.Zcash_GiftClaim_SendToNameNotFound)
+            null -> null
+        },
+        singleLine = true,
+    )
 }
 
 @Composable
@@ -296,4 +340,38 @@ private fun linkOf(step: GiftClaimStep): ClaimLink? = when (step) {
     is GiftClaimStep.OtherNetwork -> step.link
     is GiftClaimStep.Failed -> step.link
     GiftClaimStep.NoLink, GiftClaimStep.NotALink, is GiftClaimStep.OtherWallet -> null
+}
+
+/** The link a tap on "Check" scans again: one opened, found empty, or failed. */
+private fun checkableLinkOf(step: GiftClaimStep): ClaimLink? = when (step) {
+    is GiftClaimStep.Opened -> step.link
+    is GiftClaimStep.Empty -> step.link
+    is GiftClaimStep.Failed -> step.link
+    else -> null
+}
+
+/** Finds the address a claim goes to from the "Send to" field ([GiftDestinations]). */
+class GiftRecipients(private val wallet: Wallet?, private val zns: ZnsResolver) {
+    sealed class Found {
+        data class To(val address: String) : Found()
+        object NoWallet : Found()
+        object NameNotFound : Found()
+        object Refused : Found()
+    }
+
+    suspend fun find(destination: String, testnet: Boolean): Found =
+        when (val read = GiftDestinations.read(destination, testnet)) {
+            GiftDestination.Own -> wallet?.let { App.adapterManager.getAdapterForWallet<ZcashAdapter>(it)?.receiveAddress }
+                ?.let { Found.To(it) } ?: Found.NoWallet
+            is GiftDestination.Address -> Found.To(read.address)
+            is GiftDestination.Name -> resolve(read.name)?.takeIf { GiftDestinations.isShielded(it, testnet) }
+                ?.let { Found.To(it) } ?: Found.NameNotFound
+            null -> Found.Refused
+        }
+
+    private suspend fun resolve(name: String): String? {
+        val answer = runCatching { withContext(Dispatchers.IO) { zns.resolve(name) } }
+        answer.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+        return answer.getOrNull()
+    }
 }

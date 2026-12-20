@@ -2095,6 +2095,10 @@
     <string name="Zcash_GiftClaim_OtherWallet">Предоплаченная ссылка из другого кошелька</string>
     <string name="Zcash_GiftClaim_CheckingOther">Проверяем ссылку…</string>
     <string name="Zcash_GiftClaim_Pending">%1$s ZEC уже идут на эту ссылку. Проверьте снова после подтверждения</string>
+    <string name="Zcash_GiftClaim_SendToHint">Куда отправить (необязательно): имя Zcash или защищённый адрес</string>
+    <string name="Zcash_GiftClaim_SendToNotShielded">Только защищённый адрес (u1… или zs1…) этой сети</string>
+    <string name="Zcash_GiftClaim_SendToNameOnTestnet">Имена Zcash есть только в основной сети</string>
+    <string name="Zcash_GiftClaim_SendToNameNotFound">Это имя не зарегистрировано или не ведёт на защищённый адрес</string>
     <string name="Zcash_GiftClaim_Ready">Вы получите %1$s ZEC</string>
     <string name="Zcash_GiftClaim_Claim">Забрать в мой кошелёк</string>
     <string name="Zcash_GiftClaim_Claiming">Переводим в ваш кошелёк</string>

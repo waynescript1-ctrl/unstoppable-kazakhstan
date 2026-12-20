@@ -2216,6 +2216,10 @@
     <string name="Zcash_GiftClaim_OtherWallet">来自其他钱包的预付链接</string>
     <string name="Zcash_GiftClaim_CheckingOther">正在检查链接…</string>
     <string name="Zcash_GiftClaim_Pending">%1$s ZEC 正在转入此链接，确认后请再检查一次</string>
+    <string name="Zcash_GiftClaim_SendToHint">发送到（可选）：Zcash 名称或屏蔽地址</string>
+    <string name="Zcash_GiftClaim_SendToNotShielded">仅限本网络的屏蔽地址（u1… 或 zs1…）</string>
+    <string name="Zcash_GiftClaim_SendToNameOnTestnet">Zcash 名称仅存在于主网</string>
+    <string name="Zcash_GiftClaim_SendToNameNotFound">此名称未注册或未指向屏蔽地址</string>
     <string name="Zcash_GiftClaim_Ready">你将收到 %1$s ZEC</string>
     <string name="Zcash_GiftClaim_Claim">领取到我的钱包</string>
     <string name="Zcash_GiftClaim_Claiming">正在转入你的钱包</string>

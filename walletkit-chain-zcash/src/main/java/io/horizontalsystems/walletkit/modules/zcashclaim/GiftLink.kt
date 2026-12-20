@@ -1,5 +1,6 @@
 package io.horizontalsystems.walletkit.modules.zcashclaim
 
+import io.horizontalsystems.walletkit.chain.zcash.ZnsName
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.math.BigDecimal
@@ -186,4 +187,53 @@ object GiftLinkInbox {
 
     /** Hands the pending link over once; null when there is none. */
     fun take(): String? = _pending.value.also { _pending.value = null }
+}
+
+/** Where a claim goes: this wallet, a Zcash name (ZNS) or a shielded address typed in. */
+sealed class GiftDestination {
+    object Own : GiftDestination()
+
+    /** [name] as ZNS stores it (`alice` for `Alice.zec`); it is resolved only when the claim is made. */
+    data class Name(val name: String) : GiftDestination()
+    data class Address(val address: String) : GiftDestination()
+}
+
+/** Why the "Send to" field of the claim screen is refused. */
+enum class GiftDestinationError { NotShielded, NameOnTestnet, NameNotFound }
+
+/**
+ * Reads the optional "Send to" field of the claim screen. Empty means this wallet. A claim only
+ * goes to a shielded address, typed in or the one a Zcash name resolves to, like every link of
+ * this fork; ZNS names exist on mainnet only.
+ */
+object GiftDestinations {
+    private val mainnetPrefixes = listOf("u1", "zs1")
+    private val testnetPrefixes = listOf("utest1", "ztestsapling1")
+    private val addressChars = Regex("^[a-z0-9]+$")
+    private const val MIN_ADDRESS_LENGTH = 60
+
+    fun read(text: String, testnet: Boolean): GiftDestination? = if (error(text, testnet) == null) parse(text) else null
+
+    fun error(text: String, testnet: Boolean): GiftDestinationError? = when (val destination = parse(text)) {
+        GiftDestination.Own -> null
+        is GiftDestination.Name -> if (testnet) GiftDestinationError.NameOnTestnet else null
+        is GiftDestination.Address -> if (isShielded(destination.address, testnet)) null else GiftDestinationError.NotShielded
+    }
+
+    /** Whether [address] is a unified or Sapling address of the network; the SDK checks the rest. */
+    fun isShielded(address: String, testnet: Boolean): Boolean {
+        val lower = address.trim().lowercase()
+        val prefixes = if (testnet) testnetPrefixes else mainnetPrefixes
+        return addressChars.matches(lower) && lower.length >= MIN_ADDRESS_LENGTH && prefixes.any { lower.startsWith(it) }
+    }
+
+    private fun parse(text: String): GiftDestination {
+        val trimmed = text.trim()
+        val name = ZnsName.normalize(trimmed)
+        return when {
+            trimmed.isEmpty() -> GiftDestination.Own
+            name != null -> GiftDestination.Name(name)
+            else -> GiftDestination.Address(trimmed.lowercase())
+        }
+    }
 }

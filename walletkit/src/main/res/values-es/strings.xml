@@ -2219,6 +2219,10 @@
     <string name="Zcash_GiftClaim_OtherWallet">Un enlace prepago de otra billetera</string>
     <string name="Zcash_GiftClaim_CheckingOther">Comprobando el enlace…</string>
     <string name="Zcash_GiftClaim_Pending">%1$s ZEC van en camino a este enlace. Vuelve a comprobarlo cuando se confirme</string>
+    <string name="Zcash_GiftClaim_SendToHint">Enviar a (opcional): un nombre Zcash o una dirección blindada</string>
+    <string name="Zcash_GiftClaim_SendToNotShielded">Solo una dirección blindada (u1… o zs1…) de esta red</string>
+    <string name="Zcash_GiftClaim_SendToNameOnTestnet">Los nombres Zcash solo existen en mainnet</string>
+    <string name="Zcash_GiftClaim_SendToNameNotFound">Este nombre no está registrado o no apunta a una dirección blindada</string>
     <string name="Zcash_GiftClaim_Ready">Recibirás %1$s ZEC</string>
     <string name="Zcash_GiftClaim_Claim">Pasarlo a mi billetera</string>
     <string name="Zcash_GiftClaim_Claiming">Pasándolo a tu billetera</string>

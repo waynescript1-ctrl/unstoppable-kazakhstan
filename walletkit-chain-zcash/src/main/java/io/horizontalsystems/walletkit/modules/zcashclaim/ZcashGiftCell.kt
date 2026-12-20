@@ -67,6 +67,8 @@ fun GiftLinkEffect(navigation: HSNavigation) {
 internal object GiftNetwork {
     fun current(): ClaimNetwork = if (ZcashNetworkSelector.isTestnet) ClaimNetwork.Testnet else ClaimNetwork.Mainnet
 
+    fun isTestnet(): Boolean = ZcashNetworkSelector.isTestnet
+
     fun giftWallet(context: Context) = ZcashGiftWallet(context = context, endpoint = endpoint(), torEnabled = App.localStorage.torEnabled)
 
     fun otherWalletRedeemer(context: Context) =

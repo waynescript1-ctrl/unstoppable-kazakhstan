@@ -2220,6 +2220,10 @@
     <string name="Zcash_GiftClaim_OtherWallet">Başka bir cüzdandan ön ödemeli bağlantı</string>
     <string name="Zcash_GiftClaim_CheckingOther">Bağlantı kontrol ediliyor…</string>
     <string name="Zcash_GiftClaim_Pending">%1$s ZEC bu bağlantıya geliyor. Onaylandıktan sonra tekrar kontrol edin</string>
+    <string name="Zcash_GiftClaim_SendToHint">Gönderilecek yer (isteğe bağlı): bir Zcash adı veya korumalı adres</string>
+    <string name="Zcash_GiftClaim_SendToNotShielded">Yalnızca bu ağın korumalı adresi (u1… veya zs1…)</string>
+    <string name="Zcash_GiftClaim_SendToNameOnTestnet">Zcash adları yalnızca ana ağda var</string>
+    <string name="Zcash_GiftClaim_SendToNameNotFound">Bu ad kayıtlı değil ya da korumalı bir adrese yönlenmiyor</string>
     <string name="Zcash_GiftClaim_Ready">%1$s ZEC alacaksınız</string>
     <string name="Zcash_GiftClaim_Claim">Cüzdanıma al</string>
     <string name="Zcash_GiftClaim_Claiming">Cüzdanınıza aktarılıyor</string>
