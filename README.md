@@ -219,6 +219,7 @@ Expected results (last run 20 Dec 2026, JDK 21):
 - Tenge prices depend on the National Bank of Kazakhstan rate; if it cannot be loaded, or the last rate was loaded more than 3 days ago, prices in ₸ are missing, a note under the balance says so and the cashier issues no tenge invoice.
 - The testnet switch exists only in debug builds; the published APKs are debug-signed.
 - The Zcash SDK build used by upstream ships only ARM ABIs, so x86_64 emulators cannot run the Zcash parts (its `zcash-android-backend` AAR at `c611f90700` holds only `jni/arm64-v8a` and `jni/armeabi-v7a`).
+- **Real phone, 20 Dec:** the build ran on a Redmi Note 12 Pro on the testnet: onboarding, the Kazakh interface, receive with an amount, the shielded testnet address, 0.02 TAZ received (`cf9377054b4775b258f09c97b6abac640c05cc8f21a16911bdd98d4f1162225d`), the gift link form, its confirmed-balance guard and a created gift link. Steps and screenshots: [docs/DEVICE_TEST.md](docs/DEVICE_TEST.md).
 - [docs/UPSTREAM_BUGS.md](docs/UPSTREAM_BUGS.md): every upstream bug listed there is shown by a test that fails on upstream code. The app steps in its last column come from reading the code. On the emulator, only the refused payment links and the memo journal were recorded. Showing all memos in transaction details and the Block Date fix (19 Dec) were not run on a device.
 
 ## Before and during the event
