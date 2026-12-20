@@ -47,7 +47,7 @@ object CashierRefundBookJson {
     @Suppress("SwallowedException", "TooGenericExceptionCaught")
     fun decode(text: String): CashierRefundBook? = try {
         val root = JsonParser.parseString(text).asJsonObject
-        if (root.get("version").asInt != VERSION) {
+        if (exactInt(root.get("version")) != VERSION) {
             null
         } else {
             val refunds = root.getAsJsonArray("refunds").map { refund(it.asJsonObject) }
@@ -56,7 +56,7 @@ object CashierRefundBookJson {
             if (clash || !refunds.all(::isConsistent)) {
                 null
             } else {
-                CashierRefundBook(maxOf(root.get("nextId").asInt, (refunds.maxOfOrNull { it.id } ?: 0) + 1), refunds)
+                CashierRefundBook(maxOf(exactInt(root.get("nextId")), Math.addExact(refunds.maxOfOrNull { it.id } ?: 0, 1)), refunds)
             }
         }
     } catch (e: RuntimeException) {
@@ -71,22 +71,28 @@ object CashierRefundBookJson {
                 RefundStage.Confirmed -> r.sentTxId != null && r.minedHeight != null && r.minedAt != null
             }
 
+    // a whole number exactly as written: a fraction or one past the type's range is refused (the
+    // book is then damaged), never cut or wrapped into another id or order number
+    private fun exactInt(e: JsonElement): Int = e.asJsonPrimitive.asBigDecimal.intValueExact()
+
+    private fun exactLong(e: JsonElement): Long = e.asJsonPrimitive.asBigDecimal.longValueExact()
+
     private fun opt(o: JsonObject, name: String): JsonElement? = o.get(name)?.takeIf { !it.isJsonNull }
 
     private fun refund(o: JsonObject) = CashierRefundEntry(
-        id = o.get("id").asInt,
-        orderNumber = o.get("order").asInt,
+        id = exactInt(o.get("id")),
+        orderNumber = exactInt(o.get("order")),
         shop = o.get("shop").asString,
         code = o.get("code").asString,
         sourceTxIds = o.getAsJsonArray("sourceTxIds").map { it.asString },
         address = o.get("address").asString,
         amountZec = BigDecimal(o.get("amountZec").asString),
         rateKztPerZec = BigDecimal(o.get("rateKztPerZec").asString),
-        requestedAt = o.get("requestedAt").asLong,
+        requestedAt = exactLong(o.get("requestedAt")),
         stage = RefundStage.valueOf(o.get("stage").asString),
         sentTxId = opt(o, "sentTxId")?.asString,
-        minedHeight = opt(o, "minedHeight")?.asLong,
-        minedAt = opt(o, "minedAt")?.asLong,
+        minedHeight = opt(o, "minedHeight")?.let(::exactLong),
+        minedAt = opt(o, "minedAt")?.let(::exactLong),
         feeZec = opt(o, "feeZec")?.asString?.let(::BigDecimal),
     )
 }
