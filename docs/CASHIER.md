@@ -181,7 +181,13 @@ not ask for (`ZcashCashierViewModel.issue`; that reset is read from the code, no
   as `issuedHeight`). The phone's clock does not decide it: once the tip reaches
   `issuedHeight + 12` an unpaid order shows *Expired*, and moving the clock forward or back changes
   nothing (`CashierLedger.EXPIRY_BLOCKS`, `CashierMatch.isExpired`). Without a known chain tip no
-  invoice is issued: the screen says *Waiting for the block height*.
+  invoice is issued: the screen says *Waiting for the block height*. Nor is one issued while the
+  wallet's scan is 12 blocks or more behind the network height its synchronizer last heard of, or
+  while either height is not known yet: a payment would only be seen after the invoice expired.
+  The line under the amount says *Wallet is N blocks behind the network; wait for sync before
+  issuing.* (or that the sync position is not known yet), the Issue and product buttons are off,
+  and the check is made again at the moment of issue (`CashierSyncLag`, tests:
+  `CashierSyncLagTest`; the screen wiring is read from the code, not tested).
 - A payment that still arrives pays the order and is marked *Paid after expiry*, so the cashier
   decides. *Late* is judged by the block the payment was mined in (after `issuedHeight + 12`),
   never by its timestamp; an unmined payment is late once the tip has reached the expiry height,
