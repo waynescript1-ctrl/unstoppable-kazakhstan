@@ -54,4 +54,16 @@ class CashierBlocksTest {
         val old = order.copy(issuedHeight = null)
         assertNull(CashierBlocks.progress(CashierMatch.state(old, emptyList(), 60, issued), issued))
     }
+
+    @Test
+    fun theOpenInvoiceSaysHowManyBlocksItStillHoldsItsRate() {
+        val open = { tip: Long? -> CashierBlocks.holding(CashierMatch.state(order, emptyList(), 60, tip), tip) }
+        // 12 at issue, 1 in the last block, none at the expiry height (0 left) or with no tip
+        assertEquals(Progress.Left(12, 15), open(issued))
+        assertEquals(Progress.Left(1, 2), open(expiry - 1))
+        assertNull(open(expiry))
+        assertNull(open(null))
+        // a paid invoice holds nothing any more
+        assertNull(CashierBlocks.holding(CashierMatch.state(order, listOf(OrderPayment("tx", order.shop, order.code, BigDecimal("0.006"), true, 10, issued + 2)), 60, issued + 3), issued + 3))
+    }
 }
