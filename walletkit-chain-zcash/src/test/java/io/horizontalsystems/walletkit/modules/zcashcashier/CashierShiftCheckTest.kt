@@ -94,6 +94,17 @@ class CashierShiftCheckTest {
     }
 
     @Test
+    fun theRowsAreGreyWhatIsNotKnownYetOrSwitchedOff() {
+        // a fresh wallet with no transaction yet, the voice switch off: grey, not red
+        val now = blockTime
+        val input = CashierShiftCheck.Input(now, null, block.height, false, true, now - 30, null, true)
+        assertEquals(
+            listOf(Row(Item.Clock, Mark.Unknown), Row(Item.TengeRate, Mark.Ok), Row(Item.Price, Mark.Ok), Row(Item.Voice, Mark.Unknown), Row(Item.Synced, Mark.Ok)),
+            CashierShiftCheck.rows(input),
+        )
+    }
+
+    @Test
     fun aClockOffByMoreThanTenMinutesAgainstARecentBlockIsWarnedAbout() {
         // the newest block is 4 blocks (5 minutes) below the tip: the tip is about 5 minutes after it
         val tip = block.height + 4
