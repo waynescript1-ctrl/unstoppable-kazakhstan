@@ -76,6 +76,8 @@ data class CashierSummary(
     val reconciliation: CashierReconciliation = CashierReconciliation(),
     /** When the day's first and last orders were issued; null on a day without orders. */
     val hours: CashierShiftHours? = null,
+    /** How the paid orders were paid: one payment, in parts, or together with other orders. */
+    val mix: CashierPaymentMix = CashierPaymentMix(),
 )
 
 /** A Z-report ready to share: the CSV and its [CashierZReport.recordsLine] for the share text. */
@@ -166,6 +168,7 @@ object CashierZReport {
             unmatchedZec = book.unmatched.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount },
             reconciliation = reconciliation,
             hours = hours,
+            mix = CashierPaymentMix.of(book.orders),
         )
     }
 

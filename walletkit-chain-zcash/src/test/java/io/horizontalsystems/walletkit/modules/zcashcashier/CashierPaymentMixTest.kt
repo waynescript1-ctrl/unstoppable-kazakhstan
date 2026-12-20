@@ -41,7 +41,9 @@ class CashierPaymentMixTest {
         )
         val mix = CashierPaymentMix.of(orders)
         assertEquals(CashierPaymentMix(onePayment = 1), mix)
-        assertEquals(CashierZReport.summary(CashierBook(orders, emptyList())).paidOrders, mix.total)
+        val summary = CashierZReport.summary(CashierBook(orders, emptyList()))
+        assertEquals(summary.paidOrders, mix.total)
+        assertEquals(mix, summary.mix)
     }
 
     @Test
