@@ -1,3 +1,4 @@
+15:20 | README по списку ПК (claim links, счёт тестов, приватность со ссылками на код, AI-раздел, Проверьте сами, не проверено на телефоне) — ff1e5102d, 2f3f2f5a0; testnet APK c88f2686… | подарочная ссылка вживую после имён Zingo | —
 14:44 | НУЖЕН TAZ (testnet) для живой подарочной ссылки: касса, эмулятор, Wallet 1 [ZCASH TESTNET], shielded UA: utest1r8huaxld3vzlg7vmcmn47vg2e6tzkvfe7r6jc0c26zunp5kad0f7426mu5nxwj3vk5smxxqxshl265nkqwuuyvy6dvcg8zzcjgxtwhec — прошу ~0.05 TAZ | ветки ПК влиты, 1807 тестов, переводы, HANDOFF.md на 21e33dd84 | ждём TAZ
 14:22 | 78c42c43e запушен (52/52 сценариев); влиты ed7507b5c + pc/claim-vote, pc/refund-accounting, pc/verify-gift — полный прогон идёт | HANDOFF.md, APK, HANDOFF READY к 17:30 KZ | недельный 84 %, 4 %/ч
 13:50 | 168052e29 запушен: 1671 тест, 456 кассы; найден и исправлен баг ZIP-321 (TEX1 заглавными с memo), в приёмке b44dfd00c | полный прогон b44dfd00c после Zingo | недельный 83 %
