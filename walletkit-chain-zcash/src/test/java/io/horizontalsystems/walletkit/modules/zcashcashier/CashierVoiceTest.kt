@@ -107,6 +107,13 @@ class CashierVoiceTest {
     }
 
     @Test
+    fun languageTagsAreComparedWithoutCase() {
+        // an engine may list its voice as "RU", a language may be passed as "Kk": the same language
+        assertEquals(VoiceLanguage.Ru, CashierVoice.pick("Ru", listOf(voice("kk"), voice("RU"))))
+        assertEquals(VoiceLanguage.Kk, CashierVoice.pick("KK", listOf(voice("en"), voice("Kk"))))
+    }
+
+    @Test
     fun otherwiseKazakhThenRussianThenEnglish() {
         assertEquals(VoiceLanguage.Kk, CashierVoice.pick("de", listOf(voice("en"), voice("ru"), voice("kk"))))
         assertEquals(VoiceLanguage.Ru, CashierVoice.pick("de", listOf(voice("en"), voice("ru"))))
