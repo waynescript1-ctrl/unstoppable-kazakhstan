@@ -36,6 +36,23 @@ class MemoJournalMonthTest {
     }
 
     @Test
+    fun theMonthFileIsTheSameWhateverThePhonesLanguage() {
+        // the file and its hash are compared by others: dates, amounts and the change keep one form
+        val report = report(tx("a", "2026-12-02T10:00:00Z", "1234.5"), tx("b", "2026-12-05T10:00:00Z", "1234.75", incoming = false))
+        val expected = MemoJournalMonth.csv(report, almaty)
+        val default = Locale.getDefault()
+        try {
+            for (language in listOf("ru", "kk", "de", "ar", "fa")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals(language, expected, MemoJournalMonth.csv(report, almaty))
+            }
+        } finally {
+            Locale.setDefault(default)
+        }
+        assertEquals("2026-12,,,change,-0.25", expected.split("\r\n").dropLast(1).last())
+    }
+
+    @Test
     fun incomingOnlyIsItsSumAndTheWholeChange() {
         val report = report(tx("a", "2026-12-02T10:00:00Z", "0.0006524"), tx("b", "2026-12-03T10:00:00Z", "0.00048715"))
         assertEquals(0, BigDecimal("0.00113955").compareTo(report.incoming))
