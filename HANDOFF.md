@@ -157,4 +157,4 @@ gradlew.bat :app:assembleBaseDebug                        :: mainnet
 ## Подозрения, не исправлены (нужно решение)
 - `ClaimLinkMachine`: после reorg `FundingDropped` переводит ссылку из Funded в Created, а повторно намайненный `FundingMined` из Created игнорируется (так зафиксировано в `ClaimLinkMachineTest`, около строк 81–91). Тогда ссылку нельзя забрать назад, а «Cancel» даёт Cancelled — ключ можно забыть, пока на заметке лежат деньги. На testnet не воспроизводилось. Вариант: принимать `FundingMined` из Created/Cancelled.
 - `ClaimIndexBook.nextIndex()` теоретически переполняется после `Int.MAX_VALUE`.
-- Исправление `b7274323f` (ветка `night/bugs2`, поздний результат проверки не подменяет новую ссылку) — тест не запускался, в `kazakhstan-edition` не влито.
+- Исправления `b7274323f` и `011b4a824` (поздний результат или прогресс старой проверки не подменяют новую ссылку) влиты 20.12: detekt чистый, `:walletkit-chain-zcash:testDebugUnitTest` — 935 тестов, 0 ошибок. Полный прогон всех модулей и `assembleBaseDebug` после них не запускались.
