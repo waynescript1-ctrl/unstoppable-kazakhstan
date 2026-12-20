@@ -1,3 +1,4 @@
+14:44 | НУЖЕН TAZ (testnet) для живой подарочной ссылки: касса, эмулятор, Wallet 1 [ZCASH TESTNET], shielded UA: utest1r8huaxld3vzlg7vmcmn47vg2e6tzkvfe7r6jc0c26zunp5kad0f7426mu5nxwj3vk5smxxqxshl265nkqwuuyvy6dvcg8zzcjgxtwhec — прошу ~0.05 TAZ | ветки ПК влиты, 1807 тестов, переводы, HANDOFF.md на 21e33dd84 | ждём TAZ
 14:22 | 78c42c43e запушен (52/52 сценариев); влиты ed7507b5c + pc/claim-vote, pc/refund-accounting, pc/verify-gift — полный прогон идёт | HANDOFF.md, APK, HANDOFF READY к 17:30 KZ | недельный 84 %, 4 %/ч
 13:50 | 168052e29 запушен: 1671 тест, 456 кассы; найден и исправлен баг ZIP-321 (TEX1 заглавными с memo), в приёмке b44dfd00c | полный прогон b44dfd00c после Zingo | недельный 83 %
 13:20 | SCENARIOS.md кассы (15 строк, 48/48), счётчики 1643/428 на 81575848f | агент закрывает непроверенные места тестами, по коммиту | диск 5.3 ГБ, недельный 81 %
