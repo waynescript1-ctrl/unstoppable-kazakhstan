@@ -1,6 +1,6 @@
 # Proof: every txid in this repository
 
-This table collects every Zcash transaction that the README and the docs already cite (one on mainnet, the rest on testnet), each copied exactly as its source writes it, with the source next to it. The cashier itself (orders #7 to #12) ran only on an Android emulator; on the real phone (Redmi Note 12 Pro) only the wallet basics and a gift link ran.
+This table collects every Zcash transaction (three on mainnet: one receive on the emulator, a receive and a gift link claim on the phone; the rest on testnet) that the README and the docs already cite, each copied exactly as its source writes it, with the source next to it. The cashier itself (orders #7 to #12) ran only on an Android emulator; on the real phone (Redmi Note 12 Pro) only the wallet basics and a gift link ran.
 
 | What | Network | Amount | Memo (if cited) | Txid, as cited | Block (if cited) | Where | Source |
 |---|---|---|---|---|---|---|---|
@@ -19,6 +19,8 @@ This table collects every Zcash transaction that the README and the docs already
 | Gift link take (second wallet) | Zcash testnet | 0.001 TAZ | not cited | `291c6f2fe9994747677afd128128fe91a06d3d3483bd787fedad891891b558c2` | not cited | emulator | [runs/README](runs/README.md#the-run-on-20-dec-2026) |
 | Phone receive | Zcash testnet | 0.02 TAZ | not cited | `cf9377054b4775b258f09c97b6abac640c05cc8f21a16911bdd98d4f1162225d` | not cited | Redmi Note 12 Pro | [DEVICE_TEST](DEVICE_TEST.md) |
 | Phone gift link claim | Zcash testnet | 0.005 TAZ | not cited | `ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460` | not cited | Redmi Note 12 Pro | [DEVICE_TEST](DEVICE_TEST.md) |
+| Phone receive (mainnet) | Zcash mainnet | 0.012 ZEC | not cited | `f45ff9ab8c56d21d3eeb7df4bf9ed654d8e3fbfc4bad277e7a1751094aca76c6` | 3696623 | Redmi Note 12 Pro | [DEVICE_TEST](DEVICE_TEST.md#mainnet-gift-link-20-dec-2026) |
+| Phone gift link claim (mainnet) | Zcash mainnet | 0.005 ZEC | not cited | `263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2` | 3696678 | Redmi Note 12 Pro | [DEVICE_TEST](DEVICE_TEST.md#mainnet-gift-link-20-dec-2026) |
 
 The phone's gift link funding (0.0051 ZEC plus the network fee) has no txid in the docs, so it is not in the table.
 
@@ -39,6 +41,8 @@ Links for the full txids above, on a public testnet explorer. We built these lin
 - Gift link take: https://testnet.zcashexplorer.app/transactions/291c6f2fe9994747677afd128128fe91a06d3d3483bd787fedad891891b558c2
 - Phone receive: https://testnet.zcashexplorer.app/transactions/cf9377054b4775b258f09c97b6abac640c05cc8f21a16911bdd98d4f1162225d
 - Phone gift link claim: https://testnet.zcashexplorer.app/transactions/ee9093824560fa66c4b61257c29a33196ee6ad0aac878e5a4a0e652137a8e460
+- Phone receive (mainnet): https://cipherscan.app/tx/f45ff9ab8c56d21d3eeb7df4bf9ed654d8e3fbfc4bad277e7a1751094aca76c6
+- Phone gift link claim (mainnet): https://cipherscan.app/tx/263f52b8c9d90c5fb1f0f7f312ab4d08156407496ac9a88aea91446243c36be2
 
 The gift link funding has no link: only its short form is cited.
 
