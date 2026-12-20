@@ -113,7 +113,7 @@ Kazakh interface, same debug testnet build on the Android emulator, filmed on 19
 
 ## Tests
 
-Last run on 20 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 855 tests, `:walletkit-chain-zcash:testDebugUnitTest` 930 tests, `:architecture-tests:test` 34 tests; all 1819 pass, in one full run at `fd42e51df`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 855, 930 and 34. The fork's own test classes:
+Last run on 20 Dec 2026 with JDK 21: `:walletkit:testDebugUnitTest` 855 tests, `:walletkit-chain-zcash:testDebugUnitTest` 933 tests, `:architecture-tests:test` 34 tests; all 1822 pass, in one full run at `3e70e99ca`. The per-class counts below are the `@Test` methods in each file; the module totals counted the same way are 855, 933 and 34. The fork's own test classes:
 
 `walletkit`:
 
@@ -275,7 +275,7 @@ The tenge rate loads when the app starts, not only on a manual refresh; the memo
 - Receive addresses of Zcash wallets are unified addresses with the Orchard receiver (`ZcashAdapter`; not tested): from NU8, ZIP 219 closes Sapling deposits (`ZcashSaplingDepositTest`), and a transparent receiver would leak the payment. The separate transparent address stays available in the Receive address-type switch.
 - The memo journal reads the newest 1000 transactions, incoming and outgoing (`MemoJournal.MAX_ENTRIES`).
 - The `ZCASH_TESTNET` build field exists in debug builds only; `./gradlew :app:checkReleaseHasNoTestnetSwitch` guards release builds.
-- Kazakh covers every string of the app (1988 of 1988 at `b83652e63`, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
+- Kazakh covers every string of the app (1989 of 1989 at `3e70e99ca`, `walletkit/src/main/res/values-kk/`, `LocaleType.Kk` in `LocaleHelper.kt`); `values-kk` uses the single plural form the language needs and keeps crypto terms consistent (әмиян, комиссия, айырбастау, қалпына келтіру фразасы).
 - Every string the fork adds ships in English, Kazakh and all nine upstream languages (de, es, pt-BR, fa, fr, ko, ru, tr, zh); `.github/scripts/check_translations.py` reports "All strings are translated" for all ten locales.
 
 ## Payment request details

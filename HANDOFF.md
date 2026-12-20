@@ -39,17 +39,19 @@ bash scripts/check-scenarios.sh
 python .github/scripts/check_translations.py
 ```
 
-- Полный прогон на `fd42e51df`: walletkit 855 + walletkit-chain-zcash 930 + architecture-tests 34 =
-  **1819, все зелёные**; detekt чистый; переводы полные.
+- Полный прогон на `3e70e99ca`: walletkit 855 + walletkit-chain-zcash 933 + architecture-tests 34 =
+  **1822, все зелёные**; detekt чистый; переводы полные.
 - `check-scenarios.sh`: **52/52** на `78c42c43e`.
 - `check_translations.py` сейчас проверяет **1989 строк** (на `b83652e63` было 1988):
   «All strings are translated.»
-- Финальный прогон на `c2571638f`: …
 - На Windows `.sh` запускать через Git Bash или WSL — не проверено.
 
 ## 4. APK
 
-(ноутбук впишет rc5: testnet и mainnet, SHA-256)
+- **Последние APK — пре-релиз rc5** (из `3e70e99ca`, debug-подпись): https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc5
+  - testnet: `unstoppable-kazakhstan-rc5-testnet.apk`, SHA-256 `489b58925d59563c3d97c465512d9233ed1bbb35c2dfd97518916ff3b1497ccb`
+  - mainnet: `unstoppable-kazakhstan-rc5-mainnet.apk`, SHA-256 `34387f102bb4b37827d3ec7d3bd049b6d2d8ec4042c910f30a36bbca9d4c9e1b`
+  - testnet-сборка установлена на эмулятор; на телефоне (Redmi Note 12 Pro) ПК проверял сборку из `pc/verify-gift`, не rc5.
 
 - rc4 (testnet, debug-подпись): https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/releases/tag/build-weekend-2026-rc4,
   файл `unstoppable-kazakhstan-debug-testnet.apk`, из `5693d9d41`, SHA-256
