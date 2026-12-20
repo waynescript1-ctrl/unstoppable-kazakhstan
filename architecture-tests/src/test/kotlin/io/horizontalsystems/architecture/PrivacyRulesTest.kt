@@ -69,12 +69,13 @@ class PrivacyRulesTest {
             mapOf("ZcashMemoJournalScreen" to setOf("exportCsv"), "ZcashCashierScreen" to setOf("exportZReport")),
             writers,
         )
-        // in the memo journal and the cashier, files are written in two places only
+        // in the memo journal and the cashier, files are written in three places only: the CSV
+        // share, the ledger and the refund book (both in the app's private files)
         memoCode.files
             .filter { file -> FILE_WRITES.any { it in file.text.withoutCommentsAndLiteralText() } }
             .map { it.name }
             .toSet()
-            .let { assertEquals(setOf("MemoJournalCsvShare", "CashierLedgerStore"), it) }
+            .let { assertEquals(setOf("MemoJournalCsvShare", "CashierLedgerStore", "CashierRefundBookStore"), it) }
     }
 
     @Test
