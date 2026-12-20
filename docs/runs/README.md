@@ -5,7 +5,7 @@ has been run; a result is added here only after a run, with its date and the bui
 
 ## UW 11: the exported files match the hashes the app shows
 
-**Status: prepared, not run yet on a device.** The script was only exercised against a stand-in
+**Status: steps 1 to 7 ran once on 20 Dec 2026 (below); steps 8 to 10 not run.** The script was only exercised against a stand-in
 for `adb` on a laptop (a share text that matches, one that does not, and the hash read from a UI
 dump), so the steps below are what a run will do, not a result.
 
@@ -80,3 +80,20 @@ or one device switching the active wallet in *Manage Wallets*; a chat app or `ad
 Record for each step: pass/fail, screenshot name, txids. If step 6 never finds the funding, note
 the funding block and the APK's newest checkpoint height: the scan starts at that checkpoint.
 
+
+### The run on 20 Dec 2026
+
+Android emulator (ARM64), testnet debug APK built from `21e33dd84` (SHA-256 `c88f2686d1c488fd56c1b03fe1b4c7b27b633ff7cb43eb5b4a71e1f7466f547d` on the laptop), Kazakh interface. A = *Wallet 1*, B = a new wallet *Әмиян 1* on the same emulator, switched in *Manage Wallets*.
+
+| Step | Result |
+|---|---|
+| 1 | Both rows on A's ZEC page: *Сыйлық сілтемесі*, *Сыйлық сілтемесін ашу* |
+| 2 | 0.001, message `Pavlodar gift`: QR, link `https://pay.testzcash.com:65536/v1#amount=0.001&desc=Pavlodar%20gift&key=…`, "the link will hold 0.0011 ZEC", red warning |
+| 3 | Share sheet, *Copy* |
+| 4 | Send opened with the gift address, 0.0011 and the memo; sent 12:37, fee 0.0001. Funding txid `90f9e6…b3411c` (prefix and suffix as the app shows them) |
+| 5 | On B, *Open a gift link*, paste: *Gift: 0.001 ZEC*, the message marked as not checked |
+| 6 | Before the funding was mined: *Nothing to take yet*. About two minutes later: *You will get 0.001 ZEC* |
+| 7 | *Take it to my wallet*: *Taken. Transaction `291c6f2fe9994747677afd128128fe91a06d3d3483bd787fedad891891b558c2`* |
+| 8–10 | Not run |
+
+B's balance after the take was not recorded.
