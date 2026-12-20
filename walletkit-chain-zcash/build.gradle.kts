@@ -63,8 +63,8 @@ tasks.register<JavaExec>("verifyPayments") {
     val runtime = configurations.named("debugUnitTestRuntimeClasspath").get().incoming.artifactView {
         attributes { attribute(Attribute.of("artifactType", String::class.java), "android-classes-jar") }
     }.files
-    classpath = files(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) + runtime
-    mainClass.set("io.horizontalsystems.walletkit.modules.zcashcashier.VerifyPaymentsKt")
+    classpath = files(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) + runtime
+    mainClass.set("io.horizontalsystems.walletkit.tools.VerifyPaymentsMainKt")
     workingDir = rootProject.projectDir
     isIgnoreExitValue = false
     val names = listOf("journal", "chain", "tip", "minConf")

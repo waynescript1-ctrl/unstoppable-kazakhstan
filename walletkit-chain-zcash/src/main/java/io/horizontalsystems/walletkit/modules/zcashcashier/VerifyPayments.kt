@@ -24,17 +24,8 @@ object VerifyPayments {
         val options = args.chunked(2).associate { it[0].removePrefix("--") to it.getOrElse(1) { "" } }
         val journal = options["journal"]?.let(::File)
         val chain = options["chain"]?.let(::File)
-        if (journal == null || chain == null) return Result(EXIT_INPUT, USAGE)
-        return try {
-            val orders = JournalCsv.parse(journal.readText(Charsets.UTF_8))
-            val txs = DevtoolListTx.parse(chain.readText(Charsets.UTF_8))
-            if (orders.isEmpty()) return Result(EXIT_INPUT, "no order rows in ${journal.name}")
-            val tip = options["tip"]?.takeIf { it.isNotEmpty() }?.toLong() ?: txs.mapNotNull { it.minedHeight }.maxOrNull()
-            val minConf = options["minConf"]?.takeIf { it.isNotEmpty() }?.toInt() ?: 1
-            val report = CashierVerify.check(orders, txs, tip, minConf)
-            val head = "journal: ${journal.name} (${orders.size} orders), chain: ${chain.name} (${txs.size} transactions), " +
-                "tip: ${tip ?: "unknown"}, min confirmations: $minConf"
-            Result(if (report.pass) EXIT_PASS else EXIT_FAIL, head + "\n" + CashierVerify.table(report))
+        return if (journal == null || chain == null) Result(EXIT_INPUT, USAGE) else try {
+            check(journal, chain, options)
         } catch (e: java.io.IOException) {
             Result(EXIT_INPUT, "cannot read: ${e.message}")
         } catch (e: IllegalArgumentException) {
@@ -42,11 +33,17 @@ object VerifyPayments {
         }
     }
 
-    private const val USAGE = "usage: verifyPayments --journal <z-report.csv> --chain <list-tx.txt> [--tip <height>] [--minConf <n>]"
-}
+    private fun check(journal: File, chain: File, options: Map<String, String>): Result {
+        val orders = JournalCsv.parse(journal.readText(Charsets.UTF_8))
+        val txs = DevtoolListTx.parse(chain.readText(Charsets.UTF_8))
+        require(orders.isNotEmpty()) { "no order rows in ${journal.name}" }
+        val tip = options["tip"]?.takeIf { it.isNotEmpty() }?.toLong() ?: txs.mapNotNull { it.minedHeight }.maxOrNull()
+        val minConf = options["minConf"]?.takeIf { it.isNotEmpty() }?.toInt() ?: 1
+        val report = CashierVerify.check(orders, txs, tip, minConf)
+        val head = "journal: ${journal.name} (${orders.size} orders), chain: ${chain.name} (${txs.size} transactions), " +
+            "tip: ${tip ?: "unknown"}, min confirmations: $minConf"
+        return Result(if (report.pass) EXIT_PASS else EXIT_FAIL, head + "\n" + CashierVerify.table(report))
+    }
 
-fun main(args: Array<String>) {
-    val result = VerifyPayments.run(args.toList())
-    println(result.output)
-    kotlin.system.exitProcess(result.code)
+    private const val USAGE = "usage: verifyPayments --journal <z-report.csv> --chain <list-tx.txt> [--tip <height>] [--minConf <n>]"
 }

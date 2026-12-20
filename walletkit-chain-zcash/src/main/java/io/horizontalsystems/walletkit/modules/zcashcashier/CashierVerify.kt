@@ -66,53 +66,72 @@ object CashierVerify {
     ): OrderCheck {
         val payments = own.map { it.first }.distinctBy { it.txid }.sortedWith(compareBy({ it.minedHeight ?: Long.MAX_VALUE }, { it.txid }))
         val paid = own.fold(BigDecimal.ZERO) { acc, (_, out, _) -> acc + out.value }
+        val status = status(order, payments.isEmpty(), paid)
+        val problems = statusProblems(order, status, payments.isNotEmpty(), paid) +
+            txidProblems(order, payments) +
+            blockProblems(order, payments, tipHeight, minConfirmations) +
+            own.map { it.third }.distinct().flatMap { memoProblems(order, it) }
+        return OrderCheck(order, payments, paid, status, problems.distinct())
+    }
+
+    private fun status(order: JournalOrder, none: Boolean, paid: BigDecimal): ChainStatus {
         val rate = order.rateKztPerZec ?: order.amountKzt?.takeIf { order.expectedZec.signum() > 0 }
             ?.divide(order.expectedZec, MathContext.DECIMAL64)
         val tolerance = rate?.let { CashierAmount.tolerance(it) } ?: CashierAmount.ZATOSHI
         val difference = paid - order.expectedZec
-        val status = when {
-            payments.isEmpty() -> ChainStatus.Unpaid
+        return when {
+            none -> ChainStatus.Unpaid
             difference.abs() <= tolerance -> ChainStatus.Paid
             difference.signum() < 0 -> ChainStatus.Underpaid
             else -> ChainStatus.Overpaid
         }
-        val problems = mutableListOf<String>()
+    }
+
+    // what the journal says of the order against what the chain shows
+    private fun statusProblems(order: JournalOrder, status: ChainStatus, onChain: Boolean, paid: BigDecimal): List<String> {
         val claimed = order.status?.lowercase()
         val claimsPayment = claimed in paidWords || order.txids.isNotEmpty()
-
         val chainWord = status.name.lowercase()
-        when {
-            claimsPayment && payments.isEmpty() -> problems += "no payment on chain"
-            !claimsPayment && payments.isNotEmpty() -> problems += "journal says ${claimed ?: "no payment"}, chain has ${plain(paid)} ZEC"
-            claimed in paidWords && claimed != chainWord ->
-                problems += "journal says $claimed, chain $chainWord: ${plain(paid)} of ${plain(order.expectedZec)} ZEC"
-            claimed == null && claimsPayment && status != ChainStatus.Paid ->
-                problems += "chain $chainWord: ${plain(paid)} of ${plain(order.expectedZec)} ZEC"
-        }
+        val amounts = "${plain(paid)} of ${plain(order.expectedZec)} ZEC"
+        return listOfNotNull(
+            when {
+                claimsPayment && !onChain -> "no payment on chain"
+                !claimsPayment && onChain -> "journal says ${claimed ?: "no payment"}, chain has ${plain(paid)} ZEC"
+                claimed in paidWords && claimed != chainWord -> "journal says $claimed, chain $chainWord: $amounts"
+                claimed == null && claimsPayment && status != ChainStatus.Paid -> "chain $chainWord: $amounts"
+                else -> null
+            }
+        )
+    }
 
+    private fun txidProblems(order: JournalOrder, payments: List<ChainTx>): List<String> {
         val found = payments.map { it.txid }.toSet()
         val listed = order.txids.toSet()
-        (listed - found).forEach { problems += "txid ${short(it)} not seen paying this order" }
-        if (listed.isNotEmpty()) (found - listed).forEach { problems += "txid ${short(it)} pays it, not in journal" }
+        val missing = (listed - found).map { "txid ${short(it)} not seen paying this order" }
+        val extra = if (listed.isEmpty()) emptyList() else (found - listed).map { "txid ${short(it)} pays it, not in journal" }
+        return missing + extra
+    }
 
-        payments.filter { it.minedHeight == null }.forEach { problems += "txid ${short(it.txid)} not mined" }
-        if (tipHeight != null) {
-            payments.mapNotNull { tx -> tx.minedHeight?.let { tx to tipHeight - it + 1 } }
-                .filter { (_, confirmations) -> confirmations < minConfirmations }
-                .forEach { (tx, c) -> problems += "txid ${short(tx.txid)} has $c of $minConfirmations confirmations" }
-        }
+    private fun blockProblems(order: JournalOrder, payments: List<ChainTx>, tipHeight: Long?, minConfirmations: Int): List<String> {
+        val unmined = payments.filter { it.minedHeight == null }.map { "txid ${short(it.txid)} not mined" }
+        val shallow = if (tipHeight == null) emptyList() else payments
+            .mapNotNull { tx -> tx.minedHeight?.let { tx to tipHeight - it + 1 } }
+            .filter { (_, confirmations) -> confirmations < minConfirmations }
+            .map { (tx, c) -> "txid ${short(tx.txid)} has $c of $minConfirmations confirmations" }
         val heights = payments.mapNotNull { it.minedHeight }.toSet()
-        order.heights.filter { it !in heights }.forEach { problems += "no payment in block $it" }
+        val wrongBlock = order.heights.filter { it !in heights }.map { "no payment in block $it" }
+        return unmined + shallow + wrongBlock
+    }
 
-        own.map { it.third }.distinct().forEach { parts ->
-            if (parts.number != null && parts.number != order.number) problems += "memo names order #${parts.number}"
-            val kzt = parts.amountKzt
-            if (kzt != null && order.amountKzt != null && kzt.compareTo(order.amountKzt) != 0) {
-                problems += "memo names ${OrderMemo.plainKzt(kzt)} KZT"
-            }
-            if (parts.number == null) problems += "memo note is not the cashier's"
-        }
-        return OrderCheck(order, payments, paid, status, problems.distinct())
+    // the note is for people and never decides the match, but a note naming another order or
+    // another sum is a record that does not agree with itself
+    private fun memoProblems(order: JournalOrder, parts: OrderMemo.Parts): List<String> {
+        val kzt = parts.amountKzt
+        return listOfNotNull(
+            parts.number?.takeIf { it != order.number }?.let { "memo names order #$it" },
+            kzt?.takeIf { order.amountKzt != null && it.compareTo(order.amountKzt) != 0 }?.let { "memo names ${OrderMemo.plainKzt(it)} KZT" },
+            if (parts.number == null) "memo note is not the cashier's" else null,
+        )
     }
 
     /** The report as a fixed-width table, one line per order, then strangers and the summary. */
