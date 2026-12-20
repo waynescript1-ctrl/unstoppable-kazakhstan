@@ -91,6 +91,32 @@ class CashierNumberWordsTest {
         999_999_999L to "девятьсот девяносто девять миллионов девятьсот девяносто девять тысяч девятьсот девяносто девять",
     )
 
+    // the Russian digits, teens, tens and hundreds the vectors above leave out (each hundred has its own word)
+    @Test
+    fun russianDigitsTeensTensAndHundreds() = check(
+        Ru,
+        3L to "три",
+        4L to "четыре",
+        6L to "шесть",
+        7L to "семь",
+        8L to "восемь",
+        9L to "девять",
+        12L to "двенадцать",
+        15L to "пятнадцать",
+        19L to "девятнадцать",
+        30L to "тридцать",
+        40L to "сорок",
+        50L to "пятьдесят",
+        90L to "девяносто",
+        300L to "триста",
+        400L to "четыреста",
+        600L to "шестьсот",
+        700L to "семьсот",
+        800L to "восемьсот",
+        3000L to "три тысячи",
+        4000L to "четыре тысячи",
+    )
+
     // millions are masculine and take the same three forms as thousands, 11–14 included
     @Test
     fun russianMillions() = check(
