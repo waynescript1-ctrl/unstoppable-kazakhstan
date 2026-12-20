@@ -2037,7 +2037,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 de la última exportación</string>
     <string name="Zcash_MemoJournal_MonthReport">Informe mensual</string>
-    <string name="Zcash_MemoJournal_MonthReportDescription">Entradas, salidas y cambio de saldo del mes en ZEC, solo transacciones minadas, en CSV con su SHA-256. Sin memos ni tenge: la app no guarda el tipo de cambio del tenge de fechas pasadas.</string>
+    <string name="Zcash_MemoJournal_MonthReportDescription">Entradas, salidas y cambio de saldo del mes en ZEC, solo transacciones minadas, en CSV con su SHA-256. Sin memos. Tenge solo para pagos entrantes de facturas de caja de esta billetera, al tipo de cambio de su emisión; nada más lleva tenge: la app no guarda el tipo de cambio del tenge de fechas pasadas.</string>
     <string name="Zcash_MemoJournal_MonthReportHash">SHA-256 del informe de %1$s</string>
     <string name="Zcash_MemoJournal_MonthReportExport">Exportar el informe mensual</string>
     <string name="Zcash_MemoJournal_PreviousMonth">Mes anterior</string>

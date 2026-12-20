@@ -2042,7 +2042,7 @@
     </plurals>
     <string name="Zcash_MemoJournal_ExportHash">SHA-256 des letzten Exports</string>
     <string name="Zcash_MemoJournal_MonthReport">Monatsbericht</string>
-    <string name="Zcash_MemoJournal_MonthReportDescription">Eingänge, Ausgänge und Saldoänderung des Monats in ZEC, nur Transaktionen in Blöcken, als CSV mit SHA-256. Ohne Memos und ohne Tenge: Die App speichert keinen Tenge-Kurs für vergangene Tage.</string>
+    <string name="Zcash_MemoJournal_MonthReportDescription">Eingänge, Ausgänge und Saldoänderung des Monats in ZEC, nur Transaktionen in Blöcken, als CSV mit SHA-256. Ohne Memos. Tenge nur für eingehende Zahlungen von Kassenrechnungen dieser Wallet, zu ihrem Kurs bei Ausstellung; sonst kein Tenge: Die App speichert keinen Tenge-Kurs für vergangene Tage.</string>
     <string name="Zcash_MemoJournal_MonthReportHash">SHA-256 des Berichts für %1$s</string>
     <string name="Zcash_MemoJournal_MonthReportExport">Monatsbericht exportieren</string>
     <string name="Zcash_MemoJournal_PreviousMonth">Vorheriger Monat</string>

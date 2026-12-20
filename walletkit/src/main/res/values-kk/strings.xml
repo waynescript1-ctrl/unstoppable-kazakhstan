@@ -622,7 +622,7 @@
     <string name="Send_DialogMemoHint">Мемо</string>
     <string name="Zcash_MemoJournal_ExportHash">Соңғы экспорттың SHA-256 хэші</string>
     <string name="Zcash_MemoJournal_MonthReport">Айлық есеп</string>
-    <string name="Zcash_MemoJournal_MonthReportDescription">Айдың кірісі, шығысы және баланс өзгерісі ZEC-пен, тек блокқа енген транзакциялар, SHA-256 хэшімен бірге CSV ретінде. Мемо да, теңге де жоқ: қолданба өткен күндердің теңге бағамын сақтамайды.</string>
+    <string name="Zcash_MemoJournal_MonthReportDescription">Айдың кірісі, шығысы және баланс өзгерісі ZEC-пен, тек блокқа енген транзакциялар, SHA-256 хэшімен бірге CSV ретінде. Мемо жоқ. Теңге тек осы әмиянның касса шоттарына келген төлемдерге, шот шыққан кездегі бағаммен беріледі; басқасында теңге жоқ: қолданба өткен күндердің теңге бағамын сақтамайды.</string>
     <string name="Zcash_MemoJournal_MonthReportHash">%1$s есебінің SHA-256 хэші</string>
     <string name="Zcash_MemoJournal_MonthReportExport">Айлық есепті экспорттау</string>
     <string name="Zcash_MemoJournal_PreviousMonth">Алдыңғы ай</string>
