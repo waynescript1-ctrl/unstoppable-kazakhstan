@@ -1,0 +1,30 @@
+package io.horizontalsystems.walletkit.core.utils
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Rules of `Zip321Parser` that neither the zip321-kit vectors nor Zip321StrictTest reach. */
+class Zip321EdgeTest {
+    private val parser = AddressUriParser(null, null)
+    private val sapling = "zs1z7rejlpsa98s2rrrfkwmaxu53e4ue0ulcrw0h4x5g8jl04tak0d3mm47vdtahatqrlkngh9sly"
+    private val tex = "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte"
+    private val texTest = "textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53"
+
+    private fun memoOf(text: String): String? =
+        (parser.parse(text) as? AddressUriResult.Uri)?.addressUri?.memo
+
+    @Test
+    fun aMemoToATexAddressInCapitalsIsRefusedAsInLowerCase() {
+        // an alphanumeric QR code carries a bech32 address in capitals: it is the same TEX
+        // address, transparent, and a memo cannot be sent to it
+        for (address in listOf(tex, texTest)) {
+            val upper = address.uppercase()
+            assertEquals(address, AddressUriResult.WrongUri, parser.parse("zcash:$address?memo=SGk"))
+            assertEquals(upper, AddressUriResult.WrongUri, parser.parse("zcash:$upper?memo=SGk"))
+            assertEquals(upper, AddressUriResult.WrongUri, parser.parse("zcash:?address=$upper&memo=SGk"))
+            // without a memo the link pays as it does in lower case
+            assertEquals(upper, upper, (parser.parse("zcash:$upper?amount=1") as AddressUriResult.Uri).addressUri.address)
+        }
+        assertEquals("Hi", memoOf("zcash:${sapling.uppercase()}?memo=SGk"))
+    }
+}
