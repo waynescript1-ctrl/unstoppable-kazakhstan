@@ -36,3 +36,47 @@ export replaces the previous one, and the next app start deletes it):
 
 Expected: `OK` for the pulled file, `<file>: OK` from `shasum`, and `OK share text … matches` (or
 `OK the screen shows …`).
+
+## Gift links: create, fund, open, take
+
+**Status: prepared, not run yet on a device.** The APK builds (`./gradlew :app:assembleBaseDebug
+-PzcashTestnet=true`, 20 Dec 2026, JDK 21: `app/build/outputs/apk/base/debug/app-base-debug.apk`,
+SHA-256 `efbc0b3b74a9cfaada7b60e81528ad6c310a0ee39ce100fd6e805822b936d9ed` on the PC; a rebuild
+on the laptop gives its own hash); the screens' logic is covered by `GiftLinkTest`; nothing below has been
+seen on a screen. Design and limits: [../CLAIM_LINKS.md](../CLAIM_LINKS.md).
+
+Needs: the testnet debug APK on an ARM emulator or phone (Android 9+), two seed wallets with
+Zcash enabled: **A** (sender, at least 0.003 TAZ shielded) and **B** (recipient), on two devices
+or one device switching the active wallet in *Manage Wallets*; a chat app or `adb` to pass the link.
+
+1. Wallet A, Balance > ZEC: two new rows, *Gift link* and *Open a gift link* (in Kazakh *Сыйлық
+   сілтемесі*, *Сыйлық сілтемесін ашу*; in Russian *Подарочная ссылка*, *Открыть подарочную
+   ссылку*). A watch wallet (viewing key) must not show them.
+2. *Gift link*: amount `0.001`, message `test gift`. Expect: *Create link* enabled; after a tap, a
+   QR, the link starting `https://pay.testzcash.com:65536/v1#amount=0.001&desc=test%20gift&key=…`
+   (key cut), *The link will hold 0.0011 ZEC*, the red warning, *Fund the link* disabled.
+   Also try `0`, `1.2.3`, `0.000000001` and an amount above the balance: each shows an error under
+   the field and *Create link* stays disabled.
+3. *Share link*: the share sheet opens. Pick a chat or *Copy*; keep the text (it is the whole
+   link with the key). *Fund the link* becomes enabled.
+4. *Fund the link*: the Send flow opens with the gift address, 0.0011 and the memo `test gift`.
+   Confirm and send. Note the txid.
+5. Wallet B: either open the link from the chat (Android should offer this app), or
+   `adb shell am start -a android.intent.action.VIEW -d '<link>'`, or *Open a gift link* and paste.
+   Expect: the page *Open a gift link* with *Gift: 0.001 ZEC*, the message marked as not checked,
+   the field showing the link with `key=…`.
+6. Before the funding is mined: *Check the link* shows the progress, then *Nothing to take yet*.
+   After it is mined (1 to 3 minutes on testnet): *Check the link* again, expect *You will get
+   0.001 ZEC*.
+7. *Take it to my wallet*: expect *Moving it to your wallet*, then *Taken. Transaction <txid>*.
+   Wallet B's balance gets 0.001 TAZ once mined; check the txid on a testnet explorer.
+8. Open the same link again on B: expect *You already took this gift on this phone*. Open it on
+   A (*Open a gift link*, paste): *Check the link* gives *Nothing to take yet* (already spent).
+9. Paste a testnet link into a mainnet build if one is at hand: *This link is for another Zcash
+   network*. Paste `zcash:...`: *This is not a gift link*.
+10. Take-back: make a second link on A, fund it, then open it on A itself and take it: the money
+    returns to A less two fees.
+
+Record for each step: pass/fail, screenshot name, txids. If step 6 never finds the funding, note
+the funding block and the APK's newest checkpoint height: the scan starts at that checkpoint.
+

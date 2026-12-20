@@ -69,7 +69,7 @@ enum class ClaimNetwork(val host: String, val keyHrp: String) {
  *
  * Port 65536 is not a valid TCP port on purpose: a browser cannot send the link anywhere, and the
  * key is in the fragment, which browsers never send to a server either. [amount] is what the
- * recipient gets after paying the 0.00001 ZEC fee of the claim; the sender funds [fundedAmount].
+ * recipient gets after paying the claim's fee ([FEE]); the sender funds [fundedAmount].
  *
  * [toString] hides the key; [uri] is the only way to get the full link, for the share sheet.
  */
@@ -105,8 +105,13 @@ class ClaimLink(
         /** The draft writes both `/v1` (examples) and `/payment/v1` (syntax); both are read. */
         private val PATHS = setOf("/v1", "/payment/v1")
 
-        /** ZIP 317 fee of a one-note fully shielded claim, as ZIP 324 assumes. */
-        val FEE = BigDecimal("0.00001")
+        /**
+         * Fee of the claim transaction: one note of the link into the recipient's address. ZIP 324
+         * writes 0.00001 ZEC, the fee before ZIP 317; under ZIP 317 such a transaction has 2
+         * logical actions at 5 000 zatoshi each, 0.0001 ZEC, and a claim funded with less would
+         * leave the recipient short of [amount].
+         */
+        val FEE = BigDecimal("0.0001")
         private val MAX = BigDecimal("21000000")
         private const val DESC_MAX_BYTES = 512
         private val amountRegex = Regex("^[0-9]+(\\.[0-9]{1,8})?$")

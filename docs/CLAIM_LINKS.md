@@ -4,9 +4,10 @@ A claim link sends ZEC to someone who may not have a wallet yet: the sender fund
 shielded note whose spending key travels inside the link; whoever opens the link first can move
 the note into their own wallet. Until then the sender can take it back.
 
-Status: **the link format, the key handling and the state machine are written and unit-tested
-(JVM). Funding and claiming on chain are not wired to the Zcash SDK and have not been run on the
-emulator or testnet.**
+Status: **the link format, the key handling, the state machine and the logic of the two gift
+screens are unit-tested (JVM). The screens, the funding through Send and the claim through the
+Zcash SDK compile into the testnet debug APK but have not been run on an emulator, a phone or
+testnet yet** (steps: [runs/README.md](runs/README.md#gift-links-create-fund-open-take)).
 
 ## The link
 
@@ -16,7 +17,7 @@ https://pay.withzcash.com:65536/v1#amount=1.23&desc=Lunch&key=zkey1…
 
 - As in the [ZIP 324 draft](https://zips.z.cash/zip-0324): port 65536 is not a valid TCP port,
   so a browser cannot open the link, and everything is in the fragment, which browsers never send.
-- `amount` is what the recipient gets; the sender funds `amount + 0.00001` ZEC, the fee of the
+- `amount` is what the recipient gets; the sender funds `amount + 0.0001` ZEC, the fee of the
   claim transaction (`ClaimLink.fundedAmount`).
 - `desc` is optional text, percent-encoded; shown as the sender's unverified claim.
 - `key` is 32 bytes in Bech32 (upper or lower case, never mixed). The draft does not fix its
@@ -68,11 +69,51 @@ https://pay.withzcash.com:65536/v1#amount=1.23&desc=Lunch&key=zkey1…
   seen holds, and only if it is dropped can the other one take over.
 - The key may be forgotten only after Claimed, Reclaimed or Cancelled (`keyCanBeForgotten`).
 
+## In the wallet
+
+On a Zcash wallet that can spend, the balance page has two rows under the cashier's place:
+
+- **Gift link** (`ZcashGiftCreatePage`): amount in ZEC (point or comma, up to 8 decimals, the
+  amount plus both fees must fit the balance) and an optional message (up to 512 bytes, one line).
+  *Create link* makes a link with a fresh random key and shows its QR, the link with the key cut
+  out, what the link will hold (amount + 0.0001 ZEC) and a warning that whoever has the link can
+  take the money. *Share link* opens Android's share sheet. *Fund the link* is enabled only after
+  sharing, because the link is not saved on the phone; it opens the ordinary Send flow with the
+  link's address, `amount + 0.0001` and the message as memo, so the sender confirms it as any send.
+- **Open a gift link** (`ZcashGiftClaimPage`): paste a link, or open one from a messenger: the
+  app registers `https://pay.withzcash.com:65536` and `https://pay.testzcash.com:65536` and a QR
+  scanned on the balance screen goes the same way. The screen shows the amount and the message
+  (*not checked*), *Check the link* scans the link's wallet and shows what can be taken (what it
+  holds less the 0.0001 ZEC claim fee), *Take it to my wallet* moves it to this wallet's own
+  shielded address. A link of the other network, a text that is not a link, an empty or
+  already-taken link and one this phone already took each get their own line.
+- Strings in English, Russian and Kazakh.
+
+How the key becomes a wallet: the 32 bytes of the link's key are the ZIP 32 seed of a one-account
+wallet (`ZcashGiftWallet`, account 0). Its unified address is where the funding goes; the claim
+opens that wallet in a temporary SDK synchronizer (named by the key's fingerprint, never the key),
+scans from the newest checkpoint the build carries, spends everything to the recipient and
+deletes the temporary database. ZIP 324 instead derives one Sapling note from the key with
+`DerivePaymentNote`, which the draft leaves unfinished; links made here therefore open only in this
+fork until the draft settles. The fee is 0.0001 ZEC, not the draft's 0.00001: under ZIP 317 a
+one-note claim has 2 logical actions at 5 000 zatoshi.
+
+Not kept: the link, the key, the gift address. The claim page's saved navigation state holds only
+the wallet; a deep link waits in memory (`GiftLinkInbox`) until the page takes it. What the phone
+keeps is the fingerprints of links it took (`ClaimedLinksStore`), so the same link is not taken
+twice.
+
+To take a gift back, the sender opens their own link on *Open a gift link* and takes it to their
+own wallet; whichever spend is mined first wins.
+
 ## Not done
 
-- No screen: no *Send as link*, no *Open link*, no sweep. The funding transaction, the Sapling note
-  derivation from the key (the draft's `DerivePaymentNote` is unfinished, `0xFIXME`) and the claim
-  transaction all need the Zcash SDK and have not been run, on the emulator or on testnet.
+- Nothing of the screens has run on a device yet: funding, scanning and claiming are compiled
+  against the SDK, not tried. The scan starts at the newest checkpoint of the build, so a link
+  funded before that height would not be found.
+- No list of the links a sender made, no reminder after a week, no recovery from the seed:
+  the random key exists only in the shared link. `ClaimLinkMachine` and `ClaimIndexBook` are
+  ready for that and not wired.
 - Interoperability with Zillions, Vizor or Zodl links is not checked: their formats were not read
   from their code for this work, and the draft is not final.
 - Whoever sees the link before the recipient can take the money. The link must go through a
@@ -80,4 +121,4 @@ https://pay.withzcash.com:65536/v1#amount=1.23&desc=Lunch&key=zkey1…
 
 Code: `walletkit-chain-zcash/src/main/java/io/horizontalsystems/walletkit/modules/zcashclaim/`.
 Tests: `./gradlew :walletkit-chain-zcash:testDebugUnitTest --tests 'io.horizontalsystems.walletkit.modules.zcashclaim.*'`
-(23 tests, JDK 21).
+(33 tests with `GiftLinkTest`, JDK 21).

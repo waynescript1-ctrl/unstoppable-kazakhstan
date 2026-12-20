@@ -85,6 +85,19 @@
 
                 <data android:scheme="wc" />
             </intent-filter>
+            <!-- Zcash gift links (ZIP 324 draft, docs/CLAIM_LINKS.md): port 65536 so no browser can
+                 send one anywhere; the app opens them from a messenger -->
+            <intent-filter android:label="@string/App_Name">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="pay.withzcash.com" />
+                <data android:host="pay.testzcash.com" />
+                <data android:port="65536" />
+            </intent-filter>
             <intent-filter android:label="@string/App_Name">
                 <action android:name="android.intent.action.VIEW" />
 
