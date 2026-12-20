@@ -76,6 +76,15 @@ class CashierAnnounceQueueTest {
     }
 
     @Test
+    fun aClockSetBackWhileQueuedDropsTheAnnouncement() {
+        // its age can no longer be told: better silent than a "payment received" of unknown age
+        val queue = CashierAnnounceQueue()
+        queue.add(listOf(paid(a)), NOW)
+        assertTrue(queue.pending(listOf(paid(a)), NOW - 10).isEmpty())
+        assertTrue(queue.pending(listOf(paid(a)), NOW).isEmpty())
+    }
+
+    @Test
     fun turningTheVoiceOffForgetsWhatWasQueued() {
         val queue = CashierAnnounceQueue()
         queue.add(listOf(paid(a)), NOW)
