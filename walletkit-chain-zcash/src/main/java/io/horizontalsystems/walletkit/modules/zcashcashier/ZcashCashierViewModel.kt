@@ -392,6 +392,21 @@ class ZcashCashierViewModel(
         }
     }
 
+    /** The draft of form 910.00 for the half-year of today, with its short text and file name, built off the main thread. */
+    suspend fun taxDraft(words: CashierTaxDraft.Words): Pair<ZReportExport, String> {
+        // read here, built off the main thread
+        val kept = ledger
+        val refunds = refundBook
+        val seen = entries
+        val at = now()
+        return withContext(Dispatchers.Default) {
+            val period = TaxHalfYear.of(CashierDay.of(at, zone))
+            val draft = CashierTaxDraft.build(kept, refunds, seen, period, at, zone)
+            ZReportExport(CashierTaxDraftCsv.build(draft), CashierTaxDraft.summary(draft, words)) to
+                CashierTaxDraft.fileName(kept.shop.ifEmpty { "shop" }, period)
+        }
+    }
+
     fun onExported(sha256: String) {
         exportSha256 = sha256
         emitState()

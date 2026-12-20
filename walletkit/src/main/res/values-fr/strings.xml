@@ -2149,6 +2149,8 @@
     <string name="Zcash_Cashier_MixTogether">Payées avec d’autres commandes : %1$d. Vérifiez la répartition à la main.</string>
     <string name="Zcash_Cashier_ZReport">Rapport Z (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 du dernier rapport Z</string>
+    <string name="Zcash_Cashier_TaxDraft">Brouillon semestriel du formulaire 910.00</string>
+    <string name="Zcash_Cashier_TaxDraftSummary">BROUILLON pour le comptable, pas une déclaration. Formulaire 910.00, %1$s : revenu %2$s ₸ (ventes %3$s ₸ moins remboursements %4$s ₸). Impôt %5$s%% = %6$s ₸ : impôt sur le revenu %7$s ₸, taxe sociale %8$s ₸ avant cotisations sociales. Jours comptés : %9$s–%10$s ; vérifiez le taux en vigueur avec votre comptable.</string>
     <string name="Zcash_Cashier_ShiftHours">Première commande %1$s, dernière %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Aucune commande aujourd\'hui</string>
     <string name="Zcash_Cashier_Unmatched">Paiements sans commande</string>

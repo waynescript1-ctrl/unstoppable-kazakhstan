@@ -2198,6 +2198,8 @@
     <string name="Zcash_Cashier_MixTogether">Оплачено вместе с другими заказами: %1$d. Проверьте разбивку вручную.</string>
     <string name="Zcash_Cashier_ZReport">Z-отчёт (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 последнего Z-отчёта</string>
+    <string name="Zcash_Cashier_TaxDraft">Черновик формы 910.00 за полугодие</string>
+    <string name="Zcash_Cashier_TaxDraftSummary">ЧЕРНОВИК для бухгалтера, не декларация. Форма 910.00, %1$s: доход %2$s ₸ (продажи %3$s ₸ минус возвраты %4$s ₸). Налог %5$s%% = %6$s ₸: ИПН %7$s ₸, социальный налог %8$s ₸ до вычета социальных отчислений. Дни в расчёте: %9$s–%10$s; действующую ставку уточните у бухгалтера.</string>
     <string name="Zcash_Cashier_ShiftHours">Первый заказ в %1$s, последний в %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Сегодня заказов нет</string>
     <string name="Zcash_Cashier_Unmatched">Платежи без заказа</string>

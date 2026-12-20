@@ -127,10 +127,10 @@ internal fun ZcashCashierScreen(navigation: HSNavigation, viewModel: ZcashCashie
                     onRefresh = viewModel::onRefreshRates,
                 )
             },
-            onExport = { exportTitle ->
+            onExport = { exportTitle, words ->
                 scope.launch {
-                    exportZReport(context, view, viewModel.zReport(), uiState.zReportFileName, exportTitle)
-                        ?.let(viewModel::onExported)
+                    val (report, name) = if (words == null) viewModel.zReport() to uiState.zReportFileName else viewModel.taxDraft(words)
+                    exportZReport(context, view, report, name, exportTitle)?.takeIf { words == null }?.let(viewModel::onExported)
                 }
             },
             onOrderTap = viewModel::onOrderTap,
@@ -191,7 +191,8 @@ private fun CashierList(
     uiState: ZcashCashierUiState,
     listState: LazyListState,
     form: @Composable () -> Unit,
-    onExport: (title: String) -> Unit,
+    // the Z-report without words; with them, the half-year draft of form 910.00 and its text
+    onExport: (title: String, words: CashierTaxDraft.Words?) -> Unit,
     onOrderTap: (Int) -> Unit,
     onLinkCheckChange: (String) -> Unit,
     onCustomerView: (() -> Unit)?,
@@ -216,8 +217,10 @@ private fun CashierList(
         item { HsDivider() }
         item {
             val exportTitle = stringResource(R.string.Zcash_Cashier_ZReport)
-            DaySummary(uiState, exportTitle, onTotalsHiddenChange) { onExport(exportTitle) }
+            DaySummary(uiState, exportTitle, onTotalsHiddenChange) { onExport(exportTitle, null) }
         }
+        // the half-year draft is all totals: not offered while they are hidden
+        if (!uiState.totalsHidden) item { TaxDraftButton(onExport) }
         // the shift QR carries the day's totals: not offered while they are hidden
         if (!uiState.totalsHidden) item { ShiftQrCard(uiState.summary, onShiftQr) }
         item { HsDivider() }

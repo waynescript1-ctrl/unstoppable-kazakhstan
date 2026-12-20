@@ -2152,6 +2152,8 @@
     <string name="Zcash_Cashier_MixTogether">Zusammen mit anderen Bestellungen bezahlt: %1$d. Aufteilung von Hand prüfen.</string>
     <string name="Zcash_Cashier_ZReport">Z-Bericht (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 des letzten Z-Berichts</string>
+    <string name="Zcash_Cashier_TaxDraft">Halbjahresentwurf des Formulars 910.00</string>
+    <string name="Zcash_Cashier_TaxDraftSummary">ENTWURF für die Buchhaltung, keine Steuererklärung. Formular 910.00, %1$s: Einkommen %2$s ₸ (Verkäufe %3$s ₸ abzüglich Erstattungen %4$s ₸). Steuer %5$s%% = %6$s ₸: Einkommensteuer %7$s ₸, Sozialsteuer %8$s ₸ vor Sozialbeiträgen. Gezählte Tage: %9$s–%10$s; den geltenden Satz mit der Buchhaltung prüfen.</string>
     <string name="Zcash_Cashier_ShiftHours">Erste Bestellung %1$s, letzte %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Heute keine Bestellungen</string>
     <string name="Zcash_Cashier_Unmatched">Zahlungen ohne Bestellung</string>

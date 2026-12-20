@@ -1974,6 +1974,8 @@
     <string name="Zcash_Cashier_MixTogether">Басқа тапсырыстармен бірге төленді: %1$d. Бөлінуін қолмен тексеріңіз.</string>
     <string name="Zcash_Cashier_ZReport">Z-есеп (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">Соңғы Z-есептің SHA-256 хэші</string>
+    <string name="Zcash_Cashier_TaxDraft">910.00 нысанының жартыжылдық жобасы</string>
+    <string name="Zcash_Cashier_TaxDraftSummary">Бухгалтерге арналған ЖОБА, декларация емес. 910.00 нысаны, %1$s: табыс %2$s ₸ (сатылым %3$s ₸ минус қайтарым %4$s ₸). Салық %5$s%% = %6$s ₸: ЖТС %7$s ₸, әлеуметтік салық %8$s ₸ әлеуметтік аударымдарды шегергенге дейін. Есептелген күндер: %9$s–%10$s; қолданыстағы мөлшерлемені бухгалтерден нақтылаңыз.</string>
     <string name="Zcash_Cashier_ShiftHours">Алғашқы тапсырыс %1$s, соңғысы %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Бүгін тапсырыс жоқ</string>
     <string name="Zcash_Cashier_Unmatched">Тапсырыссыз төлемдер</string>

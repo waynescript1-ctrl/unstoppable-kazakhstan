@@ -179,7 +179,7 @@ object CashierMonthCsv {
         return plain.replace('.', ',')
     }
 
-    private fun field(value: String): String =
+    internal fun field(value: String): String =
         if (value.any { it in quoteTriggers }) "\"" + value.replace("\"", "\"\"") + "\"" else value
 
     private fun StringBuilder.record(fields: List<String>) {

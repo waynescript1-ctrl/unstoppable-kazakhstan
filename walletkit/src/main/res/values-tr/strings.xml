@@ -2148,6 +2148,8 @@
     <string name="Zcash_Cashier_MixTogether">Başka siparişlerle birlikte ödenen: %1$d. Bölüşümü elle kontrol edin.</string>
     <string name="Zcash_Cashier_ZReport">Z raporu (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">Son Z raporunun SHA-256 değeri</string>
+    <string name="Zcash_Cashier_TaxDraft">910.00 formunun altı aylık taslağı</string>
+    <string name="Zcash_Cashier_TaxDraftSummary">Muhasebeci için TASLAK, beyanname değildir. Form 910.00, %1$s: gelir %2$s ₸ (satışlar %3$s ₸ eksi iadeler %4$s ₸). Vergi %5$s%% = %6$s ₸: gelir vergisi %7$s ₸, sosyal vergi %8$s ₸ sosyal katkılardan önce. Sayılan günler: %9$s–%10$s; geçerli oranı muhasebecinizle doğrulayın.</string>
     <string name="Zcash_Cashier_ShiftHours">İlk sipariş %1$s, son sipariş %2$s</string>
     <string name="Zcash_Cashier_NoOrders">Bugün sipariş yok</string>
     <string name="Zcash_Cashier_Unmatched">Siparişsiz ödemeler</string>

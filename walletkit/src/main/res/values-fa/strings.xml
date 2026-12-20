@@ -2135,6 +2135,8 @@
     <string name="Zcash_Cashier_MixTogether">پرداخت‌شده همراه با سفارش‌های دیگر: %1$d. تقسیم را دستی بررسی کنید.</string>
     <string name="Zcash_Cashier_ZReport">گزارش Z (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 آخرین گزارش Z</string>
+    <string name="Zcash_Cashier_TaxDraft">پیش‌نویس شش‌ماهه فرم 910.00</string>
+    <string name="Zcash_Cashier_TaxDraftSummary">پیش‌نویس برای حسابدار، نه اظهارنامه. فرم 910.00، %1$s: درآمد %2$s ₸ (فروش %3$s ₸ منهای بازپرداخت %4$s ₸). مالیات %5$s%% = %6$s ₸: مالیات بر درآمد %7$s ₸، مالیات اجتماعی %8$s ₸ پیش از کسر سهم اجتماعی. روزهای شمرده‌شده: %9$s–%10$s؛ نرخ جاری را با حسابدار بررسی کنید.</string>
     <string name="Zcash_Cashier_ShiftHours">نخستین سفارش %1$s، آخرین %2$s</string>
     <string name="Zcash_Cashier_NoOrders">امروز سفارشی نیست</string>
     <string name="Zcash_Cashier_Unmatched">پرداخت‌های بدون سفارش</string>

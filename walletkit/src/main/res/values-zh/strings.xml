@@ -2144,6 +2144,8 @@
     <string name="Zcash_Cashier_MixTogether">与其他订单一起支付：%1$d。请手动核对分配。</string>
     <string name="Zcash_Cashier_ZReport">Z 报表 (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">上一份 Z 报表的 SHA-256</string>
+    <string name="Zcash_Cashier_TaxDraft">910.00 表半年度草稿</string>
+    <string name="Zcash_Cashier_TaxDraftSummary">供会计使用的草稿，不是申报表。910.00 表，%1$s：收入 %2$s ₸（销售 %3$s ₸ 减退款 %4$s ₸）。税款 %5$s%% = %6$s ₸：个人所得税 %7$s ₸，社会税 %8$s ₸（扣除社会缴款前）。计入天数：%9$s–%10$s；现行税率请与会计核实。</string>
     <string name="Zcash_Cashier_ShiftHours">首单 %1$s，末单 %2$s</string>
     <string name="Zcash_Cashier_NoOrders">今天没有订单</string>
     <string name="Zcash_Cashier_Unmatched">无订单的付款</string>

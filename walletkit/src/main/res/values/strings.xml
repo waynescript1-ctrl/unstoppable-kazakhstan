@@ -2537,6 +2537,8 @@
     <string name="Zcash_Cashier_MixTogether">Paid together with other orders: %1$d. Check the split by hand.</string>
     <string name="Zcash_Cashier_ZReport">Z-report (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">SHA-256 of the last Z-report</string>
+    <string name="Zcash_Cashier_TaxDraft">Half-year draft of form 910.00</string>
+    <string name="Zcash_Cashier_TaxDraftSummary">DRAFT for the accountant, not a filing. Form 910.00, %1$s: income %2$s ₸ (sales %3$s ₸ less refunds %4$s ₸). Tax %5$s%% = %6$s ₸: individual income tax %7$s ₸, social tax %8$s ₸ before social contributions. Days counted: %9$s–%10$s; check the rate in force with your accountant.</string>
     <string name="Zcash_Cashier_ShiftHours">First order %1$s, last order %2$s</string>
     <string name="Zcash_Cashier_NoOrders">No orders today</string>
     <string name="Zcash_Cashier_Unmatched">Payments without an order</string>

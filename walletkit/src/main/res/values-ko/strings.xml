@@ -2140,6 +2140,8 @@
     <string name="Zcash_Cashier_MixTogether">다른 주문과 함께 결제됨: %1$d. 분배를 직접 확인하세요.</string>
     <string name="Zcash_Cashier_ZReport">Z 리포트 (CSV)</string>
     <string name="Zcash_Cashier_ZReportHash">마지막 Z 리포트의 SHA-256</string>
+    <string name="Zcash_Cashier_TaxDraft">910.00 양식 반기 초안</string>
+    <string name="Zcash_Cashier_TaxDraftSummary">회계사용 초안이며 신고서가 아닙니다. 910.00 양식, %1$s: 소득 %2$s ₸ (매출 %3$s ₸ - 환불 %4$s ₸). 세금 %5$s%% = %6$s ₸: 개인소득세 %7$s ₸, 사회세 %8$s ₸ (사회 기여금 공제 전). 계산된 날짜: %9$s–%10$s; 현행 세율은 회계사와 확인하세요.</string>
     <string name="Zcash_Cashier_ShiftHours">첫 주문 %1$s, 마지막 주문 %2$s</string>
     <string name="Zcash_Cashier_NoOrders">오늘 주문 없음</string>
     <string name="Zcash_Cashier_Unmatched">주문 없는 결제</string>
