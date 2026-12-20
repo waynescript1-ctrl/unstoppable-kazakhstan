@@ -74,7 +74,8 @@ data class ZcashCashierUiState(
     /** The shop's minimum invoice as typed, the minimum kept (null: none), and whether the typed one is no valid amount. */
     val minimumText: String,
     val minKzt: BigDecimal?,
-    val minimumInvalid: Boolean,
+    /** The new ZEC price is over twice or under half the last order's rate of the hour ([CashierRateJump]): not used. */
+    val rateJumped: Boolean = false,
     /** The shop's own link (address and name, no amount, no memo), only once it read back as exactly that. */
     val shopLink: String?,
     /** The shop's product list; a tap on one issues its order. */
@@ -97,6 +98,9 @@ data class ZcashCashierUiState(
 
     /** The wallet knows the chain tip: an invoice counts its time in blocks from it. */
     val heightKnown: Boolean get() = tipHeight != null
+
+    /** The typed minimum is no valid amount. */
+    val minimumInvalid: Boolean get() = minimumText.isNotBlank() && CashierAmount.parseKzt(minimumText) == null
 
     /** [previewZec] was rounded up to the next zatoshi: worth a little more than the tenge typed. */
     val previewRoundedUp: Boolean get() = typed.roundedUp
@@ -266,7 +270,7 @@ class ZcashCashierViewModel(
         // the invoice is for the price and the tip together; the memo names that total
         val amount = CashierTip.total(base, tipPercent) ?: return false
         val tip = CashierTip.of(base, tipPercent)
-        val currentRate = usableRate(price, now()) ?: return false
+        val currentRate = usableRate(price, now(), ledger.orders) ?: return false
         // the invoice's time is counted in blocks from the tip known now; without one, no invoice
         val height = adapter.memoJournal.tipHeight ?: return false
         var issued: Pair<CashierLedger, ShopOrder>? = null
@@ -381,7 +385,7 @@ class ZcashCashierViewModel(
 
     override fun createState(): ZcashCashierUiState {
         val now = now()
-        val currentRate = usableRate(price, now)
+        val currentRate = usableRate(price, now, ledger.orders)
         val typed = CashierAmount.preview(amountText, tipPercent, currentRate, ledger.minKzt)
         val shopValid = Aq1DonationMemo.isCampaign(ledger.shop) && Aq1DonationMemo.normalizeCampaign(shopInput) == ledger.shop
         val date = CashierDay.of(now, zone)
@@ -412,7 +416,7 @@ class ZcashCashierViewModel(
             canIssue = issuable && shopValid && typed.zec != null && typed.check == CashierAmount.Check.Ok,
             minimumText = minimumText,
             minKzt = ledger.minKzt,
-            minimumInvalid = minimumText.isNotBlank() && CashierAmount.parseKzt(minimumText) == null,
+            rateJumped = usableRate(price, now)?.let { CashierRateJump.jumped(it, ledger.orders, now) } == true,
             shopLink = if (addressShielded == true && shopValid) CashierShopLink.uri(address, ledger.shop) else null,
             products = ledger.products,
             canIssueProduct = issuable && shopValid && currentRate != null,
@@ -484,7 +488,9 @@ class ZcashCashierViewModel(
 
 private fun now(): Long = System.currentTimeMillis() / 1000
 
-// an expired price, or one converted with a tenge rate older than 3 days, is not good enough
-// to fix the amount of an invoice; checked at every use
-private fun usableRate(price: CoinPrice?, now: Long): BigDecimal? =
+// an expired price, one converted with a tenge rate older than 3 days, or (given [orders]) one
+// over twice or under half the last order's rate of the hour is not good enough to fix the
+// amount of an invoice; checked at every use
+private fun usableRate(price: CoinPrice?, now: Long, orders: List<ShopOrder> = emptyList()): BigDecimal? =
     price?.let { CashierRate.usable(it.value, it.timestamp, now, App.marketKit.fiatRateUsable("KZT")) }
+        ?.takeUnless { CashierRateJump.jumped(it, orders, now) }

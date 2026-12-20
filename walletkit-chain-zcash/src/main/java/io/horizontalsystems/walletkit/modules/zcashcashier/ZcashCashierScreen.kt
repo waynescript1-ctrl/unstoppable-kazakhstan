@@ -331,6 +331,8 @@ private fun amountDescription(uiState: ZcashCashierUiState): String {
         uiState.amountCheck == CashierAmount.Check.TooSmall -> stringResource(R.string.Zcash_Cashier_AmountTooSmall)
         uiState.amountCheck == CashierAmount.Check.BelowMinimum ->
             stringResource(R.string.Zcash_Cashier_BelowMinimum, formatKzt(uiState.minKzt ?: BigDecimal.ZERO))
+        // a price far from the last order's rate of the hour is not used: no invoice
+        uiState.rateJumped -> stringResource(R.string.Zcash_Cashier_RateJump)
         rate == null -> stringResource(R.string.Zcash_Cashier_RateUnavailable)
         // an invoice counts its time in blocks: without the chain height none is issued
         !uiState.heightKnown -> stringResource(R.string.Zcash_Cashier_NoHeight)
