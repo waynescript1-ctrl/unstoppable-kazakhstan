@@ -120,6 +120,17 @@ object GiftClaimFlow {
         val receivable = spendable - CLAIM_FEE
         return if (receivable.signum() > 0) GiftClaimStep.Ready(link, receivable.stripTrailingZeros()) else GiftClaimStep.Empty(link)
     }
+
+    /**
+     * The step a finished scan of [link] leaves: [result] while the screen still checks that link,
+     * else [current] unchanged, so a scan that ends after another link was pasted never shows the
+     * old link as Ready (and a tap on "Take" never sweeps a link no longer on screen).
+     */
+    fun afterScan(current: GiftClaimStep, link: ClaimLink, result: GiftClaimStep): GiftClaimStep =
+        if (current is GiftClaimStep.Checking && current.link.key == link.key) result else current
+
+    fun afterProgress(current: GiftClaimStep, link: ClaimLink, percent: Int): GiftClaimStep =
+        afterScan(current, link, GiftClaimStep.Checking(link, percent))
 }
 
 /**
