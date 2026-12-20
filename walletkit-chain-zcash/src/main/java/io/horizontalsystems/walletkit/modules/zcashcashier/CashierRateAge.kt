@@ -16,11 +16,9 @@ object CashierRateAge {
      * The Almaty day ("dd.MM") the rate was loaded ([loadedAtMs], epoch milliseconds) when that was
      * more than [STALE_AFTER_MS] before [nowMs]; null for a fresher, unknown or future-dated rate.
      */
-    fun of(loadedAtMs: Long?, nowMs: Long): String? {
-        val at = loadedAtMs?.takeIf { it in 1..nowMs } ?: return null
-        if (nowMs - at <= STALE_AFTER_MS) return null
-        return DAY.format(Instant.ofEpochMilli(at).atZone(CashierRateSource.RATE_ZONE))
-    }
+    fun of(loadedAtMs: Long?, nowMs: Long): String? =
+        loadedAtMs?.takeIf { it in 1..nowMs && nowMs - it > STALE_AFTER_MS }
+            ?.let { DAY.format(Instant.ofEpochMilli(it).atZone(CashierRateSource.RATE_ZONE)) }
 
     private val DAY = DateTimeFormatter.ofPattern("dd.MM")
 }
