@@ -114,6 +114,16 @@ class CashierReceiptTest {
     }
 
     @Test
+    fun anOrderPaidInPartsListsBothPartsAndTheirSum() {
+        val second = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100"
+        val state = CashierMatch.state(order, listOf(payment(amount = "0.004"), payment(id = second, amount = "0.002")), 0, tipHeight = 105)
+        assertTrue(state.paidInParts)
+        val lines = text(state)!!.lines()
+        assertTrue("Paid: 0.006 ZEC" in lines)
+        assertEquals(listOf("Transaction: a1b2c3d4…6d7e8f90", "Transaction: ffeeddcc…33221100"), lines.filter { it.startsWith("Transaction: ") })
+    }
+
+    @Test
     fun theTimeIsTheNewestPaymentsBlockTimeInTheGivenZone() {
         val second = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100"
         // 08:05 UTC, then a payment mined two hours later
