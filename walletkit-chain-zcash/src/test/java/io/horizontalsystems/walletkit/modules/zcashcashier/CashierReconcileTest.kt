@@ -110,6 +110,17 @@ class CashierReconcileTest {
         assertEquals(0, result.otherZec.signum())
     }
 
+    @Test
+    fun aPaymentMinedAtLocalMidnightIsTheNewDaysAndOneSecondBeforeIsNot() {
+        val midnight = CashierDay.start(DAY, ALMATY)
+        val result = reconcile(listOf(note("at", "0.5", time = midnight), note("before", "0.7", time = midnight - 1)))
+        assertEquals(1, result.other)
+        assertEquals(0, result.otherZec.compareTo(BigDecimal("0.5")))
+        // and the next midnight already belongs to the next day
+        val next = reconcile(listOf(note("next", "0.3", time = CashierDay.end(DAY, ALMATY))))
+        assertEquals(0, next.other)
+    }
+
     private companion object {
         const val SHOP = "dukeni-almaty"
         // 00:33 on 18 Dec 2025 in Almaty (UTC+5)
