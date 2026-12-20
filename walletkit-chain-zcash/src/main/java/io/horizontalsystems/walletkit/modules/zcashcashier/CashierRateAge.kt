@@ -24,8 +24,8 @@ object CashierRateAge {
      * [text] (the shift QR, or the Z-report's records line in its share text) with a last line
      * `rate_from: dd.MM` when [of] names the rate's day, and unchanged otherwise.
      */
-    // stub: the line comes with the next commit
-    fun withLine(text: String, loadedAtMs: Long?, nowMs: Long): String = if (loadedAtMs == nowMs) "" else text
+    fun withLine(text: String, loadedAtMs: Long?, nowMs: Long): String =
+        listOfNotNull(text, of(loadedAtMs, nowMs)?.let { "rate_from: $it" }).joinToString("\n")
 
     private val DAY = DateTimeFormatter.ofPattern("dd.MM")
 }
