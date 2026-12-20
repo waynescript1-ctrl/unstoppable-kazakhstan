@@ -9,7 +9,8 @@ import java.time.ZoneId
  * The shift reconciliation of one day: counts and ZEC amounts only, never an address, a memo or
  * a txid. [orders] paid orders of the day's book whose every payment the wallet sees, with
  * [ordersZec] received for them that day (each order's own share of a transaction that paid
- * several); [other] payments received that day that pay no order,
+ * several); [other] payments received that day that pay no order (or the part of one that its
+ * order memos leave unnamed),
  * with [otherZec]; [missing] paid orders with a payment the wallet no longer sees (none expected).
  */
 data class CashierReconciliation(
@@ -40,9 +41,13 @@ object CashierReconcile {
         // each paid order's own share of the day's transactions: a transaction that also pays an
         // order still short counts only with what it brought the paid ones
         val forOrders = complete.flatMap { state -> state.payments.filter { it.confirmed && it.txId in todayTx } }
-        val other = today.filter { it.txId !in orderTx }
+        // a transaction that pays no order of the book counts whole; one that does, only with what
+        // its order memos left unnamed ([CashierMatch.unnamed])
+        val unnamed = CashierMatch.unnamed(entries)
+        val other = today.mapNotNull { if (it.txId !in orderTx) it.amount else unnamed[it.txId] }
         val ordersZec = forOrders.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount }
-        return CashierReconciliation(complete.size, ordersZec, other.size, sum(other), missing.size)
+        val otherZec = other.fold(BigDecimal.ZERO) { acc, zec -> acc + zec }
+        return CashierReconciliation(complete.size, ordersZec, other.size, otherZec, missing.size)
     }
 
     // each incoming transaction once, by txid, only once mined: one listed unmined in any copy is
@@ -53,5 +58,4 @@ object CashierReconcile {
             .filterValues { copies -> copies.all { it.minedHeight != null } }
             .mapValues { (_, copies) -> copies.maxBy { it.minedHeight ?: 0L } }
 
-    private fun sum(entries: List<MemoJournalEntry>): BigDecimal = entries.fold(BigDecimal.ZERO) { acc, e -> acc + e.amount }
 }

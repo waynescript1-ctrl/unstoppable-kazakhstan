@@ -150,7 +150,8 @@ object CashierMatch {
      * [orders] matched with the payments of [entries] at time [now], with [tipHeight] the chain
      * tip the wallet knows (null when it knows none). A payment pays the order
      * with its shop and code. Incoming transactions from [since] on (unmined ones always) that pay
-     * no order are listed as unmatched, with the reason. A payment for one of [known], the
+     * no order are listed as unmatched, with the reason, and so is what a transaction split by its
+     * outputs brought beyond its order memos ([unnamed]). A payment for one of [known], the
      * ledger's orders that are not in [orders], belongs to another day and is not listed.
      */
     fun book(
@@ -185,8 +186,27 @@ object CashierMatch {
         val noMemo = distinctIncoming(entries)
             .filter { it.txId !in withOrderMemo }
             .map { UnmatchedPayment(it.txId, it.amount, UnmatchedReason.NoOrderMemo, null, null, it.minedHeight != null, blockTime(it)) }
-        val unmatched = (unmatchedOrders + noMemo).filter { !it.confirmed || it.timestamp >= since }
+        // what a transaction split by its outputs brought beyond its order memos is listed too
+        val rest = unnamed(entries)
+        val beyond = distinctIncoming(entries).filter { it.txId in rest }
+            .map { UnmatchedPayment(it.txId, rest.getValue(it.txId), UnmatchedReason.NoOrderMemo, null, null, it.minedHeight != null, blockTime(it)) }
+        val unmatched = (unmatchedOrders + noMemo + beyond).filter { !it.confirmed || it.timestamp >= since }
         return CashierBook(states, unmatched)
+    }
+
+    /**
+     * What each incoming transaction with an invoice memo brought beyond what [payments] gave its
+     * invoices, by txid, where it is above 0. Only a transaction split by the values of its
+     * outputs leaves any: an output no invoice memo names (a plain memo, or none) is in no order.
+     * Every other transaction gives its whole amount to the first invoice it names.
+     */
+    fun unnamed(entries: List<MemoJournalEntry>): Map<String, BigDecimal> {
+        val named = payments(entries).groupBy { it.txId }
+            .mapValues { (_, paid) -> paid.fold(BigDecimal.ZERO) { acc, p -> acc + p.amount } }
+        return distinctIncoming(entries)
+            .mapNotNull { entry -> named[entry.txId]?.let { entry.txId to entry.amount - it } }
+            .filter { (_, rest) -> rest.signum() > 0 }
+            .toMap()
     }
 
     /**
