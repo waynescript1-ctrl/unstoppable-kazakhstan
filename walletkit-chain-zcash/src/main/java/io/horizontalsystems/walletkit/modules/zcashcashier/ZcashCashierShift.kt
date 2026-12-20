@@ -25,6 +25,7 @@ import io.horizontalsystems.walletkit.modules.zcashcashier.CashierShiftCheck.Ite
 import io.horizontalsystems.walletkit.modules.zcashcashier.CashierShiftCheck.Mark
 import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.caption_grey
+import io.horizontalsystems.walletkit.ui.compose.components.caption_jacob
 import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
 import io.horizontalsystems.walletkit.ui.compose.components.caption_remus
 
@@ -61,6 +62,23 @@ internal fun RateSourceLine(priceTime: Long?, rateLoadedAtMs: Long?, canRefresh:
         if (staleDay != null) {
             caption_lucian(text = stringResource(R.string.Zcash_Cashier_RateFrom, staleDay))
         }
+    }
+}
+
+/**
+ * How the day's paid orders were paid, under the paid count: by one payment and in parts in grey,
+ * then those paid together with other orders in yellow, as their split has to be checked by hand.
+ * Masked like the totals while they are hidden.
+ */
+@Composable
+internal fun PaymentMixLines(mix: CashierPaymentMix, hidden: Boolean) {
+    if (!CashierMixLine.shown(mix)) return
+    val one = stringResource(R.string.Zcash_Cashier_MixOne, mix.onePayment)
+    val parts = stringResource(R.string.Zcash_Cashier_MixParts, mix.inParts)
+    val together = stringResource(R.string.Zcash_Cashier_MixTogether, mix.together)
+    Column {
+        caption_grey(CashierTotals.shown("$one · $parts", hidden))
+        if (mix.together > 0) caption_jacob(CashierTotals.shown(together, hidden))
     }
 }
 
