@@ -40,6 +40,14 @@ class CashierBlocksTest {
     }
 
     @Test
+    fun anOrderPaidInPartsCountsFromItsNewestPayment() {
+        // the goods are handed over on the last part: its depth is what the row says
+        val part = { id: String, mined: Long -> OrderPayment(id, order.shop, order.code, BigDecimal("0.003"), true, 10, mined) }
+        val state = CashierMatch.state(order, listOf(part("a", issued + 2), part("b", issued + 5)), 60, issued + 6)
+        assertEquals(Progress.Confirmed(2, issued + 5), CashierBlocks.progress(state, issued + 6))
+    }
+
+    @Test
     fun nothingIsCountedWithoutATipOrWhenTheTipIsBelowThePaymentsBlock() {
         assertNull(waiting(null))
         assertNull(paid(issued + 2, null))
