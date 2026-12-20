@@ -20,5 +20,12 @@ object CashierRateAge {
         loadedAtMs?.takeIf { it in 1..nowMs && nowMs - it > STALE_AFTER_MS }
             ?.let { DAY.format(Instant.ofEpochMilli(it).atZone(CashierRateSource.RATE_ZONE)) }
 
+    /**
+     * [text] (the shift QR, or the Z-report's records line in its share text) with a last line
+     * `rate_from: dd.MM` when [of] names the rate's day, and unchanged otherwise.
+     */
+    fun withLine(text: String, loadedAtMs: Long?, nowMs: Long): String =
+        listOfNotNull(text, of(loadedAtMs, nowMs)?.let { "rate_from: $it" }).joinToString("\n")
+
     private val DAY = DateTimeFormatter.ofPattern("dd.MM")
 }

@@ -30,4 +30,16 @@ class CashierRateAgeTest {
         assertNull(CashierRateAge.of(0, loaded + 30 * 24 * hour))
         assertNull(CashierRateAge.of(loaded + 30 * 24 * hour, loaded))
     }
+
+    @Test
+    fun theShiftQrAndTheShareTextNameTheDayOfAnOldRateOnALastLine() {
+        val stale = loaded + CashierRateAge.STALE_AFTER_MS + 1
+        val qr = "Z-report\nshop: dukeni-almaty\ncsv_sha256: " + "ab".repeat(32)
+        assertEquals("$qr\nrate_from: 19.12", CashierRateAge.withLine(qr, loaded, stale))
+        assertEquals("records: 3 (orders: 2, unmatched: 1)\nrate_from: 19.12", CashierRateAge.withLine("records: 3 (orders: 2, unmatched: 1)", loaded, stale))
+        // a fresh, unknown or future-dated rate adds nothing
+        assertEquals(qr, CashierRateAge.withLine(qr, loaded, loaded + hour))
+        assertEquals(qr, CashierRateAge.withLine(qr, null, stale))
+        assertEquals(qr, CashierRateAge.withLine(qr, stale, loaded))
+    }
 }
